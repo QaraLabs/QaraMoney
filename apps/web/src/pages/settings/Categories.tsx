@@ -1,5 +1,5 @@
-// Category (ZenMoney `tag`) editor: one parent level, whole objects saved; unknown fields such as `icon` are kept.
-import { hexToColor, matchesQuery, relinkTag, tagHex, tagTree } from '@qaramoney/domain'
+// Category (ZenMoney `tag`) editor: one parent level, whole objects saved; an icon id we have no picture for is kept.
+import { CATEGORY_ICONS, hexToColor, matchesQuery, relinkTag, tagHex, tagIcon, tagTree } from '@qaramoney/domain'
 import type { Tag } from '@qaramoney/zenmoney-api'
 import { useMemo, useState } from 'react'
 import { useCollection, useList, useStore } from '../../data/hooks.ts'
@@ -65,7 +65,7 @@ export function CategoriesSettings() {
             <tr key={tag.id} className={tag.archive ? 'archived' : undefined}>
               <td>
                 <button className="button link name" style={{ paddingLeft: depth * 22 }} onClick={() => setEdit({ tag })}>
-                  <span className="color-dot" style={{ background: tagHex(tag.color) ?? 'var(--border)' }} aria-hidden />
+                  <TagBadge tag={tag} />
                   {tag.title}
                 </button>
                 {tag.archive && <span className="muted small"> archived</span>}
@@ -112,6 +112,7 @@ function TagForm({ tag, onClose }: { tag: Tag | null; onClose: () => void }) {
     budgetOutcome: tag?.budgetOutcome ?? true,
     budgetIncome: tag?.budgetIncome ?? false,
     required: tag?.required !== false,
+    icon: tag?.icon ?? null,
   }))
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(x => ({ ...x, [k]: v }))
   const { busy, error, run } = useAction()
@@ -125,7 +126,7 @@ function TagForm({ tag, onClose }: { tag: Tag | null; onClose: () => void }) {
       const clash = [...tags.values()].find(t => t.id !== tag?.id && (t.parent ?? '') === f.parent && t.title.trim().toLowerCase() === title.toLowerCase())
       if (clash) throw new Error(`“${clash.title}” already exists at this level.`)
       const base: Tag = tag ?? { id: crypto.randomUUID(), user: user.id, changed: 0, title, parent: null, icon: null, picture: null, color: null, showIncome: false, showOutcome: true, budgetIncome: false, budgetOutcome: true, required: true, archive: false, staticId: null }
-      const row: Tag = { ...base, title, parent: f.parent || null, color: hexToColor(f.color), showOutcome: f.showOutcome, showIncome: f.showIncome, budgetOutcome: f.budgetOutcome, budgetIncome: f.budgetIncome, required: f.required }
+      const row: Tag = { ...base, title, parent: f.parent || null, color: hexToColor(f.color), showOutcome: f.showOutcome, showIncome: f.showIncome, budgetOutcome: f.budgetOutcome, budgetIncome: f.budgetIncome, required: f.required, icon: f.icon }
       await store.save({ tag: [row] })
     })
 
@@ -187,7 +188,20 @@ function TagForm({ tag, onClose }: { tag: Tag | null; onClose: () => void }) {
           <option value="optional">Optional (cafes, taxi, entertainment)</option>
         </select>
       </label>
-      {tag?.icon && <p className="muted small">The ZenMoney icon is kept as is; here a category is shown by its colour.</p>}
+      <fieldset className="icon-picker">
+        <legend>Icon</legend>
+        <div role="radiogroup" aria-label="Icon">
+          <button type="button" role="radio" aria-checked={f.icon === null} onClick={() => set('icon', null)} title="No icon" aria-label="No icon">
+            <span className="color-dot" style={{ background: f.color }} aria-hidden />
+          </button>
+          {CATEGORY_ICONS.map(i => (
+            <button key={i.id} type="button" role="radio" aria-checked={f.icon === i.id} onClick={() => set('icon', i.id)} title={i.label} aria-label={i.label}>
+              {i.emoji}
+            </button>
+          ))}
+        </div>
+        {f.icon && !CATEGORY_ICONS.some(i => i.id === f.icon) && <span className="muted small">Its ZenMoney icon ({tagIcon(f.icon) ?? 'no picture here'}) is kept unless you pick another.</span>}
+      </fieldset>
       <ErrorText error={error} />
     </Sheet>
   )
@@ -261,5 +275,18 @@ function DeleteTag({ tag, onClose, onArchive }: { tag: Tag; onClose: () => void;
       <p className="muted small">Its plans (budgets) are removed by ZenMoney.</p>
       <ErrorText error={error} />
     </Sheet>
+  )
+}
+
+/** The category's icon on its colour, or just the colour dot. */
+function TagBadge({ tag }: { tag: Pick<Tag, 'icon' | 'color'> }) {
+  const emoji = tagIcon(tag.icon)
+  const background = tagHex(tag.color) ?? 'var(--border)'
+  return emoji ? (
+    <span className="tag-icon" style={{ background }} aria-hidden>
+      {emoji}
+    </span>
+  ) : (
+    <span className="color-dot" style={{ background }} aria-hidden />
   )
 }

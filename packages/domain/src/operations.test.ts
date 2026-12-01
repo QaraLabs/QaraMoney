@@ -12,6 +12,7 @@ import {
   matchesQuery,
   mergeDuplicates,
   parseAmount,
+  planDeletion,
   repeatDates,
   searchText,
   shownAmount,
@@ -176,6 +177,15 @@ test('link candidates: same kind and account, unlinked, nearest first', () => {
   const linked = { ...near, id: 'linked', reminderMarker: 'x' }
   const old = { ...near, id: 'old', date: addInterval(marker.date, 'day', -40) }
   assert.deepEqual(linkCandidates(marker, [far, linked, old, near], accounts).map(t => t.id), ['near', 'far'])
+})
+
+test('plan deletion: reminder and all its markers as tombstones, facts unlinked', () => {
+  const r = buildRepeat(txn(14), { interval: 'month', step: 1, endDate: '2027-01-31' })
+  const other = { ...r.reminderMarker[1]!, id: 'other', reminder: 'other' }
+  const p = planDeletion(r.reminder.id, [...r.reminderMarker, other], [r.transaction, txn(5)], 100001)
+  assert.deepEqual(p.deletion!.map(d => [d.object, d.id]), [['reminder', r.reminder.id], ...r.reminderMarker.map(m => ['reminderMarker', m.id])])
+  assert.deepEqual(p.transaction!.map(t => [t.id, t.reminderMarker]), [[txn(14).id, null]])
+  assert.equal(planDeletion(r.reminder.id, r.reminderMarker, [], 1).transaction, undefined)
 })
 
 test('summary: count, total and rounded average per key', () => {

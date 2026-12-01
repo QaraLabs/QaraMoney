@@ -1,6 +1,6 @@
 // Operations screen logic: amount parsing, display amounts, search, day groups, and the operation form <-> ZenMoney
 // objects. Write shapes verified on a test account.
-import type { Account, AccountId, InstrumentId, IsoDate, Merchant, Reminder, ReminderMarker, TagId, Transaction, UnixSeconds, UserId } from '@qaramoney/zenmoney-api'
+import type { Account, AccountId, DiffPayload, InstrumentId, IsoDate, Merchant, Reminder, ReminderMarker, TagId, Transaction, UnixSeconds, UserId } from '@qaramoney/zenmoney-api'
 import { fromUnits, SCALE, toDecimalString, toUnits, type Units } from './money.ts'
 import { addInterval } from './period.ts'
 import { transactionKind, type TransactionKind } from './transactions.ts'
@@ -295,6 +295,21 @@ export function buildRepeat(t: Transaction, repeat: Repeat, newId: () => string 
   )
   const linked = reminderMarker.find(m => m.state === 'processed')
   return { reminder, reminderMarker, transaction: { ...t, reminderMarker: linked?.id ?? t.reminderMarker } }
+}
+
+/**
+ * Deletes a whole repeating plan. Verified on the test account: deleting the reminder purges all its markers
+ * (processed too) and clears `reminderMarker` on their facts, but an incremental pull does not report that, so the
+ * markers are sent as deletions as well and the facts are unlinked explicitly. Marker writes in the same push are
+ * dropped. Every id becomes a tombstone (never reused). `stamp` is set by the store.
+ */
+export function planDeletion(reminder: string, markers: Iterable<ReminderMarker>, transactions: Iterable<Transaction>, user: UserId): DiffPayload {
+  const ids = new Set([...markers].filter(m => m.reminder === reminder).map(m => m.id))
+  const unlinked = [...transactions].filter(t => t.reminderMarker && ids.has(t.reminderMarker)).map(t => ({ ...t, reminderMarker: null }))
+  return {
+    ...(unlinked.length ? { transaction: unlinked } : {}),
+    deletion: [{ id: reminder, object: 'reminder', user, stamp: 0 }, ...[...ids].map(id => ({ id, object: 'reminderMarker', user, stamp: 0 }))],
+  }
 }
 
 // ---- bulk edits ----

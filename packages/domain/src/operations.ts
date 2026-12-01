@@ -326,6 +326,8 @@ export function withCategory(t: Transaction, tag: TagId, mode: CategoryMode): Tr
  * A plan link moves to the kept row.
  */
 export function mergeDuplicates(a: Transaction, b: Transaction): [kept: Transaction, removed: Transaction] {
+  const legs = (t: Transaction) => [t.incomeAccount, t.outcomeAccount, Number(t.income), Number(t.outcome)].join('|')
+  if (legs(a) !== legs(b)) throw new Error('Only duplicates can be merged: same accounts and amounts.')
   const [keep, drop] = a.created <= b.created ? [a, b] : [b, a]
   return [
     {
@@ -365,8 +367,10 @@ export function combineToTransfer(a: Transaction, b: Transaction, accounts: Acco
       opOutcomeInstrument: null,
       tag: null,
       comment: out.comment ?? inc.comment,
+      // a plan link of the deleted income row moves over, so its marker never points at a deleted row
+      reminderMarker: out.reminderMarker ?? inc.reminderMarker,
     },
-    { ...inc, deleted: true },
+    { ...inc, deleted: true, reminderMarker: null },
   ]
 }
 

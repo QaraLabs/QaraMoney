@@ -209,7 +209,8 @@ export function TransactionsPage() {
 
   // rows that can be checked, in screen order (for shift-click ranges and "select all")
   const selectable = useMemo(() => groups.shown.flatMap(g => g.items).filter(r => r.fact && !r.deleted), [groups])
-  const chosen = useMemo(() => rows.flatMap(r => (r.fact && !r.deleted && selected.has(r.id) ? [r.fact] : [])), [rows, selected])
+  // only rows on screen: a selection hidden by a later filter or search is never acted on
+  const chosen = useMemo(() => selectable.flatMap(r => (selected.has(r.id) ? [r.fact!] : [])), [selectable, selected])
 
   function check(id: string, e: MouseEvent) {
     const on = !selected.has(id)
@@ -261,6 +262,7 @@ export function TransactionsPage() {
   const setMerchant = () =>
     attempt(() => {
       const title = merchantText.trim()
+      if (!title && !confirm(`Clear the payee of ${chosen.length} operation(s)?`)) return null
       const m = [...merchants.values()].find(x => x.title.toLowerCase() === title.toLowerCase())
       return { transaction: categorisable().map(t => ({ ...t, merchant: m?.id ?? null, payee: m?.title ?? (title || null) })) }
     })
@@ -428,7 +430,7 @@ export function TransactionsPage() {
             {error}
           </p>
         )}
-        {showSummary && <Summary rows={selected.size ? rows.filter(r => selected.has(r.id) && !r.deleted) : visible.filter(r => !r.deleted)} of={selected.size ? 'selected' : 'shown'} currency={currency} />}
+        {showSummary && <Summary rows={selected.size ? rows.filter(r => selected.has(r.id) && !r.deleted) : visible.filter(r => !r.deleted && r.state === "fact")} of={selected.size ? 'selected' : 'shown'} currency={currency} />}
         <div className="op-line op-columns">
           <input type="checkbox" aria-label="Select all shown" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(selectable.map(r => r.id)))} />
           <span className="op-cells" aria-hidden>

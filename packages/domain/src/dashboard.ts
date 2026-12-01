@@ -277,8 +277,16 @@ export function buildAccount(form: AccountForm, ctx: { user: UserId; now: UnixSe
   const creditLimit = signedAmount(form.creditLimit, 'Credit limit')
   if (creditLimit < 0) throw new Error('Credit limit cannot be negative')
   const startBalance = fromUnits(signedAmount(form.startBalance, hasTerms(form.type) ? 'Amount' : 'Start balance'))
-  const typed = { type: form.type, instrument: form.instrument, startBalance, creditLimit: fromUnits(creditLimit), ...(hasTerms(form.type) ? terms(form) : NO_TERMS) }
-  if (ctx.base) return { ...ctx.base, ...typed, ...flags }
+  const base = ctx.base
+  // the balance formula differs (term accounts leave startBalance out), so a switch would silently move the balance
+  if (base && hasTerms(base.type) !== hasTerms(form.type)) throw new Error('A loan or deposit cannot become another account type, or the reverse')
+  // untouched terms keep ZenMoney's values: the form cannot show every interval (e.g. week)
+  const termKeys = Object.keys(NO_TERMS) as (keyof typeof NO_TERMS)[]
+  const before = base && accountFormFrom(base)
+  const termsEdited = !before || (Object.keys(NO_TERMS_FORM) as (keyof typeof NO_TERMS_FORM)[]).some(k => form[k] !== before[k])
+  const termFields = !hasTerms(form.type) ? NO_TERMS : base && !termsEdited ? (Object.fromEntries(termKeys.map(k => [k, base[k]])) as Pick<Account, keyof typeof NO_TERMS>) : terms(form)
+  const typed = { type: form.type, instrument: form.instrument, startBalance, creditLimit: fromUnits(creditLimit), ...termFields }
+  if (base) return { ...base, ...typed, ...flags }
   return {
     id: (ctx.newId ?? (() => crypto.randomUUID()))(),
     user: ctx.user,

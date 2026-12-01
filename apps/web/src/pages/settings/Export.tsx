@@ -105,7 +105,7 @@ function Restore() {
     <div className="settings-card">
       <h2>Restore from a JSON backup</h2>
       <p className="muted small">
-        Compares the file with your current ZenMoney data and writes back only rows that are missing or different. It never deletes anything and skips rows the backup has as deleted. Reference data (currencies, banks) and account settings are not touched.
+        Compares the file with your current ZenMoney data and writes back only rows that are missing or different. It never deletes anything and skips rows the backup has as deleted. Reference data (currencies, banks), the settings of existing accounts and planned operations already done are not touched.
       </p>
       <label>
         Backup file

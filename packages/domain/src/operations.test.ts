@@ -159,6 +159,7 @@ test('bulk: category add / replace, merge, combine into transfer', () => {
   const [kept, removed] = mergeDuplicates(newer, older)
   assert.deepEqual([kept.id, kept.comment, kept.qrCode, kept.reminderMarker, kept.deleted], [older.id, 'from bank', 'qr', 'm', false])
   assert.deepEqual([removed.id, removed.deleted, removed.reminderMarker], ['dup', true, null])
+  assert.throws(() => mergeDuplicates(older, { ...newer, outcome: 1 }), /same accounts and amounts/)
 
   const out = { ...txn(5), tag: ['x'] } // expense on the card
   const inc = { ...txn(6), incomeAccount: A.wallet, outcomeAccount: A.wallet, income: 12450.5 }
@@ -166,6 +167,8 @@ test('bulk: category add / replace, merge, combine into transfer', () => {
   assert.equal(transactionKind(transfer, accounts), 'transfer')
   assert.deepEqual([transfer.id, transfer.outcomeAccount, transfer.incomeAccount, transfer.outcome, transfer.income, transfer.tag], [out.id, out.outcomeAccount, A.wallet, out.outcome, 12450.5, null])
   assert.deepEqual([gone.id, gone.deleted], [inc.id, true])
+  const linked = combineToTransfer(out, { ...inc, reminderMarker: 'plan' }, accounts)
+  assert.deepEqual([linked[0].reminderMarker, linked[1].reminderMarker], ['plan', null])
   assert.throws(() => combineToTransfer(out, out, accounts), /one expense and one income/)
   assert.throws(() => combineToTransfer(out, { ...inc, incomeAccount: out.outcomeAccount, outcomeAccount: out.outcomeAccount }, accounts), /same account/)
 })

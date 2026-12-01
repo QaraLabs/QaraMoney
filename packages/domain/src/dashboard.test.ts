@@ -113,6 +113,11 @@ test('account form builds whole objects', () => {
   assert.deepEqual(buildAccount(accountFormFrom(loan), { user: 100001, now: loan.changed, base: loan }), loan)
   const l = buildAccount({ ...accountFormFrom(loan), percent: '18,5', endDateOffset: '2', endDateOffsetInterval: 'year', payoffInterval: '' }, { user: 100001, now: 1, base: loan })
   assert.deepEqual([l.percent, l.endDateOffset, l.endDateOffsetInterval, l.payoffInterval, l.payoffStep], [18.5, 2, 'year', null, 0])
+  // terms the form cannot show survive a rename; a loan cannot become a card
+  const weekly = { ...loan, endDateOffsetInterval: 'week', payoffInterval: 'week', payoffStep: 2 }
+  const renamed = buildAccount({ ...accountFormFrom(weekly), title: 'Renamed' }, { user: 100001, now: 1, base: weekly })
+  assert.deepEqual([renamed.endDateOffsetInterval, renamed.payoffInterval, renamed.payoffStep], ['week', 'week', 2])
+  assert.throws(() => buildAccount({ ...accountFormFrom(loan), type: 'ccard' }, { user: 100001, now: 1, base: loan }))
   const newLoan = buildAccount({ ...form, type: 'loan', startBalance: '100000', percent: '12', startDate: '2026-12-01' }, { user: 1, now: 1, newId: () => 'l' })
   assert.deepEqual([newLoan.balance, newLoan.startBalance, newLoan.percent, newLoan.payoffInterval], [0, 100000, 12, 'month'])
   assert.throws(() => buildAccount({ ...form, type: 'loan', percent: '' }, { user: 1, now: 1 }), /Interest/)

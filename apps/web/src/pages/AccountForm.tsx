@@ -40,7 +40,9 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
       ? accountFormFrom(account)
       : { title: '', type: 'ccard', instrument: user?.currency ?? 0, startBalance: '', creditLimit: '', inBalance: true, savings: false, archive: false, ...NO_TERMS_FORM, startDate: localDate() },
   )
-  const [balance, setBalance] = useState(() => toDecimalString(current))
+  // the balance the user saw when the form opened: a sync while it is open must not turn into a correction
+  const [seen] = useState(() => ({ units: current, text: toDecimalString(current) }))
+  const [balance, setBalance] = useState(seen.text)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm(f => ({ ...f, [key]: value }))
@@ -63,10 +65,10 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
       const now = Math.floor(Date.now() / 1000)
       const row = buildAccount(form, { user: user.id, now, ...(account ? { base: account } : {}) })
       const changes: DiffPayload = { account: [row] }
-      if (account && !debt) {
+      if (account && !debt && balance.trim() !== seen.text) {
         const target = parseAmount(balance)
         if (target === null) throw new Error('Balance: not a number')
-        const correction = balanceCorrection(row, current, balance.trim().startsWith('-') ? -target : target, { user: user.id, now, date: localDate() })
+        const correction = balanceCorrection(row, seen.units, balance.trim().startsWith('-') ? -target : target, { user: user.id, now, date: localDate() })
         if (correction) changes.transaction = [correction]
       }
       setBusy(true)

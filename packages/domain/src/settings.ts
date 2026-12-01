@@ -216,6 +216,8 @@ export function restorePlan(file: unknown, current: Rows, skip: { reminders: Rea
       // shortcut: a re-created account keeps the backup's balance (consistent with its restored operations); not checked live
       else if (!old) plan.added.push(row)
       else if (same(name, old, row)) plan.unchanged++
+      // existing account settings stay as they are; a processed marker going back to planned would count its payment twice
+      else if (name === 'account' || (name === 'reminderMarker' && old.state === 'processed')) plan.skipped++
       else plan.changed.push(keepDerived(name, row, old))
     }
     return plan

@@ -94,7 +94,7 @@ test('restore plan: new, changed, unchanged; never deletes, never another user o
       tag: [{ ...d.tag[0]!, changed: 5 }, { ...d.tag[1]!, title: 'Renamed' }, { ...d.tag[2]!, id: 'new-tag' }],
       transaction: [{ ...tx[0]!, deleted: true }, { ...tx[1]!, user: 42 }],
       reminder: [{ id: 'svc', user: d.user[0]!.id }],
-      // balance moves with operations: an old one is no change, and a renamed account keeps today's balance
+      // balance moves with operations: an old one is no change; existing account settings are never overwritten
       account: [{ ...d.account[0]!, balance: 1 }, { ...d.account[1]!, title: 'Old name', balance: 2 }],
     },
   }
@@ -103,7 +103,7 @@ test('restore plan: new, changed, unchanged; never deletes, never another user o
   const tag = plan.find(p => p.name === 'tag')!
   assert.deepEqual([tag.added.map(r => r.id), tag.changed.map(r => r.title), tag.unchanged], [['new-tag'], ['Renamed'], 1])
   const account = plan.find(p => p.name === 'account')!
-  assert.deepEqual([account.unchanged, account.changed.map(r => [r.title, r.balance])], [1, [['Old name', d.account[1]!.balance]]])
+  assert.deepEqual([account.unchanged, account.changed.length, account.skipped], [1, 0, 1])
   assert.equal(plan.find(p => p.name === 'transaction')!.skipped, 2)
   assert.equal(plan.find(p => p.name === 'reminder')!.skipped, 1)
   assert.throws(() => restorePlan({ data: { user: [{ id: 1 }] } }, current, { reminders: new Set(), accounts: new Set() }), /another ZenMoney user/)

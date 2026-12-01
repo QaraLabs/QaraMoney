@@ -38,6 +38,9 @@ export interface Store {
 
 const EMPTY: Collection = new Map()
 
+/** Across tabs too: one tab pulls or pushes at a time, the others wait their turn (no Web Locks: this tab only). */
+const exclusive = <T,>(job: () => Promise<T>): Promise<T> => (globalThis.navigator?.locks ? navigator.locks.request('qaramoney-sync', job) : job())
+
 export function createStore(source: DataSource, options: { persist?: (snapshot: Snapshot) => Promise<void> } = {}): Store {
   let collections: Record<string, Collection> = {}
   const lists: Record<string, readonly Row[]> = {}
@@ -85,7 +88,7 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
   // Network work is serialized so a push never interleaves with a pull and the cursor moves in order.
   let queue: Promise<unknown> = Promise.resolve()
   const enqueue = <T,>(job: () => Promise<T>): Promise<T> => {
-    const run = queue.then(job)
+    const run = queue.then(() => exclusive(job))
     queue = run.catch(() => {})
     return run
   }

@@ -162,6 +162,21 @@ test('deleting a category drops its budgets at once and brings them back if the 
   assert.equal(store.list('budget').length, diffFull.budget.length - count)
 })
 
+test('two stores (tabs) never talk to the server at the same time', { skip: !globalThis.navigator?.locks && 'no Web Locks' }, async () => {
+  let release!: () => void
+  const gate = new Promise<void>(r => (release = r))
+  const order: string[] = []
+  const a = createStore({ pull: async () => (order.push('a start'), await gate, order.push('a end'), structuredClone(diffFull)), push: async () => { throw new Error('no') } })
+  const b = createStore({ pull: async () => (order.push('b'), structuredClone(diffFull)), push: async () => { throw new Error('no') } })
+  const first = a.sync()
+  await new Promise(r => setTimeout(r, 10))
+  const second = b.sync()
+  await new Promise(r => setTimeout(r, 10))
+  release()
+  await Promise.all([first, second])
+  assert.deepEqual(order, ['a start', 'a end', 'b'])
+})
+
 test('two unsent edits of one row: the first fails, the second stays shown and rolls back to the server copy', async () => {
   const t = diffFull.transaction[4]!
   const base = fixtureSource(diffFull)

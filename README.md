@@ -42,7 +42,7 @@ pnpm build
 ## Data flow
 
 `DataSource.pull/push` (ZenMoney direct or fixture) -> `createStore` keeps raw entities by type and id plus the `serverTimestamp`
-cursor: full sync first, incremental after; syncs on start, on focus and every 60 s while visible. Screens read with
+cursor: full sync first, incremental after; syncs on start, on focus and every 60 s while visible; open tabs take turns (Web Locks). Screens read with
 `useList('transaction')` / `useCollection('account')` and write with `store.save({ transaction: [wholeObject] })`: optimistic apply,
 push, then reconcile with the echo (a row ZenMoney silently dropped is rolled back and reported).
 

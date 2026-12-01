@@ -179,21 +179,37 @@ export function staleAccounts(accounts: Iterable<Account>, transactions: Iterabl
 /** Whole days between two calendar dates. */
 export const daysBetween = (from: IsoDate, to: IsoDate): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
 
-// Account form. Loans and deposits need interest and term fields, so they are created in ZenMoney; here they
-// can only be renamed, moved in or out of the balance, marked savings or archived.
-export const EDITABLE_TYPES: AccountType[] = ['cash', 'ccard', 'checking', 'emoney']
+// Account form. Every type but the single debt account can be created and edited, loans and deposits with their
+// terms (ZenMoney accepted type, currency, start balance and term changes on the test account).
+export const ACCOUNT_TYPES: AccountType[] = ['cash', 'ccard', 'checking', 'emoney', 'deposit', 'loan']
+export const hasTerms = (type: AccountType) => type === 'loan' || type === 'deposit'
+export type TermInterval = 'day' | 'month' | 'year'
 
 export interface AccountForm {
   title: string
   type: AccountType
   instrument: InstrumentId
-  /** Typed amount, may be negative. */
+  /** Typed amount, may be negative. For a loan or deposit the principal. */
   startBalance: string
   creditLimit: string
   inBalance: boolean
   savings: boolean
   archive: boolean
+  // loan / deposit terms
+  /** Yearly interest in percent. */
+  percent: string
+  /** Deposit: interest is capitalised. Loan: annuity payments. */
+  capitalization: boolean
+  startDate: IsoDate | ''
+  endDateOffset: string
+  endDateOffsetInterval: TermInterval
+  /** '' = paid at the end of the term. */
+  payoffInterval: 'month' | 'year' | ''
+  payoffStep: string
 }
+
+/** Defaults of the term fields for accounts that have none. */
+export const NO_TERMS_FORM = { percent: '', capitalization: true, startDate: '', endDateOffset: '12', endDateOffsetInterval: 'month', payoffInterval: 'month', payoffStep: '1' } as const
 
 export const accountFormFrom = (a: Account): AccountForm => ({
   title: a.title,
@@ -204,6 +220,16 @@ export const accountFormFrom = (a: Account): AccountForm => ({
   inBalance: a.inBalance,
   savings: Boolean(a.savings),
   archive: a.archive,
+  ...NO_TERMS_FORM,
+  ...(hasTerms(a.type) && {
+    percent: a.percent === null ? '' : String(a.percent),
+    capitalization: a.capitalization ?? true,
+    startDate: a.startDate ?? '',
+    endDateOffset: a.endDateOffset ? String(a.endDateOffset) : '12',
+    endDateOffsetInterval: (['day', 'year'].includes(a.endDateOffsetInterval ?? '') ? a.endDateOffsetInterval : 'month') as TermInterval,
+    payoffInterval: (['month', 'year'].includes(a.payoffInterval ?? '') ? a.payoffInterval : '') as AccountForm['payoffInterval'],
+    payoffStep: a.payoffStep ? String(a.payoffStep) : '1',
+  }),
 })
 
 function signedAmount(input: string, field: string): Units {
@@ -213,22 +239,45 @@ function signedAmount(input: string, field: string): Units {
   return input.trim().startsWith('-') ? -units : units
 }
 
+const NO_TERMS = { capitalization: null, percent: null, startDate: null, endDateOffset: null, endDateOffsetInterval: null, payoffStep: null, payoffInterval: null }
+
+function terms(form: AccountForm): Pick<Account, keyof typeof NO_TERMS> {
+  const percent = Number(form.percent.trim().replace(',', '.'))
+  if (form.percent.trim() === '' || !(percent >= 0 && percent < 100)) throw new Error('Interest: a percent from 0 to 99.99')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.startDate)) throw new Error('Enter the start date')
+  const whole = (s: string, field: string) => {
+    const n = Number(s)
+    if (!Number.isInteger(n) || n < 1) throw new Error(`${field}: a whole number from 1`)
+    return n
+  }
+  const payoff = form.payoffInterval || null
+  return {
+    capitalization: form.capitalization,
+    percent,
+    startDate: form.startDate,
+    endDateOffset: whole(form.endDateOffset, 'Term'),
+    endDateOffsetInterval: form.endDateOffsetInterval,
+    // ZenMoney stores step 0 when paid at the end
+    payoffStep: payoff ? whole(form.payoffStep, 'Payment every') : 0,
+    payoffInterval: payoff,
+  }
+}
+
 /**
  * Whole `account` object for a diff write. Editing keeps every field of `base` (unknown ones too) and changes only
- * the form's; type, currency and start balance of a loan or deposit stay as they are. New accounts follow the shape
- * ZenMoney returns: loan/deposit fields null, `balanceCorrectionType: 'request'`.
+ * the form's; the debt account changes only title and flags. New accounts follow the shape ZenMoney returns:
+ * loan/deposit fields null for other types, `balanceCorrectionType: 'request'`.
  */
 export function buildAccount(form: AccountForm, ctx: { user: UserId; now: UnixSeconds; base?: Account; newId?: () => string }): Account {
   const title = form.title.trim()
   if (!title) throw new Error('Enter a title')
-  const fixed = ctx.base && (ctx.base.type === 'loan' || ctx.base.type === 'deposit' || ctx.base.type === 'debt')
-  if (!fixed && !EDITABLE_TYPES.includes(form.type)) throw new Error(`Accounts of type ${form.type} are created in ZenMoney`)
+  const flags = { title, inBalance: form.inBalance, savings: form.savings, archive: form.archive, changed: ctx.now }
+  if (ctx.base?.type === 'debt') return { ...ctx.base, ...flags }
+  if (!ACCOUNT_TYPES.includes(form.type)) throw new Error(`Accounts of type ${form.type} cannot be created here`)
   const creditLimit = signedAmount(form.creditLimit, 'Credit limit')
   if (creditLimit < 0) throw new Error('Credit limit cannot be negative')
-  const flags = { title, inBalance: form.inBalance, savings: form.savings, archive: form.archive, changed: ctx.now }
-  if (fixed) return { ...ctx.base!, ...flags }
-  const startBalance = fromUnits(signedAmount(form.startBalance, 'Start balance'))
-  const typed = { type: form.type, instrument: form.instrument, startBalance, creditLimit: fromUnits(creditLimit) }
+  const startBalance = fromUnits(signedAmount(form.startBalance, hasTerms(form.type) ? 'Amount' : 'Start balance'))
+  const typed = { type: form.type, instrument: form.instrument, startBalance, creditLimit: fromUnits(creditLimit), ...(hasTerms(form.type) ? terms(form) : NO_TERMS) }
   if (ctx.base) return { ...ctx.base, ...typed, ...flags }
   return {
     id: (ctx.newId ?? (() => crypto.randomUUID()))(),
@@ -237,18 +286,12 @@ export function buildAccount(form: AccountForm, ctx: { user: UserId; now: UnixSe
     company: null,
     syncID: null,
     // ignored on write, recomputed by the server; set so the optimistic copy shows the right number
-    balance: startBalance,
+    // (a loan or deposit starts at 0: its principal moves in by an ordinary transfer)
+    balance: hasTerms(form.type) ? 0 : startBalance,
     enableCorrection: false,
     balanceCorrectionType: 'request',
     enableSMS: false,
     private: false,
-    capitalization: null,
-    percent: null,
-    startDate: null,
-    endDateOffset: null,
-    endDateOffsetInterval: null,
-    payoffStep: null,
-    payoffInterval: null,
     ...typed,
     ...flags,
   }

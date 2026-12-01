@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { diffFull as d, ids } from '@qaramoney/zenmoney-api/fixtures/diff-full'
 import {
+  accountFormFrom,
   accountGroup,
   buildAccount,
   categoryBreakdown,
@@ -11,6 +12,7 @@ import {
   debtsByPayee,
   monthPeriod,
   monthStats,
+  NO_TERMS_FORM,
   percentChange,
   spendingRatio,
   staleAccounts,
@@ -90,7 +92,7 @@ test('stale accounts: no operation for N days, debt account and archived ignored
 })
 
 test('account form builds whole objects', () => {
-  const form: AccountForm = { title: ' Demo ', type: 'ccard', instrument: KZT, startBalance: '-1 234,5', creditLimit: '50000', inBalance: true, savings: false, archive: false }
+  const form: AccountForm = { title: ' Demo ', type: 'ccard', instrument: KZT, startBalance: '-1 234,5', creditLimit: '50000', inBalance: true, savings: false, archive: false, ...NO_TERMS_FORM }
   const created = buildAccount(form, { user: 100001, now: 1796040000, newId: () => 'new' })
   assert.equal(created.title, 'Demo')
   assert.equal(created.startBalance, -1234.5)
@@ -102,11 +104,22 @@ test('account form builds whole objects', () => {
   assert.equal(edited.id, base.id)
   assert.equal(edited.syncID, base.syncID)
   assert.equal(edited.archive, true)
-  // loan: only flags and title change
+  // debt account: only flags and title change
+  const debt = accounts.get(A.debt)!
+  const dt = buildAccount({ ...form, type: 'cash', startBalance: '1', title: 'D' }, { user: 100001, now: 1, base: debt })
+  assert.deepEqual(dt, { ...debt, title: 'D', inBalance: true, savings: false, archive: false, changed: 1 })
+  // loan: the form round-trips its terms; edits change them
   const loan = accounts.get(A.loan)!
-  const l = buildAccount({ ...form, type: 'cash', startBalance: '1', title: 'L' }, { user: 100001, now: 1, base: loan })
-  assert.deepEqual(l, { ...loan, title: 'L', inBalance: true, savings: false, archive: false, changed: 1 })
-  assert.throws(() => buildAccount({ ...form, type: 'loan' }, { user: 1, now: 1 }))
+  assert.deepEqual(buildAccount(accountFormFrom(loan), { user: 100001, now: loan.changed, base: loan }), loan)
+  const l = buildAccount({ ...accountFormFrom(loan), percent: '18,5', endDateOffset: '2', endDateOffsetInterval: 'year', payoffInterval: '' }, { user: 100001, now: 1, base: loan })
+  assert.deepEqual([l.percent, l.endDateOffset, l.endDateOffsetInterval, l.payoffInterval, l.payoffStep], [18.5, 2, 'year', null, 0])
+  const newLoan = buildAccount({ ...form, type: 'loan', startBalance: '100000', percent: '12', startDate: '2026-12-01' }, { user: 1, now: 1, newId: () => 'l' })
+  assert.deepEqual([newLoan.balance, newLoan.startBalance, newLoan.percent, newLoan.payoffInterval], [0, 100000, 12, 'month'])
+  assert.throws(() => buildAccount({ ...form, type: 'loan', percent: '' }, { user: 1, now: 1 }), /Interest/)
+  assert.throws(() => buildAccount({ ...form, type: 'loan', percent: '5' }, { user: 1, now: 1 }), /start date/)
+  assert.throws(() => buildAccount({ ...form, type: 'debt' }, { user: 1, now: 1 }))
+  // a card keeps null terms
+  assert.equal(buildAccount({ ...form, percent: '5' }, { user: 1, now: 1 }).percent, null)
   assert.throws(() => buildAccount({ ...form, startBalance: 'x' }, { user: 1, now: 1 }))
   assert.throws(() => buildAccount({ ...form, title: ' ' }, { user: 1, now: 1 }))
 })

@@ -74,8 +74,8 @@ type LoanTerms = Pick<Account, 'type' | 'percent' | 'startDate' | 'endDateOffset
 
 /** Last day of a loan or deposit term; null without terms. */
 export function termEnd(a: LoanTerms): IsoDate | null {
-  const unit = a.endDateOffsetInterval
-  if (!a.startDate || !a.endDateOffset || (unit !== 'day' && unit !== 'week' && unit !== 'month' && unit !== 'year')) return null
+  const unit = a.endDateOffsetInterval as 'day' | 'week' | 'month' | 'year' | null
+  if (!a.startDate || !a.endDateOffset || !unit || !['day', 'week', 'month', 'year'].includes(unit)) return null
   return addInterval(a.startDate, unit, a.endDateOffset)
 }
 

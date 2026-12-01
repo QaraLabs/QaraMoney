@@ -1,9 +1,12 @@
-// Analytics: expenses or income of a month by category (two levels) or place, as a donut, a 12-month trend or tiles;
-// total vs the previous period, top risers and fallers, a ranked list. Maths in @qaramoney/domain (analytics.ts).
+// Analytics: expenses or income of a month or a date range by category (two levels) or place, as a donut, a 12-month
+// trend, tiles or bubbles; total vs the previous period, top risers and fallers, a ranked list. Refunds (income in an
+// expense-only category) net from their category. Overview and year-in-review reports are in AnalyticsReports.tsx.
+// Maths in @qaramoney/domain (analytics.ts).
 import {
   addInterval,
   aggregateFlows,
   comparablePrevious,
+  daysBetween,
   flowBreakdown,
   flowMovers,
   formatMoney,
@@ -21,25 +24,34 @@ import {
 } from '@qaramoney/domain'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { seriesColor, SERIES_SLOTS } from '../components/charts/colors.ts'
+import { Bubbles } from '../components/charts/Bubbles.tsx'
 import { Columns } from '../components/charts/Columns.tsx'
 import { Donut, type DonutSlice } from '../components/charts/Donut.tsx'
 import { Treemap } from '../components/charts/Treemap.tsx'
 import { useCollection, useList } from '../data/hooks.ts'
 import { navigate } from '../router.tsx'
+import { OverviewReport, YearReport } from './AnalyticsReports.tsx'
+import { useDisplayCurrency } from './settings/displayCurrency.ts'
 import './accounts.css'
 import './analytics.css'
 
-type View = 'donut' | 'trend' | 'tiles'
+type View = 'donut' | 'trend' | 'tiles' | 'bubbles'
+type Report = 'breakdown' | 'overview' | 'year'
+/** 'month' = the month picker; the rest are date ranges. */
+type Preset = 'month' | '3m' | '12m' | 'year' | 'custom'
+type Range = { start: string; end: string }
 type Scope = Pick<AnalyticsFilter, 'accounts' | 'tags' | 'transfers' | 'debts'>
 const WINDOW = 12
 const OTHER = 'other'
 const SAME = 5 // |change| in % still called "about the same"
+const BUBBLES = 30 // the rest are too small to see
 
 const monthLong = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const monthShort = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' })
 const dayShort = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const asDate = (month: string) => new Date(`${month}-01T00:00:00Z`)
 const day = (d: string) => dayShort.format(new Date(`${d}T00:00:00Z`))
+const dayLong = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** null = all; toggling one of `all` returns null again once everything is checked. */
 function toggleIn(set: ReadonlySet<string> | null, all: readonly string[], id: string): ReadonlySet<string> | null {
@@ -61,12 +73,15 @@ export function AnalyticsPage() {
   const startDay = user?.monthStartDay ?? 1
 
   const instruments = useMemo(() => new Map([...instrumentsById.values()].map(i => [i.id, i])), [instrumentsById])
-  const currency = user?.currency
+  const currency = useDisplayCurrency(user?.currency, id => instruments.has(id))
   const ready = currency !== undefined && instruments.has(currency)
   const userCode = currency === undefined ? undefined : instruments.get(currency)?.shortTitle
   const money = (u: Units) => formatMoney(u, userCode)
 
   const current = periodOf(today, startDay)
+  const [report, setReport] = useState<Report>('breakdown')
+  const [preset, setPreset] = useState<Preset>('month')
+  const [custom, setCustom] = useState(() => ({ from: current.start, to: today }))
   const [selected, setSelected] = useState(current.month)
   const [end, setEnd] = useState(current.month)
   const [side, setSide] = useState<FlowSide>('expense')
@@ -76,11 +91,23 @@ export function AnalyticsPage() {
   const [hovered, setHovered] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
 
-  // WINDOW months ending at `end`, plus the one before so the first shown month has a comparison
+  // a date range instead of a month; end exclusive
+  const range = useMemo((): Range | null => {
+    const now = monthPeriod(current.month, startDay)
+    if (preset === 'month') return null
+    if (preset === 'custom') return custom.from && custom.to && custom.from <= custom.to ? { start: custom.from, end: addInterval(custom.to, 'day', 1) } : null
+    if (preset === 'year') return { start: `${today.slice(0, 4)}-01-01`, end: `${Number(today.slice(0, 4)) + 1}-01-01` }
+    return { start: shiftPeriod(now, preset === '3m' ? -2 : -11, startDay).start, end: now.end }
+  }, [preset, custom, current.month, startDay, today])
+  // in range mode the trend window ends with the range (never past the running month)
+  const rangeLast = range ? periodOf(addInterval(range.end, 'day', -1), startDay).month : null
+  const windowEnd = rangeLast ? (rangeLast < current.month ? rangeLast : current.month) : end
+
+  // WINDOW months ending at `windowEnd`, plus the one before so the first shown month has a comparison
   const months = useMemo(() => {
-    const last = monthPeriod(end, startDay)
+    const last = monthPeriod(windowEnd, startDay)
     return Array.from({ length: WINDOW + 1 }, (_, i) => shiftPeriod(last, i - WINDOW, startDay))
-  }, [end, startDay])
+  }, [windowEnd, startDay])
   // the running month is compared with the same number of days of the previous one
   const compare = useMemo(() => {
     const now = monthPeriod(current.month, startDay)
@@ -91,9 +118,19 @@ export function AnalyticsPage() {
     [ready, transactions, accounts, tags, merchants, instruments, currency, side, groupBy, scope, months, compare],
   )
 
+  // the range against the same number of days just before it
+  const rangeAgg = useMemo(() => {
+    if (!ready || !range) return null
+    const before = { start: addInterval(range.start, 'day', -daysBetween(range.start, range.end)), end: range.start }
+    return aggregateFlows({ transactions, accounts, tags, merchants, instruments, currency }, { side, groupBy, ...scope }, [{ month: 'range', ...range }], before)
+  }, [ready, range, transactions, accounts, tags, merchants, instruments, currency, side, groupBy, scope])
+
   const index = agg ? agg.months.indexOf(selected) : -1
   const running = selected === current.month
-  const groups = useMemo(() => (agg && index > 0 ? flowBreakdown(agg, index, running ? 'compare' : index - 1) : []), [agg, index, running])
+  const groups = useMemo(
+    () => (rangeAgg ? flowBreakdown(rangeAgg, 0, 'compare') : agg && index > 0 ? flowBreakdown(agg, index, running ? 'compare' : index - 1) : []),
+    [rangeAgg, agg, index, running],
+  )
   // colours follow the rank over the shown window, so a category keeps its colour from month to month
   const ranking = useMemo(() => (agg ? rankGroups(agg, 1) : []), [agg])
   const slot = useMemo(() => new Map(ranking.map((g, i) => [g.key, i])), [ranking])
@@ -109,11 +146,26 @@ export function AnalyticsPage() {
     return () => document.removeEventListener('pointerdown', close)
   }, [])
 
-  if (!agg || index < 0) return <section className="page">{<p className="muted">Loading…</p>}</section>
+  if (!agg || !ready || (!rangeAgg && index < 0)) return <section className="page">{<p className="muted">Loading…</p>}</section>
 
-  const period = monthPeriod(selected, startDay)
-  const total = agg.totals[index]!
-  const previousTotal = running ? agg.compareTotal : agg.totals[index - 1]!
+  const reportTabs = <Segmented label="Report" value={report} onChange={setReport} options={[['breakdown', 'Breakdown'], ['overview', 'Overview'], ['year', 'Year in review']]} />
+  if (report !== 'breakdown') {
+    const input = { transactions, accounts, tags, merchants, instruments, currency }
+    return (
+      <section className="page an">
+        <header className="an-head">
+          <h1>Analytics</h1>
+          <div className="an-toolbar">{reportTabs}</div>
+        </header>
+        {report === 'overview' ? <OverviewReport input={input} current={current.month} startDay={startDay} money={money} /> : <YearReport input={input} today={today} startDay={startDay} money={money} />}
+      </section>
+    )
+  }
+
+  const period = range ?? monthPeriod(selected, startDay)
+  const total = rangeAgg ? rangeAgg.totals[0]! : agg.totals[index]!
+  const previousTotal = rangeAgg ? rangeAgg.compareTotal : running ? agg.compareTotal : agg.totals[index - 1]!
+  const refunds = rangeAgg ? rangeAgg.refunds[0]! : agg.refunds[index]!
   const change = percentChange(total, previousTotal)
   const good = (delta: number) => (side === 'expense' ? delta < 0 : delta > 0)
   const shown = groups.filter(g => g.units > 0)
@@ -131,6 +183,11 @@ export function AnalyticsPage() {
     if (scope.accounts?.size === 1) q.account = [...scope.accounts][0]!
     const title = titles.get(key) ?? ''
     if (key.startsWith('t:')) Object.assign(q, { tag: key.slice(2), kind: side })
+    else if (key.startsWith('m:')) {
+      // a merchant opens by id; the title search stays as a fallback for lists without the merchant filter
+      Object.assign(q, { merchant: key.slice(2), q: title })
+      if (!scope.transfers && !scope.debts) q.kind = side
+    }
     else if (key.startsWith('transfer')) {
       q.kind = 'transfer'
       const other = key.split(':')[1]
@@ -145,7 +202,7 @@ export function AnalyticsPage() {
   }
 
   function go(delta: number) {
-    const m = shiftPeriod(period, delta, startDay).month
+    const m = shiftPeriod(monthPeriod(selected, startDay), delta, startDay).month
     setSelected(m)
     if (m > end) setEnd(m)
     else if (m < agg!.months[1]!) setEnd(shiftPeriod(monthPeriod(end, startDay), -1, startDay).month)
@@ -179,7 +236,17 @@ export function AnalyticsPage() {
   const trend = ranking.slice(0, SERIES_SLOTS).map(g => ({ key: g.key, label: g.title, color: colorOf(g.key), values: g.values }))
   const trendRest = ranking.slice(SERIES_SLOTS)
   if (trendRest.length) trend.push({ key: OTHER, label: 'Other', color: seriesColor(SERIES_SLOTS), values: windowIdx.map((_, j) => trendRest.reduce((s, g) => s + g.values[j]!, 0)) })
-  const pickMonth = (j: number) => setSelected(agg.months[j + 1]!)
+  const pickMonth = (j: number) => {
+    setSelected(agg.months[j + 1]!)
+    if (preset !== 'month') (setEnd(windowEnd), setPreset('month'))
+  }
+  function choosePeriod(value: string) {
+    if (value === 'this' || value === 'last') {
+      setSelected(value === 'this' ? current.month : shiftPeriod(current, -1, startDay).month)
+      setEnd(current.month)
+      setPreset('month')
+    } else setPreset(value as Preset)
+  }
 
   const accountOptions = accountList.filter(a => !a.archive && a.type !== 'debt').sort((a, b) => a.title.localeCompare(b.title))
   const tagOptions = tagList
@@ -192,9 +259,10 @@ export function AnalyticsPage() {
       <header className="an-head">
         <h1>Analytics</h1>
         <div className="an-toolbar">
+          {reportTabs}
           <Segmented label="Flow" value={side} onChange={setSide} options={[['expense', 'Expenses'], ['income', 'Income']]} />
           <Segmented label="Group by" value={groupBy} onChange={setGroupBy} options={[['category', 'Categories'], ['place', 'Places']]} />
-          <Segmented label="View" value={view} onChange={setView} options={[['donut', 'Donut'], ['trend', 'Trend'], ['tiles', 'Tiles']]} />
+          <Segmented label="View" value={view} onChange={setView} options={[['donut', 'Donut'], ['trend', 'Trend'], ['tiles', 'Tiles'], ['bubbles', 'Bubbles']]} />
           <details className="an-filters" ref={filtersRef}>
             <summary className="button">Filters{filterCount > 0 && <span className="badge">{filterCount}</span>}</summary>
             <div className="an-filters-panel">
@@ -238,22 +306,46 @@ export function AnalyticsPage() {
         </div>
       </header>
 
-      <div className="month-picker" role="group" aria-label="Month">
-        <button className="button icon" aria-label="Previous month" onClick={() => go(-1)}>
-          ‹
-        </button>
-        <h2>{monthLong.format(asDate(selected))}</h2>
-        <button className="button icon" aria-label="Next month" disabled={running} onClick={() => go(1)}>
-          ›
-        </button>
-        {startDay !== 1 && <span className="muted small">{`${day(period.start)} – ${day(addInterval(period.end, 'day', -1))}`}</span>}
+      <div className="an-period">
+        <select aria-label="Period" value={preset} onChange={e => choosePeriod(e.target.value)}>
+          <option value="month">By month</option>
+          <option value="this">This month</option>
+          <option value="last">Last month</option>
+          <option value="3m">Last 3 months</option>
+          <option value="12m">Last 12 months</option>
+          <option value="year">This year</option>
+          <option value="custom">Custom range…</option>
+        </select>
+        {preset === 'month' ? (
+          <div className="month-picker" role="group" aria-label="Month">
+            <button className="button icon" aria-label="Previous month" onClick={() => go(-1)}>
+              ‹
+            </button>
+            <h2>{monthLong.format(asDate(selected))}</h2>
+            <button className="button icon" aria-label="Next month" disabled={running} onClick={() => go(1)}>
+              ›
+            </button>
+            {startDay !== 1 && <span className="muted small">{`${day(period.start)} – ${day(addInterval(period.end, 'day', -1))}`}</span>}
+          </div>
+        ) : (
+          <>
+            {preset === 'custom' && (
+              <div className="an-range" role="group" aria-label="Date range">
+                <input type="date" aria-label="From" value={custom.from} max={custom.to || undefined} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} />
+                <span aria-hidden>–</span>
+                <input type="date" aria-label="To" value={custom.to} min={custom.from || undefined} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} />
+              </div>
+            )}
+            {range ? <h2>{`${dayLong(range.start)} – ${dayLong(addInterval(range.end, 'day', -1))}`}</h2> : <span className="bad small">Pick a start date on or before the end date.</span>}
+          </>
+        )}
       </div>
 
       <div className="an-body">
         <section className="panel an-chart" aria-label={`${sideWord} chart`}>
           {view === 'trend' ? (
             <>
-              <Columns series={trend} labels={monthLabels} titles={monthTitles} label={`${sideWord} by month`} active={index - 1} onSelect={pickMonth} height={260} reference={{ value: average, label: `Average ${money(average)}` }} />
+              <Columns series={trend} labels={monthLabels} titles={monthTitles} label={`${sideWord} by month`} active={rangeAgg ? -1 : index - 1} onSelect={pickMonth} height={260} reference={{ value: average, label: `Average ${money(average)}` }} />
               <ul className="an-legend">
                 {trend.map(s => (
                   <li key={s.key}>
@@ -273,6 +365,14 @@ export function AnalyticsPage() {
                 {hoveredGroup && <span className="muted small">{Math.round((hoveredGroup.value / total) * 100)}%</span>}
               </div>
             </div>
+          ) : view === 'bubbles' ? (
+            <Bubbles
+              items={shown.slice(0, BUBBLES).map(g => ({ key: g.key, label: g.title, value: g.units, color: colorOf(g.key), detail: money(g.units) }))}
+              label={`${sideWord} by ${groupBy}`}
+              active={hovered}
+              onHover={setHovered}
+              onSelect={open}
+            />
           ) : (
             <Treemap tiles={slices.map(s => ({ key: s.key, label: s.label, value: s.value, color: s.color, detail: money(s.value) }))} label={`${sideWord} by ${groupBy}`} active={hovered} onHover={setHovered} onSelect={open} />
           )}
@@ -283,7 +383,7 @@ export function AnalyticsPage() {
               labels={monthLabels}
               titles={monthTitles}
               label="Pick a month"
-              active={index - 1}
+              active={rangeAgg ? -1 : index - 1}
               onSelect={pickMonth}
               height={56}
             />
@@ -300,9 +400,10 @@ export function AnalyticsPage() {
               </div>
               {previousTotal !== 0 && (
                 <div className="muted small">
-                  vs {money(previousTotal)} {running ? 'same days last month' : 'last month'}
+                  vs {money(previousTotal)} {rangeAgg ? 'the same number of days before' : running ? 'same days last month' : 'last month'}
                 </div>
               )}
+              {refunds > 0 && <div className="muted small">Refunds applied: −{money(refunds)}</div>}
             </section>
             <Movers title="Grew" items={grew} money={money} good={good} onOpen={open} />
             <Movers title="Fell" items={fell} money={money} good={good} onOpen={open} />
@@ -369,6 +470,7 @@ function Line({ group: g, color, total, money, good, onOpen }: { group: FlowGrou
         <span className="muted small">
           {g.count} op{g.count === 1 ? '' : 's'}
           {g.units > 0 && total > 0 && ` · ${Math.round((g.units / total) * 100)}%`}
+          {g.refunds > 0 && ` · refunds −${money(g.refunds)}`}
         </span>
       </span>
       <span className={`small num ${change === null ? 'muted' : change === 0 ? 'muted' : good(g.units - g.previous) ? 'ok' : 'bad'}`}>

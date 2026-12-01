@@ -46,3 +46,8 @@
 .treemap .tile-label { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .treemap .tiny > span { display: none; }
 .treemap .tile-detail { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bubbles g { cursor: pointer; outline: none; transition: opacity 0.1s; }
+.bubbles g:hover, .bubbles g:focus-visible { opacity: 0.85; }
+.bubbles.has-active g:not(.active) { opacity: 0.4; }
+.bubbles text { fill: #fff; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; paint-order: stroke; stroke: rgb(0 0 0 / 0.25); stroke-width: 2px; }
+.bubbles .bubble-label { font-weight: 600; }

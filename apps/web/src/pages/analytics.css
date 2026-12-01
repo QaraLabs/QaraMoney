@@ -61,3 +61,16 @@
   .an-filters-panel { right: auto; left: 0; }
   .an .month-picker h2 { min-width: 0; flex: 1; font-size: 17px; }
 }
+
+.an-period { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.an-period > select { width: auto; }
+.an-period > h2 { margin: 0; font-size: 20px; }
+.an-range { display: flex; align-items: center; gap: 6px; }
+.an-range input { width: auto; }
+
+.an-report { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.an-wide { grid-column: 1 / -1; }
+.an-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.an-table td.num, .an-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.an-year-head label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.an-year-head select { width: auto; }

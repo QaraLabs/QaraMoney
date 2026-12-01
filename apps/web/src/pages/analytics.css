@@ -61,6 +61,20 @@
   .an-filters-panel { right: auto; left: 0; }
   .an .month-picker h2 { min-width: 0; flex: 1; font-size: 17px; }
 }
+/* phones: filters open as a full-screen sheet; the summary button stays on top to close it */
+@media (max-width: 760px) {
+  .an-filters[open] > summary { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); right: 16px; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .an-filters-panel {
+    position: fixed; inset: 0; z-index: 5; width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; align-content: start;
+    padding: calc(max(12px, env(safe-area-inset-top)) + 56px) 16px max(20px, env(safe-area-inset-bottom));
+  }
+  .an-check { min-height: 40px; }
+  .an-mover, .an-line, .an-toggle { min-height: 40px; }
+  .an-row { grid-template-columns: 28px minmax(0, 1fr); }
+  .an-report { grid-template-columns: minmax(0, 1fr); }
+  .an-report .panel:has(> .an-table) { overflow-x: auto; }
+  .an-table th, .an-table td { white-space: nowrap; }
+}
 
 .an-period { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .an-period > select { width: auto; }

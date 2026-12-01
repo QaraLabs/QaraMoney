@@ -21,7 +21,7 @@
 .bars .bar-track { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
 .bars .bar-fill { height: 100%; border-radius: 4px; }
 .chart.sparkline { overflow: hidden; }
-.columns { display: grid; gap: 4px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .columns-plot { position: relative; display: flex; align-items: stretch; gap: 4px; border-bottom: 1px solid var(--border); }
 .column { flex: 1; display: flex; align-items: flex-end; padding: 0; border: 0; border-radius: 4px 4px 0 0; background: none; cursor: pointer; min-width: 0; }
 .column:disabled { cursor: default; }

@@ -41,6 +41,14 @@
 .settings-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
-  .settings-layout { grid-template-columns: 1fr; gap: 12px; }
-  .settings-nav { position: static; display: flex; flex-wrap: wrap; }
+  .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .settings-nav { position: static; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; }
+  .settings-nav .nav-link { display: flex; align-items: center; min-height: 44px; }
+  .settings-nav .nav-link[aria-current='page'] { background: none; color: var(--text); font-weight: 400; }
+  .settings:not([data-section]) .settings-body, .settings[data-section] .settings-nav, .settings[data-section] > h1 { display: none; }
+  .settings-back { display: inline-flex; align-items: center; min-height: 40px; margin-bottom: 8px; text-decoration: none; }
+  .settings:not([data-section]) .settings-back { display: none; }
+  .settings-card { padding: 14px; }
+  .settings-table { display: block; overflow-x: auto; }
+  .row-actions .button + .button { margin-left: 8px; }
 }

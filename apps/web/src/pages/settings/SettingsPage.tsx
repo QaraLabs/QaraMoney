@@ -19,8 +19,12 @@ const SECTIONS: { id: string; title: string; Page: ComponentType }[] = [
 export function SettingsPage({ params }: { params: Record<string, string> }) {
   const section = SECTIONS.find(s => s.id === (params.section ?? 'general'))
   return (
-    <section className="page settings">
+    // phones show the menu at /settings and one section at /settings/:section
+    <section className="page settings" data-section={params.section ? '' : undefined}>
       <h1>Settings</h1>
+      <Link to="/settings" className="settings-back mobile-only">
+        ‹ Settings
+      </Link>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
           {SECTIONS.map(s => (

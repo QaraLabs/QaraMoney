@@ -62,7 +62,7 @@ test('CSV export: ZenMoney layout, exact decimals, quoting and no formulas', () 
     instruments: new Map(d.instrument.map(i => [String(i.id), i])),
   }
   const base = d.transaction.find(t => !t.deleted && t.tag?.[0] === T.groceries && t.outcome > 0)!
-  const tricky = { ...base, id: 'x', comment: '=HYPERLINK("a;b")', outcome: 1234.5 }
+  const tricky = { ...base, id: 'x', comment: '=HYPERLINK("a;b")', payee: ' \t+cmd', outcome: 1234.5 }
   const csv = transactionsCsv([tricky, { ...base, id: 'y', deleted: true }], ctx, base.date, base.date)
   const [head, row, end] = csv.split('\r\n')
   assert.ok(head!.startsWith('﻿date;categoryName;payee;comment;outcomeAccountName;outcome;'))
@@ -71,6 +71,7 @@ test('CSV export: ZenMoney layout, exact decimals, quoting and no formulas', () 
   assert.equal(cells[0], base.date)
   assert.equal(cells[1], 'Food / Groceries')
   assert.ok(row!.includes(`"'=HYPERLINK(""a;b"")"`))
+  assert.equal(cells[2], "' \t+cmd", 'a formula after leading blanks is neutralised too')
   assert.ok(row!.includes(';1234.5;'))
   assert.equal(csv.split('\r\n').length, 3) // header, one live row, trailing newline
 })

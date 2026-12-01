@@ -72,7 +72,7 @@ export const CSV_COLUMNS = [
 
 /** A spreadsheet must not run a cell as a formula (CSV injection), and `;`, quotes and newlines need quoting. */
 function cell(value: string, text = true): string {
-  const v = text && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const v = text && /^[\t\r]|^\s*[=+\-@]/.test(value) ? `'${value}` : value
   return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }
 

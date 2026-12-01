@@ -182,7 +182,7 @@ export function AccountsPage() {
               <ul className="acc-debts" aria-label="Debts by person">
                 {debts.map(d => (
                   <li key={d.payee}>
-                    <Link to={`/transactions?${new URLSearchParams({ kind: 'debt', q: d.payee })}`} title="Show debt operations with this person">
+                    <Link to={`/transactions?${debtLink(d.payee, merchants.values())}`} title="Show debt operations with this person">
                       {d.payee}
                     </Link>
                     <span className="muted small">{d.units > 0 ? 'owes me' : 'I owe'}</span>
@@ -368,4 +368,12 @@ function Tile(props: { title: string; value: string; change: number | null; good
       {props.children}
     </section>
   )
+}
+
+/** Transactions filter for one debtor: the payee key, plus the merchant it was saved as (a typed name matching a merchant becomes that merchant). */
+function debtLink(payee: string, merchants: Iterable<{ id: string; title: string }>): URLSearchParams {
+  const q = new URLSearchParams({ kind: 'debt' })
+  q.append('merchant', `p:${payee.toLowerCase()}`)
+  for (const m of merchants) if (m.title.toLowerCase() === payee.toLowerCase()) q.append('merchant', m.id)
+  return q
 }

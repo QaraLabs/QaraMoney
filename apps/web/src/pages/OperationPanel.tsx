@@ -20,18 +20,17 @@ import {
 import type { DiffPayload, ReminderMarker, Transaction } from '@qaramoney/zenmoney-api'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
+import { dateFormat, errorText, useT } from '../i18n/index.ts'
 
 /** create with `copy`: the form starts as a copy of that operation, dated today. confirm: a planned item (marker). */
 export type PanelTarget = { mode: 'create'; copy?: Transaction } | { mode: 'edit'; transaction: Transaction } | { mode: 'confirm'; marker: ReminderMarker }
 
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+const weekdayName = dateFormat({ weekday: 'short', timeZone: 'UTC' })
+// 2024-01-01 is a Monday; domain weekdays count from Monday = 0
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6].map(d => () => weekdayName.format(Date.UTC(2024, 0, 1 + d)))
+const dayFormat = dateFormat({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const KINDS = [
-  ['expense', 'Expense'],
-  ['income', 'Income'],
-  ['transfer', 'Transfer'],
-  ['debt', 'Debt'],
-] as const
+const KINDS = ['expense', 'income', 'transfer', 'debt'] as const
 
 export function OperationPanel({ target: initial, onClose }: { target: PanelTarget; onClose: () => void }) {
   const store = useStore()
@@ -42,6 +41,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
   const transactions = useList('transaction')
   const markers = useList('reminderMarker')
   const user = useList('user')[0]
+  const t = useT()
   const dialog = useRef<HTMLDialogElement>(null)
   const today = localDate()
   const [target, setTarget] = useState(initial)
@@ -51,7 +51,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
     if (target.mode === 'edit') return formFrom(target.transaction, accounts, titleOf(target.transaction.merchant))
     if (target.mode === 'confirm') return { ...formFrom(target.marker, accounts, titleOf(target.marker.merchant)), date: today }
     if (target.copy) return { ...formFrom(target.copy, accounts, titleOf(target.copy.merchant)), date: today }
-    const last = [...transactions].sort((a, b) => b.created - a.created).find(t => !t.deleted && accounts.get(t.outcomeAccount ?? '')?.type !== 'debt')
+    const last = [...transactions].sort((a, b) => b.created - a.created).find(x => !x.deleted && accounts.get(x.outcomeAccount ?? '')?.type !== 'debt')
     const first = [...accounts.values()].find(a => !a.archive && a.type !== 'debt')
     return { kind: 'expense', amount: '', toAmount: '', account: last?.outcomeAccount ?? first?.id ?? '', toAccount: null, debt: 'lent', tag: null, payee: '', date: today, comment: '' }
   })
@@ -78,16 +78,16 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
   const categorised = form.kind === 'expense' || form.kind === 'income'
 
   const tagOptions = useMemo(() => {
-    const fits = (t: { showIncome: boolean; showOutcome: boolean }) => (form.kind === 'income' ? t.showIncome : t.showOutcome) || (!t.showIncome && !t.showOutcome)
-    return tagTree([...tags.values()].filter(t => t.id === form.tag || (!t.archive && fits(t))))
+    const fits = (x: { showIncome: boolean; showOutcome: boolean }) => (form.kind === 'income' ? x.showIncome : x.showOutcome) || (!x.showIncome && !x.showOutcome)
+    return tagTree([...tags.values()].filter(x => x.id === form.tag || (!x.archive && fits(x))))
   }, [tags, form.kind, form.tag])
   // the categories last used for this kind, newest first
   const suggested = useMemo(() => {
     const seen = new Set<string>()
-    for (const t of [...transactions].sort((a, b) => b.changed - a.changed)) {
-      const tag = t.tag?.[0]
+    for (const x of [...transactions].sort((a, b) => b.changed - a.changed)) {
+      const tag = x.tag?.[0]
       if (seen.size >= 5) break
-      if (!t.deleted && tag && tags.has(tag) && !tags.get(tag)!.archive && transactionKind(t, accounts) === form.kind) seen.add(tag)
+      if (!x.deleted && tag && tags.has(tag) && !tags.get(tag)!.archive && transactionKind(x, accounts) === form.kind) seen.add(tag)
     }
     return [...seen]
   }, [transactions, tags, accounts, form.kind])
@@ -102,14 +102,14 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
     if (busy) return
     setError(null)
     try {
-      if (!user) throw new Error('No ZenMoney user loaded yet; sync first.')
+      if (!user) throw new Error(t('err.noUser'))
       const changes = build()
       if (!changes) return
       setBusy(true)
       await store.save(changes)
       dialog.current?.close()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorText(err))
       setBusy(false)
     }
   }
@@ -142,7 +142,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
   // ZenMoney itself marks a linked reminderMarker `deleted` (the push echo brings it) and refuses to set it back to
   // `planned` or to take a fresh planned marker for that date (test account, 2026-12-01)
   const remove = () =>
-    run(() => (target.mode === 'edit' && confirm('Delete this operation? It is marked deleted in ZenMoney.') ? { transaction: [{ ...target.transaction, deleted: true }] } : null))
+    run(() => (target.mode === 'edit' && confirm(t('op.deleteConfirm')) ? { transaction: [{ ...target.transaction, deleted: true }] } : null))
 
   function copy() {
     if (target.mode !== 'edit') return
@@ -164,21 +164,21 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
       }
     })
   // verified: ZenMoney keeps a marker's state 'deleted' on write; the reminder's other markers are untouched
-  const skip = () => run(() => (confirm(`Skip the plan of ${marker!.date}? It no longer counts.`) ? { reminderMarker: [{ ...marker!, state: 'deleted' }] } : null))
+  const skip = () => run(() => (confirm(t('op.skipConfirm', { date: dayFormat.format(new Date(`${marker!.date}T00:00:00Z`)) })) ? { reminderMarker: [{ ...marker!, state: 'deleted' }] } : null))
   const deleteSeries = () =>
     run(() => {
       const planned = markers.filter(m => m.reminder === marker!.reminder && m.state === 'planned').length
-      const msg = `Delete the whole repeating plan with its ${planned} planned operation(s)? Operations already recorded stay but lose their link to the plan. This cannot be undone.`
+      const msg = t('op.deleteSeries', { ops: t('n.planned', { count: planned }) })
       return confirm(msg) ? planDeletion(marker!.reminder, markers, transactions, user!.id) : null
     })
   const link = () =>
     run(() => {
-      const t = candidates.find(c => c.id === linkTo)
-      if (!t) throw new Error('Choose an operation to link.')
-      return { transaction: [{ ...t, reminderMarker: marker!.id }], reminderMarker: [{ ...marker!, state: 'processed' }] }
+      const op = candidates.find(c => c.id === linkTo)
+      if (!op) throw new Error(t('op.chooseLink'))
+      return { transaction: [{ ...op, reminderMarker: marker!.id }], reminderMarker: [{ ...marker!, state: 'processed' }] }
     })
 
-  const title = target.mode === 'create' ? (target.copy ? 'Copy of operation' : 'New operation') : target.mode === 'edit' ? 'Edit operation' : 'Planned operation'
+  const title = t(target.mode === 'create' ? (target.copy ? 'op.copyTitle' : 'shell.newOperation') : target.mode === 'edit' ? 'op.edit' : 'op.planned')
   return (
     <dialog ref={dialog} className="sheet" onClose={onClose} aria-label={title}>
       <form
@@ -189,23 +189,23 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
       >
         <header className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="button icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+          <button type="button" className="button icon" aria-label={t('close')} onClick={() => dialog.current?.close()}>
             ×
           </button>
         </header>
-        {marker && <p className="muted small">Planned for {marker.date}. "Done" records it as a fact on the date below and marks the plan processed.</p>}
-        {target.mode === 'create' && target.copy && <p className="muted small">A new operation prefilled from the copied one; the original stays as it is.</p>}
+        {marker && <p className="muted small">{t('op.plannedFor', { date: dayFormat.format(new Date(`${marker.date}T00:00:00Z`)) })}</p>}
+        {target.mode === 'create' && target.copy && <p className="muted small">{t('op.copyNote')}</p>}
 
-        <div className="segmented kinds" role="radiogroup" aria-label="Type">
-          {KINDS.map(([k, label]) => (
+        <div className="segmented kinds" role="radiogroup" aria-label={t('op.type')}>
+          {KINDS.map(k => (
             <button type="button" key={k} role="radio" aria-checked={form.kind === k} onClick={() => set('kind', k)}>
-              {label}
+              {t(`kind.${k}`)}
             </button>
           ))}
         </div>
 
         <label>
-          {form.kind === 'transfer' ? 'Amount sent' : 'Amount'}
+          {t(form.kind === 'transfer' ? 'op.amountSent' : 'op.amount')}
           <span className="with-suffix">
             <input inputMode="decimal" autoComplete="off" placeholder="0" value={form.amount} onChange={e => set('amount', e.target.value)} required />
             <span className="muted">{fromCode}</span>
@@ -213,22 +213,22 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
         </label>
 
         {form.kind === 'debt' && (
-          <div className="segmented" role="radiogroup" aria-label="Direction">
+          <div className="segmented" role="radiogroup" aria-label={t('op.direction')}>
             <button type="button" role="radio" aria-checked={form.debt === 'lent'} onClick={() => set('debt', 'lent')}>
-              I lent / returned a debt
+              {t('op.lent')}
             </button>
             <button type="button" role="radio" aria-checked={form.debt === 'borrowed'} onClick={() => set('debt', 'borrowed')}>
-              I borrowed / was repaid
+              {t('op.borrowed')}
             </button>
           </div>
         )}
 
         <div className="row2">
           <label>
-            {form.kind === 'transfer' ? 'From' : 'Account'}
+            {t(form.kind === 'transfer' ? 'op.from' : 'op.account')}
             <select value={form.account} onChange={e => set('account', e.target.value)} required>
               <option value="" disabled>
-                Choose…
+                {t('op.choose')}
               </option>
               {moneyAccounts.map(a => (
                 <option key={a.id} value={a.id}>
@@ -239,10 +239,10 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
           </label>
           {form.kind === 'transfer' ? (
             <label>
-              To
+              {t('op.to')}
               <select value={form.toAccount ?? ''} onChange={e => set('toAccount', e.target.value || null)} required>
                 <option value="" disabled>
-                  Choose…
+                  {t('op.choose')}
                 </option>
                 {moneyAccounts.map(a => (
                   <option key={a.id} value={a.id} disabled={a.id === form.account}>
@@ -253,7 +253,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
             </label>
           ) : (
             <label>
-              {form.kind === 'debt' ? 'With whom' : form.kind === 'income' ? 'Payer' : 'Payee'}
+              {t(form.kind === 'debt' ? 'op.withWhom' : form.kind === 'income' ? 'op.payer' : 'op.payee')}
               <input list="merchant-titles" autoComplete="off" value={form.payee} onChange={e => set('payee', e.target.value)} required={form.kind === 'debt'} />
             </label>
           )}
@@ -261,7 +261,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
 
         {form.kind === 'transfer' && toCode && fromCode !== toCode && (
           <label>
-            Amount received
+            {t('op.received')}
             <span className="with-suffix">
               <input inputMode="decimal" autoComplete="off" placeholder="0" value={form.toAmount} onChange={e => set('toAmount', e.target.value)} required />
               <span className="muted">{toCode}</span>
@@ -272,9 +272,9 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
         {categorised && (
           <div className="field">
             <label>
-              Category
+              {t('op.category')}
               <select value={form.tag ?? ''} onChange={e => set('tag', e.target.value || null)}>
-                <option value="">No category</option>
+                <option value="">{t('noCategory')}</option>
                 {tagOptions.map(({ tag, child }) => (
                   <option key={tag.id} value={tag.id}>
                     {child ? ` ${tag.title}` : tag.title}
@@ -283,7 +283,7 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
               </select>
             </label>
             {suggested.length > 0 && (
-              <div className="chips" aria-label="Recent categories">
+              <div className="chips" aria-label={t('op.recent')}>
                 {suggested.map(id => (
                   <button type="button" key={id} className="chip" aria-pressed={form.tag === id} onClick={() => set('tag', id)}>
                     {tags.get(id)?.title}
@@ -296,105 +296,105 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
 
         <div className="field">
           <label>
-            Date
+            {t('date')}
             <input type="date" value={form.date} onChange={e => set('date', e.target.value)} required />
           </label>
           <div className="chips">
             <button type="button" className="chip" aria-pressed={form.date === today} onClick={() => set('date', today)}>
-              Today
+              {t('op.today')}
             </button>
             <button type="button" className="chip" aria-pressed={form.date === addInterval(today, 'day', -1)} onClick={() => set('date', addInterval(today, 'day', -1))}>
-              Yesterday
+              {t('op.yesterday')}
             </button>
           </div>
         </div>
 
         <label>
-          Comment
+          {t('op.comment')}
           <input value={form.comment} onChange={e => set('comment', e.target.value)} />
         </label>
 
         {repeat && (
           <fieldset className="repeat">
             <label className="inline">
-              <input type="checkbox" checked={repeat.on} onChange={e => setRepeat({ ...repeat, on: e.target.checked })} /> Repeat
+              <input type="checkbox" checked={repeat.on} onChange={e => setRepeat({ ...repeat, on: e.target.checked })} /> {t('op.repeat')}
             </label>
             {repeat.on && (
               <div className="row3">
                 <label>
-                  Every
+                  {t('op.every')}
                   <input type="number" min={1} max={99} value={repeat.step} onChange={e => setRepeat({ ...repeat, step: Math.max(1, Number(e.target.value) || 1) })} />
                 </label>
                 <label>
-                  Unit
+                  {t('op.unit')}
                   <select value={repeat.interval} onChange={e => setRepeat({ ...repeat, interval: e.target.value as RepeatInterval })}>
-                    <option value="day">day(s)</option>
-                    <option value="week">week(s)</option>
-                    <option value="month">month(s)</option>
-                    <option value="year">year(s)</option>
+                    <option value="day">{t('rep.day')}</option>
+                    <option value="week">{t('rep.week')}</option>
+                    <option value="month">{t('rep.month')}</option>
+                    <option value="year">{t('rep.year')}</option>
                   </select>
                 </label>
                 <label>
-                  Until
+                  {t('op.until')}
                   <input type="date" value={repeat.endDate ?? ''} min={form.date} onChange={e => setRepeat({ ...repeat, endDate: e.target.value || null })} />
                 </label>
               </div>
             )}
             {repeat.on && repeat.interval === 'week' && (
-              <div className="chips" role="group" aria-label="On weekdays">
+              <div className="chips" role="group" aria-label={t('op.weekdays')}>
                 {WEEKDAYS.map((label, d) => {
                   const days = repeat.weekdays?.length ? repeat.weekdays : [weekday(form.date)]
                   const on = days.includes(d)
                   const next = on ? days.filter(x => x !== d) : [...days, d]
                   return (
                     <button type="button" key={d} className="chip" aria-pressed={on} disabled={on && days.length === 1} onClick={() => setRepeat({ ...repeat, weekdays: next })}>
-                      {label}
+                      {label()}
                     </button>
                   )
                 })}
               </div>
             )}
-            {repeat.on && <p className="muted small">Plans the next year; ZenMoney keeps them as planned operations.</p>}
+            {repeat.on && <p className="muted small">{t('op.repeatNote')}</p>}
           </fieldset>
         )}
 
         {marker && (
           <fieldset className="repeat">
-            <legend>Plan</legend>
+            <legend>{t('op.plan')}</legend>
             <div className="row2">
               <label>
-                Planned for
+                {t('op.plannedForLabel')}
                 <input type="date" value={planDate} onChange={e => setPlanDate(e.target.value)} required />
               </label>
               <label className="inline">
-                <input type="checkbox" checked={laterToo} onChange={e => setLaterToo(e.target.checked)} /> Also change later planned ones (not their dates)
+                <input type="checkbox" checked={laterToo} onChange={e => setLaterToo(e.target.checked)} /> {t('op.laterToo')}
               </label>
             </div>
             <div className="chips">
               <button type="button" className="button" onClick={savePlan} disabled={busy}>
-                Save plan
+                {t('op.savePlan')}
               </button>
               <button type="button" className="button" onClick={skip} disabled={busy}>
-                Skip this one
+                {t('op.skip')}
               </button>
               <button type="button" className="button danger" onClick={deleteSeries} disabled={busy}>
-                Delete whole plan
+                {t('op.deleteWhole')}
               </button>
             </div>
             <div className="row2">
               <label>
-                Already happened? Link to an operation
+                {t('op.linkLabel')}
                 <select value={linkTo} onChange={e => setLinkTo(e.target.value)}>
-                  <option value="">{candidates.length ? 'Choose…' : 'No matching operations within 15 days'}</option>
-                  {candidates.map(t => (
-                    <option key={t.id} value={t.id}>
-                      {t.date} · {formatMoney(toUnits(t.income || t.outcome), code(t.incomeAccount))} · {t.payee ?? t.comment ?? ''}
+                  <option value="">{candidates.length ? t('op.choose') : t('op.noCandidates')}</option>
+                  {candidates.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.date} · {formatMoney(toUnits(c.income || c.outcome), code(c.incomeAccount))} · {c.payee ?? c.comment ?? ''}
                     </option>
                   ))}
                 </select>
               </label>
               <button type="button" className="button" onClick={link} disabled={busy || !linkTo}>
-                Link
+                {t('op.link')}
               </button>
             </div>
           </fieldset>
@@ -409,21 +409,21 @@ export function OperationPanel({ target: initial, onClose }: { target: PanelTarg
           {target.mode === 'edit' && (
             <>
               <button type="button" className="button danger" onClick={remove} disabled={busy}>
-                Delete
+                {t('delete')}
               </button>
               <button type="button" className="button" onClick={copy} disabled={busy}>
-                Copy
+                {t('op.copy')}
               </button>
             </>
           )}
           <span className="muted small">⌘/Ctrl+Enter</span>
           <button className="button primary" disabled={busy}>
-            {busy ? 'Saving…' : marker ? 'Done' : target.mode === 'edit' ? 'Save' : 'Create'}
+            {busy ? t('saving') : t(marker ? 'op.done' : target.mode === 'edit' ? 'save' : 'create')}
           </button>
         </footer>
         <datalist id="merchant-titles">
-          {merchantTitles.map(t => (
-            <option key={t} value={t} />
+          {merchantTitles.map(m => (
+            <option key={m} value={m} />
           ))}
         </datalist>
       </form>

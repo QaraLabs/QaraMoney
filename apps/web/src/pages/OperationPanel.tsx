@@ -107,6 +107,8 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
     if (target.mode !== 'edit' || !confirm('Delete this operation? It is marked deleted in ZenMoney.')) return
     setBusy(true)
     try {
+      // ZenMoney itself marks a linked reminderMarker `deleted` (the push echo brings it) and refuses to set it back to
+      // `planned` or to take a fresh planned marker for that date (test account, 2026-12-01)
       await store.save({ transaction: [{ ...target.transaction, deleted: true }] })
       dialog.current?.close()
     } catch (err) {

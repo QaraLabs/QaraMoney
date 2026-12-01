@@ -43,7 +43,8 @@ export function t(key: Key, params: Params = {}, language: Lang = lang): string 
     if (!rules) plurals.set(language, (rules = new Intl.PluralRules(language)))
     m = m[rules.select(Number(params.count ?? 0))] ?? m.other
   }
-  return m.replace(/\{(\w+)\}/g, (s, name: string) => (name in params ? String(params[name]) : s))
+  const fmt = (v: string | number) => (typeof v === 'number' ? v.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US') : v)
+  return m.replace(/\{(\w+)\}/g, (s, name: string) => (name in params ? fmt(params[name]!) : s))
 }
 
 export const isKey = (k: string): k is Key => k in en

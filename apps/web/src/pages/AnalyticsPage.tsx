@@ -49,7 +49,9 @@ const SAME = 5 // |change| in % still called "about the same"
 const BUBBLES = 30 // the rest are too small to see
 
 const monthLong = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
-const monthShort = dateFormat({ month: 'short', timeZone: 'UTC' })
+const monthAbbr = dateFormat({ month: 'short', timeZone: 'UTC' })
+// chart axes fit three letters: 'Feb', 'Фев' (Russian short months are longer, e.g. 'февр.')
+const monthShort = { format: (d: Date) => monthAbbr.format(d).replace('.', '').slice(0, 3) }
 const dayShort = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' })
 const dayLongFormat = dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const asDate = (month: string) => new Date(`${month}-01T00:00:00Z`)

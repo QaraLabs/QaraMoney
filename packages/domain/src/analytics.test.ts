@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { diffFull as d, ids } from '@qaramoney/zenmoney-api/fixtures/diff-full'
-import { aggregateFlows, convertUnits, flowBreakdown, flowMovers, monthPeriod, monthTotals, rankGroups, shiftPeriod, squarify, toUnits, type AnalyticsFilter } from './index.ts'
+import { aggregateFlows, convertUnits, flowBreakdown, flowMovers, monthPeriod, monthReport, monthTotals, packCircles, rankGroups, shiftPeriod, squarify, sumUnits, summarizeAccounts, toUnits, yearReview, type AnalyticsFilter } from './index.ts'
 
 const input = {
   transactions: d.transaction,
@@ -91,4 +91,50 @@ test('squarified treemap tiles the box with proportional, non-overlapping rects'
   // the paper's example: the first two tiles are squares-ish (aspect <= 2)
   for (const r of rects.slice(0, 2)) assert.ok(Math.max(r.w / r.h, r.h / r.w) <= 2)
   assert.deepEqual(squarify([], 1, 1), [])
+})
+
+test('income in an expense-only category is a refund: it nets from that category, not income', () => {
+  const nov = months[1]!
+  const refund = { ...d.transaction.find(t => t.date >= nov.start && t.date < nov.end && t.tag?.[0] === T.groceries)!, id: 'refund', income: 870, outcome: 0 }
+  const withRefund = { ...input, transactions: [...d.transaction, refund] }
+  const agg = aggregateFlows(withRefund, base, months)
+  assert.equal(agg.totals[1], aggregateFlows(input, base, months).totals[1]! - toUnits(870))
+  assert.deepEqual(agg.refunds, [0, toUnits(870)])
+  const food = flowBreakdown(agg, 1, 0).find(g => g.title === 'Food')!
+  assert.equal(food.units, toUnits(14370) - toUnits(870))
+  assert.equal(food.refunds, toUnits(870))
+  assert.equal(aggregateFlows(withRefund, { ...base, side: 'income' }, months).totals[1], aggregateFlows(input, { ...base, side: 'income' }, months).totals[1])
+})
+
+test('packed circles: proportional, inside the box, no overlaps', () => {
+  const values = [9, 4, 4, 1, 1, 0.25, 0]
+  const c = packCircles(values, 300, 200)
+  assert.equal(c[6]!.r, 0)
+  const k = c[0]!.r ** 2 / 9
+  c.slice(0, 6).forEach((a, i) => {
+    assert.ok(Math.abs(a.r ** 2 / values[i]! - k) < 1e-6 * k, `area ${i}`)
+    assert.ok(a.x - a.r >= -1e-6 && a.y - a.r >= -1e-6 && a.x + a.r <= 300 + 1e-6 && a.y + a.r <= 200 + 1e-6, `inside ${i}`)
+    for (const b of c.slice(i + 1, 6)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r - 1e-6, 'overlap')
+  })
+  assert.deepEqual(packCircles([], 1, 1), [])
+})
+
+test("month report: net worth ends at today's in-balance total; savings rate; required vs optional", () => {
+  const periods = [monthPeriod('2026-10'), monthPeriod('2026-11'), monthPeriod('2026-12')]
+  const tags = new Map(d.tag.map(t => [t.id, t.id === T.groceries ? { ...t, required: false } : t]))
+  const r = monthReport({ ...input, tags }, periods)
+  const { total } = summarizeAccounts({ accounts: d.account, transactions: d.transaction, instruments: input.instruments, currency: input.currency })
+  assert.equal(r.netWorth[2], total)
+  assert.equal(r.optional[1], toUnits(14370)) // only groceries is optional
+  assert.equal(r.required[1]! + r.optional[1]!, r.expense[1])
+  assert.equal(r.savingsRate[1], Math.round(((r.income[1]! - r.expense[1]!) / r.income[1]!) * 100))
+  assert.equal(r.savingsRate[2], null)
+})
+
+test('year review: totals, top lists and the biggest expense', () => {
+  const y = yearReview(input, Array.from({ length: 12 }, (_, i) => monthPeriod(`2026-${String(i + 1).padStart(2, '0')}`)))
+  assert.equal(y.expense, sumUnits(y.monthlyExpense))
+  assert.equal(y.topCategories[0]!.title, 'Home')
+  assert.equal(y.topPlaces[0]!.title, 'Landlord')
+  assert.equal(y.biggest!.units, toUnits(180000))
 })

@@ -52,3 +52,27 @@ ul.plain { list-style: none; margin: 0; padding: 0; }
   .page.dash { grid-template-columns: 1fr; }
   .dash-accounts { position: static; }
 }
+
+/* Account page */
+.acc-page { display: grid; gap: 16px; }
+.acc-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.acc-head h1 { margin: 0; }
+.acc-head .button.icon { text-decoration: none; }
+.acc-menu { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-balance { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.acc-balance input[type='date'] { width: auto; }
+.acc-balance .month-picker > span { flex: none; }
+.acc-chart-ends { display: flex; justify-content: space-between; }
+.acc-ops-head { display: flex; justify-content: space-between; align-items: baseline; }
+.list-row.acc-op { grid-template-columns: 100px 1fr auto; }
+.acc-schedule { width: 100%; border-collapse: collapse; }
+.acc-schedule th { text-align: right; color: var(--muted); font-weight: 600; }
+.acc-schedule th:first-child, .acc-schedule td:first-child { text-align: left; }
+.acc-schedule td { text-align: right; padding: 3px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.acc-debts a { color: inherit; text-decoration: none; }
+.acc-debts a:hover { text-decoration: underline; }
+.worth { margin: 0; display: grid; gap: 2px; }
+.worth div { display: flex; justify-content: space-between; gap: 8px; }
+.worth dd { margin: 0; }
+.acc-terms .with-suffix input { width: 5em; flex: none; }
+.acc-terms .with-suffix select { flex: 1; min-width: 0; }

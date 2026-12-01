@@ -13,6 +13,8 @@ import {
   monthPeriod,
   monthStats,
   NO_CATEGORY,
+  monthTotals,
+  runway,
   percentChange,
   periodOf,
   rankGroups,
@@ -32,7 +34,7 @@ import { seriesColor, SERIES_SLOTS } from '../components/charts/colors.ts'
 import { Donut, type DonutSlice } from '../components/charts/Donut.tsx'
 import { Sparkline } from '../components/charts/Sparkline.tsx'
 import { useCollection, useList } from '../data/hooks.ts'
-import { navigate } from '../router.tsx'
+import { Link, navigate } from '../router.tsx'
 import { AccountForm, TYPE_LABEL } from './AccountForm.tsx'
 import './accounts.css'
 import { OperationPanel } from './OperationPanel.tsx'
@@ -101,6 +103,13 @@ export function AccountsPage() {
     const agg = aggregateFlows({ transactions, accounts, tags, merchants, instruments, currency }, { side: 'expense', groupBy: 'category', accounts: null, tags: null, transfers: false, debts: false }, months)
     return new Map(rankGroups(agg).map((g, i) => [g.key, i]))
   }, [ready, transactions, accounts, tags, merchants, instruments, currency, current.month, startDay])
+  // runway: liquid money over the average expenses of the last 3 full periods
+  const cover = useMemo(() => {
+    if (!summary || !ready) return null
+    const input = { transactions, accounts, instruments, currency }
+    const now = periodOf(today, startDay)
+    return runway(summary, [1, 2, 3].map(k => monthTotals(input, shiftPeriod(now, -k, startDay)).outcome))
+  }, [summary, ready, transactions, accounts, instruments, currency, today, startDay])
 
   const stale = useMemo(() => staleAccounts(accountList, transactions, today, STALE_DAYS), [accountList, transactions, today])
   const planned = useMemo(() => {
@@ -151,7 +160,7 @@ export function AccountsPage() {
             <ul>
               {g.rows.map(({ account: a, units, converted }) => (
                 <li key={a.id} className={a.archive ? 'muted' : undefined}>
-                  <button className="acc-row" onClick={() => toTransactions({ account: a.id })} title="Show its operations">
+                  <button className="acc-row" onClick={() => navigate(`/accounts/${a.id}`)} title="Open the account">
                     <span className="acc-title">
                       {a.title}
                       <span className="muted small">
@@ -173,7 +182,9 @@ export function AccountsPage() {
               <ul className="acc-debts" aria-label="Debts by person">
                 {debts.map(d => (
                   <li key={d.payee}>
-                    <span>{d.payee}</span>
+                    <Link to={`/transactions?${new URLSearchParams({ kind: 'debt', q: d.payee })}`} title="Show debt operations with this person">
+                      {d.payee}
+                    </Link>
                     <span className="muted small">{d.units > 0 ? 'owes me' : 'I owe'}</span>
                     <span className={`num ${d.units > 0 ? 'ok' : 'bad'}`}>{money(Math.abs(d.units))}</span>
                   </li>
@@ -239,6 +250,27 @@ export function AccountsPage() {
               label="Income minus expenses accumulated by day"
               titles={stats.days.map((d, i) => `${day(d)}: ${money(stats.dailyIncome[i]! - stats.dailyOutcome[i]!)}`)}
             />
+          </section>
+          <section className="tile" aria-label="Net worth">
+            <h2>Net worth</h2>
+            <div className={`tile-value ${summary.total < 0 ? 'bad' : ''}`}>{money(summary.total)}</div>
+            <div className="muted small">accounts counted in the total balance</div>
+            <dl className="worth small">
+              {summary.groups
+                .filter(g => g.group !== 'accounts')
+                .map(g => (
+                  <div key={g.group}>
+                    <dt>{GROUP_TITLE[g.group]}</dt>
+                    <dd className={`num ${g.total < 0 ? 'bad' : ''}`}>{money(g.total)}</dd>
+                  </div>
+                ))}
+              {cover && (
+                <div title={`Cards, accounts and savings in the total (${money(cover.liquid)}) over the average expenses of the last 3 full months`}>
+                  <dt>Runway</dt>
+                  <dd className="num">{cover.months === null ? '—' : `${cover.months} months`}</dd>
+                </div>
+              )}
+            </dl>
           </section>
         </div>
 

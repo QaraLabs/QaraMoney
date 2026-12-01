@@ -42,6 +42,31 @@
 .drawer-ops .op-open:hover { color: var(--accent); }
 .op-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.plan-settings { display: grid; gap: 6px; padding: 12px 14px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.plan-settings label.inline { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.plan-summary.outlook { grid-template-columns: repeat(2, 1fr); }
+.plan-row.opening { grid-template-areas: 'title amounts'; }
+.plan-row.opening .plan-title { cursor: default; color: var(--muted); }
+.plan-row.opening .plan-title:hover { color: var(--muted); }
+
+.plan-cashflow { display: grid; gap: 8px; padding: 12px 14px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.plan-cashflow h2 { margin: 0; font-size: 15px; }
+.plan-cashflow h3 { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.plan-cashflow p { margin: 0; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+
+.plan-year-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.plan-year-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.plan-year-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.plan-year-table th, .plan-year-table td { padding: 6px 8px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; vertical-align: top; }
+.plan-year-table thead th { border-top: 0; font-weight: 500; }
+.plan-year-table th[scope='row'] { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--surface); }
+.plan-year-table tr.child th[scope='row'] { padding-left: 24px; font-weight: 400; }
+.plan-year-table td > span { display: block; }
+.plan-year-table .sel { background: var(--accent-soft); }
+.plan-year-table .plan-input { width: 90px; }
+.plan-year-table select { width: auto; }
+
 @media (max-width: 760px) {
   .plan-summary { grid-template-columns: repeat(2, 1fr); }
   .month-picker { margin-left: 0; }

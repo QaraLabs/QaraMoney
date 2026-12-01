@@ -189,7 +189,6 @@ export function buildTransaction(form: OperationForm, ctx: BuildContext): Transa
     user: ctx.user,
     created: ctx.now,
     deleted: false,
-    viewed: true,
     hold: null,
     qrCode: null,
     source: null,
@@ -201,6 +200,7 @@ export function buildTransaction(form: OperationForm, ctx: BuildContext): Transa
     reminderMarker: null,
     ...base,
     ...legs,
+    viewed: true, // saving an edit counts as seeing it
     // a stale foreign-currency amount would contradict a changed amount
     opIncome: sameMoney ? (base.opIncome ?? null) : null,
     opOutcome: sameMoney ? (base.opOutcome ?? null) : null,
@@ -225,27 +225,39 @@ export interface Repeat {
   /** Every `step` intervals. */
   step: number
   endDate: IsoDate | null
+  /** Weekly only: days of the week, 0 = Monday. Empty or missing = the start date's weekday. */
+  weekdays?: number[]
+}
+
+/** 0 = Monday ... 6 = Sunday. */
+export const weekday = (date: IsoDate) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+
+/** Weekly on other weekdays than the start's: ZenMoney keeps it as `day` with step 7*N and the weekdays as points from a Monday. */
+function weekdayPoints(start: IsoDate, { interval, weekdays }: Repeat): number[] | null {
+  const days = [...new Set(weekdays ?? [])].sort()
+  return interval === 'week' && days.length && !(days.length === 1 && days[0] === weekday(start)) ? days : null
 }
 
 /** Marker dates from the start up to the end date or one year ahead, at most 400. */
-export function repeatDates(start: IsoDate, { interval, step, endDate }: Repeat): IsoDate[] {
+export function repeatDates(start: IsoDate, repeat: Repeat): IsoDate[] {
+  const { interval, endDate } = repeat
+  const step = Math.max(1, repeat.step)
   const horizon = addInterval(start, 'year', 1)
   const last = endDate && endDate < horizon ? endDate : horizon
+  const points = weekdayPoints(start, repeat)
+  const monday = addInterval(start, 'day', -weekday(start))
   const dates: IsoDate[] = []
   for (let k = 0; dates.length < 400; k++) {
-    const d = addInterval(start, interval, k * Math.max(1, step))
-    if (d > last) break
-    dates.push(d)
+    const next = points ? points.map(p => addInterval(monday, 'day', k * 7 * step + p)).filter(d => d >= start) : [addInterval(start, interval, k * step)]
+    if (next.length && next[0]! > last) break
+    dates.push(...next.filter(d => d <= last))
   }
-  return dates
+  return dates.slice(0, 400)
 }
 
-/**
- * A repeating operation: the reminder, its markers (the first one `processed` and linked to the transaction,
- * the rest `planned`) and the transaction itself. Payload shape verified on the test account.
- */
-export function buildRepeat(t: Transaction, repeat: Repeat, newId: () => string = () => crypto.randomUUID()): { reminder: Reminder; reminderMarker: ReminderMarker[]; transaction: Transaction } {
-  const legs = {
+/** The fields a reminder and its markers repeat, taken from a transaction or another marker. */
+export function planLegs(t: Pick<Transaction, 'income' | 'outcome' | 'incomeInstrument' | 'outcomeInstrument' | 'tag' | 'merchant' | 'payee' | 'comment'> & { incomeAccount: AccountId | null; outcomeAccount: AccountId | null }) {
+  return {
     incomeAccount: t.incomeAccount ?? '',
     outcomeAccount: t.outcomeAccount ?? '',
     income: t.income,
@@ -257,20 +269,127 @@ export function buildRepeat(t: Transaction, repeat: Repeat, newId: () => string 
     payee: t.payee,
     comment: t.comment,
   }
+}
+
+/**
+ * A repeating operation: the reminder, its markers (planned; the one on the transaction's date `processed` and
+ * linked to the transaction) and the transaction itself. Payload shape verified on the test account.
+ */
+export function buildRepeat(t: Transaction, repeat: Repeat, newId: () => string = () => crypto.randomUUID()): { reminder: Reminder; reminderMarker: ReminderMarker[]; transaction: Transaction } {
+  const legs = planLegs(t)
+  const points = weekdayPoints(t.date, repeat)
   const reminder: Reminder = {
     id: newId(),
     user: t.user,
     changed: t.changed,
     ...legs,
-    interval: repeat.interval,
-    step: Math.max(1, repeat.step),
-    points: [0],
-    startDate: t.date,
+    interval: points ? 'day' : repeat.interval,
+    step: Math.max(1, repeat.step) * (points ? 7 : 1),
+    points: points ?? [0],
+    startDate: points ? addInterval(t.date, 'day', -weekday(t.date)) : t.date,
     endDate: repeat.endDate,
     notify: false,
   }
   const reminderMarker = repeatDates(t.date, repeat).map(
-    (date, i): ReminderMarker => ({ id: newId(), user: t.user, changed: t.changed, ...legs, date, reminder: reminder.id, state: i === 0 ? 'processed' : 'planned', notify: false, isForecast: false }),
+    (date): ReminderMarker => ({ id: newId(), user: t.user, changed: t.changed, ...legs, date, reminder: reminder.id, state: date === t.date ? 'processed' : 'planned', notify: false, isForecast: false }),
   )
-  return { reminder, reminderMarker, transaction: { ...t, reminderMarker: reminderMarker[0]!.id } }
+  const linked = reminderMarker.find(m => m.state === 'processed')
+  return { reminder, reminderMarker, transaction: { ...t, reminderMarker: linked?.id ?? t.reminderMarker } }
+}
+
+// ---- bulk edits ----
+
+export type CategoryMode = 'add' | 'replace'
+
+/** Replace: the category becomes the only tag. Add: appended as an extra tag (the main one when there was none). */
+export function withCategory(t: Transaction, tag: TagId, mode: CategoryMode): Transaction {
+  return { ...t, tag: mode === 'replace' ? [tag] : [...new Set([...(t.tag ?? []), tag])] }
+}
+
+/**
+ * Two duplicates become one: the older row is kept with its empty fields filled from the other, which is deleted.
+ * A plan link moves to the kept row.
+ */
+export function mergeDuplicates(a: Transaction, b: Transaction): [kept: Transaction, removed: Transaction] {
+  const [keep, drop] = a.created <= b.created ? [a, b] : [b, a]
+  return [
+    {
+      ...keep,
+      tag: keep.tag?.length ? keep.tag : drop.tag,
+      merchant: keep.merchant ?? drop.merchant,
+      payee: keep.payee ?? drop.payee,
+      comment: keep.comment ?? drop.comment,
+      qrCode: keep.qrCode ?? drop.qrCode,
+      reminderMarker: keep.reminderMarker ?? drop.reminderMarker,
+    },
+    { ...drop, deleted: true, reminderMarker: null },
+  ]
+}
+
+/**
+ * An expense on one account and an income on another (both sides of one move) become a transfer: the expense row
+ * keeps its id and takes the income side; the income row is deleted. Throws a user-facing Error otherwise.
+ */
+export function combineToTransfer(a: Transaction, b: Transaction, accounts: Accounts): [transfer: Transaction, removed: Transaction] {
+  const ka = transactionKind(a, accounts)
+  const kb = transactionKind(b, accounts)
+  const out = ka === 'expense' && kb === 'income' ? a : ka === 'income' && kb === 'expense' ? b : null
+  if (!out) throw new Error('Select one expense and one income.')
+  const inc = out === a ? b : a
+  if (out.outcomeAccount === inc.incomeAccount) throw new Error('The expense and the income are on the same account.')
+  return [
+    {
+      ...out,
+      incomeAccount: inc.incomeAccount,
+      income: inc.income,
+      incomeInstrument: inc.incomeInstrument,
+      incomeBankID: inc.incomeBankID,
+      opIncome: null,
+      opIncomeInstrument: null,
+      opOutcome: null,
+      opOutcomeInstrument: null,
+      tag: null,
+      comment: out.comment ?? inc.comment,
+    },
+    { ...inc, deleted: true },
+  ]
+}
+
+/** Live facts a planned marker could be linked to: same kind and account, not linked yet, within `days`, nearest first. */
+export function linkCandidates(marker: ReminderMarker, transactions: Iterable<Transaction>, accounts: Accounts, days = 15): Transaction[] {
+  const kind = transactionKind(marker, accounts)
+  const from = addInterval(marker.date, 'day', -days)
+  const to = addInterval(marker.date, 'day', days)
+  const gap = (d: IsoDate) => Math.abs(Date.parse(d) - Date.parse(marker.date))
+  return [...transactions]
+    .filter(
+      t =>
+        !t.deleted &&
+        !t.reminderMarker &&
+        t.date >= from &&
+        t.date <= to &&
+        transactionKind(t, accounts) === kind &&
+        (t.outcomeAccount === marker.outcomeAccount || t.incomeAccount === marker.incomeAccount),
+    )
+    .sort((x, y) => gap(x.date) - gap(y.date))
+}
+
+export interface SummaryLine {
+  key: string
+  count: number
+  total: Units
+  /** Rounded half away from zero to whole units. */
+  average: Units
+}
+
+/** Count, total and average per key, largest absolute total first. */
+export function summarize(rows: Iterable<{ key: string; units: Units }>): SummaryLine[] {
+  const by = new Map<string, { count: number; total: Units }>()
+  for (const r of rows) {
+    const s = by.get(r.key) ?? { count: 0, total: 0 }
+    s.count++
+    s.total += r.units
+    by.set(r.key, s)
+  }
+  return [...by].map(([key, s]) => ({ key, ...s, average: Math.sign(s.total) * Math.round(Math.abs(s.total) / s.count) })).sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
 }

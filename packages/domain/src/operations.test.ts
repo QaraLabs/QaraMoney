@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { diffFull as d, ids } from '@qaramoney/zenmoney-api/fixtures/diff-full'
-import { addInterval, buildRepeat, buildTransaction, formFrom, groupByDay, matchesQuery, parseAmount, repeatDates, searchText, shownAmount, toUnits, transactionKind, type OperationForm } from './index.ts'
+import {
+  addInterval,
+  buildRepeat,
+  buildTransaction,
+  combineToTransfer,
+  formFrom,
+  groupByDay,
+  linkCandidates,
+  matchesQuery,
+  mergeDuplicates,
+  parseAmount,
+  repeatDates,
+  searchText,
+  shownAmount,
+  summarize,
+  toUnits,
+  transactionKind,
+  weekday,
+  withCategory,
+  type OperationForm,
+} from './index.ts'
 
 const accounts = new Map(d.account.map(a => [a.id, a]))
 const txn = (n: number) => d.transaction.find(t => t.id.endsWith(String(n).padStart(12, '0')))!
@@ -107,4 +127,60 @@ test('repeat: dates clamp to month end, first marker is the linked fact', () => 
   assert.deepEqual(r.reminderMarker.map(m => [m.date, m.state]), [['2026-11-08', 'processed'], ['2026-12-08', 'planned'], ['2027-01-08', 'planned']])
   assert.equal(r.transaction.reminderMarker, r.reminderMarker[0]!.id)
   assert.equal(r.reminderMarker[1]!.outcome, 9870)
+})
+
+test('repeat on weekdays: day rule with step 7 and points from Monday', () => {
+  assert.equal(weekday('2026-11-30'), 0) // Monday
+  // Wednesday start, Mon + Fri
+  assert.deepEqual(repeatDates('2026-12-02', { interval: 'week', step: 1, endDate: '2026-12-14', weekdays: [4, 0] }), ['2026-12-04', '2026-12-07', '2026-12-11', '2026-12-14'])
+  let n = 0
+  const r = buildRepeat({ ...txn(14), date: '2026-12-02' }, { interval: 'week', step: 2, endDate: '2026-12-31', weekdays: [2, 4] }, () => `id-${n++}`)
+  assert.deepEqual([r.reminder.interval, r.reminder.step, r.reminder.points, r.reminder.startDate], ['day', 14, [2, 4], '2026-11-30'])
+  assert.deepEqual(r.reminderMarker.map(m => [m.date, m.state]), [['2026-12-02', 'processed'], ['2026-12-04', 'planned'], ['2026-12-16', 'planned'], ['2026-12-18', 'planned'], ['2026-12-30', 'planned']])
+  assert.equal(r.transaction.reminderMarker, r.reminderMarker[0]!.id)
+  // the fact is on a day that is not picked: no marker is linked to it
+  const off = buildRepeat({ ...txn(14), date: '2026-12-02' }, { interval: 'week', step: 1, endDate: null, weekdays: [4] })
+  assert.ok(off.reminderMarker.every(m => m.state === 'planned'))
+  assert.equal(off.transaction.reminderMarker, null)
+  // only the start's own weekday: a plain weekly rule
+  assert.deepEqual(buildRepeat({ ...txn(14), date: '2026-12-02' }, { interval: 'week', step: 1, endDate: null, weekdays: [2] }).reminder.points, [0])
+})
+
+test('bulk: category add / replace, merge, combine into transfer', () => {
+  const t = { ...txn(5), tag: ['a'] }
+  assert.deepEqual(withCategory(t, 'b', 'add').tag, ['a', 'b'])
+  assert.deepEqual(withCategory(t, 'a', 'add').tag, ['a'])
+  assert.deepEqual(withCategory({ ...t, tag: null }, 'b', 'add').tag, ['b'])
+  assert.deepEqual(withCategory(t, 'b', 'replace').tag, ['b'])
+
+  const older = { ...txn(5), created: 1, comment: null, qrCode: null }
+  const newer = { ...txn(5), id: 'dup', created: 2, comment: 'from bank', qrCode: 'qr', reminderMarker: 'm' }
+  const [kept, removed] = mergeDuplicates(newer, older)
+  assert.deepEqual([kept.id, kept.comment, kept.qrCode, kept.reminderMarker, kept.deleted], [older.id, 'from bank', 'qr', 'm', false])
+  assert.deepEqual([removed.id, removed.deleted, removed.reminderMarker], ['dup', true, null])
+
+  const out = { ...txn(5), tag: ['x'] } // expense on the card
+  const inc = { ...txn(6), incomeAccount: A.wallet, outcomeAccount: A.wallet, income: 12450.5 }
+  const [transfer, gone] = combineToTransfer(inc, out, accounts)
+  assert.equal(transactionKind(transfer, accounts), 'transfer')
+  assert.deepEqual([transfer.id, transfer.outcomeAccount, transfer.incomeAccount, transfer.outcome, transfer.income, transfer.tag], [out.id, out.outcomeAccount, A.wallet, out.outcome, 12450.5, null])
+  assert.deepEqual([gone.id, gone.deleted], [inc.id, true])
+  assert.throws(() => combineToTransfer(out, out, accounts), /one expense and one income/)
+  assert.throws(() => combineToTransfer(out, { ...inc, incomeAccount: out.outcomeAccount, outcomeAccount: out.outcomeAccount }, accounts), /same account/)
+})
+
+test('link candidates: same kind and account, unlinked, nearest first', () => {
+  const marker = d.reminderMarker.find(m => m.id === ids.marker.rentDec)!
+  const near = { ...txn(5), id: 'near', date: addInterval(marker.date, 'day', 1), outcomeAccount: marker.outcomeAccount, incomeAccount: marker.incomeAccount, reminderMarker: null }
+  const far = { ...near, id: 'far', date: addInterval(marker.date, 'day', -10) }
+  const linked = { ...near, id: 'linked', reminderMarker: 'x' }
+  const old = { ...near, id: 'old', date: addInterval(marker.date, 'day', -40) }
+  assert.deepEqual(linkCandidates(marker, [far, linked, old, near], accounts).map(t => t.id), ['near', 'far'])
+})
+
+test('summary: count, total and rounded average per key', () => {
+  assert.deepEqual(summarize([{ key: 'a', units: -10 }, { key: 'b', units: 5 }, { key: 'a', units: -11 }]), [
+    { key: 'a', count: 2, total: -21, average: -11 },
+    { key: 'b', count: 1, total: 5, average: 5 },
+  ])
 })

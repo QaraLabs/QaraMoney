@@ -155,18 +155,24 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
       apply(stamped)
       pending.set(stamped, before)
       emit()
-      /** Puts rows back as they were before this save (or as a pull meanwhile brought them). */
+      /**
+       * Puts rows back as they were before this save (or as a pull meanwhile brought them). Later unanswered saves of
+       * the same rows stay on top, and would themselves roll back to that copy, not to this rejected one.
+       */
       const restore = (keys: [string, string][]) => {
         const next = { ...collections }
         for (const [name, key] of keys) {
+          const k = `${name}\0${key}`
           const m = new Map(next[name] ?? EMPTY)
-          const old = before.get(`${name}\0${key}`)
+          const old = before.get(k)
           if (old) m.set(key, old)
           else m.delete(key)
           next[name] = m
           delete lists[name]
+          for (const later of pending.values()) if (later.has(k)) later.set(k, old)
         }
         collections = next
+        for (const later of pending.keys()) apply(later)
       }
       return enqueue(async () => {
         setStatus({ syncing: true })
@@ -175,8 +181,6 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
           res = await source.push(stamped as DiffPayload, readFrom())
         } catch (e) {
           pending.delete(stamped)
-          // shortcut: restores this save's rows to their pre-save copies; a later pending save of the same row is lost
-          // locally until the next sync. Upgrade if saves of one row overlap in practice.
           restore(rowKeys)
           setStatus({ syncing: false, error: e instanceof Error ? e.message : String(e) })
           throw e

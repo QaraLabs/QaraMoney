@@ -123,3 +123,20 @@ test('changed is stamped past the local copy when that one is not older than now
   await store.save({ transaction: [{ ...t, comment: 'x' }] })
   assert.equal(sent?.changed, ahead + 1)
 })
+
+test('two unsent edits of one row: the first fails, the second stays shown and rolls back to the server copy', async () => {
+  const t = diffFull.transaction[4]!
+  const base = fixtureSource(diffFull)
+  for (const secondFails of [false, true]) {
+    let calls = 0
+    const store = createStore({ pull: base.pull, push: async (c, ts) => (calls++ === 0 || secondFails ? Promise.reject(new Error('offline')) : base.push(c, ts)) })
+    await store.sync()
+    const first = store.save({ transaction: [{ ...t, comment: 'first' }] })
+    const second = store.save({ transaction: [{ ...t, comment: 'second' }] })
+    await assert.rejects(first, /offline/)
+    assert.equal(store.get('transaction').get(t.id)?.comment, 'second', 'the later edit is not lost')
+    if (secondFails) await assert.rejects(second, /offline/)
+    else await second
+    assert.equal(store.get('transaction').get(t.id)?.comment, secondFails ? t.comment : 'second')
+  }
+})

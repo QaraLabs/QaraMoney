@@ -4,6 +4,7 @@ import type { User } from '@qaramoney/zenmoney-api'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useCollection, useList, useStore } from '../../data/hooks.ts'
 import { ThemeToggle } from '../../shell/Shell.tsx'
+import { setDisplayCurrency, useDisplayCurrency } from './displayCurrency.ts'
 import { getNumberFormat, NUMBER_FORMATS, setNumberFormat } from './numberFormat.ts'
 import { ErrorText, useAction } from './ui.tsx'
 
@@ -14,6 +15,8 @@ export function GeneralSettings() {
   const user = useList('user')[0]
   const instruments = useCollection('instrument')
   const [format, setFormat] = useState(getNumberFormat)
+  const display = useDisplayCurrency(null, id => instruments.has(String(id)))
+  const currencies = useMemo(() => [...instruments.values()].sort((a, b) => a.shortTitle.localeCompare(b.shortTitle)), [instruments])
   return (
     <>
       {user ? <UserForm user={user} /> : <p className="muted">Loading the ZenMoney user…</p>}
@@ -33,6 +36,18 @@ export function GeneralSettings() {
             ))}
           </select>
           <span className="muted small">Example: {formatMoney(toUnits(1234567.89), instruments.get(String(user?.currency))?.shortTitle)}. Other screens use it from their next render.</span>
+        </label>
+        <label>
+          Show reports in
+          <select value={display ?? ''} onChange={e => setDisplayCurrency(Number(e.target.value) || null)}>
+            <option value="">Main currency{user ? ` (${instruments.get(String(user.currency))?.shortTitle ?? '?'})` : ''}</option>
+            {currencies.map(i => (
+              <option key={i.id} value={i.id}>
+                {i.shortTitle} · {i.title}
+              </option>
+            ))}
+          </select>
+          <span className="muted small">Analytics totals are converted at today's ZenMoney rates; rate history is not available, so past months use today's rate too.</span>
         </label>
       </div>
     </>

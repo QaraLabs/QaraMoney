@@ -16,7 +16,7 @@ export function setDisplayCurrency(id: number | null) {
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l))
 
 /** The chosen display currency if it is a known instrument, else `fallback` (the main currency). */
-export function useDisplayCurrency<T extends number | undefined>(fallback: T, known: (id: number) => boolean): number | T {
+export function useDisplayCurrency<T extends number | null | undefined>(fallback: T, known: (id: number) => boolean): number | T {
   const id = useSyncExternalStore(subscribe, getDisplayCurrency)
   return id !== null && known(id) ? id : fallback
 }

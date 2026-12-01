@@ -23,6 +23,7 @@ import {
 import type { DiffPayload, ReminderMarker, Transaction } from '@qaramoney/zenmoney-api'
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
+import { dateFormat, errorText, t, useT } from '../i18n/index.ts'
 import { OperationPanel, tagTree, type PanelTarget } from './OperationPanel.tsx'
 
 type State = 'fact' | 'planned' | 'missed'
@@ -66,7 +67,7 @@ interface Filters {
   receipt: boolean
 }
 
-const KIND_LABEL: Record<TransactionKind, string> = { expense: 'Expense', income: 'Income', transfer: 'Transfer', debt: 'Debt' }
+const KINDS: TransactionKind[] = ['expense', 'income', 'transfer', 'debt']
 const PAGE = 300
 /** "All" shows planned items this many days ahead and missed ones this many days back. */
 const AHEAD_DAYS = 7
@@ -103,6 +104,7 @@ export function TransactionsPage() {
   const merchants = useCollection('merchant')
   const instruments = useCollection('instrument')
   const user = useList('user')[0]
+  useT()
 
   const today = localDate()
   const currency = user ? instruments.get(String(user.currency))?.shortTitle : undefined
@@ -118,7 +120,7 @@ export function TransactionsPage() {
       const parent = tag?.parent ? tags.get(tag.parent) : undefined
       const debtSide = accounts.get(op.incomeAccount ?? '')?.type === 'debt' ? op.outcomeAccount : op.incomeAccount
       const category =
-        kind === 'transfer' ? 'Transfer' : kind === 'debt' ? (debtSide === op.outcomeAccount ? 'Debt: lent' : 'Debt: borrowed / repaid') : tag ? (parent ? `${parent.title} / ${tag.title}` : tag.title) : 'No category'
+        kind === 'transfer' ? t('kind.transfer') : kind === 'debt' ? t(debtSide === op.outcomeAccount ? 'tx.lent' : 'tx.borrowed') : tag ? (parent ? `${parent.title} / ${tag.title}` : tag.title) : t('noCategory')
       const account = kind === 'transfer' ? `${title(op.outcomeAccount)} → ${title(op.incomeAccount)}` : title(kind === 'debt' ? debtSide : op.incomeAccount)
       const merchant = op.merchant ? merchants.get(op.merchant) : undefined
       const payee = op.payee ?? merchant?.title ?? ''
@@ -144,14 +146,14 @@ export function TransactionsPage() {
         payee,
         place: merchant ? merchant.id : op.payee?.trim() ? `p:${op.payee.trim().toLowerCase()}` : '',
         comment: op.comment ?? '',
-        text: searchText([category, account, payee, op.comment, KIND_LABEL[kind]], op),
+        text: searchText([category, account, payee, op.comment, t(`kind.${kind}`)], op),
         accountIds: [op.incomeAccount, op.outcomeAccount],
-        tagIds: [tag?.id, parent?.id].filter(t => t !== undefined),
+        tagIds: [tag?.id, parent?.id].filter(x => x !== undefined),
         deleted,
         unviewed: fact?.viewed === false && !deleted,
       })
     }
-    for (const t of transactions) add(t, t, null, 'fact', t.created)
+    for (const x of transactions) add(x, x, null, 'fact', x.created)
     for (const m of markers) if (m.state === 'planned') add(m, null, m, m.date < today ? 'missed' : 'planned', m.changed)
     return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.order - a.order))
   }, [transactions, markers, accounts, tags, merchants, instruments, user, today])
@@ -235,39 +237,39 @@ export function TransactionsPage() {
       await store.save(changes)
       if (clear) setSelected(new Set())
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorText(e))
     }
   }
   const attempt = (build: () => DiffPayload | null, clear = false) => {
     try {
       void save(build(), clear)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorText(e))
     }
   }
 
   const deleteSelected = () =>
-    attempt(() => (chosen.length && confirm(`Delete ${chosen.length} operation(s)? They are marked deleted in ZenMoney.`) ? { transaction: chosen.map(t => ({ ...t, deleted: true })) } : null), true)
+    attempt(() => (chosen.length && confirm(t('tx.deleteConfirm', { ops: t('n.operations', { count: chosen.length }) })) ? { transaction: chosen.map(x => ({ ...x, deleted: true })) } : null), true)
   const markViewed = (list: readonly Transaction[]) => attempt(() => {
-    const unseen = list.filter(t => t.viewed === false && !t.deleted)
-    return unseen.length ? { transaction: unseen.map(t => ({ ...t, viewed: true })) } : null
+    const unseen = list.filter(x => x.viewed === false && !x.deleted)
+    return unseen.length ? { transaction: unseen.map(x => ({ ...x, viewed: true })) } : null
   })
   const categorisable = () => {
-    const list = chosen.filter(t => ['expense', 'income'].includes(transactionKind(t, accounts)))
-    if (!list.length) throw new Error('Categories and merchants apply to expenses and incomes only.')
+    const list = chosen.filter(x => ['expense', 'income'].includes(transactionKind(x, accounts)))
+    if (!list.length) throw new Error(t('tx.onlyFlows'))
     return list
   }
   const [categoryMode, setCategoryMode] = useState<CategoryMode>('replace')
-  const setCategory = (tag: string) => tag && attempt(() => ({ transaction: categorisable().map(t => withCategory(t, tag, categoryMode)) }))
+  const setCategory = (tag: string) => tag && attempt(() => ({ transaction: categorisable().map(x => withCategory(x, tag, categoryMode)) }))
   const [merchantText, setMerchantText] = useState('')
   const setMerchant = () =>
     attempt(() => {
       const title = merchantText.trim()
-      if (!title && !confirm(`Clear the payee of ${chosen.length} operation(s)?`)) return null
+      if (!title && !confirm(t('tx.clearPayee', { ops: t('n.operations', { count: chosen.length }) }))) return null
       const m = [...merchants.values()].find(x => x.title.toLowerCase() === title.toLowerCase())
-      return { transaction: categorisable().map(t => ({ ...t, merchant: m?.id ?? null, payee: m?.title ?? (title || null) })) }
+      return { transaction: categorisable().map(x => ({ ...x, merchant: m?.id ?? null, payee: m?.title ?? (title || null) })) }
     })
-  const merge = () => attempt(() => (confirm('Merge the two operations into one? The newer one is deleted.') ? { transaction: mergeDuplicates(chosen[0]!, chosen[1]!) } : null), true)
+  const merge = () => attempt(() => (confirm(t('tx.mergeConfirm')) ? { transaction: mergeDuplicates(chosen[0]!, chosen[1]!) } : null), true)
   const combine = () => attempt(() => ({ transaction: combineToTransfer(chosen[0]!, chosen[1]!, accounts) }), true)
 
   useEffect(() => {
@@ -289,7 +291,7 @@ export function TransactionsPage() {
   })
 
   const accountOptions = useMemo(() => [...accounts.values()].filter(a => !a.archive).sort((a, b) => a.title.localeCompare(b.title)), [accounts])
-  const tagOptions = useMemo(() => tagTree([...tags.values()].filter(t => !t.archive)), [tags])
+  const tagOptions = useMemo(() => tagTree([...tags.values()].filter(x => !x.archive)), [tags])
   const placeOptions = useMemo(() => {
     const by = new Map<string, { title: string; n: number }>()
     for (const r of rows) if (r.place && !r.deleted) by.set(r.place, { title: by.get(r.place)?.title ?? r.payee, n: (by.get(r.place)?.n ?? 0) + 1 })
@@ -303,9 +305,9 @@ export function TransactionsPage() {
     <section className="page ops">
       <div className="ops-head">
         <div className="ops-title">
-          <h1>Transactions</h1>
+          <h1>{t('nav.transactions')}</h1>
           <button className="button primary" onClick={() => setPanel({ mode: 'create' })}>
-            New operation
+            {t('shell.newOperation')}
           </button>
         </div>
         <div className="ops-toolbar">
@@ -313,90 +315,92 @@ export function TransactionsPage() {
             ref={search}
             type="search"
             className="ops-search"
-            placeholder="Search  /"
-            aria-label="Search operations (press /)"
+            placeholder={t('tx.search')}
+            aria-label={t('tx.searchLabel')}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
-          <div className="segmented tabs" role="tablist" aria-label="Show">
-            {(['all', 'new', 'planned', 'missed'] as const).map(t => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-                {t === 'all' ? 'All' : t === 'planned' ? 'Planned' : t === 'new' ? `New${counts.new ? ` ${counts.new}` : ''}` : `Missed${counts.missed ? ` ${counts.missed}` : ''}`}
+          <div className="segmented tabs" role="tablist" aria-label={t('tx.show')}>
+            {(['all', 'new', 'planned', 'missed'] as const).map(k => (
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+                {t(`tx.${k}`)}
+                {k === 'new' && counts.new ? ` ${counts.new}` : k === 'missed' && counts.missed ? ` ${counts.missed}` : ''}
               </button>
             ))}
           </div>
           {tab === 'new' && counts.new > 0 && (
             <button className="button" onClick={() => markViewed(transactions)}>
-              Mark all viewed
+              {t('tx.markAllViewed')}
             </button>
           )}
           <button className="button" aria-pressed={showSummary} onClick={() => setShowSummary(s => !s)}>
-            Summary
+            {t('tx.summary')}
           </button>
           <button className="button mobile-only" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
-            Filters{hasFilters ? ' •' : ''}
+            {t('tx.filters')}
+            {hasFilters ? ' •' : ''}
           </button>
         </div>
         <div className="ops-filters" data-open={filtersOpen || undefined}>
           <header className="sheet-head mobile-only">
-            <h2>Filters</h2>
+            <h2>{t('tx.filters')}</h2>
             <button className="button primary" onClick={() => setFiltersOpen(false)}>
-              Show {visible.length}
+              {t('tx.showN', { count: visible.length })}
             </button>
           </header>
-          <select aria-label="Account" value={filters.account} onChange={setFilter('account')}>
-            <option value="">All accounts</option>
+          <select aria-label={t('op.account')} value={filters.account} onChange={setFilter('account')}>
+            <option value="">{t('acc.all')}</option>
             {accountOptions.map(a => (
               <option key={a.id} value={a.id}>
                 {a.title}
               </option>
             ))}
           </select>
-          <select aria-label="Category" value={filters.tag} onChange={setFilter('tag')}>
-            <option value="">All categories</option>
+          <select aria-label={t('op.category')} value={filters.tag} onChange={setFilter('tag')}>
+            <option value="">{t('tx.allCategories')}</option>
             {tagOptions.map(({ tag, child }) => (
               <option key={tag.id} value={tag.id}>
                 {child ? ` ${tag.title}` : tag.title}
               </option>
             ))}
           </select>
-          <select aria-label="Type" value={filters.kind} onChange={setFilter('kind')}>
-            <option value="">All types</option>
-            {Object.entries(KIND_LABEL).map(([k, label]) => (
+          <select aria-label={t('op.type')} value={filters.kind} onChange={setFilter('kind')}>
+            <option value="">{t('tx.allTypes')}</option>
+            {KINDS.map(k => (
               <option key={k} value={k}>
-                {label}
+                {t(`kind.${k}`)}
               </option>
             ))}
           </select>
-          <MultiPick label="Merchants" options={placeOptions} value={filters.merchants} onChange={merchants => setFilters(f => ({ ...f, merchants }))} />
-          <input type="date" aria-label="From" value={filters.from} onChange={setFilter('from')} />
-          <input type="date" aria-label="To" value={filters.to} onChange={setFilter('to')} />
-          <input className="ops-amount" inputMode="decimal" placeholder="Min" aria-label="Amount from" value={filters.min} onChange={setFilter('min')} />
-          <input className="ops-amount" inputMode="decimal" placeholder="Max" aria-label="Amount to" value={filters.max} onChange={setFilter('max')} />
+          <MultiPick label={t('set.merchants')} all={t('tx.allMerchants')} findLabel={t('tx.findMerchants')} options={placeOptions} value={filters.merchants} onChange={merchants => setFilters(f => ({ ...f, merchants }))} />
+          <input type="date" aria-label={t('from')} value={filters.from} onChange={setFilter('from')} />
+          <input type="date" aria-label={t('to')} value={filters.to} onChange={setFilter('to')} />
+          <input className="ops-amount" inputMode="decimal" placeholder={t('tx.min')} aria-label={t('tx.amountFrom')} value={filters.min} onChange={setFilter('min')} />
+          <input className="ops-amount" inputMode="decimal" placeholder={t('tx.max')} aria-label={t('tx.amountTo')} value={filters.max} onChange={setFilter('max')} />
           <label className="ops-check">
-            <input type="checkbox" checked={filters.receipt} onChange={e => setFilters(f => ({ ...f, receipt: e.target.checked }))} /> With receipt
+            <input type="checkbox" checked={filters.receipt} onChange={e => setFilters(f => ({ ...f, receipt: e.target.checked }))} /> {t('tx.withReceipt')}
           </label>
           <label className="ops-check">
-            <input type="checkbox" checked={filters.deleted} onChange={e => setFilters(f => ({ ...f, deleted: e.target.checked }))} /> Show deleted
+            <input type="checkbox" checked={filters.deleted} onChange={e => setFilters(f => ({ ...f, deleted: e.target.checked }))} /> {t('tx.showDeleted')}
           </label>
           {hasFilters && (
             <button className="button link" onClick={() => setFilters(NO_FILTERS)}>
-              Reset
+              {t('tx.reset')}
             </button>
           )}
         </div>
         {selected.size > 0 && (
-          <div className="ops-bulk" role="toolbar" aria-label="Selected operations">
-            <strong>{selected.size} selected</strong>
-            <div className="segmented" role="radiogroup" aria-label="Category mode">
+          <div className="ops-bulk" role="toolbar" aria-label={t('tx.selectedOps')}>
+            <strong>{t('tx.selected', { count: selected.size })}</strong>
+            <div className="segmented" role="radiogroup" aria-label={t('tx.categoryMode')}>
               {(['replace', 'add'] as const).map(m => (
                 <button key={m} role="radio" aria-checked={categoryMode === m} onClick={() => setCategoryMode(m)}>
-                  {m === 'add' ? 'Add' : 'Replace'}
+                  {t(m === 'add' ? 'tx.add' : 'tx.replace')}
                 </button>
               ))}
             </div>
-            <select aria-label="Set category" value="" onChange={e => setCategory(e.target.value)}>
-              <option value="">{categoryMode === 'add' ? 'Add category…' : 'Set category…'}</option>
+            <select aria-label={t('tx.setCategory')} value="" onChange={e => setCategory(e.target.value)}>
+              <option value="">{t(categoryMode === 'add' ? 'tx.addCategoryPick' : 'tx.setCategoryPick')}</option>
               {tagOptions.map(({ tag, child }) => (
                 <option key={tag.id} value={tag.id}>
                   {child ? ` ${tag.title}` : tag.title}
@@ -404,33 +408,33 @@ export function TransactionsPage() {
               ))}
             </select>
             <span className="ops-merchant">
-              <input list="ops-merchants" placeholder="Merchant" aria-label="Merchant" value={merchantText} onChange={e => setMerchantText(e.target.value)} />
+              <input list="ops-merchants" placeholder={t('tx.merchant')} aria-label={t('tx.merchant')} value={merchantText} onChange={e => setMerchantText(e.target.value)} />
               <button className="button" onClick={setMerchant}>
-                Set
+                {t('tx.set')}
               </button>
             </span>
             <button className="button" onClick={() => markViewed(chosen)}>
-              Mark viewed
+              {t('tx.markViewed')}
             </button>
             {chosen.length === 2 && (
               <>
-                <button className="button" onClick={merge} title="Two copies of one operation: keep the older one">
-                  Merge
+                <button className="button" onClick={merge} title={t('tx.mergeHint')}>
+                  {t('tx.merge')}
                 </button>
-                <button className="button" onClick={combine} title="An expense and an income on two accounts become one transfer">
-                  Make transfer
+                <button className="button" onClick={combine} title={t('tx.transferHint')}>
+                  {t('tx.makeTransfer')}
                 </button>
               </>
             )}
             <button className="button danger" onClick={deleteSelected}>
-              Delete
+              {t('delete')}
             </button>
             <button className="button link" onClick={() => setSelected(new Set())}>
-              Clear
+              {t('tx.clear')}
             </button>
             <datalist id="ops-merchants">
-              {[...new Set([...merchants.values()].map(m => m.title))].sort().map(t => (
-                <option key={t} value={t} />
+              {[...new Set([...merchants.values()].map(m => m.title))].sort().map(m => (
+                <option key={m} value={m} />
               ))}
             </datalist>
           </div>
@@ -440,22 +444,22 @@ export function TransactionsPage() {
             {error}
           </p>
         )}
-        {showSummary && <Summary rows={selected.size ? rows.filter(r => selected.has(r.id) && !r.deleted) : visible.filter(r => !r.deleted && r.state === "fact")} of={selected.size ? 'selected' : 'shown'} currency={currency} />}
+        {showSummary && <Summary rows={selected.size ? rows.filter(r => selected.has(r.id) && !r.deleted) : visible.filter(r => !r.deleted && r.state === "fact")} of={t(selected.size ? 'tx.ofSelected' : 'tx.ofShown')} currency={currency} />}
         <div className="op-line op-columns">
-          <input type="checkbox" aria-label="Select all shown" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(selectable.map(r => r.id)))} />
+          <input type="checkbox" aria-label={t('tx.selectAll')} checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(selectable.map(r => r.id)))} />
           <span className="op-cells" aria-hidden>
-            <span>Category</span>
-            <span className="col-account">Account</span>
-            <span>Payee</span>
-            <span className="col-comment">Comment</span>
-            <span className="num">Amount</span>
+            <span>{t('op.category')}</span>
+            <span className="col-account">{t('op.account')}</span>
+            <span>{t('op.payee')}</span>
+            <span className="col-comment">{t('op.comment')}</span>
+            <span className="num">{t('tx.amount')}</span>
           </span>
         </div>
       </div>
 
       {groups.shown.length === 0 ? (
         <p className="muted ops-empty">
-          {rows.length === 0 ? 'No operations yet.' : tab === 'missed' ? 'No missed planned operations.' : tab === 'new' ? 'Nothing new: every operation is viewed.' : 'Nothing found.'}
+          {t(rows.length === 0 ? 'tx.noOps' : tab === 'missed' ? 'tx.noMissed' : tab === 'new' ? 'tx.nothingNew' : 'nothingFound')}
         </p>
       ) : (
         groups.shown.map(g => (
@@ -467,18 +471,18 @@ export function TransactionsPage() {
             <ul>
               {g.items.map(r => (
                 <li key={r.id} className={`op-line ${r.state}${r.unviewed ? ' new' : ''}${r.deleted ? ' deleted' : ''}`}>
-                  {r.fact && !r.deleted ? <input type="checkbox" aria-label="Select" checked={selected.has(r.id)} readOnly onClick={e => check(r.id, e)} /> : <span />}
+                  {r.fact && !r.deleted ? <input type="checkbox" aria-label={t('tx.select')} checked={selected.has(r.id)} readOnly onClick={e => check(r.id, e)} /> : <span />}
                   <button
                     className="op-cells"
                     onClick={() => setPanel(r.deleted ? { mode: 'create', copy: r.fact! } : r.fact ? { mode: 'edit', transaction: r.fact } : { mode: 'confirm', marker: r.marker! })}
-                    title={r.deleted ? 'Deleted: open a copy to record it again' : r.fact ? 'Edit' : 'Planned: record it, edit the plan, skip or link it'}
+                    title={t(r.deleted ? 'tx.deletedHint' : r.fact ? 'edit' : 'tx.plannedHint')}
                   >
                     <span className="op-category">
-                      {r.state !== 'fact' && <span className={`tag ${r.state}`}>{r.state === 'missed' ? 'Missed' : 'Planned'}</span>}
-                      {r.unviewed && <span className="tag planned">New</span>}
-                      {r.deleted && <span className="tag missed">Deleted</span>}
-                      {r.kind === 'debt' && <span className="tag debt">Debt</span>}
-                      {r.kind === 'debt' ? r.category.replace('Debt: ', '') : r.category}
+                      {r.state !== 'fact' && <span className={`tag ${r.state}`}>{t(r.state === 'missed' ? 'tx.missedTag' : 'tx.plannedTag')}</span>}
+                      {r.unviewed && <span className="tag planned">{t('tx.newTag')}</span>}
+                      {r.deleted && <span className="tag missed">{t('tx.deletedTag')}</span>}
+                      {r.kind === 'debt' && <span className="tag debt">{t('kind.debt')}</span>}
+                      {r.category}
                     </span>
                     <span className="col-account muted">{r.account}</span>
                     <span>{r.payee}</span>
@@ -501,7 +505,7 @@ export function TransactionsPage() {
       )}
       {groups.more && (
         <button className="button ops-more" onClick={() => setLimit(l => l + PAGE)}>
-          Show more
+          {t('tx.showMore')}
         </button>
       )}
       {panel && <OperationPanel target={panel} onClose={() => setPanel(null)} />}
@@ -519,17 +523,17 @@ function Summary({ rows, of, currency }: { rows: Row[]; of: string; currency: st
   return (
     <div className="ops-summary">
       <p className="small">
-        <strong>{rows.length}</strong> {of} · income <Amount units={income} code={currency} /> · expenses <Amount units={expense} code={currency} /> · net <Amount units={income + expense} code={currency} />
-        {other > 0 && <span className="muted"> · {other} transfers, debts or plans not in the totals</span>}
+        <strong>{rows.length}</strong> {of} · {t('tx.sumIncome')} <Amount units={income} code={currency} /> · {t('tx.sumExpenses')} <Amount units={expense} code={currency} /> · {t('tx.sumNet')} <Amount units={income + expense} code={currency} />
+        {other > 0 && <span className="muted">{t('tx.notInTotals', { count: other })}</span>}
       </p>
       {lines.length > 0 && (
         <table className="table">
           <thead>
             <tr>
-              <th>Category</th>
-              <th className="num">Count</th>
-              <th className="num">Total</th>
-              <th className="num">Average</th>
+              <th>{t('op.category')}</th>
+              <th className="num">{t('tx.count')}</th>
+              <th className="num">{t('tx.total')}</th>
+              <th className="num">{t('tx.average')}</th>
             </tr>
           </thead>
           <tbody>
@@ -553,15 +557,15 @@ function Summary({ rows, of, currency }: { rows: Row[]; of: string; currency: st
 }
 
 /** Dropdown of checkboxes with a search box. */
-function MultiPick({ label, options, value, onChange }: { label: string; options: [string, { title: string; n: number }][]; value: string[]; onChange: (v: string[]) => void }) {
+function MultiPick({ label, all, findLabel, options, value, onChange }: { label: string; all: string; findLabel: string; options: [string, { title: string; n: number }][]; value: string[]; onChange: (v: string[]) => void }) {
   const [find, setFind] = useState('')
   const chosen = new Set(value)
   const shown = options.filter(([id, o]) => chosen.has(id) || o.title.toLowerCase().includes(find.toLowerCase())).slice(0, 200)
   return (
     <details className="multi">
-      <summary>{value.length ? `${label}: ${value.length}` : `All ${label.toLowerCase()}`}</summary>
+      <summary>{value.length ? `${label}: ${value.length}` : all}</summary>
       <div className="multi-pop">
-        <input type="search" placeholder="Find" aria-label={`Find ${label.toLowerCase()}`} value={find} onChange={e => setFind(e.target.value)} />
+        <input type="search" placeholder={t('tx.find')} aria-label={findLabel} value={find} onChange={e => setFind(e.target.value)} />
         {shown.map(([id, o]) => (
           <label key={id} className="ops-check">
             <input type="checkbox" checked={chosen.has(id)} onChange={() => onChange(chosen.has(id) ? value.filter(v => v !== id) : [...value, id])} /> {o.title}
@@ -570,7 +574,7 @@ function MultiPick({ label, options, value, onChange }: { label: string; options
         ))}
         {value.length > 0 && (
           <button className="button link" onClick={() => onChange([])}>
-            Clear
+            {t('tx.clear')}
           </button>
         )}
       </div>
@@ -583,12 +587,12 @@ function Amount({ units, code, neutral }: { units: Units; code: string | undefin
   return <span className={cls}>{(units > 0 && !neutral ? '+' : '') + formatMoney(units, code)}</span>
 }
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })
-const dayFormatYear = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const dayFormat = dateFormat({ weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const dayFormatYear = dateFormat({ weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 function dayLabel(date: string, today: string): string {
   const d = new Date(`${date}T00:00:00Z`)
   const text = (date.slice(0, 4) === today.slice(0, 4) ? dayFormat : dayFormatYear).format(d)
-  const rel = date === today ? 'Today' : date === addInterval(today, 'day', -1) ? 'Yesterday' : date === addInterval(today, 'day', 1) ? 'Tomorrow' : ''
+  const rel = date === today ? t('op.today') : date === addInterval(today, 'day', -1) ? t('op.yesterday') : date === addInterval(today, 'day', 1) ? t('tx.tomorrow') : ''
   return rel ? `${text} · ${rel}` : text
 }

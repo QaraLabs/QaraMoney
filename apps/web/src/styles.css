@@ -129,6 +129,27 @@ button.op-cells:hover { background: var(--bg); }
 .tag.planned { color: var(--accent); }
 .tag.missed { color: var(--bad); }
 .tag.debt { color: var(--muted); border-style: solid; }
+.op-line.new { box-shadow: inset 3px 0 var(--accent); }
+.op-line.new .op-cells { font-weight: 600; }
+.op-line.deleted .op-cells { opacity: 0.55; text-decoration: line-through; }
+.ops-amount { width: 90px !important; }
+.ops-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.ops-check input { width: auto; }
+.ops-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--accent-soft); border-radius: var(--radius); }
+.ops-bulk .segmented { background: var(--surface); }
+.ops-merchant { display: flex; gap: 4px; }
+.ops-merchant input { width: 160px; padding: 6px 8px; }
+.ops-summary { display: grid; gap: 6px; max-height: 40vh; overflow: auto; }
+.ops-summary p { margin: 0; }
+.multi { position: relative; }
+.multi summary { list-style: none; cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; background: var(--bg); }
+.multi-pop {
+  position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; width: 260px; max-height: 320px; overflow: auto;
+  display: grid; gap: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.multi-pop .ops-check { justify-content: space-between; }
+.sheet legend { font-size: 13px; font-weight: 600; }
+.sheet .row2:has(> button) { align-items: end; }
 
 /* operation sheet: native modal dialog docked to the right */
 .sheet {

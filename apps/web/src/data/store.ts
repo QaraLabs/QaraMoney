@@ -1,6 +1,6 @@
 // In-memory normalized copy of the ZenMoney data: collection -> key -> raw object (unknown fields kept, so
 // objects can be sent back whole). Collections are replaced, never mutated, so React can compare references.
-import { entityKey, type DiffEntities, type DiffPayload, type DiffResponse, type EntityName, type UnixSeconds } from '@qaramoney/zenmoney-api'
+import { entityKey, PartialPushError, type DiffEntities, type DiffPayload, type DiffResponse, type EntityName, type UnixSeconds } from '@qaramoney/zenmoney-api'
 import type { DataSource } from './source.ts'
 
 export interface SyncStatus {
@@ -177,13 +177,19 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
       return enqueue(async () => {
         setStatus({ syncing: true })
         let res: DiffResponse
+        let partial: PartialPushError | undefined
         try {
           res = await source.push(stamped as DiffPayload, readFrom())
         } catch (e) {
           pending.delete(stamped)
-          restore(rowKeys)
-          setStatus({ syncing: false, error: e instanceof Error ? e.message : String(e) })
-          throw e
+          if (!(e instanceof PartialPushError)) {
+            restore(rowKeys)
+            setStatus({ syncing: false, error: e instanceof Error ? e.message : String(e) })
+            throw e
+          }
+          // a split push failed midway: the chunks already accepted stay, only the unsent rows roll back
+          partial = e
+          res = e.response
         }
         pending.delete(stamped)
         // The server echoes rows it accepted (verified on the test account); a row it dropped silently
@@ -194,8 +200,13 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
           const echoed = new Set(((res as Record<string, unknown>)[name] as Row[] | undefined ?? []).map(r => entityKey(name, r)))
           for (const r of rows as Row[]) if (!echoed.has(entityKey(name, r))) dropped.push([name, entityKey(name, r)])
         }
+        for (const d of partial?.unsent.deletion ?? []) dropped.push([d.object, d.id])
         if (dropped.length > 0) restore(dropped)
         await received(res, true)
+        if (partial) {
+          setStatus({ error: partial.message })
+          throw partial
+        }
         if (dropped.length > 0) {
           const error = `ZenMoney did not accept ${dropped.length} change(s): ${dropped.map(([n, k]) => `${n} ${k}`).join(', ')}`
           setStatus({ error })

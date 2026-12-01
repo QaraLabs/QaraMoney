@@ -33,7 +33,24 @@ export class ZenMoneyError extends Error {
   }
 }
 
-const sleepMs = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+/** A split push failed after some chunks were accepted: `response` merges their answers, `unsent` holds the rest. */
+export class PartialPushError extends Error {
+  readonly response: DiffResponse
+  readonly unsent: DiffPayload
+  constructor(response: DiffResponse, unsent: DiffPayload, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
+    this.response = response
+    this.unsent = unsent
+  }
+}
+
+const mergeChunks = (chunks: DiffRequest[]): DiffPayload => {
+  const merged: Record<string, unknown[]> = {}
+  for (const { currentClientTimestamp, serverTimestamp, forceFetch, ...rows } of chunks) for (const [key, list] of Object.entries(rows)) (merged[key] ??= []).push(...(list as unknown[]))
+  return merged as DiffPayload
+}
+
+const sleepMs =(ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 const BACKOFF_MS = [1000, 3000, 10000]
 
 export function createDiffClient(options: DiffClientOptions): DiffClient {
@@ -79,8 +96,14 @@ export function createDiffClient(options: DiffClientOptions): DiffClient {
       let serverTimestamp = request.serverTimestamp
       // Every chunk reads from the original cursor, so the last response already covers the earlier ones;
       // concatenating is still safe because applying a diff is idempotent and later rows win.
-      for (const chunk of chunks) {
-        const res = await send(chunk)
+      for (const [i, chunk] of chunks.entries()) {
+        let res: DiffResponse
+        try {
+          res = await send(chunk)
+        } catch (error) {
+          if (i === 0) throw error
+          throw new PartialPushError({ ...merged, serverTimestamp } as DiffResponse, mergeChunks(chunks.slice(i)), error)
+        }
         serverTimestamp = res.serverTimestamp
         for (const [key, rows] of Object.entries(res)) if (Array.isArray(rows)) (merged[key] ??= []).push(...rows)
       }

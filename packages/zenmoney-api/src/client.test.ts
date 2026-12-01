@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createDiffClient, splitRequest, verifyPush, ZenMoneyError } from './client.ts'
+import { createDiffClient, PartialPushError, splitRequest, verifyPush, ZenMoneyError } from './client.ts'
 import type { DiffRequest, DiffResponse } from './types.ts'
 import { diffFull } from './fixtures/diff-full.ts'
 
@@ -73,6 +73,15 @@ test('splits a big push into chunks under the byte limit, deletions last, and me
   assert.equal(calls.length, chunks.length)
   assert.equal(res.serverTimestamp, 10 + chunks.length - 1)
   assert.equal(res.transaction?.length, diffFull.transaction.length)
+
+  // a later chunk fails: the accepted chunks' answer and the unsent rows come with the error
+  const failing = fakeFetch([{ status: 200, body: { serverTimestamp: 10, transaction: chunks[0]!.transaction ?? [] } }, { status: 400, body: {} }])
+  const err = await createDiffClient({ token: 't', fetch: failing.fn, chunkBytes: 4000 }).diff(request).catch((e: unknown) => e)
+  assert.ok(err instanceof PartialPushError)
+  assert.equal(err.response.serverTimestamp, 10)
+  assert.deepEqual(err.response.transaction, chunks[0]!.transaction)
+  assert.deepEqual([...(chunks[0]!.transaction ?? []), ...(err.unsent.transaction ?? [])], diffFull.transaction)
+  assert.deepEqual(err.unsent.deletion, diffFull.deletion)
 })
 
 test('verifyPush reports rows the server dropped or changed', async () => {

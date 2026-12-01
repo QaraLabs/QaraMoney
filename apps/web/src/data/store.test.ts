@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { diffFull, ids } from '@qaramoney/zenmoney-api/fixtures/diff-full'
+import { PartialPushError } from '@qaramoney/zenmoney-api'
 import type { DataSource } from './source.ts'
 import { fixtureSource } from './source.ts'
 import { createStore, type Snapshot } from './store.ts'
@@ -122,6 +123,25 @@ test('changed is stamped past the local copy when that one is not older than now
   await store.sync()
   await store.save({ transaction: [{ ...t, comment: 'x' }] })
   assert.equal(sent?.changed, ahead + 1)
+})
+
+test('a split push that fails midway keeps the accepted chunk and rolls back only the unsent rows', async () => {
+  const [a, b] = [diffFull.transaction[4]!, diffFull.transaction[5]!]
+  const base = fixtureSource(diffFull)
+  const store = createStore({
+    pull: base.pull,
+    push: async c => {
+      const [sent, unsent] = c.transaction!
+      throw new PartialPushError({ serverTimestamp: diffFull.serverTimestamp + 1, transaction: [sent!] }, { transaction: [unsent!], deletion: c.deletion! }, new Error('offline'))
+    },
+  })
+  await store.sync()
+  const m = diffFull.merchant[0]!
+  await assert.rejects(store.save({ transaction: [{ ...a, comment: 'kept' }, { ...b, comment: 'unsent' }], deletion: [{ id: m.id, object: 'merchant', user: 1, stamp: 0 }] }), /offline/)
+  assert.equal(store.get('transaction').get(a.id)?.comment, 'kept')
+  assert.equal(store.get('transaction').get(b.id)?.comment, b.comment)
+  assert.ok(store.get('merchant').has(m.id), 'an unsent deletion is undone')
+  assert.equal(store.status().error, 'offline')
 })
 
 test('two unsent edits of one row: the first fails, the second stays shown and rolls back to the server copy', async () => {

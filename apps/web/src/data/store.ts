@@ -70,6 +70,8 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
     }
     for (const d of (diff as DiffPayload).deletion ?? []) {
       if ((touched.get(d.object) ?? next[d.object])?.has(d.id)) writable(d.object).delete(d.id)
+      // a deleted category's budgets are dead; ZenMoney only drops them on a later full sync
+      if (d.object === 'tag') for (const [key, b] of touched.get('budget') ?? next.budget ?? EMPTY) if (b.tag === d.id) writable('budget').delete(key)
     }
     if (touched.size === 0) return false
     for (const [name, m] of touched) {
@@ -147,8 +149,12 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
         const changedOf = (r: Row) => Math.max(now, Number(collections[name]?.get(entityKey(name, r))?.changed ?? 0) + 1)
         stamped[name] = rows.map(r => (name === 'deletion' ? { ...r, stamp: now } : { ...r, changed: changedOf(r) }))
       }
+      // a category deletion also drops its budgets locally (see apply), so they roll back with it
+      const budgetsOf = (tag: string) => [...(collections.budget ?? EMPTY)].filter(([, b]) => b.tag === tag).map(([key]): [string, string] => ['budget', key])
       const rowKeys = Object.entries(stamped).flatMap(([name, rows]) =>
-        name === 'deletion' ? (rows as { id: string; object: string }[]).map((d): [string, string] => [d.object, d.id]) : (rows as Row[]).map((r): [string, string] => [name, entityKey(name, r)]),
+        name === 'deletion'
+          ? (rows as { id: string; object: string }[]).flatMap((d): [string, string][] => [[d.object, d.id], ...(d.object === 'tag' ? budgetsOf(d.id) : [])])
+          : (rows as Row[]).map((r): [string, string] => [name, entityKey(name, r)]),
       )
       const before = new Map(rowKeys.map(([name, key]) => [`${name}\0${key}`, collections[name]?.get(key)]))
       // optimistic: visible at once, even while a sync is in flight; the push itself waits its turn
@@ -200,7 +206,8 @@ export function createStore(source: DataSource, options: { persist?: (snapshot: 
           const echoed = new Set(((res as Record<string, unknown>)[name] as Row[] | undefined ?? []).map(r => entityKey(name, r)))
           for (const r of rows as Row[]) if (!echoed.has(entityKey(name, r))) dropped.push([name, entityKey(name, r)])
         }
-        for (const d of partial?.unsent.deletion ?? []) dropped.push([d.object, d.id])
+        const unsent = new Set((partial?.unsent.deletion ?? []).map(d => `${d.object}\0${d.id}`))
+        for (const [name, key] of rowKeys) if (unsent.has(`${name}\0${key}`) || (name === 'budget' && unsent.has(`tag\0${before.get(`budget\0${key}`)?.tag}`))) dropped.push([name, key])
         if (dropped.length > 0) restore(dropped)
         await received(res, true)
         if (partial) {

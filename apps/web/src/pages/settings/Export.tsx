@@ -3,6 +3,7 @@ import { localDate, periodOf, restorePlan, serviceIds, transactionsCsv, type Res
 import type { DiffPayload } from '@qaramoney/zenmoney-api'
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { useCollection, useList, useStore } from '../../data/hooks.ts'
+import { locale, t, useT } from '../../i18n/index.ts'
 import { download, downloadBackup, lastBackup, reminderOn, setReminder } from './backup.tsx'
 import { ErrorText, message, useAction } from './ui.tsx'
 
@@ -19,6 +20,7 @@ export function ExportSettings() {
   const [to, setTo] = useState(today)
   const [last, setLast] = useState(lastBackup)
   const [remind, setRemind] = useState(reminderOn)
+  useT()
   const oldest = useMemo(() => transactions.reduce((m, t) => (!t.deleted && t.date < m ? t.date : m), today), [transactions, today])
   const count = useMemo(() => transactions.filter(t => !t.deleted && t.date >= from && t.date <= to).length, [transactions, from, to])
 
@@ -27,38 +29,38 @@ export function ExportSettings() {
   return (
     <>
       <div className="settings-card">
-        <h2>Operations as CSV</h2>
-        <p className="muted small">ZenMoney's export layout: “;”-separated, UTF-8 with BOM (opens in Excel and Numbers), amounts with a dot. Deleted operations are left out.</p>
+        <h2>{t('exp.csv')}</h2>
+        <p className="muted small">{t('exp.csvHint')}</p>
         <div className="row2">
           <label>
-            From
+            {t('exp.from')}
             <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} />
           </label>
           <label>
-            To
+            {t('exp.to')}
             <input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} />
           </label>
         </div>
         <div className="settings-actions">
           <button className="button primary" onClick={csv} disabled={!from || !to || count === 0}>
-            Download CSV ({count})
+            {t('exp.downloadCsv', { count })}
           </button>
           <button className="button link" onClick={() => (setFrom(oldest), setTo(today))}>
-            All time
+            {t('exp.allTime')}
           </button>
         </div>
       </div>
       <div className="settings-card">
-        <h2>Backup (JSON)</h2>
-        <p className="muted small">Every synced ZenMoney object as is, plus the sync cursor. Restorable below. Decrypted: keep the file safe.</p>
+        <h2>{t('exp.backup')}</h2>
+        <p className="muted small">{t('exp.backupHint')}</p>
         <div className="settings-actions">
           <button className="button primary" onClick={() => downloadBackup(store) && setLast(lastBackup())}>
-            Download backup now
+            {t('exp.downloadBackup')}
           </button>
-          <span className="muted small">{last ? `Last backup from this browser: ${new Date(last).toLocaleString()}` : 'No backup from this browser yet.'}</span>
+          <span className="muted small">{last ? t('exp.lastBackup', { when: new Date(last).toLocaleString(locale()) }) : t('exp.noBackup')}</span>
         </div>
         <label className="inline">
-          <input type="checkbox" checked={remind} onChange={e => (setReminder(e.target.checked), setRemind(e.target.checked))} /> Remind me when the last backup is older than 7 days
+          <input type="checkbox" checked={remind} onChange={e => (setReminder(e.target.checked), setRemind(e.target.checked))} /> {t('exp.remind')}
         </label>
       </div>
       <Restore />
@@ -74,6 +76,7 @@ function Restore() {
   const [plan, setPlan] = useState<Plan | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const { busy, error, setError, run } = useAction()
+  useT()
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]
@@ -87,28 +90,26 @@ function Restore() {
       setPlan({ file: f.name, entities: restorePlan(JSON.parse(await f.text()), data as Record<string, Record<string, unknown>[]>, ids) })
       setError(null)
     } catch (err) {
-      setError(err instanceof SyntaxError ? 'The file is not valid JSON.' : message(err))
+      setError(err instanceof SyntaxError ? t('exp.notJson') : message(err))
     }
   }
 
   const rows = plan?.entities.reduce((n, p) => n + p.added.length + p.changed.length, 0) ?? 0
   const push = () =>
     run(async () => {
-      if (!plan || !confirm(`Write ${rows} row${rows === 1 ? '' : 's'} to ZenMoney? Changed rows overwrite the current versions; nothing is deleted.`)) return
+      if (!plan || !confirm(t('exp.restoreConfirm', { rows: t('n.rows', { count: rows }) }))) return
       const payload = Object.fromEntries(plan.entities.filter(p => p.added.length + p.changed.length).map(p => [p.name, [...p.added, ...p.changed]])) as DiffPayload
       await store.save(payload)
       setPlan(null)
-      setDone(`Restored ${rows} row${rows === 1 ? '' : 's'}.`)
+      setDone(t('exp.restored', { rows: t('n.rows', { count: rows }) }))
     })
 
   return (
     <div className="settings-card">
-      <h2>Restore from a JSON backup</h2>
-      <p className="muted small">
-        Compares the file with your current ZenMoney data and writes back only rows that are missing or different. It never deletes anything and skips rows the backup has as deleted. Reference data (currencies, banks), the settings of existing accounts and planned operations already done are not touched.
-      </p>
+      <h2>{t('exp.restoreTitle')}</h2>
+      <p className="muted small">{t('exp.restoreHint')}</p>
       <label>
-        Backup file
+        {t('exp.file')}
         <input type="file" accept="application/json,.json" onChange={pick} />
       </label>
       {plan && (
@@ -117,10 +118,10 @@ function Restore() {
             <thead>
               <tr>
                 <th>{plan.file}</th>
-                <th className="num">New</th>
-                <th className="num">Changed</th>
-                <th className="num">Unchanged</th>
-                <th className="num">Skipped</th>
+                <th className="num">{t('exp.new')}</th>
+                <th className="num">{t('exp.changed')}</th>
+                <th className="num">{t('exp.unchanged')}</th>
+                <th className="num">{t('exp.skipped')}</th>
               </tr>
             </thead>
             <tbody>
@@ -137,10 +138,10 @@ function Restore() {
           </table>
           <div className="settings-actions">
             <button className="button primary" disabled={busy || rows === 0} onClick={push}>
-              {busy ? 'Restoring…' : rows ? `Restore ${rows} row${rows === 1 ? '' : 's'}` : 'Nothing to restore'}
+              {busy ? t('exp.restoring') : rows ? t('exp.restoreRows', { rows: t('n.rows', { count: rows }) }) : t('exp.nothing')}
             </button>
             <button className="button link" onClick={() => setPlan(null)}>
-              Cancel
+              {t('cancel')}
             </button>
           </div>
         </>

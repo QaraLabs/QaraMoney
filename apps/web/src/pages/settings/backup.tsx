@@ -3,6 +3,7 @@ import { localDate } from '@qaramoney/domain'
 import { useState } from 'react'
 import { useStore } from '../../data/hooks.ts'
 import type { Store } from '../../data/store.ts'
+import { t, useT } from '../../i18n/index.ts'
 import './settings.css'
 
 const LAST = 'qaramoney.lastBackup'
@@ -24,7 +25,7 @@ export const setReminder = (on: boolean) => (on ? localStorage.setItem(REMIND, '
 
 /** Every synced object as is plus the sync cursor; restorable from Settings → Export. Returns false when cancelled. */
 export function downloadBackup(store: Store): boolean {
-  if (!confirm('The file is not encrypted and holds all your ZenMoney data (accounts, operations, plans). The token is not included. Continue?')) return false
+  if (!confirm(t('exp.backupConfirm'))) return false
   download(`qaramoney-data-${localDate()}.json`, 'application/json', JSON.stringify(store.snapshot(), null, 2))
   localStorage.setItem(LAST, String(Date.now()))
   return true
@@ -34,18 +35,19 @@ export function downloadBackup(store: Store): boolean {
 export function BackupReminder() {
   const store = useStore()
   const [hidden, setHidden] = useState(false)
+  useT()
   const now = Date.now()
   const last = lastBackup()
   if (hidden || !reminderOn() || (last !== null && now - last < STALE_DAYS * DAY) || now - (Number(localStorage.getItem(SNOOZED)) || 0) < DAY) return null
   const snooze = () => (localStorage.setItem(SNOOZED, String(now)), setHidden(true))
   return (
     <div className="backup-banner" role="status">
-      <span>{last ? `Your last backup is ${Math.floor((now - last) / DAY)} days old.` : 'You have no backup yet.'}</span>
+      <span>{last ? t('exp.backupAge', { count: Math.floor((now - last) / DAY) }) : t('exp.noBackupYet')}</span>
       <button className="button primary small" onClick={() => downloadBackup(store) && setHidden(true)}>
-        Download backup now
+        {t('exp.downloadBackup')}
       </button>
       <button className="button link small" onClick={snooze}>
-        Tomorrow
+        {t('exp.tomorrow')}
       </button>
     </div>
   )

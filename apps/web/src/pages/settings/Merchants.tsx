@@ -5,6 +5,7 @@ import { matchesQuery, relinkMerchant } from '@qaramoney/domain'
 import type { Merchant } from '@qaramoney/zenmoney-api'
 import { useMemo, useState } from 'react'
 import { useCollection, useList, useStore } from '../../data/hooks.ts'
+import { useT } from '../../i18n/index.ts'
 import { ErrorText, Sheet, useAction } from './ui.tsx'
 
 const norm = (s: string) => s.trim().toLowerCase()
@@ -22,6 +23,7 @@ export function MerchantsSettings() {
   const linked = useLinked()
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<Dialog>(null)
+  const t = useT()
 
   const { used, deletedUse } = useMemo(() => {
     const used = new Map<string, number>()
@@ -43,16 +45,16 @@ export function MerchantsSettings() {
   return (
     <>
       <div className="settings-toolbar">
-        <input type="search" placeholder="Search merchants" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search merchants" />
+        <input type="search" placeholder={t('mer.search')} value={query} onChange={e => setQuery(e.target.value)} aria-label={t('mer.search')} />
         <button className="button primary" onClick={() => setDialog({ kind: 'edit', merchant: null })}>
-          Add merchant
+          {t('mer.add')}
         </button>
       </div>
       <table className="table settings-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th className="num">Operations</th>
+            <th>{t('name')}</th>
+            <th className="num">{t('cat.operations')}</th>
             <th />
           </tr>
         </thead>
@@ -63,15 +65,15 @@ export function MerchantsSettings() {
                 <button className="button link name" onClick={() => setDialog({ kind: 'edit', merchant: m })}>
                   {m.title}
                 </button>
-                {(dupes.get(norm(m.title)) ?? 0) > 1 && <span className="tag debt">duplicate</span>}
+                {(dupes.get(norm(m.title)) ?? 0) > 1 && <span className="tag debt">{t('mer.duplicate')}</span>}
               </td>
               <td className="num">{used.get(m.id) ?? 0}</td>
               <td className="row-actions">
                 <button className="button link" onClick={() => setDialog({ kind: 'merge', merchant: m })} disabled={merchants.size < 2}>
-                  Merge into…
+                  {t('mer.mergeInto')}
                 </button>
                 <button className="button link danger" onClick={() => setDialog({ kind: 'delete', merchant: m })}>
-                  Delete
+                  {t('delete')}
                 </button>
               </td>
             </tr>
@@ -79,7 +81,7 @@ export function MerchantsSettings() {
           {rows.length === 0 && (
             <tr>
               <td colSpan={3} className="muted">
-                {merchants.size ? 'Nothing found.' : 'No merchants yet. They are created when you type a new payee in an operation.'}
+                {merchants.size ? t('nothingFound') : t('mer.none')}
               </td>
             </tr>
           )}
@@ -100,6 +102,7 @@ function MerchantForm({ merchant, onClose }: { merchant: Merchant | null; onClos
   const user = useList('user')[0]
   const [title, setTitle] = useState(merchant?.title ?? '')
   const { busy, error, run } = useAction()
+  const t = useT()
   const clash = [...merchants.values()].find(m => m.id !== merchant?.id && norm(m.title) === norm(title))
   // a rename also updates the payee text of operations that showed the old name
   const relinked = useMemo(() => (merchant ? relinkMerchant(linked, merchant, { id: merchant.id, title: title.trim() }) : null), [linked, merchant, title])
@@ -107,31 +110,31 @@ function MerchantForm({ merchant, onClose }: { merchant: Merchant | null; onClos
 
   const save = () =>
     run(async () => {
-      if (!user) throw new Error('No ZenMoney user loaded yet; sync first.')
-      const t = title.trim()
-      if (!t) throw new Error('Enter a name.')
-      if (clash) throw new Error(`“${clash.title}” already exists. Use “Merge into…” to combine them.`)
-      const row: Merchant = merchant ? { ...merchant, title: t } : { id: crypto.randomUUID(), user: user.id, changed: 0, title: t, mcc: null }
+      if (!user) throw new Error(t('err.noUser'))
+      const name = title.trim()
+      if (!name) throw new Error(t('err.enterName'))
+      if (clash) throw new Error(t('mer.clash', { title: clash.title }))
+      const row: Merchant = merchant ? { ...merchant, title: name } : { id: crypto.randomUUID(), user: user.id, changed: 0, title: name, mcc: null }
       await store.save({ merchant: [row], ...(relinked ?? {}) })
     })
 
   return (
     <Sheet
-      title={merchant ? 'Rename merchant' : 'New merchant'}
+      title={t(merchant ? 'mer.rename' : 'mer.new')}
       onClose={onClose}
       onSubmit={save}
       foot={
         <button className="button primary" disabled={busy || !!clash}>
-          {busy ? 'Saving…' : merchant ? 'Save' : 'Create'}
+          {busy ? t('saving') : t(merchant ? 'save' : 'create')}
         </button>
       }
     >
       <label>
-        Name
+        {t('name')}
         <input value={title} onChange={e => setTitle(e.target.value)} required maxLength={100} />
       </label>
-      {clash && <p className="bad small">“{clash.title}” already exists. Use “Merge into…” to combine them.</p>}
-      {count > 0 && <p className="muted small">The payee of {count} operation{count === 1 ? '' : 's'} that showed the old name is updated too.</p>}
+      {clash && <p className="bad small">{t('mer.clash', { title: clash.title })}</p>}
+      {count > 0 && <p className="muted small">{t('mer.renamed', { count })}</p>}
       <ErrorText error={error} />
     </Sheet>
   )
@@ -146,32 +149,33 @@ function RemoveMerchant({ merchant, merge, used, deletedUse, onClose }: { mercha
   // a duplicate is the natural target
   const [to, setTo] = useState(() => (others.find(m => norm(m.title) === norm(merchant.title)) ?? others[0])?.id ?? '')
   const { busy, error, run } = useAction()
+  const t = useT()
   const blocked = !merge && used > 0
 
   const remove = () =>
     run(async () => {
-      if (!user) throw new Error('No ZenMoney user loaded yet; sync first.')
-      if (blocked) throw new Error('Merge it into another merchant instead.')
+      if (!user) throw new Error(t('err.noUser'))
+      if (blocked) throw new Error(t('mer.mergeInstead'))
       const target = merge ? merchants.get(to) : undefined
-      if (merge && !target) throw new Error('Choose the merchant to keep.')
+      if (merge && !target) throw new Error(t('mer.chooseKeep'))
       await store.save({ ...(target ? relinkMerchant(linked, merchant, target) : {}), deletion: [{ id: merchant.id, object: 'merchant', user: user.id, stamp: 0 }] })
     })
 
   return (
     <Sheet
-      title={merge ? `Merge “${merchant.title}”` : `Delete “${merchant.title}”`}
+      title={t(merge ? 'mer.mergeTitle' : 'cat.deleteTitle', { title: merchant.title })}
       onClose={onClose}
       onSubmit={remove}
       foot={
         <button className={`button ${merge ? 'primary' : 'danger'}`} disabled={busy || blocked}>
-          {busy ? 'Working…' : merge ? 'Merge' : 'Delete'}
+          {busy ? t('mer.working') : t(merge ? 'mer.merge' : 'delete')}
         </button>
       }
     >
       {merge ? (
         <>
           <label>
-            Keep
+            {t('mer.keep')}
             <select value={to} onChange={e => setTo(e.target.value)}>
               {others.map(m => (
                 <option key={m.id} value={m.id}>
@@ -181,19 +185,19 @@ function RemoveMerchant({ merchant, merge, used, deletedUse, onClose }: { mercha
             </select>
           </label>
           <p className="muted">
-            {used} operation{used === 1 ? '' : 's'} (incl. repeats and planned) move to the merchant you keep, then “{merchant.title}” is deleted. A payee that showed “{merchant.title}” shows the kept name.
+            {t('mer.mergeText', { count: used, title: merchant.title })}
           </p>
         </>
       ) : blocked ? (
         <p className="bad">
-          {used} operation{used === 1 ? '' : 's'} use it. ZenMoney would re-create it for them, so deleting does nothing useful: merge it into another merchant instead.
+          {t('mer.blocked', { count: used })}
         </p>
       ) : (
-        <p>No live operations use it. Deleting cannot be undone.</p>
+        <p>{t('mer.unused')}</p>
       )}
       {deletedUse > 0 && (
         <p className="muted small">
-          {deletedUse} deleted operation{deletedUse === 1 ? '' : 's'} still point at it; ZenMoney may purge them for good (they are already excluded from balances and reports).
+          {t('mer.deletedUse', { count: deletedUse })}
         </p>
       )}
       <ErrorText error={error} />

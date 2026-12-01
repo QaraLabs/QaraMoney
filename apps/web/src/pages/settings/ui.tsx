@@ -1,7 +1,8 @@
 // Small pieces shared by the settings sections.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { errorText as message, useT } from '../../i18n/index.ts'
 
-export const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+export { message }
 
 /** Runs an async action with busy / error state; returns true when it succeeded. */
 export function useAction() {
@@ -26,6 +27,7 @@ export function useAction() {
 /** A modal side sheet (native <dialog>, same look as the operation and account forms). */
 export function Sheet({ title, onClose, onSubmit, children, foot }: { title: string; onClose: () => void; onSubmit: () => Promise<boolean>; children: ReactNode; foot: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const t = useT()
   useEffect(() => {
     dialog.current?.showModal()
     dialog.current?.querySelector<HTMLElement>('input, select')?.focus()
@@ -39,7 +41,7 @@ export function Sheet({ title, onClose, onSubmit, children, foot }: { title: str
       <form onSubmit={submit}>
         <header className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="button icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+          <button type="button" className="button icon" aria-label={t('close')} onClick={() => dialog.current?.close()}>
             ×
           </button>
         </header>

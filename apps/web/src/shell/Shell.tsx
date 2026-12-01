@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { startAutoSync, useStore, useSyncStatus } from '../data/hooks.ts'
 import { matchPath } from '../matchPath.ts'
+import { OperationPanel } from '../pages/OperationPanel.tsx'
 import { BackupReminder } from '../pages/settings/backup.tsx'
 import { Link, navigate, usePath } from '../router.tsx'
 import { DEFAULT_PATH, routes } from '../routes.tsx'
@@ -9,11 +10,10 @@ import { setTheme, useTheme, type Theme } from '../theme.ts'
 export function Shell({ fixture }: { fixture: boolean }) {
   const store = useStore()
   const path = usePath()
-  const [navOpen, setNavOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
   useEffect(() => startAutoSync(store), [store])
   useEffect(() => {
     if (path === '/') navigate(DEFAULT_PATH, { replace: true })
-    setNavOpen(false)
   }, [path])
 
   let page = <NotFound />
@@ -25,40 +25,50 @@ export function Shell({ fixture }: { fixture: boolean }) {
     }
   }
 
-  return (
-    <div className="shell" data-nav-open={navOpen || undefined}>
-      <header className="topbar">
-        <button className="button icon" aria-label="Menu" aria-expanded={navOpen} onClick={() => setNavOpen(o => !o)}>
-          ☰
+  const nav = routes.filter(r => r.nav)
+  const foot = (
+    <div className="sidebar-foot">
+      {fixture && <div className="badge">Fixture data</div>}
+      <SyncIndicator />
+      <ThemeToggle />
+      {!fixture && (
+        <button className="button" onClick={() => location.reload()} title="Drops the key from memory">
+          Lock
         </button>
-        <span className="brand">QaraMoney</span>
-      </header>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="shell">
       <aside className="sidebar">
         <div className="brand">QaraMoney</div>
         <nav>
-          {routes
-            .filter(r => r.nav)
-            .map(r => (
-              <Link key={r.path} to={r.path} className="nav-link">
-                {r.title}
-              </Link>
-            ))}
+          {nav.map(r => (
+            <Link key={r.path} to={r.path} className="nav-link">
+              {r.title}
+            </Link>
+          ))}
         </nav>
-        <div className="sidebar-foot">
-          {fixture && <div className="badge">Fixture data</div>}
-          <SyncIndicator />
-          <ThemeToggle />
-          {!fixture && (
-            <button className="button" onClick={() => location.reload()} title="Drops the key from memory">
-              Lock
-            </button>
-          )}
-        </div>
+        {foot}
       </aside>
-      <main className="main" onClick={() => setNavOpen(false)}>
+      <main className="main">
         <BackupReminder />
         {page}
+        {/* phones have no sidebar: its sync, theme and lock live on the Settings menu */}
+        {path === '/settings' && <div className="mobile-foot">{foot}</div>}
       </main>
+      <nav className="tabbar" aria-label="Sections">
+        {nav.map(r => (
+          <Link key={r.path} to={r.path}>
+            {r.path === '/settings' ? 'More' : r.title}
+          </Link>
+        ))}
+      </nav>
+      <button className="fab" aria-label="New operation" onClick={() => setCreating(true)}>
+        +
+      </button>
+      {creating && <OperationPanel target={{ mode: 'create' }} onClose={() => setCreating(false)} />}
     </div>
   )
 }

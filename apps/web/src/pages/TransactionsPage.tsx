@@ -164,6 +164,7 @@ export function TransactionsPage() {
   const anchor = useRef<string | null>(null)
   const [panel, setPanel] = useState<PanelTarget | null>(null)
   const [showSummary, setShowSummary] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false) // phones only: the filters are a full-screen sheet
   const search = useRef<HTMLInputElement>(null)
   const q = useDeferredValue(query)
 
@@ -332,8 +333,17 @@ export function TransactionsPage() {
           <button className="button" aria-pressed={showSummary} onClick={() => setShowSummary(s => !s)}>
             Summary
           </button>
+          <button className="button mobile-only" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
+            Filters{hasFilters ? ' •' : ''}
+          </button>
         </div>
-        <div className="ops-filters">
+        <div className="ops-filters" data-open={filtersOpen || undefined}>
+          <header className="sheet-head mobile-only">
+            <h2>Filters</h2>
+            <button className="button primary" onClick={() => setFiltersOpen(false)}>
+              Show {visible.length}
+            </button>
+          </header>
           <select aria-label="Account" value={filters.account} onChange={setFilter('account')}>
             <option value="">All accounts</option>
             {accountOptions.map(a => (

@@ -34,6 +34,7 @@ import type { ReminderMarker, Tag, Transaction } from '@qaramoney/zenmoney-api'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Columns } from '../components/charts/Columns.tsx'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
+import { dateFormat, errorText, t, useT, type Key } from '../i18n/index.ts'
 import { Link } from '../router.tsx'
 import { OperationPanel, tagTree, type PanelTarget } from './OperationPanel.tsx'
 import './plans.css'
@@ -58,23 +59,12 @@ interface Line extends LineDef {
 
 const ZERO: PlanCell = { budget: 0, locked: false, plan: 0, actual: 0, planned: 0, markers: 0 }
 const isEmpty = (c: PlanCell) => !c.plan && !c.actual && !c.planned && !c.locked
-const TRANSFER_TITLES: Record<PlanMode, Record<TransferLine, string>> = {
-  outcome: { savings: 'Savings', credits: 'Credits and credit cards', debts: 'Debts' },
-  income: { savings: 'From savings', credits: 'From credits and credit cards', debts: 'Debts' },
-}
-const PRESETS: { id: FillPreset; label: string }[] = [
-  { id: 'last', label: 'Previous month’s actual' },
-  { id: 'avg3', label: 'Average of 3 months' },
-  { id: 'avg6', label: 'Average of 6 months' },
-  { id: 'avg12', label: 'Average of 12 months' },
-  { id: 'cover', label: 'Cover the overspend' },
-]
+const PRESETS: FillPreset[] = ['last', 'avg3', 'avg6', 'avg12', 'cover']
 const PLANNED_KEY = 'qaramoney.plans.includePlanned'
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const shortMonth = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' })
-const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const monthFormat = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
+const shortMonth = dateFormat({ month: 'short', timeZone: 'UTC' })
+const dayFormat = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' })
 const day = (d: string) => dayFormat.format(new Date(`${d}T00:00:00Z`))
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 function withCells(def: LineDef, plan: MonthPlan): Line {
   if (typeof def.members === 'string') return { ...def, own: plan.transfers[def.members], cell: plan.transfers[def.members] }
@@ -96,10 +86,10 @@ function lineDefs(tags: ReadonlyMap<string, Tag>, plans: readonly MonthPlan[], e
     const kids = all.filter(c => c.parent === tag.id)
     if (visible(tag) || kids.some(visible)) out.push({ key: tag.id, title: tag.title, tag: tag.id, members: [tag.id, ...kids.map(k => k.id)] })
   }
-  if (has(null)) out.push({ key: 'none', title: 'No category', tag: null, members: [null] })
+  if (has(null)) out.push({ key: 'none', title: t('noCategory'), tag: null, members: [null] })
   // tags of other users or deleted tags still referenced by budgets/operations
   const unknown = new Set(plans.flatMap(p => [...p.byTag.keys()]).filter(id => id && !tags.has(id)) as string[])
-  for (const id of unknown) if (has(id)) out.push({ key: id, title: 'Unknown category', tag: id, members: [id] })
+  for (const id of unknown) if (has(id)) out.push({ key: id, title: t('plan.unknownCategory'), tag: id, members: [id] })
   return out
 }
 
@@ -113,6 +103,7 @@ export function PlansPage() {
   const user = useList('user')[0]
   const startDay = user?.monthStartDay ?? 1
   const today = localDate()
+  useT()
 
   const [mode, setMode] = useState<PlanMode>('outcome')
   const [view, setView] = useState<'month' | 'year'>('month')
@@ -135,7 +126,7 @@ export function PlansPage() {
 
   const fits = (t: Tag) => !t.archive && ((mode === 'income' ? t.showIncome : t.showOutcome) || (!t.showIncome && !t.showOutcome))
   const lines = useMemo(() => (plan ? lineDefs(tags, [plan], t => t.id === open || (showAll && fits(t))).map(d => withCells(d, plan)) : []), [plan, tags, showAll, open, mode])
-  const transferLines = plan ? TRANSFER_LINES.map(k => withCells({ key: k, title: TRANSFER_TITLES[mode][k], members: k }, plan)).filter(l => !isEmpty(l.cell)) : []
+  const transferLines = plan ? TRANSFER_LINES.map(k => withCells({ key: k, title: t(`plan.tr.${mode}.${k}` as Key), members: k }, plan)).filter(l => !isEmpty(l.cell)) : []
   const selected = [...lines, ...transferLines].find(l => l.key === open)
   const total = plan?.total ?? ZERO
   const edit = { mode, period, includePlanned }
@@ -145,23 +136,23 @@ export function PlansPage() {
   return (
     <section className="page plans">
       <div className="plans-head">
-        <h1>Plans</h1>
-        <div className="segmented tabs" role="tablist" aria-label="Plan">
+        <h1>{t('nav.plans')}</h1>
+        <div className="segmented tabs" role="tablist" aria-label={t('plan.plan')}>
           {(['outcome', 'income'] as const).map(m => (
             <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
-              {m === 'outcome' ? 'Expenses' : 'Income'}
+              {t(m === 'outcome' ? 'expenses' : 'income')}
             </button>
           ))}
         </div>
-        <div className="segmented tabs" role="tablist" aria-label="View">
+        <div className="segmented tabs" role="tablist" aria-label={t('plan.view')}>
           {(['month', 'year'] as const).map(v => (
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>
-              {v === 'month' ? 'Month' : 'Year'}
+              {t(v === 'month' ? 'month' : 'plan.year')}
             </button>
           ))}
         </div>
         <div className="month-picker">
-          <button className="button icon" aria-label={view === 'year' ? 'Previous year' : 'Previous month'} onClick={() => yearShift(view === 'year' ? -12 : -1)}>
+          <button className="button icon" aria-label={t(view === 'year' ? 'plan.prevYear' : 'month.prev')} onClick={() => yearShift(view === 'year' ? -12 : -1)}>
             ‹
           </button>
           <span>
@@ -173,12 +164,12 @@ export function PlansPage() {
               </span>
             )}
           </span>
-          <button className="button icon" aria-label={view === 'year' ? 'Next year' : 'Next month'} onClick={() => yearShift(view === 'year' ? 12 : 1)}>
+          <button className="button icon" aria-label={t(view === 'year' ? 'plan.nextYear' : 'month.next')} onClick={() => yearShift(view === 'year' ? 12 : 1)}>
             ›
           </button>
         </div>
         <button className="button" aria-expanded={settings} onClick={() => setSettings(v => !v)}>
-          Plan settings
+          {t('plan.settings')}
         </button>
       </div>
 
@@ -193,28 +184,28 @@ export function PlansPage() {
                 localStorage.setItem(PLANNED_KEY, String(e.target.checked))
               }}
             />
-            Include planned operations
+            {t('plan.includePlanned')}
           </label>
           <span className="muted small">
-            On: planned operations add to category plans and the forecast. Off: plans are the amounts you set, and plans you edit are saved as fixed amounts.
+            {t('plan.includePlannedHint')}
           </span>
           <span className="small">
-            The period starts on day {startDay} of the month. <Link to="/settings/general">Change in Settings</Link>
+            {t('plan.startsOn', { day: startDay })} <Link to="/settings/general">{t('plan.changeInSettings')}</Link>
           </span>
         </div>
       )}
 
       {!plans || !plan || !cashflow || !data ? (
-        <p className="muted">Loading…</p>
+        <p className="muted">{t('loading')}</p>
       ) : view === 'year' ? (
-        <YearTable data={data} mode={mode} month={month} startDay={startDay} onMonth={setMonth} tags={tags} extra={t => showAll && fits(t)} code={code} includePlanned={includePlanned} />
+        <YearTable data={data} mode={mode} month={month} startDay={startDay} onMonth={setMonth} tags={tags} extra={x => showAll && fits(x)} code={code} includePlanned={includePlanned} />
       ) : (
         <>
           <div className="plan-summary">
-            <Stat label="Plan" units={total.plan} code={code} />
-            <Stat label={mode === 'outcome' ? 'Spent' : 'Received'} units={total.actual} code={code} />
-            <Stat label={total.plan - total.actual < 0 ? 'Over plan' : 'Left'} units={total.plan - total.actual} code={code} bad={total.plan - total.actual < 0} />
-            <Stat label="Still planned" units={total.planned} code={code} />
+            <Stat label={t('plan.plan')} units={total.plan} code={code} />
+            <Stat label={t(mode === 'outcome' ? 'plan.spent' : 'plan.received')} units={total.actual} code={code} />
+            <Stat label={t(total.plan - total.actual < 0 ? 'plan.over' : 'plan.left')} units={total.plan - total.actual} code={code} bad={total.plan - total.actual < 0} />
+            <Stat label={t('plan.stillPlanned')} units={total.planned} code={code} />
           </div>
           <Outlook plans={plans} cashflow={cashflow} period={period} today={today} code={code} />
           <Cashflow data={data} cashflow={cashflow} today={today} code={code} />
@@ -222,7 +213,7 @@ export function PlansPage() {
           <ul className="plan-list">
             {mode === 'income' && (
               <li className="plan-row opening">
-                <span className="plan-title">Balance at the start of the period</span>
+                <span className="plan-title">{t('plan.opening')}</span>
                 <span className="plan-amounts">{formatMoney(cashflow.opening, code)}</span>
               </li>
             )}
@@ -232,12 +223,12 @@ export function PlansPage() {
             {transferLines.map(l => (
               <PlanRow key={l.key} line={l} code={code} onOpen={() => setOpen(l.key)} {...edit} />
             ))}
-            {lines.length === 0 && transferLines.length === 0 && <li className="muted plan-empty">Nothing planned or spent in this period.</li>}
+            {lines.length === 0 && transferLines.length === 0 && <li className="muted plan-empty">{t('plan.empty')}</li>}
           </ul>
         </>
       )}
       <button className="button link plans-all" onClick={() => setShowAll(v => !v)}>
-        {showAll ? 'Hide categories without plan' : 'Show all categories'}
+        {t(showAll ? 'plan.hideEmpty' : 'plan.showAll')}
       </button>
 
       {view === 'month' && selected && <PlanDrawer line={selected} {...edit} code={code} onClose={() => setOpen(null)} transactions={transactions} markers={markers} />}
@@ -274,8 +265,8 @@ function Outlook({ plans, cashflow, period, today, code }: { plans: Record<PlanM
   const free = opening + actual + (daysLeft ? income.ahead - outcome.ahead : 0)
   return (
     <div className="plan-summary outlook">
-      <Stat label="Safe to spend" units={daysLeft ? outcome.left : 0} code={code} note={daysLeft ? `${formatMoney(Math.floor(outcome.left / daysLeft), code)} a day for ${daysLeft} days` : 'period is over'} />
-      <Stat label="Free at the end of the period" units={free} code={code} bad={free < 0} note={`balance at the start ${formatMoney(opening, code)}`} />
+      <Stat label={t('plan.safe')} units={daysLeft ? outcome.left : 0} code={code} note={daysLeft ? t('plan.perDay', { amount: formatMoney(Math.floor(outcome.left / daysLeft), code), count: daysLeft }) : t('plan.periodOver')} />
+      <Stat label={t('plan.free')} units={free} code={code} bad={free < 0} note={t('plan.balanceAtStart', { amount: formatMoney(opening, code) })} />
     </div>
   )
 }
@@ -293,37 +284,37 @@ function Cashflow({ data, cashflow, today, code }: { data: PlanData; cashflow: P
   })
   // shortcut: Columns draws negatives as 0; a negative balance shows as an empty day (its tooltip has the amount)
   const series = [
-    { key: 'actual', label: 'Balance', color: 'var(--series-1)', values: points.map(p => (p.past ? p.actual : 0)) },
-    { key: 'planned', label: 'Planned balance', color: 'var(--series-other)', values: points.map(p => (p.past ? 0 : p.planned)) },
+    { key: 'actual', label: t('balance'), color: 'var(--series-1)', values: points.map(p => (p.past ? p.actual : 0)) },
+    { key: 'planned', label: t('plan.plannedBalance'), color: 'var(--series-other)', values: points.map(p => (p.past ? 0 : p.planned)) },
   ]
-  const titles = points.map(p => `${day(p.date)}: ${p.past ? `balance ${formatMoney(p.actual, code)}` : `planned balance ${formatMoney(p.planned, code)}`}`)
+  const titles = points.map(p => `${day(p.date)}: ${p.past ? t('plan.dayBalance', { amount: formatMoney(p.actual, code) }) : t('plan.dayPlanned', { amount: formatMoney(p.planned, code) })}`)
   const date = picked === undefined ? undefined : points[picked]?.date
   const inBalance = (id: string | null) => id !== null && accounts.get(id)?.inBalance === true
   const touches = (op: Transaction | ReminderMarker) => inBalance(op.incomeAccount) || inBalance(op.outcomeAccount)
-  const done = date ? [...data.transactions].filter(t => !t.deleted && t.date === date && touches(t)) : []
+  const done = date ? [...data.transactions].filter(x => !x.deleted && x.date === date && touches(x)) : []
   const plannedOps = date ? [...data.markers].filter(m => m.state === 'planned' && m.date === date && touches(m)) : []
   return (
     <div className="plan-cashflow">
-      <h2>Cashflow</h2>
+      <h2>{t('plan.cashflow')}</h2>
       <Columns
         series={series}
         labels={points.map(p => p.date.slice(8).replace(/^0/, ''))}
         titles={titles}
-        label="Balance by day"
+        label={t('plan.byDay')}
         {...(picked === undefined ? {} : { active: picked })}
         onSelect={i => setPicked(i === picked ? undefined : i)}
         height={140}
         compact
       />
       <p className="muted small">
-        <span className="swatch" style={{ background: 'var(--series-1)' }} /> balance <span className="swatch" style={{ background: 'var(--series-other)' }} /> with planned operations
-        {date ? '' : ' · select a day to see its operations'}
+        <span className="swatch" style={{ background: 'var(--series-1)' }} /> {t('plan.legendBalance')} <span className="swatch" style={{ background: 'var(--series-other)' }} /> {t('plan.legendPlanned')}
+        {date ? '' : t('plan.selectDay')}
       </p>
       {date && (
         <>
           <h3>{day(date)}</h3>
           {done.length + plannedOps.length === 0 ? (
-            <p className="muted small">No operations on this day.</p>
+            <p className="muted small">{t('plan.noDayOps')}</p>
           ) : (
             <ul className="drawer-ops">
               {plannedOps.map(m => (
@@ -331,9 +322,9 @@ function Cashflow({ data, cashflow, today, code }: { data: PlanData; cashflow: P
                   <OpCells op={m} showTag />
                 </li>
               ))}
-              {done.map(t => (
-                <li key={t.id}>
-                  <OpCells op={t} showTag />
+              {done.map(x => (
+                <li key={x.id}>
+                  <OpCells op={x} showTag />
                 </li>
               ))}
             </ul>
@@ -388,13 +379,13 @@ function PlanRow({ line, code, onOpen, ...edit }: EditProps & { line: Line; code
       </button>
       <span className="plan-amounts">
         <span className={left < 0 && !noPlan ? 'bad' : ''}>{formatMoney(c.actual, code)}</span>
-        <span className="muted">{noPlan ? ' · ' : ' of '}</span>
-        {line.tag !== undefined ? <PlanInput {...edit} line={line} code={code} /> : <span className={noPlan ? 'muted' : ''}>{noPlan ? 'no plan' : formatMoney(c.plan, code)}</span>}
+        <span className="muted">{noPlan ? ' · ' : t('plan.of')}</span>
+        {line.tag !== undefined ? <PlanInput {...edit} line={line} code={code} /> : <span className={noPlan ? 'muted' : ''}>{noPlan ? t('plan.noPlan') : formatMoney(c.plan, code)}</span>}
       </span>
       {!noPlan && <Progress cell={c} />}
       <span className="plan-meta small">
-        {!noPlan ? <span className={left < 0 ? 'bad' : 'muted'}>{left < 0 ? `${formatMoney(-left, code)} over` : `${formatMoney(left, code)} left`}</span> : <span />}
-        {c.planned > 0 && <span className="muted">{formatMoney(c.planned, code)} still planned</span>}
+        {!noPlan ? <span className={left < 0 ? 'bad' : 'muted'}>{left < 0 ? t('plan.overBy', { amount: formatMoney(-left, code) }) : t('plan.leftAmount', { amount: formatMoney(left, code) })}</span> : <span />}
+        {c.planned > 0 && <span className="muted">{t('plan.stillPlannedAmount', { amount: formatMoney(c.planned, code) })}</span>}
       </span>
     </li>
   )
@@ -431,7 +422,7 @@ function PlanInput({ line, code, ...edit }: EditProps & { line: Line; code: stri
     if (text === null) return
     const raw = text.trim()
     const typed = raw === '' ? null : parseAmount(raw)
-    if (raw !== '' && typed === null) return setError('Not a number')
+    if (raw !== '' && typed === null) return setError(t('plan.nan'))
     setText(null)
     setError(await savePlan(line, edit, typed))
   }
@@ -439,8 +430,8 @@ function PlanInput({ line, code, ...edit }: EditProps & { line: Line; code: stri
   if (text === null)
     return (
       <>
-        <button className="plan-value" title="Edit plan" onClick={() => setText(line.cell.plan ? toDecimalString(line.cell.plan) : '')}>
-          {line.cell.plan || line.own.locked ? formatMoney(line.cell.plan, code) : 'set plan'}
+        <button className="plan-value" title={t('plan.editPlan')} onClick={() => setText(line.cell.plan ? toDecimalString(line.cell.plan) : '')}>
+          {line.cell.plan || line.own.locked ? formatMoney(line.cell.plan, code) : t('plan.setPlan')}
         </button>
         {error && (
           <span className="bad small" role="alert">
@@ -455,8 +446,8 @@ function PlanInput({ line, code, ...edit }: EditProps & { line: Line; code: stri
       ref={input}
       className="plan-input"
       inputMode="decimal"
-      aria-label={`Plan for ${line.title}`}
-      placeholder="no plan"
+      aria-label={t('plan.planFor', { title: line.title })}
+      placeholder={t('plan.noPlan')}
       value={text}
       onChange={e => setText(e.target.value)}
       onBlur={save}
@@ -493,7 +484,7 @@ function PlanDrawer({
     return typeof line.members === 'string' ? where === line.members : where === 'tag' && line.members.includes(op.tag?.[0] ?? null)
   }
   const inPeriod = (d: string) => d >= period.start && d < period.end
-  const done = transactions.filter(t => !t.deleted && inPeriod(t.date) && belongs(t)).sort((a, b) => (a.date < b.date ? 1 : -1))
+  const done = transactions.filter(x => !x.deleted && inPeriod(x.date) && belongs(x)).sort((a, b) => (a.date < b.date ? 1 : -1))
   const planned = markers.filter(m => m.state === 'planned' && inPeriod(m.date) && belongs(m)).sort((a, b) => (a.date < b.date ? -1 : 1))
   const c = line.cell
   const left = c.plan - c.actual
@@ -501,7 +492,7 @@ function PlanDrawer({
   const showTag = hasKids || transfer
 
   async function skip(m: ReminderMarker) {
-    if (!confirm(`Skip the plan of ${day(m.date)}? It stays in ZenMoney as deleted and no longer counts.`)) return
+    if (!confirm(t('plan.skipConfirm', { date: day(m.date) }))) return
     setError(null)
     try {
       // verified: ZenMoney keeps state 'deleted' on write (test account); the reminder's other markers are untouched
@@ -518,35 +509,35 @@ function PlanDrawer({
         <div className="sheet-body">
           <header className="sheet-head">
             <h2>{line.title}</h2>
-            <button type="button" className="button icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+            <button type="button" className="button icon" aria-label={t('close')} onClick={() => dialog.current?.close()}>
               ×
             </button>
           </header>
           <div className="plan-summary compact">
             <div className="stat">
               {line.tag !== undefined ? <PlanInput line={line} {...edit} code={code} /> : <span className="stat-value">{formatMoney(c.plan, code)}</span>}
-              <span className="muted small">{transfer ? 'Plan (confirmed plans)' : `Plan until ${day(shiftDay(period.end, -1))}`}</span>
+              <span className="muted small">{transfer ? t('plan.confirmedPlans') : t('plan.until', { date: day(shiftDay(period.end, -1)) })}</span>
             </div>
-            <Stat label={mode === 'outcome' ? 'Spent' : 'Received'} units={c.actual} code={code} />
-            <Stat label={left < 0 ? 'Over plan' : 'Left'} units={left} code={code} bad={left < 0} />
+            <Stat label={t(mode === 'outcome' ? 'plan.spent' : 'plan.received')} units={c.actual} code={code} />
+            <Stat label={t(left < 0 ? 'plan.over' : 'plan.left')} units={left} code={code} bad={left < 0} />
           </div>
           {hasKids && (
             <p className="muted small">
               {line.own.budget || line.own.locked
-                ? 'The plan covers the whole category with its subcategories.'
-                : 'The plan is the sum of the subcategories’ plans until you set one for the whole category.'}
+                ? t('plan.wholeCategory')
+                : t('plan.sumOfKids')}
             </p>
           )}
-          {line.own.locked && <p className="muted small">Fixed plan: planned operations do not add to it.</p>}
+          {line.own.locked && <p className="muted small">{t('plan.fixed')}</p>}
           {error && (
             <p className="bad small" role="alert">
               {error}
             </p>
           )}
 
-          <h3>Planned operations</h3>
+          <h3>{t('plan.plannedOps')}</h3>
           {planned.length === 0 ? (
-            <p className="muted small">No planned operations left in this period.</p>
+            <p className="muted small">{t('plan.noPlannedLeft')}</p>
           ) : (
             <ul className="drawer-ops">
               {planned.map(m => (
@@ -554,10 +545,10 @@ function PlanDrawer({
                   <OpCells op={m} showTag={showTag} />
                   <span className="drawer-actions">
                     <button className="button" onClick={() => setPanel({ mode: 'confirm', marker: m })}>
-                      Confirm
+                      {t('plan.confirm')}
                     </button>
                     <button className="button" onClick={() => skip(m)}>
-                      Skip
+                      {t('plan.skip')}
                     </button>
                   </span>
                 </li>
@@ -565,15 +556,15 @@ function PlanDrawer({
             </ul>
           )}
 
-          <h3>Completed operations</h3>
+          <h3>{t('plan.completed')}</h3>
           {done.length === 0 ? (
-            <p className="muted small">No operations in this period.</p>
+            <p className="muted small">{t('acc.noOps')}</p>
           ) : (
             <ul className="drawer-ops">
-              {done.map(t => (
-                <li key={t.id}>
-                  <button className="op-open" onClick={() => setPanel({ mode: 'edit', transaction: t })}>
-                    <OpCells op={t} showTag={showTag} />
+              {done.map(x => (
+                <li key={x.id}>
+                  <button className="op-open" onClick={() => setPanel({ mode: 'edit', transaction: x })}>
+                    <OpCells op={x} showTag={showTag} />
                   </button>
                 </li>
               ))}
@@ -624,11 +615,11 @@ function YearTable({
   async function copyPrevious() {
     if (!user) return
     const rows = copyBudgets(data.budgets, periods[sel - 1]!, periods[sel]!, mode, { user: user.id, now: Math.floor(Date.now() / 1000) })
-    if (rows.length === 0) return setNote('Nothing to copy: the plans already match the previous month.')
-    if (!confirm(`Copy ${rows.length} plan(s) of ${monthFormat.format(new Date(`${budgetDate(periods[sel - 1]!)}T00:00:00Z`))}? Plans set in both months are overwritten.`)) return
+    if (rows.length === 0) return setNote(t('plan.nothingToCopy'))
+    if (!confirm(t('plan.copyConfirm', { plans: t('n.plans', { count: rows.length }), month: monthFormat.format(new Date(`${budgetDate(periods[sel - 1]!)}T00:00:00Z`)) }))) return
     try {
       await store.save({ budget: rows })
-      setNote(`Copied ${rows.length} plan(s).`)
+      setNote(t('plan.copied', { plans: t('n.plans', { count: rows.length }) }))
     } catch (e) {
       setNote(errorText(e))
     }
@@ -644,10 +635,10 @@ function YearTable({
     <div className="plan-year">
       <div className="plan-year-tools">
         <span className="small">
-          Selected: <strong>{monthFormat.format(new Date(`${budgetDate(periods[sel]!)}T00:00:00Z`))}</strong>
+          {t('plan.selected')} <strong>{monthFormat.format(new Date(`${budgetDate(periods[sel]!)}T00:00:00Z`))}</strong>
         </span>
         <button className="button" onClick={copyPrevious}>
-          Copy previous month into this month
+          {t('plan.copyPrevious')}
         </button>
         {note && (
           <span className="small muted" role="status">
@@ -659,7 +650,7 @@ function YearTable({
         <table className="plan-year-table">
           <thead>
             <tr>
-              <th>Category</th>
+              <th>{t('op.category')}</th>
               {periods.slice(12).map((p, i) => (
                 <th key={p.month} className={12 + i === sel ? 'sel' : undefined}>
                   <button className="button link" aria-pressed={12 + i === sel} onClick={() => onMonth(p.month)}>
@@ -667,7 +658,7 @@ function YearTable({
                   </button>
                 </th>
               ))}
-              <th>Fill {shortMonth.format(new Date(`${budgetDate(periods[sel]!)}T00:00:00Z`))}</th>
+              <th>{t('plan.fillMonth', { month: shortMonth.format(new Date(`${budgetDate(periods[sel]!)}T00:00:00Z`)) })}</th>
             </tr>
           </thead>
           <tbody>
@@ -685,16 +676,16 @@ function YearTable({
                 })}
                 <td>
                   <select
-                    aria-label={`Fill the plan of ${def.title}`}
+                    aria-label={t('plan.fillOf', { title: def.title })}
                     value=""
                     onChange={e => {
                       if (e.target.value) void fill(def, e.target.value as FillPreset)
                     }}
                   >
-                    <option value="">Fill…</option>
+                    <option value="">{t('plan.fill')}</option>
                     {PRESETS.map(p => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
+                      <option key={p} value={p}>
+                        {t(`plan.preset.${p}`)}
                       </option>
                     ))}
                   </select>
@@ -704,14 +695,14 @@ function YearTable({
             {defs.length === 0 && (
               <tr>
                 <td colSpan={14} className="muted plan-empty">
-                  No plans or operations this year.
+                  {t('plan.noYear')}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-      <p className="muted small">Each cell: plan (click to edit) and the actual below. Fill uses actuals of earlier months.</p>
+      <p className="muted small">{t('plan.cellHint')}</p>
     </div>
   )
 }

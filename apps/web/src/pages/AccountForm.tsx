@@ -16,16 +16,9 @@ import {
 import type { Account, DiffPayload } from '@qaramoney/zenmoney-api'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
+import { errorText, isKey, t, useT } from '../i18n/index.ts'
 
-export const TYPE_LABEL: Record<string, string> = {
-  cash: 'Cash',
-  ccard: 'Card',
-  checking: 'Bank account',
-  emoney: 'E-wallet',
-  deposit: 'Deposit',
-  loan: 'Loan',
-  debt: 'Debts',
-}
+export const typeLabel = (type: string, key = `account.type.${type}`) => (isKey(key) ? t(key) : type)
 
 export function AccountForm({ account, onClose }: { account: Account | null; onClose: () => void }) {
   const store = useStore()
@@ -45,6 +38,7 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
   const [balance, setBalance] = useState(seen.text)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useT()
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm(f => ({ ...f, [key]: value }))
   const debt = account?.type === 'debt'
   const terms = hasTerms(form.type)
@@ -61,13 +55,13 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
     if (busy) return
     setError(null)
     try {
-      if (!user) throw new Error('No ZenMoney user loaded yet; sync first.')
+      if (!user) throw new Error(t('err.noUser'))
       const now = Math.floor(Date.now() / 1000)
       const row = buildAccount(form, { user: user.id, now, ...(account ? { base: account } : {}) })
       const changes: DiffPayload = { account: [row] }
       if (account && !debt && balance.trim() !== seen.text) {
         const target = parseAmount(balance)
-        if (target === null) throw new Error('Balance: not a number')
+        if (target === null) throw new Error(t('err.balanceNaN'))
         const correction = balanceCorrection(row, seen.units, balance.trim().startsWith('-') ? -target : target, { user: user.id, now, date: localDate() })
         if (correction) changes.transaction = [correction]
       }
@@ -75,12 +69,12 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
       await store.save(changes)
       dialog.current?.close()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorText(err))
       setBusy(false)
     }
   }
 
-  const title = account ? 'Edit account' : 'New account'
+  const title = t(account ? 'acc.edit' : 'acc.new')
   const money = (label: string, value: string, onChange: (v: string) => void, hint?: string) => (
     <label title={hint}>
       {label}
@@ -95,28 +89,28 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
       <form onSubmit={submit}>
         <header className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="button icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+          <button type="button" className="button icon" aria-label={t('close')} onClick={() => dialog.current?.close()}>
             ×
           </button>
         </header>
         <label>
-          Title
+          {t('acc.title')}
           <input value={form.title} onChange={e => set('title', e.target.value)} required maxLength={100} />
         </label>
         <div className="row2">
           <label>
-            Type
+            {t('acc.type')}
             <select value={form.type} onChange={e => set('type', e.target.value)} disabled={debt}>
-              {(debt ? [form.type] : ACCOUNT_TYPES).map(t => (
-                <option key={t} value={t}>
-                  {TYPE_LABEL[t] ?? t}
+              {(debt ? [form.type] : ACCOUNT_TYPES).map(x => (
+                <option key={x} value={x}>
+                  {typeLabel(x)}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Currency
-            <select value={form.instrument} onChange={e => set('instrument', Number(e.target.value))} disabled={debt || used} title={used ? 'Its operations are stored in this currency' : undefined}>
+            {t('currency')}
+            <select value={form.instrument} onChange={e => set('instrument', Number(e.target.value))} disabled={debt || used} title={used ? t('acc.currencyLocked') : undefined}>
               {currencies.map(i => (
                 <option key={i.id} value={i.id}>
                   {i.shortTitle} · {i.title}
@@ -128,62 +122,62 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
         {!debt && (
           <div className="row2">
             {account
-              ? money('Balance', balance, setBalance, 'A different balance is saved as a correcting operation')
-              : !terms && money('Start balance', form.startBalance, v => set('startBalance', v))}
-            {terms ? money(form.type === 'loan' ? 'Loan amount' : 'Deposit amount', form.startBalance, v => set('startBalance', v)) : money('Credit limit', form.creditLimit, v => set('creditLimit', v))}
+              ? money(t('balance'), balance, setBalance, t('acc.balanceHint'))
+              : !terms && money(t('acc.startBalance'), form.startBalance, v => set('startBalance', v))}
+            {terms ? money(t(form.type === 'loan' ? 'acc.loanAmount' : 'acc.depositAmount'), form.startBalance, v => set('startBalance', v)) : money(t('acc.creditLimit'), form.creditLimit, v => set('creditLimit', v))}
           </div>
         )}
         {terms && (
           <>
             <div className="row2">
               <label>
-                Interest, % a year
+                {t('acc.interest')}
                 <input inputMode="decimal" autoComplete="off" value={form.percent} onChange={e => set('percent', e.target.value)} required />
               </label>
               <label>
-                Start date
+                {t('acc.startDate')}
                 <input type="date" value={form.startDate} onChange={e => set('startDate', e.target.value)} required />
               </label>
             </div>
             <div className="row2 acc-terms">
               <label>
-                Term
+                {t('acc.term')}
                 <span className="with-suffix">
                   <input type="number" min={1} value={form.endDateOffset} onChange={e => set('endDateOffset', e.target.value)} required />
-                  <select value={form.endDateOffsetInterval} onChange={e => set('endDateOffsetInterval', e.target.value as Form['endDateOffsetInterval'])} aria-label="Term unit">
-                    <option value="day">days</option>
-                    <option value="month">months</option>
-                    <option value="year">years</option>
+                  <select value={form.endDateOffsetInterval} onChange={e => set('endDateOffsetInterval', e.target.value as Form['endDateOffsetInterval'])} aria-label={t('acc.termUnit')}>
+                    <option value="day">{t('unit.days')}</option>
+                    <option value="month">{t('unit.months')}</option>
+                    <option value="year">{t('unit.years')}</option>
                   </select>
                 </span>
               </label>
               <label>
-                {form.type === 'loan' ? 'Payment every' : 'Interest paid every'}
+                {t(form.type === 'loan' ? 'acc.paymentEvery' : 'acc.interestEvery')}
                 <span className="with-suffix">
-                  {form.payoffInterval && <input type="number" min={1} value={form.payoffStep} onChange={e => set('payoffStep', e.target.value)} aria-label="Every" />}
-                  <select value={form.payoffInterval} onChange={e => set('payoffInterval', e.target.value as Form['payoffInterval'])} aria-label="Payment interval">
-                    <option value="month">months</option>
-                    <option value="year">years</option>
-                    <option value="">at the end</option>
+                  {form.payoffInterval && <input type="number" min={1} value={form.payoffStep} onChange={e => set('payoffStep', e.target.value)} aria-label={t('acc.every')} />}
+                  <select value={form.payoffInterval} onChange={e => set('payoffInterval', e.target.value as Form['payoffInterval'])} aria-label={t('acc.paymentInterval')}>
+                    <option value="month">{t('unit.months')}</option>
+                    <option value="year">{t('unit.years')}</option>
+                    <option value="">{t('acc.atEnd')}</option>
                   </select>
                 </span>
               </label>
             </div>
             <label className="inline">
-              <input type="checkbox" checked={form.capitalization} onChange={e => set('capitalization', e.target.checked)} /> {form.type === 'loan' ? 'Annuity (equal payments)' : 'Capitalise interest'}
+              <input type="checkbox" checked={form.capitalization} onChange={e => set('capitalization', e.target.checked)} /> {t(form.type === 'loan' ? 'acc.annuity' : 'acc.capitalise')}
             </label>
           </>
         )}
-        {account && !debt && <p className="muted small">A changed balance is recorded as a “Balance correction” income or expense today.</p>}
+        {account && !debt && <p className="muted small">{t('acc.correctionNote')}</p>}
         <label className="inline">
-          <input type="checkbox" checked={form.inBalance} onChange={e => set('inBalance', e.target.checked)} /> Count in the total balance
+          <input type="checkbox" checked={form.inBalance} onChange={e => set('inBalance', e.target.checked)} /> {t('acc.countInTotal')}
         </label>
         <label className="inline">
-          <input type="checkbox" checked={form.savings} onChange={e => set('savings', e.target.checked)} /> Savings account
+          <input type="checkbox" checked={form.savings} onChange={e => set('savings', e.target.checked)} /> {t('acc.savingsAccount')}
         </label>
         {account && (
           <label className="inline">
-            <input type="checkbox" checked={form.archive} onChange={e => set('archive', e.target.checked)} /> Archived (hidden from lists and forms)
+            <input type="checkbox" checked={form.archive} onChange={e => set('archive', e.target.checked)} /> {t('acc.archivedHidden')}
           </label>
         )}
         {error && (
@@ -193,7 +187,7 @@ export function AccountForm({ account, onClose }: { account: Account | null; onC
         )}
         <footer className="sheet-foot">
           <button className="button primary" disabled={busy}>
-            {busy ? 'Saving…' : account ? 'Save' : 'Create'}
+            {busy ? t('saving') : t(account ? 'save' : 'create')}
           </button>
         </footer>
       </form>

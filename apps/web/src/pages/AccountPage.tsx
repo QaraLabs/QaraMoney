@@ -5,13 +5,14 @@ import type { Transaction } from '@qaramoney/zenmoney-api'
 import { useMemo, useState } from 'react'
 import { Sparkline } from '../components/charts/Sparkline.tsx'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
+import { dateFormat, errorText, t, useT } from '../i18n/index.ts'
 import { Link, navigate } from '../router.tsx'
-import { AccountForm, TYPE_LABEL } from './AccountForm.tsx'
+import { AccountForm, typeLabel } from './AccountForm.tsx'
 import './accounts.css'
 import { OperationPanel } from './OperationPanel.tsx'
 
 const OPS_SHOWN = 50
-const dayTitle = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const dayTitle = dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const day = (d: string) => dayTitle.format(new Date(`${d}T00:00:00Z`))
 
 export function AccountPage({ params }: { params: Record<string, string> }) {
@@ -22,6 +23,7 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
   const tags = useCollection('tag')
   const instrumentsById = useCollection('instrument')
   const user = useList('user')[0]
+  useT()
   const today = localDate()
   const account = accounts.get(params.id ?? '')
 
@@ -30,13 +32,13 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
   const [opened, setOpened] = useState<Transaction | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const own = useMemo(() => (account ? transactions.filter(t => !t.deleted && (t.incomeAccount === account.id || t.outcomeAccount === account.id)) : []), [account, transactions])
+  const own = useMemo(() => (account ? transactions.filter(x => !x.deleted && (x.incomeAccount === account.id || x.outcomeAccount === account.id)) : []), [account, transactions])
   const balance = useMemo(() => (account ? accountBalance(account, own) : 0), [account, own])
   const valid = range.from <= range.to
   const history = useMemo(() => (account && valid ? balanceHistory(account, own, { start: range.from, end: addInterval(range.to, 'day', 1) }) : null), [account, own, range, valid])
   const schedule = useMemo(() => (account?.type === 'loan' ? loanSchedule(account, -balance, today) : []), [account, balance, today])
 
-  if (!account) return <section className="page">{accounts.size === 0 ? <p className="muted">Loading…</p> : <p className="muted">No such account. <Link to="/accounts">All accounts</Link></p>}</section>
+  if (!account) return <section className="page">{accounts.size === 0 ? <p className="muted">{t('loading')}</p> : <p className="muted">{t('acc.noSuch')} <Link to="/accounts">{t('acc.all')}</Link></p>}</section>
 
   const code = (id: number) => instrumentsById.get(String(id))?.shortTitle
   const accCode = code(account.instrument)
@@ -50,12 +52,12 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
 
   const span = daysBetween(range.from, range.to) + 1
   const shift = (dir: number) => setRange({ from: addInterval(range.from, 'day', dir * span), to: addInterval(range.to, 'day', dir * span) })
-  const inRange = own.filter(t => t.date >= range.from && t.date <= range.to).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created)
-  const delta = (t: Transaction) => (t.incomeAccount === account.id ? toUnits(t.income) : 0) - (t.outcomeAccount === account.id ? toUnits(t.outcome) : 0)
-  const label = (t: Transaction) => {
-    const other = t.incomeAccount === account.id ? t.outcomeAccount : t.incomeAccount
-    const tag = t.tag?.[0] ? tags.get(t.tag[0])?.title : undefined
-    return tag ?? t.payee ?? (other && other !== account.id ? `${t.incomeAccount === account.id ? '←' : '→'} ${accounts.get(other)?.title ?? '?'}` : null) ?? t.comment ?? '—'
+  const inRange = own.filter(x => x.date >= range.from && x.date <= range.to).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created)
+  const delta = (x: Transaction) => (x.incomeAccount === account.id ? toUnits(x.income) : 0) - (x.outcomeAccount === account.id ? toUnits(x.outcome) : 0)
+  const label = (x: Transaction) => {
+    const other = x.incomeAccount === account.id ? x.outcomeAccount : x.incomeAccount
+    const tag = x.tag?.[0] ? tags.get(x.tag[0])?.title : undefined
+    return tag ?? x.payee ?? (other && other !== account.id ? `${x.incomeAccount === account.id ? '←' : '→'} ${accounts.get(other)?.title ?? '?'}` : null) ?? x.comment ?? '—'
   }
 
   async function save(patch: Partial<typeof account>) {
@@ -63,45 +65,45 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
     try {
       await store.save({ account: [{ ...account!, ...patch }] })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorText(err))
     }
   }
   async function remove() {
-    if (!user || !confirm(`Delete “${account!.title}”? It has no operations; this cannot be undone.`)) return
+    if (!user || !confirm(t('acc.deleteConfirm', { title: account!.title }))) return
     setError(null)
     try {
       await store.save({ deletion: [{ id: account!.id, object: 'account', user: user.id, stamp: 0 }] })
       navigate('/accounts')
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorText(err))
     }
   }
 
   return (
     <section className="page acc-page">
       <header className="acc-head">
-        <Link to="/accounts" className="button icon" aria-label="All accounts">
+        <Link to="/accounts" className="button icon" aria-label={t('acc.all')}>
           ‹
         </Link>
         <div>
           <h1>{account.title}</h1>
-          <div className="muted small">{[TYPE_LABEL[account.type] ?? account.type, !account.inBalance && 'not in total', account.archive && 'archived'].filter(Boolean).join(' · ')}</div>
+          <div className="muted small">{[typeLabel(account.type), !account.inBalance && t('acc.notInTotal'), account.archive && t('acc.archived')].filter(Boolean).join(' · ')}</div>
         </div>
-        <div className="acc-menu" role="group" aria-label="Account actions">
+        <div className="acc-menu" role="group" aria-label={t('acc.actions')}>
           <button className="button" onClick={() => setEditing(true)}>
-            Edit
+            {t('edit')}
           </button>
           {!isDebt && (
             <button className="button" onClick={() => save({ inBalance: !account.inBalance })}>
-              {account.inBalance ? 'Remove from total' : 'Count in total'}
+              {t(account.inBalance ? 'acc.removeFromTotal' : 'acc.countInTotalShort')}
             </button>
           )}
           <button className="button" onClick={() => save({ archive: !account.archive })}>
-            {account.archive ? 'Unarchive' : 'Archive'}
+            {t(account.archive ? 'acc.unarchive' : 'archive')}
           </button>
           {!isDebt && (
-            <button className="button danger" onClick={remove} disabled={used} title={used ? 'Only an account without operations can be deleted' : undefined}>
-              Delete
+            <button className="button danger" onClick={remove} disabled={used} title={used ? t('acc.deleteHint') : undefined}>
+              {t('delete')}
             </button>
           )}
         </div>
@@ -115,25 +117,25 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
       <div className="panel">
         <div className="acc-balance">
           <div>
-            <div className="muted small">Balance</div>
+            <div className="muted small">{t('balance')}</div>
             <div className={`dash-big num ${balance < 0 ? 'bad' : ''}`}>{money(balance)}</div>
             {converted && <div className="muted small">≈ {converted}</div>}
           </div>
-          <div className="month-picker" role="group" aria-label="Period">
-            <button className="button icon" aria-label="Earlier" onClick={() => shift(-1)}>
+          <div className="month-picker" role="group" aria-label={t('period')}>
+            <button className="button icon" aria-label={t('earlier')} onClick={() => shift(-1)}>
               ‹
             </button>
-            <input type="date" value={range.from} max={range.to} onChange={e => e.target.value && setRange({ ...range, from: e.target.value })} aria-label="From" />
+            <input type="date" value={range.from} max={range.to} onChange={e => e.target.value && setRange({ ...range, from: e.target.value })} aria-label={t('from')} />
             <span className="muted">–</span>
-            <input type="date" value={range.to} min={range.from} onChange={e => e.target.value && setRange({ ...range, to: e.target.value })} aria-label="To" />
-            <button className="button icon" aria-label="Later" onClick={() => shift(1)}>
+            <input type="date" value={range.to} min={range.from} onChange={e => e.target.value && setRange({ ...range, to: e.target.value })} aria-label={t('to')} />
+            <button className="button icon" aria-label={t('later')} onClick={() => shift(1)}>
               ›
             </button>
           </div>
         </div>
         {history && history.days.length > 0 && (
           <>
-            <Sparkline values={history.balances} height={160} label={`Balance from ${day(range.from)} to ${day(range.to)}`} titles={history.days.map((d, i) => `${day(d)}: ${money(history.balances[i]!)}`)} />
+            <Sparkline values={history.balances} height={160} label={t('acc.balanceRange', { from: day(range.from), to: day(range.to) })} titles={history.days.map((d, i) => `${day(d)}: ${money(history.balances[i]!)}`)} />
             <div className="acc-chart-ends muted small">
               <span>
                 {day(history.days[0]!)}: {money(history.balances[0]!)}
@@ -147,26 +149,26 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
       </div>
 
       {(account.type === 'loan' || account.type === 'deposit') && account.startDate && (
-        <section className="panel" aria-label="Terms">
-          <h2>{account.type === 'loan' ? 'Loan' : 'Deposit'}</h2>
+        <section className="panel" aria-label={t('acc.terms')}>
+          <h2>{typeLabel(account.type)}</h2>
           <p className="small">
-            {money(toUnits(account.startBalance))} at {account.percent ?? 0}% from {day(account.startDate)}
-            {termEnd(account) && ` to ${day(termEnd(account)!)}`}
-            {account.type === 'loan' && balance < 0 && ` · remaining principal ${money(-balance)}`}
+            {t('acc.termsLine', { amount: money(toUnits(account.startBalance)), percent: account.percent ?? 0, from: day(account.startDate) })}
+            {termEnd(account) && t('acc.termsTo', { to: day(termEnd(account)!) })}
+            {account.type === 'loan' && balance < 0 && t('acc.remaining', { amount: money(-balance) })}
           </p>
           {schedule.length > 0 && (
             <>
               <p className="muted small">
-                {schedule.length} payments of about {money(schedule[0]!.payment)}, interest in total {money(schedule.reduce((s, p) => s + p.interest, 0))} (annuity estimate).
+                {t('acc.schedule', { count: schedule.length, payment: money(schedule[0]!.payment), interest: money(schedule.reduce((s, p) => s + p.interest, 0)) })}
               </p>
               <table className="acc-schedule small">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Payment</th>
-                    <th>Interest</th>
-                    <th>Principal</th>
-                    <th>Remaining</th>
+                    <th>{t('date')}</th>
+                    <th>{t('acc.payment')}</th>
+                    <th>{t('acc.interestCol')}</th>
+                    <th>{t('acc.principal')}</th>
+                    <th>{t('acc.remainingCol')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,22 +188,22 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
         </section>
       )}
 
-      <section className="panel" aria-label="Operations">
+      <section className="panel" aria-label={t('operations')}>
         <div className="acc-ops-head">
-          <h2>Operations</h2>
-          <Link to={`/transactions?${new URLSearchParams({ account: account.id, from: range.from, to: range.to })}`}>Open in Transactions</Link>
+          <h2>{t('operations')}</h2>
+          <Link to={`/transactions?${new URLSearchParams({ account: account.id, from: range.from, to: range.to })}`}>{t('acc.openInTransactions')}</Link>
         </div>
         {inRange.length === 0 ? (
-          <p className="muted">No operations in this period.</p>
+          <p className="muted">{t('acc.noOps')}</p>
         ) : (
           <ul className="plain">
-            {inRange.slice(0, OPS_SHOWN).map(t => {
-              const v = delta(t)
+            {inRange.slice(0, OPS_SHOWN).map(x => {
+              const v = delta(x)
               return (
-                <li key={t.id}>
-                  <button className="list-row acc-op" onClick={() => setOpened(t)}>
-                    <span className="muted small">{day(t.date)}</span>
-                    <span className="cat-title">{label(t)}</span>
+                <li key={x.id}>
+                  <button className="list-row acc-op" onClick={() => setOpened(x)}>
+                    <span className="muted small">{day(x.date)}</span>
+                    <span className="cat-title">{label(x)}</span>
                     <span className={`num ${v > 0 ? 'ok' : ''}`}>
                       {v > 0 ? '+' : ''}
                       {money(v)}
@@ -212,7 +214,7 @@ export function AccountPage({ params }: { params: Record<string, string> }) {
             })}
           </ul>
         )}
-        {inRange.length > OPS_SHOWN && <p className="muted small">Showing the latest {OPS_SHOWN} of {inRange.length}.</p>}
+        {inRange.length > OPS_SHOWN && <p className="muted small">{t('acc.latest', { shown: OPS_SHOWN, count: inRange.length })}</p>}
       </section>
 
       {editing && <AccountForm account={account} onClose={() => setEditing(false)} />}

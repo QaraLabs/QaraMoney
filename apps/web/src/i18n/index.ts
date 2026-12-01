@@ -46,6 +46,8 @@ export function t(key: Key, params: Params = {}, language: Lang = lang): string 
   return m.replace(/\{(\w+)\}/g, (s, name: string) => (name in params ? String(params[name]) : s))
 }
 
+export const isKey = (k: string): k is Key => k in en
+
 /** `t`, re-rendering the component when the language changes. */
 export function useT() {
   useLang()

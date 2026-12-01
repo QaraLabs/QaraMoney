@@ -1,0 +1,430 @@
+// Analytics: expenses or income of a month by category (two levels) or place, as a donut, a 12-month trend or tiles;
+// total vs the previous period, top risers and fallers, a ranked list. Maths in @qaramoney/domain (analytics.ts).
+import {
+  addInterval,
+  aggregateFlows,
+  comparablePrevious,
+  flowBreakdown,
+  flowMovers,
+  formatMoney,
+  localDate,
+  monthPeriod,
+  percentChange,
+  periodOf,
+  rankGroups,
+  shiftPeriod,
+  type AnalyticsFilter,
+  type FlowGroup,
+  type FlowSide,
+  type GroupBy,
+  type Units,
+} from '@qaramoney/domain'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { seriesColor, SERIES_SLOTS } from '../components/charts/colors.ts'
+import { Columns } from '../components/charts/Columns.tsx'
+import { Donut, type DonutSlice } from '../components/charts/Donut.tsx'
+import { Treemap } from '../components/charts/Treemap.tsx'
+import { useCollection, useList } from '../data/hooks.ts'
+import { navigate } from '../router.tsx'
+import './accounts.css'
+import './analytics.css'
+
+type View = 'donut' | 'trend' | 'tiles'
+type Scope = Pick<AnalyticsFilter, 'accounts' | 'tags' | 'transfers' | 'debts'>
+const WINDOW = 12
+const OTHER = 'other'
+const SAME = 5 // |change| in % still called "about the same"
+
+const monthLong = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthShort = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' })
+const dayShort = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const asDate = (month: string) => new Date(`${month}-01T00:00:00Z`)
+const day = (d: string) => dayShort.format(new Date(`${d}T00:00:00Z`))
+
+/** null = all; toggling one of `all` returns null again once everything is checked. */
+function toggleIn(set: ReadonlySet<string> | null, all: readonly string[], id: string): ReadonlySet<string> | null {
+  const next = new Set(set ?? all)
+  if (!next.delete(id)) next.add(id)
+  return all.every(x => next.has(x)) ? null : next
+}
+
+export function AnalyticsPage() {
+  const transactions = useList('transaction')
+  const accounts = useCollection('account')
+  const accountList = useList('account')
+  const tags = useCollection('tag')
+  const tagList = useList('tag')
+  const merchants = useCollection('merchant')
+  const instrumentsById = useCollection('instrument')
+  const user = useList('user')[0]
+  const today = localDate()
+  const startDay = user?.monthStartDay ?? 1
+
+  const instruments = useMemo(() => new Map([...instrumentsById.values()].map(i => [i.id, i])), [instrumentsById])
+  const currency = user?.currency
+  const ready = currency !== undefined && instruments.has(currency)
+  const userCode = currency === undefined ? undefined : instruments.get(currency)?.shortTitle
+  const money = (u: Units) => formatMoney(u, userCode)
+
+  const current = periodOf(today, startDay)
+  const [selected, setSelected] = useState(current.month)
+  const [end, setEnd] = useState(current.month)
+  const [side, setSide] = useState<FlowSide>('expense')
+  const [groupBy, setGroupBy] = useState<GroupBy>('category')
+  const [view, setView] = useState<View>('donut')
+  const [scope, setScope] = useState<Scope>({ accounts: null, tags: null, transfers: false, debts: false })
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+
+  // WINDOW months ending at `end`, plus the one before so the first shown month has a comparison
+  const months = useMemo(() => {
+    const last = monthPeriod(end, startDay)
+    return Array.from({ length: WINDOW + 1 }, (_, i) => shiftPeriod(last, i - WINDOW, startDay))
+  }, [end, startDay])
+  // the running month is compared with the same number of days of the previous one
+  const compare = useMemo(() => {
+    const now = monthPeriod(current.month, startDay)
+    return comparablePrevious(now, shiftPeriod(now, -1, startDay), today)
+  }, [current.month, startDay, today])
+  const agg = useMemo(
+    () => (ready ? aggregateFlows({ transactions, accounts, tags, merchants, instruments, currency }, { side, groupBy, ...scope }, months, compare) : null),
+    [ready, transactions, accounts, tags, merchants, instruments, currency, side, groupBy, scope, months, compare],
+  )
+
+  const index = agg ? agg.months.indexOf(selected) : -1
+  const running = selected === current.month
+  const groups = useMemo(() => (agg && index > 0 ? flowBreakdown(agg, index, running ? 'compare' : index - 1) : []), [agg, index, running])
+  // colours follow the rank over the shown window, so a category keeps its colour from month to month
+  const ranking = useMemo(() => (agg ? rankGroups(agg, 1) : []), [agg])
+  const slot = useMemo(() => new Map(ranking.map((g, i) => [g.key, i])), [ranking])
+  const colorOf = (key: string) => seriesColor(Math.min(slot.get(key) ?? SERIES_SLOTS, SERIES_SLOTS))
+
+  const filtersRef = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (e: PointerEvent) => {
+      const el = filtersRef.current
+      if (el?.open && !el.contains(e.target as Node)) el.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [])
+
+  if (!agg || index < 0) return <section className="page">{<p className="muted">Loading…</p>}</section>
+
+  const period = monthPeriod(selected, startDay)
+  const total = agg.totals[index]!
+  const previousTotal = running ? agg.compareTotal : agg.totals[index - 1]!
+  const change = percentChange(total, previousTotal)
+  const good = (delta: number) => (side === 'expense' ? delta < 0 : delta > 0)
+  const shown = groups.filter(g => g.units > 0)
+  const { grew, fell } = flowMovers(groups)
+  const sideWord = side === 'expense' ? 'Expenses' : 'Income'
+
+  const titles = new Map<string, string>()
+  for (const g of groups) {
+    titles.set(g.key, g.title)
+    for (const c of g.children) titles.set(c.key, c.title)
+  }
+  function open(key: string) {
+    if (key === OTHER) return
+    const q: Record<string, string> = { from: period.start, to: addInterval(period.end, 'day', -1) }
+    if (scope.accounts?.size === 1) q.account = [...scope.accounts][0]!
+    const title = titles.get(key) ?? ''
+    if (key.startsWith('t:')) Object.assign(q, { tag: key.slice(2), kind: side })
+    else if (key.startsWith('transfer')) {
+      q.kind = 'transfer'
+      const other = key.split(':')[1]
+      if (other && other !== 'null' && !q.account) q.account = other
+    } else if (key.startsWith('debt')) Object.assign(q, { kind: 'debt' }, key.includes(':') && title !== 'Unknown' ? { q: title } : {})
+    else {
+      // places are matched by the text search (payee or merchant title); "none" has no filter of its own
+      if (key !== 'none') q.q = title
+      if (!scope.transfers && !scope.debts) q.kind = side
+    }
+    navigate(`/transactions?${new URLSearchParams(q)}`)
+  }
+
+  function go(delta: number) {
+    const m = shiftPeriod(period, delta, startDay).month
+    setSelected(m)
+    if (m > end) setEnd(m)
+    else if (m < agg!.months[1]!) setEnd(shiftPeriod(monthPeriod(end, startDay), -1, startDay).month)
+  }
+
+  // donut and tiles: the coloured groups, the rest folded into "Other"
+  const slices: DonutSlice[] = []
+  let rest = 0
+  for (const g of shown) {
+    if ((slot.get(g.key) ?? SERIES_SLOTS) >= SERIES_SLOTS) rest += g.units
+    else
+      slices.push({
+        key: g.key,
+        label: g.title,
+        value: g.units,
+        color: colorOf(g.key),
+        children: g.children.filter(c => c.units > 0).map(c => ({ key: `c|${g.key}|${c.key}`, label: c.title, value: c.units })),
+      })
+  }
+  if (rest > 0) slices.push({ key: OTHER, label: 'Other', value: rest, color: seriesColor(SERIES_SLOTS) })
+  const select = (key: string) => open(key.startsWith('c|') ? key.split('|')[2]! : key)
+  const hoverParent = hovered?.startsWith('c|') ? hovered.split('|')[1]! : hovered
+  const hoveredGroup = slices.find(s => s.key === hoverParent)
+
+  const windowIdx = agg.months.slice(1).map((_, i) => i + 1)
+  const monthTitles = windowIdx.map(i => `${monthLong.format(asDate(agg.months[i]!))}: ${money(agg.totals[i]!)}`)
+  const monthLabels = windowIdx.map(i => monthShort.format(asDate(agg.months[i]!)))
+  // months before the first operation would drag the average down
+  const active = windowIdx.filter(i => agg.totals[i] !== 0)
+  const average = active.length ? Math.round(active.reduce((s, i) => s + agg.totals[i]!, 0) / active.length) : 0
+  const trend = ranking.slice(0, SERIES_SLOTS).map(g => ({ key: g.key, label: g.title, color: colorOf(g.key), values: g.values }))
+  const trendRest = ranking.slice(SERIES_SLOTS)
+  if (trendRest.length) trend.push({ key: OTHER, label: 'Other', color: seriesColor(SERIES_SLOTS), values: windowIdx.map((_, j) => trendRest.reduce((s, g) => s + g.values[j]!, 0)) })
+  const pickMonth = (j: number) => setSelected(agg.months[j + 1]!)
+
+  const accountOptions = accountList.filter(a => !a.archive && a.type !== 'debt').sort((a, b) => a.title.localeCompare(b.title))
+  const tagOptions = tagList
+    .filter(t => !t.parent && !t.archive && (side === 'expense' ? t.showOutcome !== false : t.showIncome !== false))
+    .sort((a, b) => a.title.localeCompare(b.title))
+  const filterCount = Number(scope.accounts !== null) + Number(scope.tags !== null) + Number(scope.transfers) + Number(scope.debts)
+
+  return (
+    <section className="page an">
+      <header className="an-head">
+        <h1>Analytics</h1>
+        <div className="an-toolbar">
+          <Segmented label="Flow" value={side} onChange={setSide} options={[['expense', 'Expenses'], ['income', 'Income']]} />
+          <Segmented label="Group by" value={groupBy} onChange={setGroupBy} options={[['category', 'Categories'], ['place', 'Places']]} />
+          <Segmented label="View" value={view} onChange={setView} options={[['donut', 'Donut'], ['trend', 'Trend'], ['tiles', 'Tiles']]} />
+          <details className="an-filters" ref={filtersRef}>
+            <summary className="button">Filters{filterCount > 0 && <span className="badge">{filterCount}</span>}</summary>
+            <div className="an-filters-panel">
+              <fieldset>
+                <legend>Accounts</legend>
+                <Check label="All accounts" checked={scope.accounts === null} onChange={() => setScope(s => ({ ...s, accounts: s.accounts === null ? new Set() : null }))} />
+                {accountOptions.map(a => (
+                  <Check
+                    key={a.id}
+                    label={a.title}
+                    hint={a.inBalance ? undefined : 'not in total'}
+                    checked={scope.accounts === null || scope.accounts.has(a.id)}
+                    onChange={() => setScope(s => ({ ...s, accounts: toggleIn(s.accounts, accountOptions.map(x => x.id), a.id) }))}
+                  />
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend>Categories</legend>
+                <Check label="All categories" checked={scope.tags === null} onChange={() => setScope(s => ({ ...s, tags: s.tags === null ? new Set() : null }))} />
+                {tagOptions.map(t => (
+                  <Check
+                    key={t.id}
+                    label={t.title}
+                    checked={scope.tags === null || scope.tags.has(t.id)}
+                    onChange={() => setScope(s => ({ ...s, tags: toggleIn(s.tags, tagOptions.map(x => x.id), t.id) }))}
+                  />
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend>Also count</legend>
+                <Check label="Transfers" hint={side === 'expense' ? 'outgoing' : 'incoming'} checked={scope.transfers} onChange={() => setScope(s => ({ ...s, transfers: !s.transfers }))} />
+                <Check label="Debts" hint={side === 'expense' ? 'lent' : 'borrowed, repaid to me'} checked={scope.debts} onChange={() => setScope(s => ({ ...s, debts: !s.debts }))} />
+              </fieldset>
+              {filterCount > 0 && (
+                <button type="button" className="button link small" onClick={() => setScope({ accounts: null, tags: null, transfers: false, debts: false })}>
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <div className="month-picker" role="group" aria-label="Month">
+        <button className="button icon" aria-label="Previous month" onClick={() => go(-1)}>
+          ‹
+        </button>
+        <h2>{monthLong.format(asDate(selected))}</h2>
+        <button className="button icon" aria-label="Next month" disabled={running} onClick={() => go(1)}>
+          ›
+        </button>
+        {startDay !== 1 && <span className="muted small">{`${day(period.start)} – ${day(addInterval(period.end, 'day', -1))}`}</span>}
+      </div>
+
+      <div className="an-body">
+        <section className="panel an-chart" aria-label={`${sideWord} chart`}>
+          {view === 'trend' ? (
+            <>
+              <Columns series={trend} labels={monthLabels} titles={monthTitles} label={`${sideWord} by month`} active={index - 1} onSelect={pickMonth} height={260} reference={{ value: average, label: `Average ${money(average)}` }} />
+              <ul className="an-legend">
+                {trend.map(s => (
+                  <li key={s.key}>
+                    <span className="swatch" style={{ background: s.color }} aria-hidden /> {s.label}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : shown.length === 0 ? (
+            <p className="muted an-empty">No {sideWord.toLowerCase()} in this period.</p>
+          ) : view === 'donut' ? (
+            <div className="an-donut">
+              <Donut slices={slices} label={`${sideWord} by ${groupBy}`} size={260} active={hovered} onHover={setHovered} onSelect={select} format={v => money(v)} />
+              <div className="an-donut-center" aria-hidden>
+                <span className="muted small">{hoveredGroup?.label ?? sideWord}</span>
+                <strong className="num">{money(hoveredGroup?.value ?? total)}</strong>
+                {hoveredGroup && <span className="muted small">{Math.round((hoveredGroup.value / total) * 100)}%</span>}
+              </div>
+            </div>
+          ) : (
+            <Treemap tiles={slices.map(s => ({ key: s.key, label: s.label, value: s.value, color: s.color, detail: money(s.value) }))} label={`${sideWord} by ${groupBy}`} active={hovered} onHover={setHovered} onSelect={open} />
+          )}
+          {view !== 'trend' && (
+            <Columns
+              compact
+              series={[{ key: 'total', label: sideWord, color: 'var(--muted)', values: windowIdx.map(i => agg.totals[i]!) }]}
+              labels={monthLabels}
+              titles={monthTitles}
+              label="Pick a month"
+              active={index - 1}
+              onSelect={pickMonth}
+              height={56}
+            />
+          )}
+        </section>
+
+        <div className="an-side">
+          <div className="an-cards">
+            <section className="tile" aria-label="Total">
+              <h2>Total</h2>
+              <div className="tile-value num">{money(total)}</div>
+              <div className={`small ${change === null || Math.abs(change) <= SAME ? 'muted' : good(total - previousTotal) ? 'ok' : 'bad'}`}>
+                {change === null ? 'Nothing to compare with' : Math.abs(change) <= SAME ? 'About the same' : `${change > 0 ? 'Grew' : 'Fell'} by ${Math.abs(change)}%`}
+              </div>
+              {previousTotal !== 0 && (
+                <div className="muted small">
+                  vs {money(previousTotal)} {running ? 'same days last month' : 'last month'}
+                </div>
+              )}
+            </section>
+            <Movers title="Grew" items={grew} money={money} good={good} onOpen={open} />
+            <Movers title="Fell" items={fell} money={money} good={good} onOpen={open} />
+          </div>
+
+          <section className="panel" aria-label={`${sideWord} ranked`}>
+            <h2>{groupBy === 'category' ? 'Categories' : 'Places'}</h2>
+            {shown.length === 0 ? (
+              <p className="muted">Nothing here.</p>
+            ) : (
+              <ol className="an-list">
+                {shown.map(g => {
+                  const isOpen = expanded.has(g.key)
+                  return (
+                    <li key={g.key} className={hoverParent && hoverParent !== g.key && slot.has(hoverParent) ? 'dim' : undefined}>
+                      <div className="an-row" onMouseEnter={() => setHovered(g.key)} onMouseLeave={() => setHovered(null)}>
+                        {g.children.length > 0 ? (
+                          <button
+                            type="button"
+                            className="an-toggle"
+                            aria-expanded={isOpen}
+                            aria-label={`${isOpen ? 'Hide' : 'Show'} subcategories of ${g.title}`}
+                            onClick={() => setExpanded(s => {
+                              const next = new Set(s)
+                              if (!next.delete(g.key)) next.add(g.key)
+                              return next
+                            })}
+                          >
+                            {isOpen ? '▾' : '▸'}
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        <Line group={g} color={colorOf(g.key)} total={total} money={money} good={good} onOpen={open} />
+                      </div>
+                      {isOpen && (
+                        <ul className="an-children">
+                          {g.children.map(c => (
+                            <li key={c.key}>
+                              <Line group={c} total={total} money={money} good={good} onOpen={open} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </section>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Line({ group: g, color, total, money, good, onOpen }: { group: FlowGroup; color?: string; total: Units; money: (u: Units) => string; good: (d: number) => boolean; onOpen: (key: string) => void }) {
+  const change = percentChange(g.units, g.previous)
+  return (
+    <button type="button" className="an-line" onClick={() => onOpen(g.key)} title="Show its operations">
+      {color ? <span className="swatch" style={{ background: color }} aria-hidden /> : <span aria-hidden />}
+      <span className="an-title">
+        {g.title}
+        <span className="muted small">
+          {g.count} op{g.count === 1 ? '' : 's'}
+          {g.units > 0 && total > 0 && ` · ${Math.round((g.units / total) * 100)}%`}
+        </span>
+      </span>
+      <span className={`small num ${change === null ? 'muted' : change === 0 ? 'muted' : good(g.units - g.previous) ? 'ok' : 'bad'}`}>
+        {change === null ? (g.units > 0 ? 'new' : '') : change === 0 ? '0%' : `${change > 0 ? '▲' : '▼'} ${Math.abs(change)}%`}
+      </span>
+      <span className="num">{money(g.units)}</span>
+    </button>
+  )
+}
+
+function Movers({ title, items, money, good, onOpen }: { title: string; items: FlowGroup[]; money: (u: Units) => string; good: (d: number) => boolean; onOpen: (key: string) => void }) {
+  return (
+    <section className="tile" aria-label={title}>
+      <h2>{title}</h2>
+      {items.length === 0 ? (
+        <p className="muted small">Nothing {title === 'Grew' ? 'grew' : 'fell'}.</p>
+      ) : (
+        <ul className="plain an-movers">
+          {items.map(g => {
+            const delta = g.units - g.previous
+            return (
+              <li key={g.key}>
+                <button type="button" className="an-mover" onClick={() => onOpen(g.key)}>
+                  <span className="an-title">{g.title}</span>
+                  <span className={`num ${good(delta) ? 'ok' : 'bad'}`}>
+                    {delta > 0 ? '+' : '−'}
+                    {money(Math.abs(delta))}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: [T, string][] }) {
+  return (
+    <div className="segmented tabs" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Check({ label, hint, checked, onChange }: { label: string; hint?: string | undefined; checked: boolean; onChange: () => void }) {
+  return (
+    <label className="an-check">
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span>{label}</span>
+      {hint && <span className="muted small">{hint}</span>}
+    </label>
+  )
+}

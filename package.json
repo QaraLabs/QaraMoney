@@ -1,0 +1,12 @@
+{
+  "name": "qaramoney",
+  "private": true,
+  "packageManager": "pnpm@10.16.1",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "pnpm --filter @qaramoney/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

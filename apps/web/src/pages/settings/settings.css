@@ -1,0 +1,33 @@
+/* Settings: sub-nav on the left, cards and tables on the right (reuses .table, .sheet, .segmented from styles.css) */
+.settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-nav { display: grid; gap: 2px; position: sticky; top: 24px; }
+.settings-body { display: grid; gap: 16px; min-width: 0; }
+.settings-card {
+  display: grid; gap: 12px; padding: 16px 18px; max-width: 640px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.settings-card h2 { margin: 0; }
+.settings-card p { margin: 0; }
+.settings-card label, .sheet .row-color label { display: grid; gap: 4px; font-weight: 500; }
+.settings-card label .small { font-weight: 400; }
+.settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.settings-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.settings-toolbar input[type='search'] { flex: 1 1 220px; width: auto; }
+.settings-toolbar label.inline { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.settings-toolbar label.inline input { width: auto; }
+.settings-table .name { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-align: left; }
+.settings-table tr.archived .name { color: var(--muted); }
+.settings-table .tag { margin-left: 8px; }
+.row-actions { text-align: right !important; white-space: nowrap; }
+.row-actions .button + .button { margin-left: 14px; }
+.color-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.row-color { display: grid; grid-template-columns: 1fr 64px; gap: 10px; }
+.row-color input[type='color'] { padding: 2px; height: 38px; }
+.settings-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.settings-facts dt { color: var(--muted); }
+.settings-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .settings-layout { grid-template-columns: 1fr; gap: 12px; }
+  .settings-nav { position: static; display: flex; flex-wrap: wrap; }
+}

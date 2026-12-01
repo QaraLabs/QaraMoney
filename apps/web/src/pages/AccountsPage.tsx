@@ -2,6 +2,7 @@
 // planned today). Maths in @qaramoney/domain (dashboard.ts); charts in components/charts.
 import {
   addInterval,
+  aggregateFlows,
   categoryBreakdown,
   comparablePrevious,
   cumulative,
@@ -11,8 +12,10 @@ import {
   localDate,
   monthPeriod,
   monthStats,
+  NO_CATEGORY,
   percentChange,
   periodOf,
+  rankGroups,
   shiftPeriod,
   shownAmount,
   spendingRatio,
@@ -49,6 +52,7 @@ export function AccountsPage() {
   const transactions = useList('transaction')
   const markers = useList('reminderMarker')
   const tags = useCollection('tag')
+  const merchants = useCollection('merchant')
   const instrumentsById = useCollection('instrument')
   const user = useList('user')[0]
   const today = localDate()
@@ -89,6 +93,15 @@ export function AccountsPage() {
     return { now, prev, days: cut(now.days), dailyIncome: cut(now.dailyIncome), dailyOutcome: cut(now.dailyOutcome), categories: categoryBreakdown(now.byTag, tags) }
   }, [ready, transactions, accounts, instruments, currency, tags, month, startDay, today])
 
+  // a category keeps the colour it has on the Analytics page: its rank over the last 12 months, not this month's
+  const colorSlot = useMemo(() => {
+    if (!ready) return new Map<string, number>()
+    const last = monthPeriod(current.month, startDay)
+    const months = Array.from({ length: 12 }, (_, i) => shiftPeriod(last, i - 11, startDay))
+    const agg = aggregateFlows({ transactions, accounts, tags, merchants, instruments, currency }, { side: 'expense', groupBy: 'category', accounts: null, tags: null, transfers: false, debts: false }, months)
+    return new Map(rankGroups(agg).map((g, i) => [g.key, i]))
+  }, [ready, transactions, accounts, tags, merchants, instruments, currency, current.month, startDay])
+
   const stale = useMemo(() => staleAccounts(accountList, transactions, today, STALE_DAYS), [accountList, transactions, today])
   const planned = useMemo(() => {
     const from = addInterval(today, 'day', -MISSED_DAYS)
@@ -103,11 +116,11 @@ export function AccountsPage() {
   const ratio = spendingRatio(stats.now.income, stats.now.outcome)
   const saved = stats.now.income - stats.now.outcome
   const savingsTotal = summary.groups.find(g => g.group === 'savings')?.total
-  const slices: DonutSlice[] = stats.categories.slice(0, SERIES_SLOTS).map((c, i) => ({
+  const slices: DonutSlice[] = stats.categories.slice(0, SERIES_SLOTS).map(c => ({
     key: `p:${c.id}`,
     label: c.title,
     value: c.units,
-    color: seriesColor(i),
+    color: seriesColor(Math.min(colorSlot.get(c.id ? `t:${c.id}` : NO_CATEGORY) ?? SERIES_SLOTS, SERIES_SLOTS)),
     children: c.children.map(ch => ({ key: `c:${c.id}:${ch.id}`, label: ch.title, value: ch.units })),
   }))
   const rest = stats.categories.slice(SERIES_SLOTS)

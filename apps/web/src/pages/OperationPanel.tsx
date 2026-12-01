@@ -1,11 +1,30 @@
-// Create / edit / confirm-planned panel. Builds whole ZenMoney objects with @qaramoney/domain and saves them
+// Create / edit / copy / planned-item panel. Builds whole ZenMoney objects with @qaramoney/domain and saves them
 // through the store (optimistic, then reconciled with the server's echo).
-import { addInterval, buildRepeat, buildTransaction, formFrom, localDate, transactionKind, type OperationForm, type Repeat, type RepeatInterval } from '@qaramoney/domain'
+import {
+  addInterval,
+  buildRepeat,
+  buildTransaction,
+  formatMoney,
+  formFrom,
+  linkCandidates,
+  localDate,
+  planDeletion,
+  planLegs,
+  toUnits,
+  transactionKind,
+  weekday,
+  type OperationForm,
+  type Repeat,
+  type RepeatInterval,
+} from '@qaramoney/domain'
 import type { DiffPayload, ReminderMarker, Transaction } from '@qaramoney/zenmoney-api'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
 
-export type PanelTarget = { mode: 'create' } | { mode: 'edit'; transaction: Transaction } | { mode: 'confirm'; marker: ReminderMarker }
+/** create with `copy`: the form starts as a copy of that operation, dated today. confirm: a planned item (marker). */
+export type PanelTarget = { mode: 'create'; copy?: Transaction } | { mode: 'edit'; transaction: Transaction } | { mode: 'confirm'; marker: ReminderMarker }
+
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 const KINDS = [
   ['expense', 'Expense'],
@@ -14,31 +33,32 @@ const KINDS = [
   ['debt', 'Debt'],
 ] as const
 
-export function OperationPanel({ target, onClose }: { target: PanelTarget; onClose: () => void }) {
+export function OperationPanel({ target: initial, onClose }: { target: PanelTarget; onClose: () => void }) {
   const store = useStore()
   const accounts = useCollection('account')
   const tags = useCollection('tag')
   const merchants = useCollection('merchant')
   const instruments = useCollection('instrument')
   const transactions = useList('transaction')
+  const markers = useList('reminderMarker')
   const user = useList('user')[0]
   const dialog = useRef<HTMLDialogElement>(null)
   const today = localDate()
+  const [target, setTarget] = useState(initial)
+  const titleOf = (merchant: string | null) => (merchant ? merchants.get(merchant)?.title : undefined)
 
   const [form, setForm] = useState<OperationForm>(() => {
-    if (target.mode === 'edit') {
-      const t = target.transaction
-      return formFrom(t, accounts, t.merchant ? merchants.get(t.merchant)?.title : undefined)
-    }
-    if (target.mode === 'confirm') {
-      const m = target.marker
-      return { ...formFrom(m, accounts, m.merchant ? merchants.get(m.merchant)?.title : undefined), date: today }
-    }
+    if (target.mode === 'edit') return formFrom(target.transaction, accounts, titleOf(target.transaction.merchant))
+    if (target.mode === 'confirm') return { ...formFrom(target.marker, accounts, titleOf(target.marker.merchant)), date: today }
+    if (target.copy) return { ...formFrom(target.copy, accounts, titleOf(target.copy.merchant)), date: today }
     const last = [...transactions].sort((a, b) => b.created - a.created).find(t => !t.deleted && accounts.get(t.outcomeAccount ?? '')?.type !== 'debt')
     const first = [...accounts.values()].find(a => !a.archive && a.type !== 'debt')
     return { kind: 'expense', amount: '', toAmount: '', account: last?.outcomeAccount ?? first?.id ?? '', toAccount: null, debt: 'lent', tag: null, payee: '', date: today, comment: '' }
   })
-  const [repeat, setRepeat] = useState<(Repeat & { on: boolean }) | null>(target.mode === 'create' ? { on: false, interval: 'month', step: 1, endDate: null } : null)
+  const newRepeat = (): Repeat & { on: boolean } => ({ on: false, interval: 'month', step: 1, endDate: null, weekdays: [] })
+  const [repeat, setRepeat] = useState<(Repeat & { on: boolean }) | null>(target.mode === 'create' ? newRepeat() : null)
+  const [laterToo, setLaterToo] = useState(false)
+  const [linkTo, setLinkTo] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof OperationForm>(key: K, value: OperationForm[K]) => setForm(f => ({ ...f, [key]: value }))
@@ -73,27 +93,18 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
   }, [transactions, tags, accounts, form.kind])
   const merchantTitles = useMemo(() => [...new Set([...merchants.values()].map(m => m.title))].sort(), [merchants])
 
-  async function submit(e?: FormEvent) {
-    e?.preventDefault()
+  const marker = target.mode === 'confirm' ? target.marker : null
+  const [planDate, setPlanDate] = useState(marker?.date ?? today)
+  const candidates = useMemo(() => (marker ? linkCandidates(marker, transactions, accounts).slice(0, 20) : []), [marker, transactions, accounts])
+
+  /** Builds the payload (may throw a user-facing Error), saves it and closes the panel. */
+  async function run(build: () => DiffPayload | null) {
     if (busy) return
     setError(null)
     try {
       if (!user) throw new Error('No ZenMoney user loaded yet; sync first.')
-      const base = target.mode === 'edit' ? target.transaction : undefined
-      const transaction = buildTransaction(form, {
-        user: user.id,
-        now: Math.floor(Date.now() / 1000),
-        accounts,
-        merchants: merchants.values(),
-        ...(base ? { base } : {}),
-        ...(target.mode === 'confirm' ? { reminderMarker: target.marker.id } : {}),
-      })
-      let changes: DiffPayload = { transaction: [transaction] }
-      if (target.mode === 'confirm') changes.reminderMarker = [{ ...target.marker, state: 'processed' }]
-      if (repeat?.on) {
-        const r = buildRepeat(transaction, repeat)
-        changes = { transaction: [r.transaction], reminder: [r.reminder], reminderMarker: r.reminderMarker }
-      }
+      const changes = build()
+      if (!changes) return
       setBusy(true)
       await store.save(changes)
       dialog.current?.close()
@@ -103,27 +114,77 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
     }
   }
 
-  async function remove() {
-    if (target.mode !== 'edit' || !confirm('Delete this operation? It is marked deleted in ZenMoney.')) return
-    setBusy(true)
-    try {
-      // ZenMoney itself marks a linked reminderMarker `deleted` (the push echo brings it) and refuses to set it back to
-      // `planned` or to take a fresh planned marker for that date (test account, 2026-12-01)
-      await store.save({ transaction: [{ ...target.transaction, deleted: true }] })
-      dialog.current?.close()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-      setBusy(false)
-    }
+  const build = (date = form.date) =>
+    buildTransaction(
+      { ...form, date },
+      {
+        user: user!.id,
+        now: Math.floor(Date.now() / 1000),
+        accounts,
+        merchants: merchants.values(),
+        ...(target.mode === 'edit' ? { base: target.transaction } : {}),
+        ...(marker ? { reminderMarker: marker.id } : {}),
+      },
+    )
+
+  function submit(e?: FormEvent) {
+    e?.preventDefault()
+    void run(() => {
+      const transaction = build()
+      if (repeat?.on) {
+        const r = buildRepeat(transaction, repeat)
+        return { transaction: [r.transaction], reminder: [r.reminder], reminderMarker: r.reminderMarker }
+      }
+      return { transaction: [transaction], ...(marker ? { reminderMarker: [{ ...marker, state: 'processed' }] } : {}) }
+    })
   }
 
-  const title = target.mode === 'create' ? 'New operation' : target.mode === 'edit' ? 'Edit operation' : 'Confirm planned operation'
+  // ZenMoney itself marks a linked reminderMarker `deleted` (the push echo brings it) and refuses to set it back to
+  // `planned` or to take a fresh planned marker for that date (test account, 2026-12-01)
+  const remove = () =>
+    run(() => (target.mode === 'edit' && confirm('Delete this operation? It is marked deleted in ZenMoney.') ? { transaction: [{ ...target.transaction, deleted: true }] } : null))
+
+  function copy() {
+    if (target.mode !== 'edit') return
+    setTarget({ mode: 'create', copy: target.transaction })
+    setForm(f => ({ ...f, date: today }))
+    setRepeat(newRepeat())
+  }
+
+  // ---- planned item ----
+  const reminders = useCollection('reminder')
+  const savePlan = () =>
+    run(() => {
+      const legs = planLegs(build())
+      const reminder = laterToo ? reminders.get(marker!.reminder) : undefined
+      const later = laterToo ? markers.filter(m => m.reminder === marker!.reminder && m.state === 'planned' && m.date > marker!.date) : []
+      return {
+        reminderMarker: [{ ...marker!, ...legs, date: planDate }, ...later.map(m => ({ ...m, ...legs }))],
+        ...(reminder ? { reminder: [{ ...reminder, ...legs }] } : {}),
+      }
+    })
+  // verified: ZenMoney keeps a marker's state 'deleted' on write; the reminder's other markers are untouched
+  const skip = () => run(() => (confirm(`Skip the plan of ${marker!.date}? It no longer counts.`) ? { reminderMarker: [{ ...marker!, state: 'deleted' }] } : null))
+  const deleteSeries = () =>
+    run(() => {
+      const planned = markers.filter(m => m.reminder === marker!.reminder && m.state === 'planned').length
+      const msg = `Delete the whole repeating plan with its ${planned} planned operation(s)? Operations already recorded stay but lose their link to the plan. This cannot be undone.`
+      return confirm(msg) ? planDeletion(marker!.reminder, markers, transactions, user!.id) : null
+    })
+  const link = () =>
+    run(() => {
+      const t = candidates.find(c => c.id === linkTo)
+      if (!t) throw new Error('Choose an operation to link.')
+      return { transaction: [{ ...t, reminderMarker: marker!.id }], reminderMarker: [{ ...marker!, state: 'processed' }] }
+    })
+
+  const title = target.mode === 'create' ? (target.copy ? 'Copy of operation' : 'New operation') : target.mode === 'edit' ? 'Edit operation' : 'Planned operation'
   return (
     <dialog ref={dialog} className="sheet" onClose={onClose} aria-label={title}>
       <form
         onSubmit={submit}
         onKeyDown={e => {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit(e)
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e)
         }}
       >
         <header className="sheet-head">
@@ -132,7 +193,8 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
             ×
           </button>
         </header>
-        {target.mode === 'confirm' && <p className="muted small">Planned for {target.marker.date}. Saving records it as done and marks the plan processed.</p>}
+        {marker && <p className="muted small">Planned for {marker.date}. "Done" records it as a fact on the date below and marks the plan processed.</p>}
+        {target.mode === 'create' && target.copy && <p className="muted small">A new operation prefilled from the copied one; the original stays as it is.</p>}
 
         <div className="segmented kinds" role="radiogroup" aria-label="Type">
           {KINDS.map(([k, label]) => (
@@ -278,7 +340,63 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
                 </label>
               </div>
             )}
+            {repeat.on && repeat.interval === 'week' && (
+              <div className="chips" role="group" aria-label="On weekdays">
+                {WEEKDAYS.map((label, d) => {
+                  const days = repeat.weekdays?.length ? repeat.weekdays : [weekday(form.date)]
+                  const on = days.includes(d)
+                  const next = on ? days.filter(x => x !== d) : [...days, d]
+                  return (
+                    <button type="button" key={d} className="chip" aria-pressed={on} disabled={on && days.length === 1} onClick={() => setRepeat({ ...repeat, weekdays: next })}>
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             {repeat.on && <p className="muted small">Plans the next year; ZenMoney keeps them as planned operations.</p>}
+          </fieldset>
+        )}
+
+        {marker && (
+          <fieldset className="repeat">
+            <legend>Plan</legend>
+            <div className="row2">
+              <label>
+                Planned for
+                <input type="date" value={planDate} onChange={e => setPlanDate(e.target.value)} required />
+              </label>
+              <label className="inline">
+                <input type="checkbox" checked={laterToo} onChange={e => setLaterToo(e.target.checked)} /> Also change later planned ones (not their dates)
+              </label>
+            </div>
+            <div className="chips">
+              <button type="button" className="button" onClick={savePlan} disabled={busy}>
+                Save plan
+              </button>
+              <button type="button" className="button" onClick={skip} disabled={busy}>
+                Skip this one
+              </button>
+              <button type="button" className="button danger" onClick={deleteSeries} disabled={busy}>
+                Delete whole plan
+              </button>
+            </div>
+            <div className="row2">
+              <label>
+                Already happened? Link to an operation
+                <select value={linkTo} onChange={e => setLinkTo(e.target.value)}>
+                  <option value="">{candidates.length ? 'Choose…' : 'No matching operations within 15 days'}</option>
+                  {candidates.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.date} · {formatMoney(toUnits(t.income || t.outcome), code(t.incomeAccount))} · {t.payee ?? t.comment ?? ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="button" onClick={link} disabled={busy || !linkTo}>
+                Link
+              </button>
+            </div>
           </fieldset>
         )}
 
@@ -289,13 +407,18 @@ export function OperationPanel({ target, onClose }: { target: PanelTarget; onClo
         )}
         <footer className="sheet-foot">
           {target.mode === 'edit' && (
-            <button type="button" className="button danger" onClick={remove} disabled={busy}>
-              Delete
-            </button>
+            <>
+              <button type="button" className="button danger" onClick={remove} disabled={busy}>
+                Delete
+              </button>
+              <button type="button" className="button" onClick={copy} disabled={busy}>
+                Copy
+              </button>
+            </>
           )}
           <span className="muted small">⌘/Ctrl+Enter</span>
           <button className="button primary" disabled={busy}>
-            {busy ? 'Saving…' : target.mode === 'confirm' ? 'Confirm' : target.mode === 'edit' ? 'Save' : 'Create'}
+            {busy ? 'Saving…' : marker ? 'Done' : target.mode === 'edit' ? 'Save' : 'Create'}
           </button>
         </footer>
         <datalist id="merchant-titles">

@@ -103,3 +103,121 @@ export function transactionsCsv(transactions: Iterable<Transaction>, ctx: CsvCon
     })
   return `﻿${[CSV_COLUMNS.join(';'), ...rows].join('\r\n')}\r\n`
 }
+
+/**
+ * Our category icons: plain emoji keyed by ZenMoney `tag.icon` ids seen on real accounts, so a picked icon also shows
+ * in ZenMoney's own apps. Only these ids are ever written.
+ */
+export const CATEGORY_ICONS: { id: string; emoji: string; label: string }[] = [
+  { id: '1001_bunch_ingredients', emoji: '🥕', label: 'Groceries' },
+  { id: '1002_diningroom', emoji: '🍽️', label: 'Eating out' },
+  { id: '2002_dancing', emoji: '🎉', label: 'Fun' },
+  { id: '2008_books', emoji: '📚', label: 'Education' },
+  { id: '3001_bus2', emoji: '🚌', label: 'Transport' },
+  { id: '3002_cars', emoji: '🚗', label: 'Car' },
+  { id: '4001_airport', emoji: '✈️', label: 'Travel' },
+  { id: '5001_coat', emoji: '🧥', label: 'Shopping' },
+  { id: '5010_spa', emoji: '💆', label: 'Self-care' },
+  { id: '5401_exterior', emoji: '🏠', label: 'Housing' },
+  { id: '5501_armchair', emoji: '🛋️', label: 'Home' },
+  { id: '5502_retro_tv', emoji: '📺', label: 'Subscriptions' },
+  { id: '6001_children', emoji: '🧸', label: 'Children' },
+  { id: '6504_heart', emoji: '❤️', label: 'Health' },
+  { id: '7001_gift', emoji: '🎁', label: 'Gifts' },
+  { id: '8001_question', emoji: '❔', label: 'Other' },
+  { id: '9003_banknotes', emoji: '💵', label: 'Salary' },
+  { id: '9007_tax', emoji: '🧾', label: 'Fees and taxes' },
+]
+const ICON_BY_ID = new Map(CATEGORY_ICONS.map(i => [i.id, i.emoji]))
+// other ZenMoney ids ("<n>_<name>") by a word in their name
+const ICON_WORDS: [RegExp, string][] = [
+  [/money|cash|coin|wallet|salary|bank/, '💰'],
+  [/car|fuel|gas|parking/, '🚗'],
+  [/bus|metro|train|taxi|transport/, '🚌'],
+  [/plane|air|travel|hotel/, '✈️'],
+  [/food|ingredient|grocer|fruit|vegetable/, '🥕'],
+  [/cafe|coffee|dining|restaurant|pizza|burger/, '🍽️'],
+  [/home|house|exterior|rent|sofa|armchair/, '🏠'],
+  [/heart|health|medic|pill|doctor|tooth/, '❤️'],
+  [/child|baby|toy|kid/, '🧸'],
+  [/gift|present/, '🎁'],
+  [/book|school|educat/, '📚'],
+  [/phone|internet|tv|subscri/, '📺'],
+  [/sport|gym|fitness|ball/, '⚽'],
+  [/pet|dog|cat\b|paw/, '🐾'],
+  [/cloth|coat|shirt|shoe|shop/, '🧥'],
+  [/tax|fee|commission/, '🧾'],
+]
+
+/** Emoji for a ZenMoney `tag.icon` id, or null when there is no sensible match. */
+export function tagIcon(icon: string | null | undefined): string | null {
+  if (!icon) return null
+  const known = ICON_BY_ID.get(icon)
+  if (known) return known
+  const name = icon.replace(/^\d+_/, '').toLowerCase()
+  return ICON_WORDS.find(([re]) => re.test(name))?.[1] ?? null
+}
+
+/** Entities a JSON restore may write: the user's own records from our export. Reference data (instrument, country, company) and `user` are never pushed. */
+export const RESTORABLE = ['account', 'tag', 'merchant', 'budget', 'reminder', 'reminderMarker', 'transaction'] as const
+export type Restorable = (typeof RESTORABLE)[number]
+
+export interface RestoreEntityPlan {
+  name: Restorable
+  /** Rows to push: missing in the store, or different from it (ignoring `changed`). */
+  added: Record<string, unknown>[]
+  changed: Record<string, unknown>[]
+  unchanged: number
+  /** Rows not restored: they would delete or mark deleted something live, or they are another client's service rows. */
+  skipped: number
+}
+
+type Rows = Record<string, readonly Record<string, unknown>[] | undefined>
+const keyOf = (name: string, r: Record<string, unknown>) => (name === 'budget' ? `${r.tag ?? 'null'}#${r.date}` : String(r.id))
+// `account.balance` moves with every operation (seen on the test account), so an old backup must never overwrite it
+const DERIVED: Partial<Record<Restorable, string[]>> = { account: ['balance'] }
+const strip = (name: Restorable, r: Record<string, unknown>) => {
+  const out: Record<string, unknown> = { ...r, changed: 0 }
+  for (const k of DERIVED[name] ?? []) delete out[k]
+  return out
+}
+const same = (name: Restorable, a: Record<string, unknown>, b: Record<string, unknown>) => JSON.stringify(strip(name, a)) === JSON.stringify(strip(name, b))
+const keepDerived = (name: Restorable, row: Record<string, unknown>, live: Record<string, unknown>) => {
+  const out = { ...row }
+  for (const k of DERIVED[name] ?? []) out[k] = live[k]
+  return out
+}
+
+/**
+ * Compares an exported snapshot (`{ serverTimestamp, data }` from Export → JSON) with the store. Never deletes:
+ * no tombstones are produced, and an exported `deleted: true` or `state: 'deleted'` row is skipped when the live copy is not.
+ * Throws when the file is not our export or belongs to another ZenMoney user.
+ */
+export function restorePlan(file: unknown, current: Rows, skip: { reminders: ReadonlySet<string>; accounts: ReadonlySet<string> }): RestoreEntityPlan[] {
+  const data = (file as { data?: unknown } | null)?.data
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('Not a QaraMoney JSON export: no "data" object.')
+  const exported = data as Rows
+  const userId = (current.user?.[0] as { id?: unknown } | undefined)?.id
+  const fileUser = (exported.user?.[0] as { id?: unknown } | undefined)?.id
+  if (userId === undefined) throw new Error('No ZenMoney user loaded yet; sync first.')
+  if (fileUser !== userId) throw new Error('This export belongs to another ZenMoney user.')
+
+  return RESTORABLE.map(name => {
+    const rows = exported[name]
+    const plan: RestoreEntityPlan = { name, added: [], changed: [], unchanged: 0, skipped: 0 }
+    if (rows !== undefined && !Array.isArray(rows)) throw new Error(`"${name}" is not a list.`)
+    const live = new Map((current[name] ?? []).map(r => [keyOf(name, r), r]))
+    for (const row of rows ?? []) {
+      if (typeof row !== 'object' || row === null) throw new Error(`"${name}" has a row that is not an object.`)
+      const old = live.get(keyOf(name, row))
+      const gone = (r: Record<string, unknown>) => r.deleted === true || r.state === 'deleted'
+      const service = (name === 'reminder' && skip.reminders.has(String(row.id))) || (name === 'reminderMarker' && skip.reminders.has(String(row.reminder))) || (name === 'account' && skip.accounts.has(String(row.id)))
+      if (service || (row.user !== undefined && row.user !== userId) || (gone(row) && !(old && gone(old)))) plan.skipped++
+      // shortcut: a re-created account keeps the backup's balance (consistent with its restored operations); not checked live
+      else if (!old) plan.added.push(row)
+      else if (same(name, old, row)) plan.unchanged++
+      else plan.changed.push(keepDerived(name, row, old))
+    }
+    return plan
+  })
+}

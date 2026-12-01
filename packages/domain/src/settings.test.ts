@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { diffFull as d, ids } from '@qaramoney/zenmoney-api/fixtures/diff-full'
-import { hexToColor, relinkMerchant, relinkTag, tagHex, tagTree, transactionsCsv } from './index.ts'
+import { hexToColor, relinkMerchant, relinkTag, restorePlan, tagHex, tagIcon, tagTree, transactionsCsv } from './index.ts'
 
 const T = ids.tag
 
@@ -74,4 +74,38 @@ test('CSV export: ZenMoney layout, exact decimals, quoting and no formulas', () 
   assert.equal(cells[2], "' \t+cmd", 'a formula after leading blanks is neutralised too')
   assert.ok(row!.includes(';1234.5;'))
   assert.equal(csv.split('\r\n').length, 3) // header, one live row, trailing newline
+})
+
+test('category icons: known ZenMoney ids, then a word match, else none', () => {
+  assert.equal(tagIcon('3002_cars'), '🚗')
+  assert.equal(tagIcon('1234_give_money'), '💰')
+  assert.equal(tagIcon('9999_unknown_thing'), null)
+  assert.equal(tagIcon(null), null)
+})
+
+test('restore plan: new, changed, unchanged; never deletes, never another user or service rows', () => {
+  const current = d as unknown as Record<string, Record<string, unknown>[]>
+  const tx = d.transaction.filter(t => !t.deleted)
+  const file = {
+    serverTimestamp: 1,
+    data: {
+      user: d.user,
+      instrument: [{ id: 1, rate: 999 }], // reference data is never restored
+      tag: [{ ...d.tag[0]!, changed: 5 }, { ...d.tag[1]!, title: 'Renamed' }, { ...d.tag[2]!, id: 'new-tag' }],
+      transaction: [{ ...tx[0]!, deleted: true }, { ...tx[1]!, user: 42 }],
+      reminder: [{ id: 'svc', user: d.user[0]!.id }],
+      // balance moves with operations: an old one is no change, and a renamed account keeps today's balance
+      account: [{ ...d.account[0]!, balance: 1 }, { ...d.account[1]!, title: 'Old name', balance: 2 }],
+    },
+  }
+  const plan = restorePlan(file, current, { reminders: new Set(['svc']), accounts: new Set() })
+  assert.deepEqual(plan.map(p => p.name), ['account', 'tag', 'merchant', 'budget', 'reminder', 'reminderMarker', 'transaction'])
+  const tag = plan.find(p => p.name === 'tag')!
+  assert.deepEqual([tag.added.map(r => r.id), tag.changed.map(r => r.title), tag.unchanged], [['new-tag'], ['Renamed'], 1])
+  const account = plan.find(p => p.name === 'account')!
+  assert.deepEqual([account.unchanged, account.changed.map(r => [r.title, r.balance])], [1, [['Old name', d.account[1]!.balance]]])
+  assert.equal(plan.find(p => p.name === 'transaction')!.skipped, 2)
+  assert.equal(plan.find(p => p.name === 'reminder')!.skipped, 1)
+  assert.throws(() => restorePlan({ data: { user: [{ id: 1 }] } }, current, { reminders: new Set(), accounts: new Set() }), /another ZenMoney user/)
+  assert.throws(() => restorePlan([], current, { reminders: new Set(), accounts: new Set() }), /Not a QaraMoney JSON export/)
 })

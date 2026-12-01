@@ -7,11 +7,12 @@ Live: https://qaralabs.github.io/QaraMoney/ (add `?fixture` for demo data).
 
 ## Features
 
-- **Accounts**: grouped balances, month tiles (income, expenses, savings), category donut, recent and planned operations.
-- **Transactions**: day-grouped list with daily totals, search and filters, create / edit / delete expenses, income, transfers and debts, repeating operations, planned items.
-- **Plans**: category budgets vs actuals per period, inline budget edit, confirm or skip planned operations.
-- **Analytics**: expenses and income by category or merchant: donut, 12-month trend, tiles, grew / fell.
-- **Settings**: main currency, period start day, theme, number format, categories and merchants editors, CSV / JSON export.
+- **Accounts**: grouped balances, net worth and runway, month tiles, category donut, debts by person, recent and planned operations; account page with balance history, loan schedule, archive, include in balance, balance corrections; loans and deposits with terms.
+- **Transactions**: day-grouped list with daily totals, search and filters (period, kind, account, category, merchant, amount, receipt, deleted), new-operations inbox, bulk category / merchant / delete, merge duplicates, combine into a transfer, copy; expenses, income, transfers and debts; repeating operations with weekdays; planned items: done, skip, edit, delete the chain, link to an existing operation; summary pane and keyboard shortcuts.
+- **Plans**: category budgets vs actuals per period, category drawer, safe to spend per day, free at the end of the period, cashflow chart, year table with copy and fill presets (last month, 3/6/12-month average, cover overspend).
+- **Analytics**: expenses and income by category or merchant with refunds netted; donut, trend, tiles and bubbles; custom periods; overview (net worth, savings rate, required vs optional); year in review; display currency.
+- **Settings**: main currency, period start day, theme, number format, categories (icons, colours, archive, delete with replacement), merchants (merge, delete with replacement), CSV / JSON export, backup reminder, JSON restore with a preview, passphrase and data controls.
+- **Mobile**: phone layout with a bottom tab bar, full-screen sheets, installable to the home screen.
 
 ## Monorepo layout
 

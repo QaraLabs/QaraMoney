@@ -2,6 +2,7 @@
 import { type FormEvent } from 'react'
 import { useStore, useSyncStatus } from '../../data/hooks.ts'
 import { changePassphrase, forgetAll, WrongPassphraseError } from '../../data/vault.ts'
+import { BASE } from '../../router.tsx'
 import { fixtureMode } from '../../shell/App.tsx'
 import { ErrorText, useAction } from './ui.tsx'
 
@@ -26,7 +27,7 @@ export function DataSettings() {
     if (!confirm('Delete the saved token and all cached data from this browser? ZenMoney itself is not touched.')) return
     await forgetAll()
     sessionStorage.clear()
-    location.replace('/')
+    location.replace(`${BASE}/`)
   }
 
   return (

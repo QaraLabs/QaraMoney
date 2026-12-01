@@ -6,10 +6,14 @@ const subscribe = (cb: () => void) => {
   return () => window.removeEventListener('popstate', cb)
 }
 
-export const usePath = () => useSyncExternalStore(subscribe, () => window.location.pathname)
+// App paths are relative to the deploy base (`/` locally, `/QaraMoney/` on GitHub Pages).
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+const appPath = (pathname: string) => (pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname) || '/'
+
+export const usePath = () => useSyncExternalStore(subscribe, () => appPath(window.location.pathname))
 
 export function navigate(to: string, { replace = false } = {}) {
-  history[replace ? 'replaceState' : 'pushState'](null, '', to)
+  history[replace ? 'replaceState' : 'pushState'](null, '', BASE + to)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
@@ -36,5 +40,5 @@ export function Link({ to, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorE
     navigate(to)
   }
   const current = path === to || path.startsWith(`${to}/`)
-  return <a href={to} aria-current={current ? 'page' : undefined} onClick={handle} {...props} />
+  return <a href={BASE + to} aria-current={current ? 'page' : undefined} onClick={handle} {...props} />
 }

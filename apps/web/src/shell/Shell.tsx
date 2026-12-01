@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { startAutoSync, useStore, useSyncStatus } from '../data/hooks.ts'
 import { matchPath } from '../matchPath.ts'
+import { BackupReminder } from '../pages/settings/backup.tsx'
 import { Link, navigate, usePath } from '../router.tsx'
 import { DEFAULT_PATH, routes } from '../routes.tsx'
-import { getTheme, setTheme, type Theme } from '../theme.ts'
+import { setTheme, useTheme, type Theme } from '../theme.ts'
 
 export function Shell({ fixture }: { fixture: boolean }) {
   const store = useStore()
@@ -55,6 +56,7 @@ export function Shell({ fixture }: { fixture: boolean }) {
         </div>
       </aside>
       <main className="main" onClick={() => setNavOpen(false)}>
+        <BackupReminder />
         {page}
       </main>
     </div>
@@ -80,11 +82,11 @@ function SyncIndicator() {
 const THEMES: Theme[] = ['system', 'light', 'dark']
 
 export function ThemeToggle() {
-  const [theme, set] = useState(getTheme)
+  const theme = useTheme()
   return (
     <div className="segmented" role="radiogroup" aria-label="Theme">
       {THEMES.map(t => (
-        <button key={t} role="radio" aria-checked={theme === t} onClick={() => (setTheme(t), set(t))}>
+        <button key={t} role="radio" aria-checked={theme === t} onClick={() => setTheme(t)}>
           {t[0]!.toUpperCase() + t.slice(1)}
         </button>
       ))}

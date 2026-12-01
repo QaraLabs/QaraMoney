@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { startAutoSync, useStore, useSyncStatus } from '../data/hooks.ts'
-import { Link, matchPath, navigate, usePath } from '../router.tsx'
+import { matchPath } from '../matchPath.ts'
+import { Link, navigate, usePath } from '../router.tsx'
 import { DEFAULT_PATH, routes } from '../routes.tsx'
 import { getTheme, setTheme, type Theme } from '../theme.ts'
 

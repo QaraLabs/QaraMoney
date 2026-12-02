@@ -13,6 +13,7 @@ export const zenmoneyKeys = {
 
 export const sessionKeys = {
   state: () => ["session", "state"] as const,
+  stayUnlocked: () => ["session", "stay-unlocked"] as const,
 };
 
 /**

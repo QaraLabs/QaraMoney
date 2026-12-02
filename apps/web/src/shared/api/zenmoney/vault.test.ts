@@ -11,6 +11,8 @@ import {
   VaultChangedError,
   WrongPassphraseError,
   forgetVault,
+  readStayUnlocked,
+  writeStayUnlocked,
 } from "./vault";
 
 const fast = { iterations: 1000 };
@@ -141,6 +143,68 @@ describe("vault", () => {
     expect(await Vault.exists(storage)).toBe(false);
     await expect(replaced.writeCache(snapshot)).rejects.toBeInstanceOf(VaultChangedError);
     expect(storage.records.size).toBe(0);
+  });
+});
+
+describe("remembered key", () => {
+  it("reopens the vault with the remembered key object, cloned as IndexedDB clones it", async () => {
+    const storage = memoryStorage();
+    const vault = await Vault.create(storage, "secret-token", "p", fast);
+    await vault.writeCache(snapshot);
+    expect(await Vault.resume(storage)).toBeUndefined();
+    await vault.remember();
+    const resumed = await Vault.resume(storage);
+    expect(resumed?.token).toBe("secret-token");
+    expect(await resumed?.vault.loadCache()).toEqual(snapshot);
+    // nothing readable was added: the record holds the vault id and an opaque key handle
+    expect(bytes(storage.deviceRecords.get("remembered-key"))).not.toContain("secret-token");
+  });
+
+  it("deletes a key that is bound to another vault, does not open this one, or is not a key", async () => {
+    const storage = memoryStorage();
+    await Vault.create(storage, "t", "p", fast);
+    const other = memoryStorage();
+    await (await Vault.create(other, "t", "p", fast)).remember();
+    const foreign = z
+      .object({ vault: z.string(), key: z.instanceof(CryptoKey) })
+      .parse(other.deviceRecords.get("remembered-key"));
+    const meta = z.object({ id: z.string() }).parse(storage.records.get("meta"));
+    const extractable = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, [
+      "encrypt",
+      "decrypt",
+    ]);
+    for (const stale of [
+      foreign,
+      { vault: meta.id, key: foreign.key },
+      { vault: meta.id, key: extractable },
+      { vault: meta.id, key: "raw bytes" },
+    ]) {
+      storage.deviceRecords.set("remembered-key", stale);
+      expect(await Vault.resume(storage)).toBeUndefined();
+      expect(storage.deviceRecords.has("remembered-key")).toBe(false);
+    }
+  });
+
+  it("a passphrase change remembers the new key; the old one no longer opens the vault", async () => {
+    const storage = memoryStorage();
+    const vault = await Vault.create(storage, "t", "old", fast);
+    await vault.remember();
+    const old = storage.deviceRecords.get("remembered-key");
+    await vault.changePassphrase("old", "new");
+    await vault.remember();
+    expect((await Vault.resume(storage))?.token).toBe("t");
+    storage.deviceRecords.set("remembered-key", old);
+    expect(await Vault.resume(storage)).toBeUndefined();
+  });
+
+  it("forgetting the vault forgets the key and the stay-unlocked choice", async () => {
+    const storage = memoryStorage();
+    await writeStayUnlocked(storage, false);
+    expect(await readStayUnlocked(storage)).toBe(false);
+    await (await Vault.create(storage, "t", "p", fast)).remember();
+    await forgetVault(storage);
+    expect(storage.deviceRecords.size).toBe(0);
+    expect(await readStayUnlocked(storage)).toBe(true);
   });
 });
 

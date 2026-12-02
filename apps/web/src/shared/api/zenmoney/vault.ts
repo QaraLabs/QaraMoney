@@ -1,13 +1,21 @@
 // Encrypted local storage for the ZenMoney token and the synced replica.
 //
-// Threat model: protects data at rest (a copied browser profile, a disk image, or someone opening devtools on an
-// unlocked machine after the tab was closed). The key is derived from a passphrase (PBKDF2-SHA-256, per-vault random
-// salt, iteration count stored with it -> AES-GCM-256), is non-extractable and lives only in memory; nothing
-// decryptable is written to disk. Every record is sealed with a fresh random 96-bit IV and bound to its record name
-// and vault id as additional data, so records cannot be swapped between slots or vaults unnoticed.
-// It does NOT protect against XSS, a malicious browser extension, or malware on the machine while the app is unlocked:
-// those run with the page's privileges and can read the token from memory. A weak passphrase can be brute-forced
-// offline from the stored salt and ciphertext.
+// The key is derived from a passphrase (PBKDF2-SHA-256, per-vault random salt, iteration count stored with it ->
+// AES-GCM-256) and is non-extractable: no code, ours included, can read its bytes. Every record is sealed with a
+// fresh random 96-bit IV and bound to its record name and vault id as additional data, so records cannot be swapped
+// between slots or vaults unnoticed.
+//
+// Threat model, with "stay unlocked on this device" on (the default): the derived key itself, as a non-extractable
+// CryptoKey object, is kept in this browser's IndexedDB next to the vault, so a reload opens the app without the
+// passphrase. Anyone who can open this browser profile, or copy it and open the copy in the same browser, can then
+// open the app and see the data without the passphrase: the key cannot be exported as bytes, but the browser lets the
+// page use it. What stays protected is the data at rest against someone reading the IndexedDB files without the
+// browser (a disk image, a backup of the files): those hold only ciphertext and an opaque key handle. Turning the
+// setting off deletes the remembered key and restores the passphrase on every open; locking deletes it too.
+// With the setting off, the key lives only in memory and nothing decryptable is written to disk.
+// Neither mode protects against XSS, a malicious browser extension, or malware on the machine while the app is
+// open: those run with the page's privileges and can read the token from memory. A weak passphrase can be
+// brute-forced offline from the stored salt and ciphertext.
 //
 // Only the async Web Crypto API is used. Storage sits behind VaultStorage: IndexedDB in the browser, a Map in tests.
 import { z } from "zod";
@@ -36,8 +44,17 @@ export interface VaultStorage {
       guard?: { key: string; accept: (value: unknown) => boolean };
     },
   ): Promise<boolean>;
-  /** Deletes every record and the database itself. */
+  /** Deletes every record, the device records too, and the database itself. */
   destroy(): Promise<void>;
+  /**
+   * Records of this device kept beside the vault and never touched by `commit`, even with `replace`: the remembered
+   * key and the stay-unlocked choice. Values are stored by structured clone, so a CryptoKey survives as itself.
+   */
+  readonly device: {
+    get(key: string): Promise<unknown>;
+    set(key: string, value: unknown): Promise<void>;
+    delete(key: string): Promise<void>;
+  };
 }
 
 export class WrongPassphraseError extends Error {
@@ -167,6 +184,34 @@ async function openMeta(
 
 const cursorSchema = z.number().int().nonnegative();
 
+// ---- device records ----
+
+const REMEMBERED_KEY = "remembered-key";
+const STAY_UNLOCKED = "stay-unlocked";
+
+/** The derived key, bound to the vault id it opens. Only ever a non-extractable CryptoKey, never bytes. */
+const rememberedSchema = z.object({
+  vault: z.string(),
+  key: z.custom<CryptoKey>(
+    (value) => typeof CryptoKey !== "undefined" && value instanceof CryptoKey && !value.extractable,
+  ),
+});
+
+/** Deletes the remembered key: the next open of the app asks for the passphrase. */
+export const forgetRememberedKey = (storage: VaultStorage): Promise<void> =>
+  storage.device.delete(REMEMBERED_KEY);
+
+/** "Stay unlocked on this device": on unless turned off. */
+export async function readStayUnlocked(storage: VaultStorage): Promise<boolean> {
+  return z
+    .boolean()
+    .catch(true)
+    .parse(await storage.device.get(STAY_UNLOCKED));
+}
+
+export const writeStayUnlocked = (storage: VaultStorage, value: boolean): Promise<void> =>
+  storage.device.set(STAY_UNLOCKED, value);
+
 export class Vault {
   // Writes and the passphrase change run one at a time, so a cache write never lands with a stale key.
   private queue: Promise<unknown> = Promise.resolve();
@@ -201,6 +246,32 @@ export class Vault {
     if (!meta) throw new NoVaultError();
     const { key, token } = await openMeta(meta, passphrase);
     return { vault: new Vault(storage, meta, key), token };
+  }
+
+  /**
+   * Opens the vault with the key remembered on this device, without the passphrase. Undefined when there is none, or
+   * when it is bound to another vault id or no longer opens the token; such a stale key is deleted.
+   */
+  static async resume(storage: VaultStorage): Promise<{ vault: Vault; token: string } | undefined> {
+    const stored = await storage.device.get(REMEMBERED_KEY);
+    if (stored === undefined) return undefined;
+    const remembered = rememberedSchema.safeParse(stored);
+    const meta = await readMeta(storage);
+    if (remembered.success && meta && remembered.data.vault === meta.id) {
+      const { key } = remembered.data;
+      const token = await open(key, meta.id, META, meta.token).catch(() => undefined);
+      if (typeof token === "string") return { vault: new Vault(storage, meta, key), token };
+    }
+    await forgetRememberedKey(storage);
+    return undefined;
+  }
+
+  /** Keeps this vault's key on the device (see the threat model above) so a reload opens it without the passphrase. */
+  remember(): Promise<void> {
+    // queued after a passphrase change, so the key stored is the current one
+    return this.serial(() =>
+      this.storage.device.set(REMEMBERED_KEY, { vault: this.meta.id, key: this.key }),
+    );
   }
 
   private serial<T>(job: () => Promise<T>): Promise<T> {
@@ -296,10 +367,21 @@ export const forgetVault = (storage: VaultStorage): Promise<void> => storage.des
 // ---- storage ----
 
 /** In-memory storage with the same cloning and atomicity as IndexedDB. Used by tests. */
-export function memoryStorage(): VaultStorage & { readonly records: Map<string, unknown> } {
+export function memoryStorage(): VaultStorage & {
+  readonly records: Map<string, unknown>;
+  readonly deviceRecords: Map<string, unknown>;
+} {
   const records = new Map<string, unknown>();
+  const deviceRecords = new Map<string, unknown>();
   return {
     records,
+    deviceRecords,
+    device: {
+      // structured clone, as IndexedDB does: a CryptoKey comes back as a CryptoKey
+      get: async (key) => structuredClone(deviceRecords.get(key)),
+      set: async (key, value) => void deviceRecords.set(key, structuredClone(value)),
+      delete: async (key) => void deviceRecords.delete(key),
+    },
     read: async (key) => structuredClone(records.get(key)),
     readAll: async () => new Map([...records].map(([k, v]) => [k, structuredClone(v)])),
     async commit(next, options = {}) {
@@ -311,18 +393,27 @@ export function memoryStorage(): VaultStorage & { readonly records: Map<string, 
       for (const [k, v] of cloned) records.set(k, v);
       return true;
     },
-    destroy: async () => records.clear(),
+    destroy: async () => {
+      records.clear();
+      deviceRecords.clear();
+    },
   };
 }
 
 const STORE = "vault";
+const DEVICE_STORE = "device";
 
 /** IndexedDB storage. A connection is opened per operation and closed after, so deleting from another tab is never blocked. */
 export function indexedDbStorage(name = "qaramoney"): VaultStorage {
   const connect = () =>
     new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open(name, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+      // version 2 added the device store; a version 1 database keeps its vault store
+      const req = indexedDB.open(name, 2);
+      req.onupgradeneeded = () => {
+        for (const store of [STORE, DEVICE_STORE]) {
+          if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store);
+        }
+      };
       req.onsuccess = () => {
         const db = req.result;
         db.onversionchange = () => db.close();
@@ -334,12 +425,13 @@ export function indexedDbStorage(name = "qaramoney"): VaultStorage {
   async function transact<T>(
     mode: IDBTransactionMode,
     body: (store: IDBObjectStore, tx: IDBTransaction) => () => T,
+    storeName = STORE,
   ): Promise<T> {
     const db = await connect();
     try {
       return await new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(STORE, mode);
-        const result = body(tx.objectStore(STORE), tx);
+        const tx = db.transaction(storeName, mode);
+        const result = body(tx.objectStore(storeName), tx);
         tx.oncomplete = () => resolve(result());
         tx.onabort = () =>
           reject(tx.error ?? new DOMException("Transaction aborted", "AbortError"));
@@ -350,6 +442,36 @@ export function indexedDbStorage(name = "qaramoney"): VaultStorage {
   }
 
   return {
+    device: {
+      get: (key) =>
+        transact(
+          "readonly",
+          (store) => {
+            const req = store.get(key);
+            return (): unknown => req.result;
+          },
+          DEVICE_STORE,
+        ),
+      // IndexedDB stores by structured clone, so a CryptoKey is kept as the key object, not as bytes
+      set: (key, value) =>
+        transact(
+          "readwrite",
+          (store) => {
+            store.put(value, key);
+            return () => undefined;
+          },
+          DEVICE_STORE,
+        ),
+      delete: (key) =>
+        transact(
+          "readwrite",
+          (store) => {
+            store.delete(key);
+            return () => undefined;
+          },
+          DEVICE_STORE,
+        ),
+    },
     read: (key) =>
       transact("readonly", (store) => {
         const req = store.get(key);

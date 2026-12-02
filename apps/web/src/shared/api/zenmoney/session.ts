@@ -10,7 +10,14 @@
 //   'loading'.
 // - Gate routes on `useSession()` / `ensureSessionState()`: 'empty' -> connect screen (token + passphrase, or "try
 //   the demo" calling `useStartDemo()`), 'locked' -> unlock screen, 'unlocked' or 'demo' -> the app.
-// - Demo mode: `useStartDemo().mutate()` loads the synthetic dataset in memory. Nothing is stored; locking ends it.
+// - Staying unlocked: on first load the state resolves 'loading' -> 'unlocked' directly when this device remembers
+//   the vault's key (see the threat model in vault.ts), never passing through 'locked'; the unlock screen is reached
+//   only when no usable remembered key exists. `useStayUnlocked()` reads and sets the choice (on by default);
+//   `useConnect` and `useUnlock` take an optional `stayUnlocked` to set it with the same submit. Locking forgets the
+//   remembered key and locks every tab.
+// - Demo mode: `useStartDemo().mutate()` loads the synthetic dataset in memory. Only "the demo is on" is kept, in
+//   this tab's sessionStorage, so a reload re-enters the demo with a fresh dataset (edits made in it are lost);
+//   locking ends it.
 // - Auto-sync (start, focus, visibility, every 60 s while visible) and cross-tab catch-up start with the session and
 //   stop on lock. Nothing to mount.
 import {
@@ -35,10 +42,19 @@ import {
   type Published,
   type Replica,
   type ReplicaOptions,
+  type Snapshot,
 } from "./replica";
 import { ENTITY_NAMES, type Entities, type EntityName } from "./schema";
 import { fixtureSource, zenmoneySource, type DataSource } from "./source";
-import { forgetVault, indexedDbStorage, Vault, type VaultStorage } from "./vault";
+import {
+  forgetRememberedKey,
+  forgetVault,
+  indexedDbStorage,
+  readStayUnlocked,
+  Vault,
+  writeStayUnlocked,
+  type VaultStorage,
+} from "./vault";
 
 export type SessionState = "loading" | "empty" | "locked" | "unlocked" | "demo";
 type KnownState = Exclude<SessionState, "loading">;
@@ -77,6 +93,8 @@ export interface SessionDeps {
   autoSync: AutoSyncEnv | null;
   /** PBKDF2 iterations for new vaults; lowered only in tests. */
   iterations?: number;
+  /** "The demo is on" for this tab only (sessionStorage in the browser), so a reload re-enters it. */
+  demoFlag: { get(): boolean; set(on: boolean): void };
 }
 
 const messageSchema = z.discriminatedUnion("type", [
@@ -84,6 +102,8 @@ const messageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("synced") }),
   /** Another tab created, re-keyed or deleted the vault: any key this tab holds is stale. */
   z.object({ type: z.literal("vault-changed") }),
+  /** Another tab locked and forgot the remembered key: lock here too. */
+  z.object({ type: z.literal("locked") }),
 ]);
 type Message = z.infer<typeof messageSchema>;
 
@@ -100,6 +120,8 @@ export class Session {
   private generation = 0;
   private readonly channel: BroadcastChannel | null;
   readonly stateQuery;
+  /** "Stay unlocked on this device", read from the device records. Outside `zenmoneyKeys`, so locking keeps it. */
+  readonly stayUnlockedQuery;
 
   constructor(
     private readonly queryClient: QueryClient,
@@ -117,6 +139,13 @@ export class Session {
       gcTime: Infinity,
       retry: false,
     });
+    this.stayUnlockedQuery = queryOptions({
+      queryKey: sessionKeys.stayUnlocked(),
+      queryFn: () => readStayUnlocked(this.deps.storage),
+      staleTime: Infinity,
+      gcTime: Infinity,
+      retry: false,
+    });
     this.channel = deps.channel?.() ?? null;
     this.channel?.addEventListener("message", (event) => {
       const parsed = messageSchema.safeParse(event.data);
@@ -124,10 +153,19 @@ export class Session {
     });
   }
 
-  /** The state without the network: what is open, else whether this device has a vault. */
+  /**
+   * The state without the network: what is open, else what reopens without asking (this tab's demo, or the vault
+   * with the key this device remembers), else whether this device has a vault. A remembered key resolves straight to
+   * 'unlocked', so the first load never shows 'locked' on the way.
+   */
   async probe(): Promise<KnownState> {
-    if (this.active) return this.active.mode;
-    return (await Vault.exists(this.deps.storage)) ? "locked" : "empty";
+    const active = this.active;
+    if (active) return active.mode;
+    const resumed = await this.resume();
+    if (resumed) return resumed;
+    const exists = await Vault.exists(this.deps.storage);
+    // another transition may have opened a session meanwhile; it wins
+    return this.active?.mode ?? (exists ? "locked" : "empty");
   }
 
   /** The open replica. Throws NoSessionError when locked. */
@@ -136,8 +174,19 @@ export class Session {
     return this.active.replica;
   }
 
-  /** Validates the token with a first full sync, then stores it sealed under `passphrase`, with the replica. */
-  async connect({ token, passphrase }: { token: string; passphrase: string }): Promise<void> {
+  /**
+   * Validates the token with a first full sync, then stores it sealed under `passphrase`, with the replica.
+   * `stayUnlocked`, when given, sets the device choice; with it on, the key is remembered.
+   */
+  async connect({
+    token,
+    passphrase,
+    stayUnlocked,
+  }: {
+    token: string;
+    passphrase: string;
+    stayUnlocked?: boolean;
+  }): Promise<void> {
     const generation = await this.close();
     const replica = createReplica(this.deps.source(token), this.publishing());
     try {
@@ -157,6 +206,8 @@ export class Session {
       passphrase,
       this.deps.iterations === undefined ? {} : { iterations: this.deps.iterations },
     );
+    // before telling the other tabs, so they can reopen the new vault with it
+    await this.keepKey(vault, stayUnlocked);
     this.post({ type: "vault-changed" });
     this.assertCurrent(generation, replica);
     await replica.attachPersistence((changes) => vault.writeCache(changes));
@@ -165,20 +216,23 @@ export class Session {
   }
 
   /** Opens the token and the cached replica, publishes the cache at once, and syncs in the background. */
-  async unlock(passphrase: string): Promise<void> {
+  async unlock({
+    passphrase,
+    stayUnlocked,
+  }: {
+    passphrase: string;
+    stayUnlocked?: boolean;
+  }): Promise<void> {
     const generation = await this.close();
     const { vault, token } = await Vault.unlock(this.deps.storage, passphrase);
     const snapshot = await vault.loadCache();
     if (generation !== this.generation) throw new SessionChangedError();
-    const replica = createReplica(this.deps.source(token), {
-      ...this.publishing(),
-      persist: (changes) => vault.writeCache(changes),
-    });
-    if (snapshot) replica.load(snapshot);
-    this.activate("unlocked", replica, vault, true);
+    await this.keepKey(vault, stayUnlocked);
+    if (generation !== this.generation) throw new SessionChangedError();
+    this.openVault(vault, token, snapshot);
   }
 
-  /** The synthetic dataset, in memory only. */
+  /** The synthetic dataset, in memory only; this tab remembers that the demo is on. */
   async startDemo(): Promise<void> {
     const generation = await this.close();
     const replica = createReplica(this.deps.demoSource(), this.publishing());
@@ -187,9 +241,17 @@ export class Session {
     this.activate("demo", replica, null, false);
   }
 
-  /** Drops the decrypted replica and the key from memory. The vault stays on the device. */
+  /**
+   * Drops the decrypted replica and the key from memory, forgets the remembered key and locks the other tabs. The
+   * vault stays on the device. In the demo it only ends the demo.
+   */
   async lock(): Promise<void> {
+    const demo = this.active?.mode === "demo";
     await this.close();
+    if (!demo) {
+      await forgetRememberedKey(this.deps.storage);
+      this.post({ type: "locked" });
+    }
     this.setState(await this.probe());
   }
 
@@ -197,20 +259,78 @@ export class Session {
     const vault = this.active?.vault;
     if (!vault) throw new NoSessionError();
     await vault.changePassphrase(current, next);
+    // the old key no longer opens anything; the new one replaces it when the device stays unlocked
+    await this.keepKey(vault);
     this.post({ type: "vault-changed" });
   }
 
-  /** Deletes the token and the cache from this device. */
+  /** Deletes the token, the cache, the remembered key and the stay-unlocked choice from this device. */
   async forget(): Promise<void> {
     await this.close();
     await forgetVault(this.deps.storage);
     this.post({ type: "vault-changed" });
+    this.queryClient.setQueryData(this.stayUnlockedQuery.queryKey, true);
     this.setState("empty");
+  }
+
+  /** Sets "stay unlocked on this device". Off forgets the remembered key at once; on remembers the open vault's key. */
+  async setStayUnlocked(value: boolean): Promise<void> {
+    await writeStayUnlocked(this.deps.storage, value);
+    this.queryClient.setQueryData(this.stayUnlockedQuery.queryKey, value);
+    const vault = this.active?.vault;
+    if (!value) await forgetRememberedKey(this.deps.storage);
+    else if (vault) await vault.remember();
   }
 
   /** Tests only: stops listening to other tabs. */
   dispose(): void {
     this.channel?.close();
+  }
+
+  /** Reopens without asking: this tab's demo, or the vault with the key remembered on this device. */
+  private async resume(): Promise<Active["mode"] | null> {
+    const generation = this.generation;
+    if (this.deps.demoFlag.get()) {
+      const replica = createReplica(this.deps.demoSource(), this.publishing());
+      try {
+        await replica.sync();
+      } catch {
+        replica.dispose();
+        this.deps.demoFlag.set(false);
+        return null;
+      }
+      if (generation !== this.generation || this.active) {
+        replica.dispose();
+        return null;
+      }
+      this.activate("demo", replica, null, false);
+      return "demo";
+    }
+    const resumed = await Vault.resume(this.deps.storage);
+    if (!resumed) return null;
+    const snapshot = await resumed.vault.loadCache();
+    if (generation !== this.generation || this.active) return null;
+    this.openVault(resumed.vault, resumed.token, snapshot);
+    return "unlocked";
+  }
+
+  /** Applies `stayUnlocked` when given, then remembers the vault's key or forgets any remembered one. */
+  private async keepKey(vault: Vault, stayUnlocked?: boolean): Promise<void> {
+    if (stayUnlocked !== undefined) {
+      await writeStayUnlocked(this.deps.storage, stayUnlocked);
+      this.queryClient.setQueryData(this.stayUnlockedQuery.queryKey, stayUnlocked);
+    }
+    if (await readStayUnlocked(this.deps.storage)) await vault.remember();
+    else await forgetRememberedKey(this.deps.storage);
+  }
+
+  private openVault(vault: Vault, token: string, snapshot: Snapshot | undefined): void {
+    const replica = createReplica(this.deps.source(token), {
+      ...this.publishing(),
+      persist: (changes) => vault.writeCache(changes),
+    });
+    if (snapshot) replica.load(snapshot);
+    this.activate("unlocked", replica, vault, true);
   }
 
   private publishing(): Pick<ReplicaOptions, "onPublish" | "onStatus" | "onChanged"> {
@@ -228,6 +348,7 @@ export class Session {
     const autoSync = this.deps.autoSync;
     const stop = autoSync ? startAutoSync(() => replica.sync(), autoSync) : () => {};
     this.active = { mode, replica, vault, stop };
+    if (mode === "demo") this.deps.demoFlag.set(true);
     this.setState(mode);
     // the error lands in the sync status
     if (sync) replica.sync().catch(() => {});
@@ -245,6 +366,7 @@ export class Session {
     const active = this.active;
     if (active) {
       this.active = null;
+      if (active.mode === "demo") this.deps.demoFlag.set(false);
       active.stop();
       active.replica.dispose();
       await this.clearData();
@@ -271,8 +393,13 @@ export class Session {
       if (this.active?.mode === "unlocked") this.active.replica.sync().catch(() => {});
       return;
     }
+    // the choice may have been reset by a forget in that tab
+    if (message.type === "vault-changed") {
+      void this.queryClient.invalidateQueries({ queryKey: this.stayUnlockedQuery.queryKey });
+    }
     // a demo is not tied to the vault
     if (this.active?.mode === "demo") return;
+    // a key this tab holds may be stale; reopen with the remembered key when there is one ('locked' after a lock)
     await this.close();
     this.setState(await this.probe());
   }
@@ -291,6 +418,8 @@ function publishOne<K extends EntityName>(
   if (collection) client.setQueryData(collectionQuery(name).queryKey, collection);
 }
 
+const DEMO_FLAG = "qaramoney-demo";
+
 function defaultDeps(): SessionDeps {
   const browser = typeof window !== "undefined";
   return {
@@ -302,6 +431,24 @@ function defaultDeps(): SessionDeps {
         ? () => new BroadcastChannel("qaramoney")
         : null,
     autoSync: browser ? browserAutoSyncEnv() : null,
+    demoFlag: {
+      // sessionStorage is per tab and gone with it; blocked storage (or the server) means no demo to reopen
+      get: () => {
+        try {
+          return sessionStorage.getItem(DEMO_FLAG) === "on";
+        } catch {
+          return false;
+        }
+      },
+      set: (on) => {
+        try {
+          if (on) sessionStorage.setItem(DEMO_FLAG, "on");
+          else sessionStorage.removeItem(DEMO_FLAG);
+        } catch {
+          // not remembered: a reload leaves the demo
+        }
+      },
+    },
   };
 }
 
@@ -333,18 +480,41 @@ export function useSession(): SessionState {
   return data ?? "loading";
 }
 
-/** Rejects with InvalidTokenError for a token ZenMoney refuses; other errors are network or storage failures. */
+/**
+ * Rejects with InvalidTokenError for a token ZenMoney refuses; other errors are network or storage failures.
+ * `stayUnlocked` sets the device choice with the same submit; omitted, the stored choice applies (on by default).
+ */
 export function useConnect() {
   const session = sessionFor(useQueryClient());
   return useMutation({
-    mutationFn: (input: { token: string; passphrase: string }) => session.connect(input),
+    mutationFn: (input: { token: string; passphrase: string; stayUnlocked?: boolean }) =>
+      session.connect(input),
   });
 }
 
-/** Rejects with WrongPassphraseError or NoVaultError. */
+/**
+ * Rejects with WrongPassphraseError or NoVaultError. Takes the passphrase, or `{ passphrase, stayUnlocked }` to set
+ * the device choice with the same submit.
+ */
 export function useUnlock() {
   const session = sessionFor(useQueryClient());
-  return useMutation({ mutationFn: (passphrase: string) => session.unlock(passphrase) });
+  return useMutation({
+    mutationFn: (input: string | { passphrase: string; stayUnlocked?: boolean }) =>
+      session.unlock(typeof input === "string" ? { passphrase: input } : input),
+  });
+}
+
+/**
+ * "Stay unlocked on this device" (on by default). Turning it off forgets the remembered key at once, so the next
+ * open asks for the passphrase; turning it on while unlocked remembers the key now.
+ */
+export function useStayUnlocked(): { value: boolean; set: (value: boolean) => void } {
+  const session = sessionFor(useQueryClient());
+  const { data } = useQuery(session.stayUnlockedQuery);
+  const { mutate } = useMutation({
+    mutationFn: (value: boolean) => session.setStayUnlocked(value),
+  });
+  return { value: data ?? true, set: mutate };
 }
 
 export function useStartDemo() {

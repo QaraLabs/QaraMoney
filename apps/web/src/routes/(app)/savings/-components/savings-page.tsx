@@ -403,8 +403,9 @@ function SavingsBody({
       )}
 
       <Card>
-        <CardContent className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+        <CardContent className="@container flex flex-col gap-6">
+          {/* the stats sit beside the total when there is room, under it when there is not */}
+          <div className="grid items-start gap-x-10 gap-y-6 @4xl:grid-cols-[auto_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-2">
               <div className="type-body text-muted-foreground">
                 {m.savings_total_on({ date: formatDate(waterfall.closing.date, locale) })}
@@ -432,7 +433,7 @@ function SavingsBody({
                 </DeltaPill>
               </div>
             </div>
-            <StatGroup className="max-w-2xl min-w-0 flex-1 sm:grid-cols-3">
+            <StatGroup className="min-w-0 sm:grid-cols-3 @4xl:ml-auto @4xl:max-w-2xl">
               <Stat>
                 <StatLabel>{m.savings_net_contributions()}</StatLabel>
                 <StatValue>
@@ -441,6 +442,7 @@ function SavingsBody({
                     currency={currency}
                     tone={netContributions.units < 0 ? "plain" : "savings"}
                     signed
+                    size="title"
                     hidden={hidden}
                   />
                 </StatValue>
@@ -448,7 +450,13 @@ function SavingsBody({
               <Stat>
                 <StatLabel>{m.savings_bucket_interest()}</StatLabel>
                 <StatValue>
-                  <Amount value={interest} currency={currency} tone="income" hidden={hidden} />
+                  <Amount
+                    value={interest}
+                    currency={currency}
+                    tone="income"
+                    size="title"
+                    hidden={hidden}
+                  />
                 </StatValue>
               </Stat>
               <Stat>
@@ -459,6 +467,7 @@ function SavingsBody({
                     currency={currency}
                     tone="plain"
                     signed
+                    size="title"
                     hidden={hidden}
                   />
                 </StatValue>

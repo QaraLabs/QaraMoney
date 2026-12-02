@@ -26,8 +26,13 @@ import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
-import { formatDay, formatMonth, formatMonthInText } from "#/lib/format-date.ts";
-import { formatPercent } from "#/lib/format-percent.ts";
+import {
+  formatComparedMonth,
+  formatDay,
+  formatMonth,
+  formatMonthInText,
+} from "#/lib/format-date.ts";
+import { formatChange, formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { buildRateTable, shiftDate } from "#/lib/rates.ts";
@@ -135,14 +140,13 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
   if (!current || !summary || !charts) return <OverviewSkeleton />;
 
   const main = ledger.currencyOf(ledger.currency);
+  const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
       ? m.overview_no_comparison()
       : Math.round(stat.change * 100) === 0
-        ? m.overview_same()
-        : stat.change > 0
-          ? m.overview_more({ percent: formatPercent(stat.change, locale) })
-          : m.overview_less({ percent: formatPercent(-stat.change, locale) });
+        ? m.overview_same({ month: before })
+        : m.overview_vs({ change: formatChange(stat.change, locale), month: before });
   const shown = day ? current.filter((t) => t.date === day) : current.slice(0, LATEST);
   const daysInMonth = Number(shiftDate(monthRange(month).to, -1).slice(8));
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
@@ -210,7 +214,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>{m.overview_spending({ month: monthName })}</CardTitle>
+          <CardTitle>{m.overview_spending()}</CardTitle>
           <CardAction className="flex items-center gap-4 type-label font-normal text-muted-foreground">
             <span className="flex items-center gap-2">
               <ChartSwatch color="var(--on-surface)" />
@@ -237,9 +241,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>
-            {day ? formatDay(day, locale) : m.overview_latest({ month: monthName })}
-          </CardTitle>
+          <CardTitle>{day ? formatDay(day, locale) : m.overview_latest()}</CardTitle>
           <CardAction>
             {/* Pulled out by the button's own padding, so its label ends on the amounts' edge
                 and the header keeps the title's height. */}

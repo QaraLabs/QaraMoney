@@ -85,39 +85,40 @@ function Header() {
   return (
     <PageHeader className="sm:pr-0">
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
-      <PageHeaderActions className="flex-1 flex-nowrap">
-        <search className="max-w-80 min-w-48 flex-1">
-          <InputGroup className="w-full">
-            <InputGroupAddon>
-              <MagnifyingGlassIcon />
+      {/* On a phone the search takes a row of its own under the title and New. */}
+      <search className="max-sm:order-last max-sm:w-full sm:ml-auto sm:max-w-80 sm:min-w-48 sm:flex-1">
+        <InputGroup className="w-full">
+          <InputGroupAddon>
+            <MagnifyingGlassIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            ref={searchRef}
+            type="search"
+            aria-label={m.tx_search_label()}
+            placeholder={m.tx_search_placeholder()}
+            value={q ?? ""}
+            onChange={(event) =>
+              void navigate({
+                search: (prev) => ({ ...prev, q: event.target.value || undefined }),
+                replace: true,
+              })
+            }
+            onKeyDown={(event) => {
+              // Escape in the search clears it first, then leaves it
+              if (event.key === "Escape" && q) {
+                event.preventDefault();
+                void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
+              } else if (event.key === "Escape") event.currentTarget.blur();
+            }}
+          />
+          {searchCaps && (
+            <InputGroupAddon align="inline-end">
+              <ShortcutKeys keys={searchCaps} />
             </InputGroupAddon>
-            <InputGroupInput
-              ref={searchRef}
-              type="search"
-              aria-label={m.tx_search_label()}
-              placeholder={m.tx_search_placeholder()}
-              value={q ?? ""}
-              onChange={(event) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, q: event.target.value || undefined }),
-                  replace: true,
-                })
-              }
-              onKeyDown={(event) => {
-                // Escape in the search clears it first, then leaves it
-                if (event.key === "Escape" && q) {
-                  event.preventDefault();
-                  void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
-                } else if (event.key === "Escape") event.currentTarget.blur();
-              }}
-            />
-            {searchCaps && (
-              <InputGroupAddon align="inline-end">
-                <ShortcutKeys keys={searchCaps} />
-              </InputGroupAddon>
-            )}
-          </InputGroup>
-        </search>
+          )}
+        </InputGroup>
+      </search>
+      <PageHeaderActions className="flex-nowrap sm:ml-0">
         <Button
           onClick={() =>
             void navigate({ search: (prev) => ({ ...prev, open: "new", copy: undefined }) })
@@ -197,23 +198,29 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             </FilterChip>
           )}
         </div>
-        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground sm:pr-1">
-          <div className="flex items-center gap-1.5">
+        {/* three equal columns, label over figure, on a phone; one line beside the filters above */}
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:px-2 sm:pr-1">
+          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
             <dt>{m.tx_total_income()}</dt>
             <dd>
               <ConvertedAmount total={flows.income} currency={main} tone="income" size="label" />
             </dd>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
             <dt>{m.tx_total_expenses()}</dt>
             <dd>
               <ConvertedAmount total={flows.expenses} currency={main} size="label" />
             </dd>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
             <dt>{m.tx_total_transfers()}</dt>
             <dd>
-              <ConvertedAmount total={flows.transfers} currency={main} tone="transfer" />
+              <ConvertedAmount
+                total={flows.transfers}
+                currency={main}
+                tone="transfer"
+                size="label"
+              />
             </dd>
           </div>
         </dl>

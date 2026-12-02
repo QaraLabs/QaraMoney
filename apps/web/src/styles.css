@@ -84,8 +84,6 @@
   --radius-4xl: 20px;
 
   /* Fixed sizes from DESIGN.md: list rows, icon chips, the rail, the panel and the detail pane. */
-  --spacing-row: 56px;
-  --spacing-row-compact: 48px;
   --spacing-chip: 40px;
   --spacing-chip-sm: 32px;
   --spacing-rail: 72px;
@@ -98,7 +96,8 @@
    `--tw-font-weight` first, so a `font-*` class next to a type style always wins, whatever the
    order of the two rules in the stylesheet. */
 @utility type-display {
-  font-size: clamp(32px, 2.4vw + 14px, 40px);
+  /* 28px on a phone, 40px from a laptop up */
+  font-size: clamp(28px, 2.4vw + 14px, 40px);
   line-height: 1.1;
   font-weight: var(--tw-font-weight, 500);
   letter-spacing: -0.03em;
@@ -228,6 +227,21 @@
 
 /* Floating layers (menus, popovers, dialogs, toasts) take one shadow; surfaces take none. In dark
    the shadow barely shows, so a floating layer also steps up to `surface-high`. */
+/* List rows (DESIGN.md, Shape and size): 56px and 48px, one step tighter on a phone (below). Set
+   here rather than inline so the phone step can change them. */
+@theme {
+  --spacing-row: 56px;
+  --spacing-row-compact: 48px;
+}
+
+/* The phone step of the scale (DESIGN.md, Layout): cards 16px inside (Card), rows 52 and 44px. */
+@media (width < 40rem) {
+  :root {
+    --spacing-row: 52px;
+    --spacing-row-compact: 44px;
+  }
+}
+
 @theme {
   /* The type scale moves up one step for the components' own text classes, so a primitive's
      `text-sm` is body (15px) and `text-xs` is label (13px). */

@@ -167,11 +167,19 @@ Three zones, left to right:
   pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach:
-  the screens, the accounts sheet, sync and Settings, the active one on `surface-raised`. The mark
-  and the command menu stay off it: the screen title names the place, and a phone has no keyboard
-  to drive the menu (its actions are on the screens and in Settings). The main zone takes the full
-  width with an 8px gutter, the month stats sit two to a row, and key caps are not shown on a
-  touch-first device.
+  the four screens, the accounts sheet and Settings, 48px targets, the active one on `selected`.
+  It sits above the home indicator (`env(safe-area-inset-bottom)`, with `viewport-fit=cover`), and
+  the page clears the notch and keeps an 8px gap above the bar; the shell is `100dvh`, so it
+  survives the browser's collapsing toolbar. The mark, the command menu and sync stay off it: the
+  screen title names the place, a phone has no keyboard to drive the menu, and sync is in
+  Settings. The main zone takes the full width with an 8px gutter, the month stats sit two to a
+  row, and key caps are not shown on a touch-first device. A page header wraps: the title keeps its
+  row, controls that do not fit take the next one (Transactions puts its search on a row of its
+  own under the title and New). The demo note is one line: "Demo data" and "Leave".
+- **The phone step of the scale.** One step tighter, set in tokens, not per screen: cards 16px
+  inside (24px from `sm`), rows 52px and compact rows 44px (`--spacing-row`), the headline 20px,
+  the display 28px, body and label unchanged. Totals that sit in a line on wide screens become
+  equal columns, label over figure.
 - **Demo.** The demo shows a slim note above the main zone, on every screen, with a way to leave
   it. The demo data is made up and kept in memory only.
 
@@ -409,7 +417,7 @@ TanStack Charts. Load its Intent skills before building one.
 Top to bottom: month stats, the spending chart, transactions next to planned operations, then
 "Where it came from" (income, left) and "Where it went" (expenses, right).
 
-Built so far: the month stats against the month before, the spending line
+Built so far: the month stats against the month before ("−86% vs November"), the spending line
 against the month before, the latest transactions (or a picked day's), and "Where it came from"
 and "Where it went" as donut and ranked list blocks. Planned operations and the forecast come
 next; until then they are left out rather than drawn as empty boxes. The Overview values

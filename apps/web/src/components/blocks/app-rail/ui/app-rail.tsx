@@ -25,8 +25,9 @@ import { m } from "#/shared/i18n/messages.js";
 // the selected account and month.
 //
 // On a phone (below `sm`) the same items are a bar along the bottom of the screen, in thumb
-// reach: the screens, the accounts sheet, sync and settings. The mark and the command menu stay
-// off it, since a phone has no keyboard to drive the menu and the screen title names the place.
+// reach: the four screens, the accounts sheet and settings, each a 48px target, above the home
+// indicator (the safe area). The mark, the command menu and sync stay off it: a phone has no
+// keyboard to drive the menu, the screen title names the place, and sync is in Settings.
 export function AppRail({
   panelOpen,
   onTogglePanel,
@@ -44,7 +45,7 @@ export function AppRail({
   return (
     <nav
       aria-label={m.rail_label()}
-      className="flex shrink-0 items-center max-sm:order-last max-sm:h-16 max-sm:justify-around max-sm:px-2 sm:w-rail sm:flex-col sm:gap-2 sm:pb-4"
+      className="flex shrink-0 items-center max-sm:order-last max-sm:h-[calc(4rem+env(safe-area-inset-bottom))] max-sm:justify-around max-sm:px-1 max-sm:pb-[env(safe-area-inset-bottom)] sm:w-rail sm:flex-col sm:gap-2 sm:pb-4"
     >
       <RailMark />
       <RailItem
@@ -122,7 +123,10 @@ export function AppRail({
           <CommandIcon />
         </Button>
       </RailItem>
-      <SyncButton side={side} />
+      {/* On a phone sync is in Settings: the bar keeps the screens and the accounts sheet. */}
+      <span className="contents max-sm:hidden">
+        <SyncButton side={side} />
+      </span>
       <RailItem
         label={m.nav_settings()}
         shortcut={shortcuts.settings}

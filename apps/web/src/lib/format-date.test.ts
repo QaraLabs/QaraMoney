@@ -5,6 +5,7 @@ import {
   formatAgo,
   formatDay,
   formatMonth,
+  formatComparedMonth,
   formatMonthInText,
   formatShortDate,
 } from "./format-date";
@@ -45,6 +46,14 @@ describe("dates in the reader's language", () => {
     expect(formatAgo(at - 10_000, "en", at)).toBe("now");
     expect(formatAgo(at - 3 * 60_000, "en", at)).toBe("3 minutes ago");
     expect(formatAgo(at - 3 * 60_000, "ru", at)).toBe("3 минуты назад");
+  });
+});
+
+describe("compared month", () => {
+  it("names the month as it reads after a preposition", () => {
+    const nov = monthSchema.parse("2026-11");
+    expect(formatComparedMonth(nov, "en")).toBe("November");
+    expect(formatComparedMonth(nov, "ru")).toBe("ноября");
   });
 });
 

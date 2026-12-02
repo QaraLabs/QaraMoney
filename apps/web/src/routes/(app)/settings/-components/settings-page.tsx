@@ -43,7 +43,7 @@ export function SettingsPage() {
           <CardContent>
             <FieldGroup className="gap-5">
               <LanguageSwitcher className="justify-between" />
-              <ThemeSwitcher className="justify-between" />
+              <ThemeSwitcher className="flex-wrap justify-between" />
               <CurrencyFormatField />
             </FieldGroup>
           </CardContent>

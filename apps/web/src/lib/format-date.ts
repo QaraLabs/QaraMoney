@@ -85,6 +85,19 @@ export function formatAgo(at: number, locale: string, now: number = Date.now()):
   return relative.format(Math.round(hours / 24), "day");
 }
 
+/**
+ * A month named after a preposition, as the language needs it there: "November" in "vs November",
+ * "ноября" in "против ноября" (the genitive, which Intl writes in a day-and-month date).
+ */
+export function formatComparedMonth(month: Month, locale: string): string {
+  const date = monthStart(month);
+  if (locale !== "ru")
+    return new Intl.DateTimeFormat(dateLocale(locale), { month: "long" }).format(date);
+  return new Intl.DateTimeFormat("ru", { day: "numeric", month: "long" })
+    .format(date)
+    .replace(/[\d\s]+/g, "");
+}
+
 /** "6 Sept", or "6 Sept 2025" outside this year: a date in a crowded row. */
 export function formatShortDate(date: string, locale: string, now: Date = new Date()): string {
   const day = dateOf(date);

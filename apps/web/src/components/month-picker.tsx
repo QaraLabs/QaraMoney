@@ -78,7 +78,7 @@ function MonthPicker({
               aria-label={m.month_picker_open({ month: formatMonth(month, locale) })}
             />
           }
-          className="min-w-36"
+          className="min-w-36 max-sm:min-w-0 max-sm:px-2"
         >
           <span aria-live="polite">{formatMonth(month, locale)}</span>
           <CaretDownIcon data-icon="inline-end" className="text-muted-foreground" />

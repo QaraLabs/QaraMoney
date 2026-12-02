@@ -57,7 +57,8 @@ export function AppShell() {
         onTogglePanel={togglePanel}
         onOpenPalette={() => setPaletteOpen(true)}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-2 max-sm:pb-0">
+      {/* On a phone the page clears the notch (viewport-fit=cover) and keeps a gap above the bar. */}
+      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-[max(0.5rem,env(safe-area-inset-top))] max-sm:pb-2">
         {wide && !collapsed && (
           <aside
             aria-label={m.accounts_title()}

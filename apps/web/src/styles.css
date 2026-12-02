@@ -138,7 +138,7 @@
   /* The chosen item of a set: the active screen in the rail, a selected row, the pressed segment. */
   --selected: #e4e4e0;
   --outline: #e6e6e3;
-  --outline-strong: #8e8e93;
+  --outline-strong: #cfcfcb;
   --on-surface: #111113;
   --on-surface-variant: #6b6b70;
   --on-surface-faint: #a0a0a5;
@@ -202,7 +202,7 @@
     --surface-high: #232327;
     --selected: #2b2b30;
     --outline: #26262a;
-    --outline-strong: #6e6e74;
+    --outline-strong: #3a3a40;
     --on-surface: #ededeb;
     --on-surface-variant: #8e8e93;
     --on-surface-faint: #5c5c61;

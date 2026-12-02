@@ -9,7 +9,7 @@ colors:
   surface-high: "#232327"
   selected: "#2B2B30"
   outline: "#26262A"
-  outline-strong: "#6E6E74"
+  outline-strong: "#3A3A40"
   on-surface: "#EDEDEB"
   on-surface-variant: "#8E8E93"
   on-surface-faint: "#5C5C61"
@@ -27,7 +27,7 @@ colors-light:
   surface-high: "#FFFFFF"
   selected: "#E4E4E0"
   outline: "#E6E6E3"
-  outline-strong: "#8E8E93"
+  outline-strong: "#CFCFCB"
   on-surface: "#111113"
   on-surface-variant: "#6B6B70"
   on-surface-faint: "#A0A0A5"
@@ -197,24 +197,24 @@ before the first paint. Dark is the design's first theme; light keeps every role
 
 ## Color
 
-| Token                | Role                                               |
-| -------------------- | -------------------------------------------------- |
-| `background`         | The page.                                          |
-| `surface`            | Panels and cards.                                  |
-| `surface-raised`     | Chips, skeletons, secondary buttons.               |
-| `surface-high`       | Popovers, menus, dialogs, the chosen tab.          |
-| `selected`           | The chosen item: rail, row, segment, toggle.       |
-| `wash`               | Hover and the highlighted menu row (translucent).  |
-| `outline`            | Dividers inside a surface.                         |
-| `outline-strong`     | Field and outline-button borders, 3:1 or more.     |
-| `on-surface`         | Text, expense amounts, primary buttons.            |
-| `on-surface-variant` | Secondary text and labels.                         |
-| `on-surface-faint`   | Disabled text, placeholders, chart axes.           |
-| `income`             | Income amounts and positive deltas.                |
-| `negative`           | Negative balances, overspend, destructive actions. |
-| `savings`            | Savings balances, contributions, the savings line. |
-| `transfer`           | Transfers between own accounts.                    |
-| `brand`              | Logo gold: focus ring, text selection, checked.    |
+| Token                | Role                                                 |
+| -------------------- | ---------------------------------------------------- |
+| `background`         | The page.                                            |
+| `surface`            | Panels and cards.                                    |
+| `surface-raised`     | Chips, skeletons, secondary buttons.                 |
+| `surface-high`       | Popovers, menus, dialogs, the chosen tab.            |
+| `selected`           | The chosen item: rail, row, segment, toggle.         |
+| `wash`               | Hover and the highlighted menu row (translucent).    |
+| `outline`            | Dividers inside a surface.                           |
+| `outline-strong`     | Field and outline-button borders: one quiet step up. |
+| `on-surface`         | Text, expense amounts, primary buttons.              |
+| `on-surface-variant` | Secondary text and labels.                           |
+| `on-surface-faint`   | Disabled text, placeholders, chart axes.             |
+| `income`             | Income amounts and positive deltas.                  |
+| `negative`           | Negative balances, overspend, destructive actions.   |
+| `savings`            | Savings balances, contributions, the savings line.   |
+| `transfer`           | Transfers between own accounts.                      |
+| `brand`              | Logo gold: focus ring, text selection, checked.      |
 
 Rules:
 
@@ -283,9 +283,9 @@ Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 t
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
 disabled text, placeholders and chart axes, never for figures. The gold focus ring is 1.8:1 on white
 and 10:1 on dark. The category palette's icons measure 3.1 to 4.3 on their chip in light and 5 to
-7.7 in dark. `outline-strong` as a field border measures 3.3 on white and 2.8 on `surface-raised`
-in light, and 3.9, 3.7, 3.4 and 3.1 on the dark page, surface, raised and dialog surfaces, so a
-field is visible on every surface (the old `outline` border measured 1.1 to 1.3).
+7.7 in dark. `outline-strong` as a field border is a quiet step above `outline`: about 1.6:1 on white and
+1.6 to 1.8 on the dark surfaces. That is below 3:1 on purpose; a brighter border read as out of
+place on the black ledger, and the field's label, placeholder and focus outline carry it.
 
 ## Typography
 

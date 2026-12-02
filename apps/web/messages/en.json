@@ -106,7 +106,7 @@
   "nav_settings": "Settings",
   "transactions_new": "New transaction",
   "lock_now": "Lock",
-  "stay_unlocked_label": "Stay unlocked on this device",
+  "stay_unlocked_label": "Remember on this device",
   "stay_unlocked_hint": "Anyone using this browser profile can open the app without the passphrase.",
   "demo_leave": "Leave the demo",
   "demo_banner": "Demo data. Changes aren’t saved.",

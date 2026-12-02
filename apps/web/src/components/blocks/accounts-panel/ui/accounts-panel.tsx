@@ -204,7 +204,8 @@ function GroupHeader({
 
   return (
     <div className="flex h-11 items-center gap-1 pr-3 pl-5">
-      <span className="truncate type-body font-semibold text-foreground">{title}</span>
+      {/* a quiet label over its rows, as the "Balance" label is, not a title */}
+      <span className="truncate type-label text-muted-foreground">{title}</span>
       {group.group === "savings" && (
         <Tooltip>
           <TooltipTrigger

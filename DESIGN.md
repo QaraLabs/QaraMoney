@@ -155,7 +155,7 @@ Three zones, left to right:
   outlined in muted ink.
 - **Accounts panel, 340px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
   relearning. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
-  Savings, Debts, Loans. Each group header names the group in body semibold and shows its converted total and a chevron that collapses
+  Savings, Debts, Loans. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
   it, remembered on the device; Debts shows owed to me / I owe, with one row per person. Each row
   shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
   the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
@@ -297,17 +297,19 @@ Inter for everything, from Fontsource; it draws the tenge sign and Cyrillic with
 letters, so amounts set in one face. The system monospace face is only for identifiers. Cyrillic
 and the tenge sign must render; verify both when changing fonts.
 
-| Style      | Size / line, weight                 | Use                                             |
-| ---------- | ----------------------------------- | ----------------------------------------------- |
-| `display`  | 40 / 44, 500, −3%                   | The one headline number of a screen.            |
-| `headline` | 26 / 32, 500, −2% (20px on a phone) | Screen titles, stat values, the balance.        |
-| `title`    | 17 / 24, 600, −1%                   | Card titles, group heads, dialog titles.        |
-| `body`     | 15 / 22, 400                        | Rows, forms, controls, most text.               |
-| `label`    | 13 / 18, 500                        | Second lines, column heads, chips, axis labels. |
+| Style      | Size / line, weight                 | Use                                          |
+| ---------- | ----------------------------------- | -------------------------------------------- |
+| `display`  | 40 / 44, 500, −3%                   | The one headline number of a screen.         |
+| `headline` | 26 / 32, 500, −2% (20px on a phone) | Screen titles, stat values, the balance.     |
+| `title`    | 17 / 24, 600, −1%                   | Card titles and dialog titles.               |
+| `body`     | 15 / 22, 400                        | Rows, forms, controls, most text.            |
+| `label`    | 13 / 18, 500                        | Second lines, column and group heads, chips. |
 
 In code these are the `type-*` utilities. A `font-*` class next to one of them wins. The
 primitives' own `text-sm` and `text-xs` are moved to body and label in `styles.css`, so a shadcn
-component sets its text on the same scale. Sentence case everywhere. No uppercase labels.
+component sets its text on the same scale. Sentence case everywhere. No uppercase labels. A label
+that heads a group of rows or figures (the accounts panel's groups, "Grew" and "Fell", a stat's
+name) is muted and stays quiet; only a card's own name is a `title`.
 
 ### Amounts
 

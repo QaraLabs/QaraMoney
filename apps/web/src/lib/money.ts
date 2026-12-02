@@ -322,20 +322,70 @@ export function evaluateAmount(input: string): Units | null {
 
 // ---- formatting ----
 
+/**
+ * How an amount is written (the Currency format setting). 'auto' follows DESIGN.md: a space groups
+ * thousands, the reader's language picks the decimal mark, and the currency trails. The others are
+ * fixed whatever the language: `₸ 123'456.78`, `123.456,78 ₸`, `₸1,23,456.78` (Indian grouping),
+ * `₸123,456.78`, `123 456,78 ₸`.
+ */
+export const CURRENCY_FORMATS = [
+  "auto",
+  "apostrophe",
+  "dot-comma",
+  "indian",
+  "comma-point",
+  "space-comma",
+] as const;
+export type CurrencyFormat = (typeof CURRENCY_FORMATS)[number];
+
+interface FixedFormat {
+  readonly group: string;
+  readonly decimal: string;
+  readonly indian: boolean;
+  /** Where the currency goes, and the space between it and the number ('' for none). */
+  readonly symbol: "before" | "after";
+  readonly gap: string;
+}
+
+const FIXED_FORMATS: Record<Exclude<CurrencyFormat, "auto">, FixedFormat> = {
+  apostrophe: { group: "'", decimal: ".", indian: false, symbol: "before", gap: "\u00a0" },
+  "dot-comma": { group: ".", decimal: ",", indian: false, symbol: "after", gap: "\u00a0" },
+  indian: { group: ",", decimal: ".", indian: true, symbol: "before", gap: "" },
+  "comma-point": { group: ",", decimal: ".", indian: false, symbol: "before", gap: "" },
+  "space-comma": { group: "\u00a0", decimal: ",", indian: false, symbol: "after", gap: "\u00a0" },
+};
+
+/** Whole digits in groups: threes, or for Indian grouping the last three and then twos. */
+function groupDigits(digits: string, separator: string, indian: boolean): string {
+  const last = digits.slice(-3);
+  const head = digits.slice(0, -3);
+  if (!head) return last;
+  const size = indian ? 2 : 3;
+  const groups: string[] = [];
+  for (let end = head.length; end > 0; end -= size) {
+    groups.unshift(head.slice(Math.max(0, end - size), end));
+  }
+  return [...groups, last].join(separator);
+}
+
 export interface FormatOptions {
   /** 'negative' (default): only negatives get U+2212. 'always': positives also get '+', as income does. */
   readonly sign?: "negative" | "always";
+  /** The reader's Currency format setting; 'auto' when absent. */
+  readonly format?: CurrencyFormat;
 }
 
 /** A formatted amount in pieces. Joined in order they read as one string. */
 export interface MoneyParts {
   /** '', '+' or '−' (U+2212). */
   readonly sign: string;
+  /** The currency and its space when a format puts it before the number, else ''. */
+  readonly prefix: string;
   /** Whole part with grouping. */
   readonly integer: string;
   /** Decimal separator and minor digits, or '' for a whole amount. */
   readonly fraction: string;
-  /** A no-break space and the currency symbol or code. The currency always trails the number (DESIGN.md, Amounts). */
+  /** A no-break space and the currency symbol or code when it trails the number (DESIGN.md, Amounts), else ''. */
   readonly suffix: string;
 }
 
@@ -418,7 +468,18 @@ export function formatMoneyParts(
     }
   }
   const sign = rounded < 0 ? MINUS : rounded > 0 && options.sign === "always" ? "+" : "";
-  return { sign, integer, fraction, suffix: `${GROUP}${symbol}` };
+  const fixed = options.format && options.format !== "auto" ? FIXED_FORMATS[options.format] : null;
+  if (!fixed) return { sign, prefix: "", integer, fraction, suffix: `${GROUP}${symbol}` };
+  // the same digits, regrouped and with the format's own marks; a code (USDT) keeps a space from
+  // the digits even where a sign (₸) sits right against them
+  const gap = fixed.gap || (/\p{L}{2,}/u.test(symbol) ? GROUP : "");
+  return {
+    sign,
+    prefix: fixed.symbol === "before" ? `${symbol}${gap}` : "",
+    integer: groupDigits(integer.replace(/\D/g, ""), fixed.group, fixed.indian),
+    fraction: fraction ? `${fixed.decimal}${fraction.replace(/\D/g, "")}` : "",
+    suffix: fixed.symbol === "after" ? `${gap}${symbol}` : "",
+  };
 }
 
 /** The same as `formatMoneyParts`, joined. */
@@ -429,7 +490,7 @@ export function formatMoney(
   options: FormatOptions = {},
 ): string {
   const p = formatMoneyParts(value, currency, locale, options);
-  return `${p.sign}${p.integer}${p.fraction}${p.suffix}`;
+  return `${p.sign}${p.prefix}${p.integer}${p.fraction}${p.suffix}`;
 }
 
 // ---- classification ----

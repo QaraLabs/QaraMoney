@@ -1,6 +1,8 @@
 import { createAtom } from "@tanstack/react-store";
 import { z } from "zod";
 
+import { CURRENCY_FORMATS } from "#/lib/money.ts";
+
 // Choices that belong to this device, not to the ZenMoney account: kept in localStorage, read once at start, and
 // published as atoms React subscribes to. Storage can be blocked (private modes, site settings); the choice then
 // lasts for this visit only.
@@ -41,3 +43,6 @@ export const collapsedGroups = persistedAtom("collapsed-groups", z.array(z.strin
 
 /** Single-key shortcuts (N, /, J, K, G then O) on or off, so they can be turned off (WCAG 2.1.4). */
 export const characterKeyShortcuts = persistedAtom("character-key-shortcuts", z.boolean(), true);
+
+/** How amounts are written (Settings, Currency format): automatic by language, or a fixed format. */
+export const currencyFormat = persistedAtom("currency-format", z.enum(CURRENCY_FORMATS), "auto");

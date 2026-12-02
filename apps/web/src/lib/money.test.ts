@@ -209,12 +209,14 @@ describe("formatting", () => {
   it("splits the parts of an amount", () => {
     expect(formatMoneyParts(money(26320.5, KZT), { shortTitle: "KZT" }, "ru")).toEqual({
       sign: "",
+      prefix: "",
       integer: `26${NBSP}320`,
       fraction: ",50",
       suffix: `${NBSP}₸`,
     });
     expect(formatMoneyParts(money(-61, USD), { shortTitle: "USD" }, "en")).toEqual({
       sign: "−",
+      prefix: "",
       integer: "61",
       fraction: "",
       suffix: `${NBSP}$`,

@@ -216,6 +216,9 @@ This app handles personal finance data. These rules are requirements.
 - `apps/web/src/components/ui` is for shadcn primitives (Base UI, `base-nova` style) and direct
   extensions. Add primitives with `pnpm dlx shadcn@latest add`, run from `apps/web`. Do not
   hand-write a primitive that a registry provides, and do not re-export primitives through helpers.
+- Interactive controls come from Fluid Functionalism (`@fluid/base/<name>`); `DESIGN.md` lists
+  which ones and which parts of the UI must not use it. Add them one at a time, as a screen needs
+  them.
 - Before adding from a third-party registry, run the add with `--dry-run` and read the diff. The
   vetted registries are listed in `DESIGN.md`.
 - Prefer compound components and children for visible content. Keep navigation at the call site;

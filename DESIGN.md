@@ -284,6 +284,26 @@ Everything is shown in one display currency with daily historical rates.
 5. **Accounts.** One row per savings account: native balance, converted balance, share of the
    total, change over the period, and a sparkline.
 
+## Motion
+
+Interactive controls come from [Fluid Functionalism](https://www.fluidfunctionalism.com) (`@fluid`,
+Base UI flavour), so they share one motion system: three spring speeds, a hover highlight that
+glides between items, and labels that change weight without shifting layout. Use it where motion
+helps someone track what changed, and nowhere else.
+
+- **From Fluid:** button, tabs and segmented controls, dropdown and context menu, select and
+  combobox, command menu, date picker and calendar, dialog, tooltip, switch, checkbox, input and
+  field. Add one when a screen needs it: `pnpm dlx shadcn@latest add @fluid/base/<name> --overwrite`,
+  from `apps/web`.
+- **Not from Fluid:** layout, the rail and accounts panel, cards and surfaces, rows, charts,
+  tables. These follow the rules in this file. Do not install the full Fluid set or its starter.
+- **Settings** live in one place, `FluidProvider` in the root route: `shape="rounded"` to match the
+  8px controls here, the default size step, Lucide icons. The accent (`--fluid-accent`, used for
+  focus rings, selection and the switch) is the logo gold.
+- Amounts never animate their weight or position. Motion is for controls, not for money.
+- Load the `fluid-functionalism` skill before hand-writing any animation, so custom code uses the
+  system's timings.
+
 ## Registries
 
 Vetted for this stack (React 19, Tailwind 4, Base UI). Dry-run before adding.

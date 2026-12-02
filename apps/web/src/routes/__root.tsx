@@ -4,6 +4,8 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
+import { FluidProvider } from "#/lib/fluid-provider.tsx";
+
 import appCss from "../styles.css?url";
 
 import type { QueryClient } from "@tanstack/react-query";
@@ -48,7 +50,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        {/* One place for Fluid Functionalism's shape, size and reduced-motion settings. */}
+        <FluidProvider shape="rounded" size="default">
+          {children}
+        </FluidProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",

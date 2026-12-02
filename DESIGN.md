@@ -502,9 +502,16 @@ savings": the positive amount in transfer blue, "Added to what is left" under it
 saving that is a share of income. Every negative figure, percentages included, uses the U+2212
 minus.
 
-The spending chart drives the transaction list. With nothing selected the list shows the latest
-transactions of the month. Hovering or clicking a day puts a crosshair on the chart and the list
-shows that day's transactions, with a control to clear the day.
+The spending chart drives the transaction list. With nothing selected the list shows the
+latest transactions of the month. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
+the list shows that day's transactions, with a control to clear the day. The selected day stays
+marked after the pointer leaves: a solid 1.5px rule in `on-surface-variant` (the hover crosshair
+is a lighter 1px), a filled ink dot on the month's line, its tick in bold, added when it is not a
+regular tick, and a pinned read-out on `surface-raised` at the top of the plot beside the rule
+("9 Nov · 30 168.98 ₸ that day") with a × that clears it. Hovering other days still draws the
+crosshair and tooltip on top. Clicking the selected day again, Esc in the chart, the × or "Clear
+day" clear it. While a day is selected, the arrow keys, Home and End move it, and keyboard focus
+entering the chart starts on it.
 
 A finished month shows the whole month: the spending line runs to the last day against the
 previous month, the fourth stat is "Left over", and planned operations show what was paid.

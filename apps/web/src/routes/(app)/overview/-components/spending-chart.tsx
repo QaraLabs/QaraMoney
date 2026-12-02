@@ -1,11 +1,24 @@
-import { crosshair, defineChart, dot, lineY, whenFocused } from "@tanstack/charts";
+import {
+  crosshair,
+  defineChart,
+  dot,
+  lineY,
+  ruleX,
+  whenFocused,
+  type ChartInteractionController,
+  type ChartPoint,
+} from "@tanstack/charts";
+import { controlledSignal } from "@tanstack/charts/interaction/signal";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { keyedSelection, whenSelected } from "@tanstack/charts/selection";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { portal } from "@tanstack/charts/tooltip/portal";
+import { XIcon } from "@phosphor-icons/react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSelector } from "@tanstack/react-store";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
@@ -25,7 +38,8 @@ import {
   ChartTooltipTitle,
 } from "#/components/charts/chart-tooltip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
-import { formatDay } from "#/lib/format-date.ts";
+import { Button } from "#/components/ui/button.tsx";
+import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
@@ -35,8 +49,14 @@ import type { SpendingDay } from "../-lib/spending.ts";
 
 // Spending this month (DESIGN.md, Overview): the running total of the month's expenses as a line,
 // over the month before as a dashed line, day against day. Hover reads out the day: spent that day,
-// so far, and the month before by the same day. Clicking a day (or Enter on it) shows its
-// transactions in the list below.
+// so far, and the month before by the same day.
+//
+// Clicking a day (or Enter on it) selects it, and the list below shows its transactions. The
+// selection is the URL's `day`, held here through the library's keyed selection: a solid rule at
+// the day, a filled dot on the line, its tick in bold, and a pinned read-out with a clear button
+// beside the rule. Hover still draws its lighter crosshair and tooltip on top. Clicking the day
+// again, Esc in the chart and the read-out's × clear it; while a day is selected the arrow keys
+// move it.
 
 interface Point {
   readonly key: string;
@@ -53,7 +73,8 @@ export function SpendingChart({
   currency,
   monthName,
   previousName,
-  onPickDay,
+  day,
+  onDayChange,
 }: {
   current: readonly SpendingDay[];
   previous: readonly SpendingDay[];
@@ -61,9 +82,23 @@ export function SpendingChart({
   currency: CurrencyInfo;
   monthName: string;
   previousName: string;
-  onPickDay: (date: string) => void;
+  /** The selected day, as the URL holds it. */
+  day: string | undefined;
+  onDayChange: (date: string | undefined) => void;
 }) {
   const locale = useSelector(localeAtom);
+  const frame = useRef<HTMLDivElement>(null);
+  // the chart's own focus, so the arrow keys can carry the selection to the day they reach
+  const focused = useRef<Point | null>(null);
+  const interaction = useRef<ChartInteractionController<Point, number, number> | null>(null);
+  const pinPoint = useRef<ChartPoint<Point, number, number> | null>(null);
+  // where the selected day sits in the plot, measured from the rendered scene
+  const [pin, setPin] = useState<{ x: number; top: number; width: number } | null>(null);
+  const selected = current.find((c) => c.date === day);
+  const select = (date: string | undefined) => {
+    if (date !== day) onDayChange(date);
+  };
+
   const definition = useMemo(() => {
     const points: Point[] = current.map((c) => ({
       key: c.date,
@@ -76,8 +111,20 @@ export function SpendingChart({
     const before = previous
       .filter((p) => p.day <= daysInMonth)
       .map((p) => ({ day: p.day, total: fromUnits(p.total.units) }));
+    const chosen = points.find((p) => p.key === day);
+    // the definition is rebuilt with the accepted day; picking the selected day again clears it
+    const selection = keyedSelection<Point, string, number, number>({
+      selected: controlledSignal(day ?? null, (next, { reason }) =>
+        onDayChange(reason.type === "select" && next !== day ? (next ?? undefined) : undefined),
+      ),
+      key: (p) => p.key,
+    });
+    const ticks = [1, 5, 10, 15, 20, 25, daysInMonth];
     return defineChart({
       marks: [
+        ...(chosen
+          ? [decorative(ruleX([chosen.day], { stroke: money.muted, strokeWidth: 1.5 }))]
+          : []),
         crosshair({ x: crosshairRule, y: false }),
         decorative(
           lineY(before, {
@@ -109,14 +156,27 @@ export function SpendingChart({
           stroke: money.ink,
           strokeWidth: LINE_WIDTH,
         }),
+        whenSelected(
+          dot(points, { x: "day", y: "total", key: "key", r: 4.5, fill: money.ink }),
+          selection,
+        ),
       ],
       scales: {
         x: {
           scale: scaleLinear().domain([1, daysInMonth]),
           axis: {
             line: false,
-            ticks: { size: 0, values: [1, 5, 10, 15, 20, 25, daysInMonth], format: String },
-            tickLabels,
+            ticks: {
+              size: 0,
+              values: chosen && !ticks.includes(chosen.day) ? [...ticks, chosen.day] : ticks,
+              format: String,
+            },
+            tickLabels: {
+              ...tickLabels,
+              // the selected day's tick in bold, kept when it crowds a regular one
+              fontWeight: ({ value }) => (value === chosen?.day ? 700 : 400),
+              thin: chosen ? { keep: [chosen.day] } : true,
+            },
           },
         },
         y: {
@@ -134,6 +194,7 @@ export function SpendingChart({
       focus: "nearest-x",
       maxFocusDistance: Number.POSITIVE_INFINITY,
       focusRing: { ...focusRing, stroke: money.ink },
+      selection,
       tooltip: {
         use: tooltip,
         portal,
@@ -142,18 +203,56 @@ export function SpendingChart({
         offset: 16,
       },
     });
-  }, [current, previous, daysInMonth, locale]);
+  }, [current, previous, daysInMonth, locale, day, onDayChange]);
+
+  const focusSelected = () => {
+    const point = pinPoint.current;
+    if (day && point && focused.current?.key !== day)
+      interaction.current?.setControlledFocus(point);
+  };
+
+  // With a day selected, the arrow keys move the selection: the chart moves its focus first, then
+  // the day follows to where the focus landed.
+  const follow = () => {
+    if (day && focused.current) select(focused.current.key);
+  };
+  const moves = { target: frame, enabled: day !== undefined, preventDefault: false } as const;
+  useHotkey("ArrowLeft", follow, moves);
+  useHotkey("ArrowRight", follow, moves);
+  useHotkey("Home", follow, moves);
+  useHotkey("End", follow, moves);
+  useHotkey("Escape", () => select(undefined), { target: frame, enabled: day !== undefined });
 
   return (
-    <ChartFrame>
+    <ChartFrame
+      ref={frame}
+      // Keyboard focus arriving with a day selected starts on that day, not on the 1st, and an
+      // arrow key moves on from the selected day even after a click or a pointer left the chart.
+      onFocus={() => {
+        if (document.documentElement.dataset.focus !== "pointer") focusSelected();
+      }}
+      onKeyDownCapture={(event) => {
+        if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) focusSelected();
+      }}
+    >
       <Chart
         definition={definition}
         height={220}
         initialWidth={900}
         ariaLabel={m.overview_spending_label({ month: monthName, previous: previousName })}
-        onSelect={(point) => {
-          const p = point?.datum;
-          if (p && "current" in p) onPickDay(p.current.date);
+        onFocusChange={(point) => {
+          focused.current = point?.datum ?? null;
+        }}
+        onRender={({ scene, interaction: controller }) => {
+          interaction.current = controller;
+          const point = scene.points.find((p) => p.datum.key === day) ?? null;
+          pinPoint.current = point;
+          const next = point ? { x: point.x, top: scene.chart.y, width: scene.width } : null;
+          setPin((prev) =>
+            prev?.x === next?.x && prev?.top === next?.top && prev?.width === next?.width
+              ? prev
+              : next,
+          );
         }}
         renderTooltipBody={({ points }) => {
           const p = points[0]?.datum;
@@ -181,6 +280,52 @@ export function SpendingChart({
           );
         }}
       />
+      {selected && pin && (
+        <SpendingPin
+          x={pin.x}
+          top={pin.top}
+          side={pin.x > pin.width - 240 ? "start" : "end"}
+          onClear={() => {
+            select(undefined);
+            // the button goes with the selection: focus stays in the chart, not on the page
+            frame.current?.querySelector<SVGElement>("svg[tabindex]")?.focus();
+          }}
+        >
+          {formatShortDate(selected.date, locale)} ·{" "}
+          <Amount value={selected.spent} currency={currency} size="label" />{" "}
+          {m.overview_pin_that_day()}
+        </SpendingPin>
+      )}
     </ChartFrame>
+  );
+}
+
+/** The selected day's read-out, pinned beside its rule at the top of the plot. */
+function SpendingPin({
+  x,
+  top,
+  side,
+  onClear,
+  children,
+}: {
+  x: number;
+  top: number;
+  /** Which side of the rule it sits on: after it, or before it near the plot's end. */
+  side: "start" | "end";
+  onClear: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="absolute flex items-center gap-1 rounded-full bg-surface-raised py-0.5 pr-0.5 pl-3 whitespace-nowrap text-foreground data-[side=start]:-translate-x-full"
+      data-side={side}
+      // a value measured from the chart at runtime
+      style={{ left: side === "end" ? x + 8 : x - 8, top }}
+    >
+      <span>{children}</span>
+      <Button variant="quiet" size="icon-xs" aria-label={m.overview_clear_day()} onClick={onClear}>
+        <XIcon />
+      </Button>
+    </div>
   );
 }

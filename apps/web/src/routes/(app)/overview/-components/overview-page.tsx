@@ -2,7 +2,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { PlusIcon, TrayIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
@@ -96,6 +96,10 @@ export function OverviewPage() {
 function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
   const { account, day } = route.useSearch();
   const navigate = route.useNavigate();
+  const pickDay = useCallback(
+    (date: string | undefined) => void navigate({ search: (prev) => ({ ...prev, day: date }) }),
+    [navigate],
+  );
   const locale = useSelector(localeAtom);
   const current = useTransactions({ account, ...monthRange(month) }).data;
   const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
@@ -241,7 +245,8 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             currency={main}
             monthName={monthName}
             previousName={previousName}
-            onPickDay={(date) => void navigate({ search: (prev) => ({ ...prev, day: date }) })}
+            day={day}
+            onDayChange={pickDay}
           />
         </CardContent>
       </Card>

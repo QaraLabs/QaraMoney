@@ -1,0 +1,19 @@
+// Sync status and "sync now". Auto-sync is started and stopped by the session (see session.ts).
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { syncStatusQuery } from "./keys";
+import { IDLE_STATUS, type SyncError, type SyncErrorCode, type SyncStatus } from "./replica";
+import { sessionFor } from "./session";
+
+export type { SyncError, SyncErrorCode, SyncStatus };
+
+/** Syncing flag, last success, and the last error with a `code` the UI translates. Idle while locked. */
+export function useSyncStatus(): SyncStatus {
+  return useQuery(syncStatusQuery()).data ?? IDLE_STATUS;
+}
+
+/** Pulls now. The failure is also in `useSyncStatus().error`. */
+export function useSyncNow() {
+  const session = sessionFor(useQueryClient());
+  return useMutation({ mutationFn: () => session.replica().sync() });
+}

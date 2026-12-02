@@ -1,0 +1,475 @@
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { PartialPushError } from "./client";
+import { demoDiff, demoIds } from "./fixture";
+import {
+  createReplica,
+  NotAcceptedError,
+  startAutoSync,
+  type AutoSyncEnv,
+  type Published,
+  type Snapshot,
+} from "./replica";
+import type { DiffResponse, Transaction } from "./schema";
+import { ServiceDataWriteError } from "./service";
+import { fixtureSource, type DataSource } from "./source";
+
+const d = demoDiff(new Date(2026, 10, 18));
+const T0 = d.serverTimestamp;
+
+function tx(i: number): Transaction {
+  const t = d.transaction?.[i];
+  if (!t) throw new Error(`fixture has transaction ${i}`);
+  return t;
+}
+const count = (name: "account" | "budget" | "transaction") => d[name]?.length ?? 0;
+const failingPush: DataSource["push"] = async () => {
+  throw new Error("no");
+};
+
+/** Folds partial cache writes the way the vault does: changed collections replace, the cursor moves. */
+function cacheSink() {
+  let cache: Snapshot = { cursor: 0, collections: {} };
+  const writes: Snapshot[] = [];
+  return {
+    writes,
+    get: () => cache,
+    persist: async (changes: Snapshot) => {
+      writes.push(changes);
+      cache = {
+        cursor: changes.cursor,
+        collections: { ...cache.collections, ...changes.collections },
+      };
+    },
+  };
+}
+
+describe("replica (ported store semantics)", () => {
+  it("full sync, then incremental upserts and tombstones; unknown fields survive", async () => {
+    const pulls: number[] = [];
+    const merchant = d.merchant?.[0];
+    if (!merchant) throw new Error("fixture has merchants");
+    const extra = { ...merchant, title: "Renamed", futureField: 42 };
+    const replies: DiffResponse[] = [
+      d,
+      {
+        serverTimestamp: T0 + 10,
+        merchant: [extra],
+        deletion: [{ id: demoIds.account.wallet, object: "account", user: 1, stamp: 1 }],
+      },
+    ];
+    const source: DataSource = {
+      pull: async (ts) => {
+        pulls.push(ts);
+        const reply = replies.shift();
+        if (!reply) throw new Error("no more replies");
+        return structuredClone(reply);
+      },
+      push: failingPush,
+    };
+    const cache = cacheSink();
+    let published = 0;
+    const replica = createReplica(source, { persist: cache.persist, onPublish: () => published++ });
+
+    await replica.sync();
+    expect(replica.list("account")).toHaveLength(count("account"));
+    expect(replica.get("budget").size).toBe(count("budget")); // keyed by tag#date
+    const accounts = replica.get("account");
+    const tags = replica.list("tag");
+
+    await replica.sync();
+    expect(pulls).toEqual([0, T0 - 1]);
+    expect(replica.get("account").has(demoIds.account.wallet)).toBe(false);
+    expect(replica.get("account")).not.toBe(accounts); // a changed collection gets a new reference
+    expect(replica.list("tag")).toBe(tags); // an untouched collection keeps its reference
+    expect(replica.get("merchant").get(extra.id)).toEqual(extra);
+    expect(published).toBeGreaterThan(0);
+    expect(cache.get().cursor).toBe(T0 + 10);
+
+    const copy = createReplica(source);
+    copy.load(cache.get());
+    expect(copy.get("merchant").get(extra.id)).toEqual(extra);
+    expect(copy.get("account").has(demoIds.account.wallet)).toBe(false);
+  });
+
+  it("save applies optimistically with a fresh changed stamp, and rolls back on failure", async () => {
+    const base = fixtureSource(d);
+    let fail = false;
+    let seen: Transaction | undefined;
+    const replica = createReplica({
+      pull: base.pull,
+      push: async (changes, ts) => {
+        seen = changes.transaction?.[0];
+        if (fail) throw new Error("offline");
+        return base.push(changes, ts);
+      },
+    });
+    await replica.sync();
+    const t = tx(4);
+    const before = Math.floor(Date.now() / 1000);
+
+    await replica.save({ transaction: [{ ...t, comment: "edited" }] });
+    const saved = replica.get("transaction").get(t.id);
+    expect(saved?.comment).toBe("edited");
+    expect(saved?.changed).toBeGreaterThanOrEqual(before);
+    expect(seen?.changed).toBe(saved?.changed);
+
+    fail = true;
+    if (!saved) throw new Error("saved");
+    await expect(replica.save({ transaction: [{ ...saved, comment: "lost" }] })).rejects.toThrow(
+      /offline/,
+    );
+    expect(replica.get("transaction").get(t.id)?.comment).toBe("edited");
+    expect(replica.status().error?.message).toBe("offline");
+  });
+
+  it("a row missing from the push echo was dropped by the server and is rolled back", async () => {
+    const base = fixtureSource(d);
+    const replica = createReplica({
+      pull: base.pull,
+      push: async () => ({ serverTimestamp: T0 + 1 }),
+    });
+    await replica.sync();
+    const t = tx(0);
+    const error = await replica
+      .save({
+        transaction: [
+          { ...t, comment: "dropped" },
+          { ...t, id: "new-id" },
+        ],
+      })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(NotAcceptedError);
+    expect(String(error)).toMatch(/did not accept 2/);
+    expect(replica.get("transaction").get(t.id)?.comment).toBe(t.comment);
+    expect(replica.get("transaction").has("new-id")).toBe(false);
+    expect(replica.status().error?.code).toBe("not-accepted");
+  });
+
+  it("a save during a running sync shows at once and survives the older copy that sync brings back", async () => {
+    const base = fixtureSource(d);
+    const replica = createReplica(base);
+    await replica.sync();
+    const t = tx(4);
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const order: string[] = [];
+    const slow = createReplica({
+      pull: async (ts) => {
+        await gate;
+        order.push("pull");
+        return ts === 0 ? structuredClone(d) : { serverTimestamp: T0 + 1, transaction: [t] };
+      },
+      push: async (c, ts) => {
+        order.push("push");
+        return base.push(c, ts);
+      },
+    });
+    slow.load(replica.snapshot());
+    const syncing = slow.sync();
+    const saving = slow.save({ transaction: [{ ...t, comment: "now" }] });
+    expect(slow.get("transaction").get(t.id)?.comment).toBe("now"); // visible before the sync finishes
+    release();
+    await syncing;
+    expect(slow.get("transaction").get(t.id)?.comment).toBe("now"); // the pulled older copy does not win
+    await saving;
+    expect(order).toEqual(["pull", "push"]);
+    expect(slow.get("transaction").get(t.id)?.comment).toBe("now");
+  });
+
+  it("a failed save rolls back to the copy a pull brought meanwhile; no cache write while a save is unanswered", async () => {
+    const t = tx(4);
+    const remote = { ...t, comment: "edited elsewhere", changed: t.changed + 5 };
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    let persisted = 0;
+    const replica = createReplica(
+      {
+        pull: async (ts) => {
+          if (ts === 0) return structuredClone(d);
+          await gate;
+          return { serverTimestamp: T0 + 1, transaction: [remote] };
+        },
+        push: async () => Promise.reject(new Error("offline")),
+      },
+      { persist: async () => void persisted++ },
+    );
+    await replica.sync();
+    const syncing = replica.sync(); // pull in flight, brings the remote edit
+    const saving = replica.save({ transaction: [{ ...t, comment: "mine" }] });
+    release();
+    await syncing;
+    expect(replica.get("transaction").get(t.id)?.comment).toBe("mine");
+    expect(persisted).toBe(1); // the pull landed while the save was pending: not cached
+    await expect(saving).rejects.toThrow(/offline/);
+    expect(replica.get("transaction").get(t.id)?.comment).toBe("edited elsewhere"); // not the stale pre-save copy
+  });
+
+  it("changed is stamped past the local copy when that one is not older than now (server clock ahead, same second)", async () => {
+    const t = tx(4);
+    const ahead = Math.floor(Date.now() / 1000) + 30;
+    let sent: Transaction | undefined;
+    const replica = createReplica({
+      pull: async () => structuredClone({ ...d, transaction: [{ ...t, changed: ahead }] }),
+      push: async (c) => {
+        sent = c.transaction?.[0];
+        return { ...structuredClone(c), serverTimestamp: 1 };
+      },
+    });
+    await replica.sync();
+    await replica.save({ transaction: [{ ...t, comment: "x" }] });
+    expect(sent?.changed).toBe(ahead + 1);
+  });
+
+  it("a split push that fails midway keeps the accepted chunk and rolls back only the unsent rows", async () => {
+    const [a, b] = [tx(4), tx(5)];
+    const base = fixtureSource(d);
+    const replica = createReplica({
+      pull: base.pull,
+      push: async (c) => {
+        const [sent, unsent] = c.transaction ?? [];
+        if (!sent || !unsent) throw new Error("two rows");
+        throw new PartialPushError(
+          { serverTimestamp: T0 + 1, transaction: [sent] },
+          { transaction: [unsent], deletion: c.deletion ?? [] },
+          new Error("offline"),
+        );
+      },
+    });
+    await replica.sync();
+    const m = d.merchant?.[0];
+    if (!m) throw new Error("fixture has merchants");
+    await expect(
+      replica.save({
+        transaction: [
+          { ...a, comment: "kept" },
+          { ...b, comment: "unsent" },
+        ],
+        deletion: [{ id: m.id, object: "merchant", user: 1, stamp: 0 }],
+      }),
+    ).rejects.toThrow(/offline/);
+    expect(replica.get("transaction").get(a.id)?.comment).toBe("kept");
+    expect(replica.get("transaction").get(b.id)?.comment).toBe(b.comment);
+    expect(replica.get("merchant").has(m.id)).toBe(true); // an unsent deletion is undone
+    expect(replica.status().error).toEqual({ code: "partial", message: "offline" });
+  });
+
+  it("deleting a category drops its budgets at once and brings them back if the push fails", async () => {
+    const base = fixtureSource(d);
+    let fail = true;
+    const replica = createReplica({
+      pull: base.pull,
+      push: async (c, ts) => (fail ? Promise.reject(new Error("offline")) : base.push(c, ts)),
+    });
+    await replica.sync();
+    const tag = d.budget?.find((b) => b.tag)?.tag;
+    if (!tag) throw new Error("fixture has budgets");
+    const budgets = () => replica.list("budget").filter((b) => b.tag === tag).length;
+    const before = budgets();
+    expect(before).toBeGreaterThan(0);
+    const deletion = [{ id: tag, object: "tag", user: 1, stamp: 0 }];
+    await expect(replica.save({ deletion })).rejects.toThrow(/offline/);
+    expect(budgets()).toBe(before);
+    fail = false;
+    await replica.save({ deletion });
+    expect(budgets()).toBe(0);
+    expect(replica.list("budget")).toHaveLength(count("budget") - before);
+  });
+
+  it.skipIf(typeof navigator === "undefined" || !navigator.locks)(
+    "two replicas (tabs) never talk to the server at the same time",
+    async () => {
+      let release = () => {};
+      const gate = new Promise<void>((r) => (release = r));
+      const order: string[] = [];
+      const a = createReplica({
+        pull: async () => {
+          order.push("a start");
+          await gate;
+          order.push("a end");
+          return structuredClone(d);
+        },
+        push: failingPush,
+      });
+      const b = createReplica({
+        pull: async () => {
+          order.push("b");
+          return structuredClone(d);
+        },
+        push: failingPush,
+      });
+      const first = a.sync();
+      await new Promise((r) => setTimeout(r, 10));
+      const second = b.sync();
+      await new Promise((r) => setTimeout(r, 10));
+      release();
+      await Promise.all([first, second]);
+      expect(order).toEqual(["a start", "a end", "b"]);
+    },
+  );
+
+  it("two unsent edits of one row: the first fails, the second stays shown and rolls back to the server copy", async () => {
+    const t = tx(4);
+    const base = fixtureSource(d);
+    for (const secondFails of [false, true]) {
+      let calls = 0;
+      // the second push waits until the state after the first failure is checked
+      let release = () => {};
+      const gate = new Promise<void>((r) => (release = r));
+      const replica = createReplica({
+        pull: base.pull,
+        push: async (c, ts) => {
+          if (calls++ === 0) throw new Error("offline");
+          await gate;
+          if (secondFails) throw new Error("offline");
+          return base.push(c, ts);
+        },
+      });
+      await replica.sync();
+      const first = replica.save({ transaction: [{ ...t, comment: "first" }] });
+      const second = replica.save({ transaction: [{ ...t, comment: "second" }] });
+      await expect(first).rejects.toThrow(/offline/);
+      expect(replica.get("transaction").get(t.id)?.comment).toBe("second"); // the later edit is not lost
+      release();
+      if (secondFails) await expect(second).rejects.toThrow(/offline/);
+      else await second;
+      expect(replica.get("transaction").get(t.id)?.comment).toBe(
+        secondFails ? t.comment : "second",
+      );
+    }
+  });
+});
+
+describe("replica (hidden service data)", () => {
+  it("never publishes another client's service reminder, its markers or its data account", async () => {
+    let published: Published = {};
+    const replica = createReplica(fixtureSource(d), {
+      onPublish: (p) => (published = { ...published, ...p }),
+    });
+    await replica.sync();
+    expect(replica.get("account").has(demoIds.account.service)).toBe(true); // kept, so it can be persisted
+    expect(published.account?.byId.has(demoIds.account.service)).toBe(false);
+    expect(published.account?.list.some((a) => a.id === demoIds.account.service)).toBe(false);
+    expect(published.reminder?.byId.has(demoIds.reminder.service)).toBe(false);
+    expect(published.reminderMarker?.byId.has(demoIds.marker.service)).toBe(false);
+    expect(published.reminder?.byId.has(demoIds.reminder.rent)).toBe(true);
+    expect(replica.visible("account").byId.has(demoIds.account.service)).toBe(false);
+    // unfiltered collections are published as the engine's own immutable maps
+    expect(published.transaction?.byId).toBe(replica.get("transaction"));
+  });
+
+  it("refuses writes to service data before applying or sending anything", async () => {
+    const pushed: unknown[] = [];
+    const base = fixtureSource(d);
+    const replica = createReplica({
+      pull: base.pull,
+      push: async (c, ts) => (pushed.push(c), base.push(c, ts)),
+    });
+    await replica.sync();
+    const account = replica.get("account").get(demoIds.account.service);
+    if (!account) throw new Error("fixture has the service account");
+    const transactions = replica.get("transaction");
+    await expect(
+      replica.save({
+        transaction: [{ ...tx(4), comment: "would be fine alone" }],
+        account: [{ ...account, title: "Mine" }],
+      }),
+    ).rejects.toBeInstanceOf(ServiceDataWriteError);
+    await expect(
+      replica.save({
+        deletion: [{ id: demoIds.marker.service, object: "reminderMarker", user: 1, stamp: 0 }],
+      }),
+    ).rejects.toBeInstanceOf(ServiceDataWriteError);
+    expect(replica.get("transaction")).toBe(transactions);
+    expect(replica.get("account").get(demoIds.account.service)?.title).toBe(account.title);
+    expect(pushed).toEqual([]);
+    expect(replica.status().error).toBeNull();
+  });
+});
+
+describe("replica (persistence and notifications)", () => {
+  it("writes only the changed collections with the cursor, and everything when attached", async () => {
+    const base = fixtureSource(d);
+    const cache = cacheSink();
+    const replica = createReplica(base);
+    await replica.sync();
+    await replica.attachPersistence(cache.persist);
+    expect(Object.keys(cache.writes[0]?.collections ?? {}).sort()).toEqual(
+      Object.keys(replica.snapshot().collections).sort(),
+    );
+    expect(cache.writes[0]?.cursor).toBe(T0);
+
+    await replica.save({ transaction: [{ ...tx(4), comment: "edited" }] });
+    expect(cache.writes).toHaveLength(2);
+    expect(Object.keys(cache.writes[1]?.collections ?? {})).toEqual(["transaction"]);
+    expect(cache.writes[1]?.cursor).toBe(T0 + 1);
+  });
+
+  it("keeps unwritten collections for the next write when a cache write fails", async () => {
+    const base = fixtureSource(d);
+    const writes: string[][] = [];
+    let fail = true;
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const replica = createReplica(base, {
+      persist: async (changes) => {
+        writes.push(Object.keys(changes.collections));
+        if (fail) throw new Error("disk full");
+      },
+    });
+    await replica.sync();
+    fail = false;
+    const merchant = d.merchant?.[0];
+    if (!merchant) throw new Error("fixture has merchants");
+    await replica.save({ merchant: [{ ...merchant, title: "x" }] });
+    expect(writes[1]?.length).toBe(writes[0]?.length);
+    expect(errors).toHaveBeenCalledOnce();
+    errors.mockRestore();
+  });
+
+  it("reports changes for other tabs only when a pull or push changed something", async () => {
+    let changed = 0;
+    const replica = createReplica(fixtureSource(d), { onChanged: () => changed++ });
+    await replica.sync();
+    expect(changed).toBe(1);
+    await replica.sync(); // nothing new
+    expect(changed).toBe(1);
+    await replica.save({ transaction: [{ ...tx(4), comment: "x" }] });
+    expect(changed).toBe(2);
+  });
+
+  it("stops publishing and persisting once disposed", async () => {
+    let published = 0;
+    let persisted = 0;
+    const replica = createReplica(fixtureSource(d), {
+      onPublish: () => published++,
+      persist: async () => void persisted++,
+    });
+    replica.dispose();
+    await replica.sync();
+    expect([published, persisted]).toEqual([0, 0]);
+  });
+});
+
+describe("auto-sync", () => {
+  it("syncs on wake and on every tick while visible, and stops", () => {
+    let visible = true;
+    let wake = () => {};
+    let tick = () => {};
+    const stopped: string[] = [];
+    const env: AutoSyncEnv = {
+      visible: () => visible,
+      onWake: (fn) => ((wake = fn), () => stopped.push("wake")),
+      every: (_, fn) => ((tick = fn), () => stopped.push("timer")),
+    };
+    const sync = vi.fn(async () => {});
+    const stop = startAutoSync(sync, env);
+    tick();
+    wake();
+    expect(sync).toHaveBeenCalledTimes(2);
+    visible = false;
+    tick();
+    expect(sync).toHaveBeenCalledTimes(2);
+    stop();
+    expect(stopped.sort()).toEqual(["timer", "wake"]);
+  });
+});

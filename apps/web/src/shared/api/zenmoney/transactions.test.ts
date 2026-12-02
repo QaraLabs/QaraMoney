@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { money, transactionKind } from "#/lib/money";
+
+import { demoDiff, demoIds } from "./fixture";
+import { createReplica } from "./replica";
+import { transactionSchema } from "./schema";
+import { fixtureSource } from "./source";
+import {
+  buildTransaction,
+  deletedTransaction,
+  filterTransactions,
+  InvalidDraftError,
+  type TransactionDraft,
+} from "./transactions";
+
+const d = demoDiff(new Date(2026, 10, 18));
+const { KZT, USDT } = demoIds.instrument;
+const card = { id: demoIds.account.card, instrument: KZT };
+const usdt = { id: demoIds.account.usdt, instrument: USDT };
+const accountTypes = new Map((d.account ?? []).map((a) => [a.id, a]));
+const context = {
+  user: demoIds.user,
+  now: 1_800_000_000,
+  id: "70000000-0000-4000-8000-000000000001",
+};
+
+describe("buildTransaction", () => {
+  it("builds an expense, an income and a cross-currency transfer with every required field", () => {
+    const expense = buildTransaction(
+      {
+        kind: "expense",
+        account: card,
+        amount: money(1200.5, KZT),
+        tags: [demoIds.tag.groceries],
+        payee: "  Green Market ",
+        date: "2026-11-18",
+      },
+      context,
+    );
+    expect(transactionSchema.parse(expense)).toEqual(expense);
+    expect(expense).toMatchObject({
+      id: context.id,
+      user: demoIds.user,
+      created: context.now,
+      changed: context.now,
+      deleted: false,
+      incomeAccount: card.id,
+      outcomeAccount: card.id,
+      income: 0,
+      outcome: 1200.5,
+      tag: [demoIds.tag.groceries],
+      payee: "Green Market",
+      comment: null,
+    });
+    expect(transactionKind(expense, accountTypes)).toBe("expense");
+
+    const income = buildTransaction(
+      { kind: "income", account: card, amount: money(650000, KZT), date: "2026-11-10" },
+      context,
+    );
+    expect(income).toMatchObject({ income: 650000, outcome: 0, tag: null });
+    expect(transactionKind(income, accountTypes)).toBe("income");
+
+    const transfer = buildTransaction(
+      {
+        kind: "transfer",
+        from: card,
+        to: usdt,
+        outcome: money(27750, KZT),
+        income: money(61.4, USDT),
+        date: "2026-11-15",
+      },
+      context,
+    );
+    expect(transfer).toMatchObject({
+      outcomeAccount: card.id,
+      outcomeInstrument: KZT,
+      outcome: 27750,
+      incomeAccount: usdt.id,
+      incomeInstrument: USDT,
+      income: 61.4,
+      tag: null,
+    });
+    // a transfer is never income or expense
+    expect(transactionKind(transfer, accountTypes)).toBe("transfer");
+  });
+
+  it("generates a UUID when no id is given", () => {
+    const t = buildTransaction(
+      { kind: "expense", account: card, amount: money(1, KZT), date: "2026-11-18" },
+      { user: 1 },
+    );
+    expect(t.id).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("rejects drafts ZenMoney would not accept", () => {
+    const bad: [TransactionDraft, string][] = [
+      [
+        { kind: "expense", account: card, amount: money(0, KZT), date: "2026-11-18" },
+        "amount-not-positive",
+      ],
+      [
+        { kind: "expense", account: card, amount: money(5, USDT), date: "2026-11-18" },
+        "currency-mismatch",
+      ],
+      [
+        {
+          kind: "transfer",
+          from: card,
+          to: card,
+          outcome: money(1, KZT),
+          income: money(1, KZT),
+          date: "2026-11-18",
+        },
+        "same-account",
+      ],
+    ];
+    for (const [draft, problem] of bad) {
+      expect(() => buildTransaction(draft, context)).toThrow(InvalidDraftError);
+      expect(() => buildTransaction(draft, context)).toThrow(problem);
+    }
+  });
+
+  it("is accepted by the engine and soft-deleted with deleted: true", async () => {
+    const replica = createReplica(fixtureSource(d));
+    await replica.sync();
+    const t = buildTransaction(
+      { kind: "expense", account: card, amount: money(990, KZT), date: "2026-11-18" },
+      { user: demoIds.user },
+    );
+    await replica.save({ transaction: [t] });
+    expect(replica.get("transaction").get(t.id)?.outcome).toBe(990);
+    await replica.save({ transaction: [deletedTransaction(t)] });
+    expect(replica.get("transaction").get(t.id)?.deleted).toBe(true);
+  });
+});
+
+describe("filterTransactions", () => {
+  const list = d.transaction ?? [];
+
+  it("leaves out deleted rows, filters by account and date range, newest first", () => {
+    const all = filterTransactions(list, {});
+    expect(all.some((t) => t.deleted)).toBe(false);
+    expect(all.length).toBe(list.filter((t) => !t.deleted).length);
+    for (let i = 1; i < all.length; i++) {
+      expect((all[i - 1]?.date ?? "") >= (all[i]?.date ?? "")).toBe(true);
+    }
+    const wallet = filterTransactions(list, { account: demoIds.account.wallet });
+    expect(wallet.length).toBeGreaterThan(0);
+    expect(
+      wallet.every(
+        (t) =>
+          t.incomeAccount === demoIds.account.wallet || t.outcomeAccount === demoIds.account.wallet,
+      ),
+    ).toBe(true);
+    const november = filterTransactions(list, { from: "2026-11-01", to: "2026-12-01" });
+    expect(november.every((t) => t.date >= "2026-11-01" && t.date < "2026-12-01")).toBe(true);
+    expect(filterTransactions(list, { includeDeleted: true })).toHaveLength(list.length);
+  });
+});

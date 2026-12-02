@@ -170,7 +170,8 @@ Three zones, left to right:
   Balance. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
   it, remembered on the device. Debts shows owed to me / I owe in its header, and under "Owe me" and "I owe"
   sub-headings one row per person with the plain name and the amount. Each row
-  shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
+  shows a 32px chip: the bank's logo when ZenMoney has one for the account's company (ZenMoney's
+  artwork, used with its permission, `NOTICE.md`), else a glyph by account type,
   the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
   URL; selecting it again clears it. The converted totals name their rate date on hover.
 - **Hiding balances.** Every group header has an eye toggle right after the group name, remembered
@@ -263,9 +264,10 @@ Rules:
   colour is always opaque. A category without a colour takes its parent's, else one of eight
   palette colours (`--category-1` to `--category-8`, set for each theme) picked by the top-level
   category's id, so it keeps its colour everywhere.
-- ZenMoney's category icons are its artwork. The chip shows our own reading of the common ZenMoney
-  icon ids as Phosphor icons (`category-icon.ts`), the parent's when the category has none, and the
-  category's initial for any other id. Transfers, savings moves and debts show their own icon in
+- The chip shows the category's ZenMoney icon, ZenMoney's own artwork used with its permission
+  (`NOTICE.md`), drawn in the category colour. An id ZenMoney's artwork lacks falls back to our
+  reading of it as a Phosphor icon (`category-icon.ts`); a category without either takes its
+  parent's, and else shows its initial. Transfers, savings moves and debts show their own icon in
   their money color.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.

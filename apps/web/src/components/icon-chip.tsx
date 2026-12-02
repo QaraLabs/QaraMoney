@@ -11,8 +11,9 @@ const iconChipVariants = cva(
   {
     variants: {
       size: {
-        default: "size-chip [&_svg:not([class*='size-'])]:size-5",
-        sm: "size-chip-sm [&_svg:not([class*='size-'])]:size-[18px]",
+        default:
+          "size-chip [&_svg:not([class*='size-'])]:size-5 [&_[data-slot=icon-chip-mask]]:size-5",
+        sm: "size-chip-sm [&_svg:not([class*='size-'])]:size-[18px] [&_[data-slot=icon-chip-mask]]:size-[18px]",
       },
       tone: {
         neutral: "bg-surface-raised text-muted-foreground",
@@ -54,5 +55,24 @@ function IconChip({ color, tone, size, className, style, children, ...props }: I
   );
 }
 
-export { IconChip, iconChipVariants };
+// A one-colour image drawn in the chip's colour, sized as the chip sizes an icon: ZenMoney's
+// category artwork is a file, not a component, so it paints `currentColor` through the file as
+// a mask. The URL is the one runtime value.
+function IconChipMask({
+  src,
+  className,
+  style,
+  ...props
+}: { src: string } & React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="icon-chip-mask"
+      className={cn("shrink-0 bg-current mask-contain mask-center mask-no-repeat", className)}
+      style={{ ...style, maskImage: `url("${src}")` }}
+      {...props}
+    />
+  );
+}
+
+export { IconChip, IconChipMask, iconChipVariants };
 export type { IconChipProps };

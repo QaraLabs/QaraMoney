@@ -86,9 +86,30 @@ import {
 import { topCategoryOf } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
-// ZenMoney names a category's icon by an id such as `1001_bunch_ingredients`; the artwork behind
-// it is ZenMoney's and not ours to ship. This is our own reading of the common ids as Phosphor
-// icons. An id that is not here shows the category's initial instead.
+// ZenMoney names a category's icon by an id such as `1001_bunch_ingredients`. Its own artwork
+// for the id comes first: it is the icon the user picked in ZenMoney (used with ZenMoney's
+// permission, NOTICE.md). Each file is one colour, drawn through a mask in the chip's colour.
+// `?no-inline` keeps each a separate hashed file rather than a data URL in the bundle.
+const ASSET_FILES = import.meta.glob<string>("../shared/zenmoney-assets/categories/a*.svg", {
+  query: "?no-inline",
+  import: "default",
+  eager: true,
+});
+
+// The files are named `a<icon id>.svg`.
+const ASSETS = new Map(
+  Object.entries(ASSET_FILES).map(([path, url]) => [
+    path.slice(path.lastIndexOf("/") + 2, -".svg".length),
+    url,
+  ]),
+);
+
+/** The URL of ZenMoney's own artwork for a category icon id, or undefined when there is none. */
+export function categoryIconAsset(iconId: string | null): string | undefined {
+  return iconId === null ? undefined : ASSETS.get(iconId);
+}
+
+// Our own reading of the common ids as Phosphor icons, for an id ZenMoney's artwork lacks.
 const ICONS: Readonly<Partial<Record<string, Icon>>> = {
   "1001_bunch_ingredients": ShoppingCartIcon,
   "1002_diningroom": ForkKnifeIcon,
@@ -192,9 +213,32 @@ const ICONS: Readonly<Partial<Record<string, Icon>>> = {
   "9503_bitcoin": CurrencyBtcIcon,
 };
 
-/** The icon for a category: its own ZenMoney icon, else its parent's, when we have a reading. */
+/** Our Phosphor reading of a category's icon id, else its parent's. Prefer `categoryGlyph`. */
 export function categoryIcon(tag: Tag, tagsById: ReadonlyMap<string, Tag>): Icon | undefined {
   const own = tag.icon === null ? undefined : ICONS[tag.icon];
   const top = topCategoryOf(tag, tagsById).icon;
   return own ?? (top === null ? undefined : ICONS[top]);
+}
+
+/**
+ * What a category's chip draws: ZenMoney's artwork for its icon id, else our Phosphor reading of
+ * the id, first for the category and then for its parent. Undefined means the chip shows the
+ * category's initial.
+ */
+export type CategoryGlyph =
+  | { readonly kind: "asset"; readonly url: string }
+  | { readonly kind: "icon"; readonly icon: Icon };
+
+export function categoryGlyph(
+  tag: Tag,
+  tagsById: ReadonlyMap<string, Tag>,
+): CategoryGlyph | undefined {
+  for (const id of [tag.icon, topCategoryOf(tag, tagsById).icon]) {
+    if (id === null) continue;
+    const url = ASSETS.get(id);
+    if (url !== undefined) return { kind: "asset", url };
+    const icon = ICONS[id];
+    if (icon !== undefined) return { kind: "icon", icon };
+  }
+  return undefined;
 }

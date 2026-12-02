@@ -8,12 +8,15 @@ import {
   WalletIcon,
   type Icon,
 } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import { IconChip } from "#/components/icon-chip.tsx";
+import { bankLogoUrl } from "#/lib/bank-logo.ts";
 
-// A neutral glyph by account type, on the 32px chip of a compact row. Bank logos are ZenMoney's
-// artwork and not ours to ship, so an account is drawn by what it is: cash, a card, a bank
-// account, a deposit, a loan, a wallet.
+// The 32px chip of a compact account row. An account at a bank ZenMoney has a logo for shows that
+// logo (ZenMoney's artwork, NOTICE.md), round and filling the chip. Any other account, or a logo
+// that fails to load, is drawn by what it is: cash, a card, a bank account, a deposit, a loan, a
+// wallet. The chip is decorative: the row's text names the account.
 
 const glyphs: Record<string, Icon> = {
   cash: MoneyIcon,
@@ -27,14 +30,38 @@ const glyphs: Record<string, Icon> = {
 
 function AccountGlyph({
   type,
+  company = null,
   savings = false,
   tone,
 }: {
   type: string;
+  /** The account's ZenMoney company (bank) id, which picks its logo. */
+  company?: number | null;
   savings?: boolean;
   /** `savings`: the savings tint with a gold glyph, as the collapsed panel marks its savings. */
   tone?: "savings";
 }) {
+  const logo = bankLogoUrl(company);
+  // The logo that failed to load, so a different logo for the same row is tried afresh.
+  const [failed, setFailed] = useState<string>();
+  if (logo !== undefined && logo !== failed) {
+    // A logo keeps its own colours, so the chip drops the savings tint behind it.
+    return (
+      <IconChip size="sm">
+        <img
+          src={logo}
+          alt=""
+          width={32}
+          height={32}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="size-full rounded-full object-contain"
+          onError={() => setFailed(logo)}
+        />
+      </IconChip>
+    );
+  }
   const Glyph = savings ? PiggyBankIcon : (glyphs[type] ?? WalletIcon);
   return (
     <IconChip size="sm" tone={tone}>

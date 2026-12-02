@@ -18,4 +18,6 @@ vp run ready      # check, test and build everything
 - `design/` holds the pen.dev design source and exported previews.
 - [`DESIGN.md`](DESIGN.md) is the design system. [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) cover how to work in the repository.
 
-License: MIT.
+## License
+
+The code is MIT. The bank logos and category icons in `apps/web/src/shared/zenmoney-assets/` are ZenMoney's artwork, used with ZenMoney's permission and not covered by the MIT licence; see [`NOTICE.md`](NOTICE.md).

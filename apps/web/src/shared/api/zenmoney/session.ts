@@ -493,14 +493,13 @@ export function useConnect() {
 }
 
 /**
- * Rejects with WrongPassphraseError or NoVaultError. Takes the passphrase, or `{ passphrase, stayUnlocked }` to set
- * the device choice with the same submit.
+ * Rejects with WrongPassphraseError or NoVaultError. `stayUnlocked` sets the device choice with the same submit;
+ * omitted, the stored choice applies.
  */
 export function useUnlock() {
   const session = sessionFor(useQueryClient());
   return useMutation({
-    mutationFn: (input: string | { passphrase: string; stayUnlocked?: boolean }) =>
-      session.unlock(typeof input === "string" ? { passphrase: input } : input),
+    mutationFn: (input: { passphrase: string; stayUnlocked?: boolean }) => session.unlock(input),
   });
 }
 

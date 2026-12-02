@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardTitle } from "#/components/ui/card.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
 import {
   Field,
   FieldDescription,
@@ -35,11 +36,16 @@ export function ConnectPage() {
   const [showToken, setShowToken] = useState(false);
 
   const form = useForm({
-    defaultValues: { token: "", passphrase: "", confirm: "" },
+    // Staying unlocked is on by default: a reload opens the app without the passphrase.
+    defaultValues: { token: "", passphrase: "", confirm: "", stayUnlocked: true },
     onSubmit: async ({ value }) => {
       // the session opens on success and the layout moves on; a failure shows below the form
       await connect
-        .mutateAsync({ token: value.token.trim(), passphrase: value.passphrase })
+        .mutateAsync({
+          token: value.token.trim(),
+          passphrase: value.passphrase,
+          stayUnlocked: value.stayUnlocked,
+        })
         .catch(() => {});
     },
   });
@@ -176,6 +182,20 @@ export function ConnectPage() {
                     </Field>
                   );
                 }}
+              </form.Field>
+              <form.Field name="stayUnlocked">
+                {(field) => (
+                  <Field orientation="horizontal">
+                    <Checkbox
+                      id={field.name}
+                      name={field.name}
+                      checked={field.state.value}
+                      onCheckedChange={(checked) => field.handleChange(checked)}
+                      disabled={busy}
+                    />
+                    <FieldLabel htmlFor={field.name}>{m.stay_unlocked_label()}</FieldLabel>
+                  </Field>
+                )}
               </form.Field>
               {failure && (
                 <Alert variant="destructive" role="alert">

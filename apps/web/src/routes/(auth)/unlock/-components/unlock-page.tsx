@@ -1,16 +1,18 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { WarningIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent } from "#/components/ui/card.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { ForgetDataDialog } from "#/features/forget-data/index.ts";
 import { shownError } from "#/lib/field-error.ts";
-import { useUnlock } from "#/shared/api/zenmoney/session.ts";
+import { useStayUnlocked, useUnlock } from "#/shared/api/zenmoney/session.ts";
 import { WrongPassphraseError } from "#/shared/api/zenmoney/vault.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -19,11 +21,16 @@ import { sessionErrorMessage } from "../../-lib/error-message.ts";
 export function UnlockPage() {
   const unlock = useUnlock();
   const navigate = useNavigate();
+  // The stored choice is read from this device after the first render; the box follows it until
+  // the reader ticks it, and the submit stores what it shows.
+  const stored = useStayUnlocked().value;
+  const [ticked, setTicked] = useState<boolean>();
+  const stayUnlocked = ticked ?? stored;
 
   const form = useForm({
     defaultValues: { passphrase: "" },
     onSubmit: async ({ value }) => {
-      await unlock.mutateAsync(value.passphrase).catch(() => {});
+      await unlock.mutateAsync({ passphrase: value.passphrase, stayUnlocked }).catch(() => {});
     },
   });
 
@@ -78,6 +85,15 @@ export function UnlockPage() {
                   );
                 }}
               </form.Field>
+              <Field orientation="horizontal">
+                <Checkbox
+                  id="stay-unlocked"
+                  checked={stayUnlocked}
+                  onCheckedChange={(checked) => setTicked(checked)}
+                  disabled={unlock.isPending}
+                />
+                <FieldLabel htmlFor="stay-unlocked">{m.stay_unlocked_label()}</FieldLabel>
+              </Field>
               {unlock.error && !wrong && (
                 <Alert variant="destructive" role="alert">
                   <WarningIcon />

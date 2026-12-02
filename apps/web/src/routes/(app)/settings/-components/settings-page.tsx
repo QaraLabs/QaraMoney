@@ -5,7 +5,13 @@ import { useSelector } from "@tanstack/react-store";
 import { Page, PageHeader, PageHeaderTitle } from "#/components/page.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
-import { Field, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "#/components/ui/field.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
 import { ForgetDataDialog } from "#/features/forget-data/index.ts";
@@ -13,7 +19,7 @@ import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
 import { SyncSummary } from "#/features/sync-status/index.ts";
 import { ThemeSwitcher } from "#/features/theme-switcher/index.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
-import { useLock, useSession } from "#/shared/api/zenmoney/session.ts";
+import { useLock, useSession, useStayUnlocked } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { ChangePassphraseDialog } from "./change-passphrase-dialog.tsx";
@@ -24,6 +30,7 @@ const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 export function SettingsPage() {
   const session = useSession();
   const lock = useLock();
+  const stayUnlocked = useStayUnlocked();
   const navigate = useNavigate();
   const characterKeys = useSelector(characterKeyShortcuts.atom);
   const demo = session === "demo";
@@ -78,32 +85,51 @@ export function SettingsPage() {
           <CardHeader>
             <CardTitle>{m.settings_security()}</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {demo ? (
-              <Button variant="secondary" disabled={lock.isPending} onClick={() => lock.mutate()}>
-                {lock.isPending ? (
-                  <Spinner data-icon="inline-start" />
-                ) : (
-                  <SignOutIcon data-icon="inline-start" />
-                )}
-                {m.demo_leave()}
-              </Button>
-            ) : (
-              <>
-                <ChangePassphraseDialog />
+          <CardContent className="flex flex-col gap-5">
+            {!demo && (
+              <Field orientation="horizontal" className="justify-between">
+                <FieldContent>
+                  <FieldLabel htmlFor="stay-unlocked">{m.stay_unlocked_label()}</FieldLabel>
+                  <FieldDescription>{m.stay_unlocked_hint()}</FieldDescription>
+                </FieldContent>
+                <Switch
+                  id="stay-unlocked"
+                  checked={stayUnlocked.value}
+                  onCheckedChange={(checked) => stayUnlocked.set(checked)}
+                />
+              </Field>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {demo ? (
                 <Button variant="secondary" disabled={lock.isPending} onClick={() => lock.mutate()}>
                   {lock.isPending ? (
                     <Spinner data-icon="inline-start" />
                   ) : (
-                    <LockIcon data-icon="inline-start" />
+                    <SignOutIcon data-icon="inline-start" />
                   )}
-                  {m.lock_now()}
+                  {m.demo_leave()}
                 </Button>
-                <ForgetDataDialog
-                  onForgotten={() => void navigate({ to: "/connect", replace: true })}
-                />
-              </>
-            )}
+              ) : (
+                <>
+                  <ChangePassphraseDialog />
+                  <Button
+                    variant="secondary"
+                    disabled={lock.isPending}
+                    onClick={() => lock.mutate()}
+                  >
+                    {lock.isPending ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <LockIcon data-icon="inline-start" />
+                    )}
+                    {m.lock_now()}
+                  </Button>
+                  <ForgetDataDialog
+                    onForgotten={() => void navigate({ to: "/connect", replace: true })}
+                  />
+                </>
+              )}
+            </div>
           </CardContent>
         </Card>
 

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatAgo, formatDay, formatMonth } from "./format-date";
+import {
+  calendarOptions,
+  formatAgo,
+  formatDay,
+  formatMonth,
+  formatMonthInText,
+} from "./format-date";
 import { monthSchema } from "./month";
 
 const now = new Date(2026, 11, 2, 15);
@@ -9,6 +15,20 @@ describe("dates in the reader's language", () => {
   it("names months, capitalised", () => {
     expect(formatMonth(monthSchema.parse("2026-12"), "en")).toBe("December 2026");
     expect(formatMonth(monthSchema.parse("2026-12"), "ru")).toMatch(/^Декабрь 2026/);
+  });
+
+  it("writes a month inside a sentence in the language's own case", () => {
+    expect(formatMonthInText(monthSchema.parse("2026-12"), "en")).toBe("December 2026");
+    expect(formatMonthInText(monthSchema.parse("2026-12"), "ru")).toMatch(/^декабрь 2026/);
+  });
+
+  it("gives the calendar the reader's language and a Monday-first week", () => {
+    for (const locale of ["en", "ru"]) {
+      expect(calendarOptions(locale).locale.options?.weekStartsOn).toBe(1);
+    }
+    expect(calendarOptions("ru").formatters.formatCaption(new Date(2026, 11, 1))).toMatch(
+      /^Декабрь 2026/,
+    );
   });
 
   it("heads days relative to today, day first", () => {

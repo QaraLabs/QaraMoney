@@ -50,7 +50,7 @@ import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { hideSavings } from "#/lib/device-preferences.ts";
-import { dateLocale } from "#/lib/format-date.ts";
+import { calendarOptions, dateLocale } from "#/lib/format-date.ts";
 import { KeyCaps } from "#/lib/key-cap.tsx";
 import { isSavingsAccount, topCategoryOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -512,6 +512,7 @@ function EditorForm({
                 <DatePicker
                   id="editor-date"
                   locale={dateLocale(locale)}
+                  calendarProps={calendarOptions(locale)}
                   clearable={false}
                   value={dateOf(field.state.value)}
                   onValueChange={(date) => date && field.handleChange(isoDate(date))}

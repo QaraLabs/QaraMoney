@@ -461,7 +461,10 @@ export const DatePickerPopupFrame = forwardRef<
         offset={2}
         shadowLevel={3}
         data-slot="date-picker-popup"
-        className={cn(shape.container, "outline-none select-none", className)}
+        // QaraMoney: the calendar's sliding caption layer reaches a month's width past the
+        // grid on both sides (masked to nothing there). Clipping it here keeps it from widening
+        // the page when the popup sits near the window's edge.
+        className={cn(shape.container, "overflow-clip outline-none select-none", className)}
       >
         {children}
       </Elevated>

@@ -133,6 +133,7 @@ import { Toggle } from "#/components/ui/toggle.tsx";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
 import { KeyCaps } from "#/lib/key-cap.tsx";
+import { calendarOptions, dateLocale } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 
 import { accounts, categories } from "./fixtures.ts";
@@ -342,7 +343,12 @@ function Inputs() {
             </Field>
             <Field>
               <FieldLabel>Date</FieldLabel>
-              <DatePicker value={date} onValueChange={setDate} locale={locale} />
+              <DatePicker
+                value={date}
+                onValueChange={setDate}
+                locale={dateLocale(locale)}
+                calendarProps={calendarOptions(locale)}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="ds-comment">Comment</FieldLabel>
@@ -371,7 +377,12 @@ function Inputs() {
           {/* The month title's slide layer reaches past the grid; a popup clips it, so inline
               the example does too. */}
           <div className="overflow-hidden p-1">
-            <Calendar mode="single" selected={date} onSelect={setDate} />
+            <Calendar
+              mode="single"
+              selected={date}
+              onSelect={setDate}
+              {...calendarOptions(locale)}
+            />
           </div>
         </Example>
       </div>

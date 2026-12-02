@@ -33,6 +33,11 @@ export const demoIds = {
     debt: "10000000-0000-4000-8000-000000000006",
     savingsUsd: "10000000-0000-4000-8000-000000000007",
     savingsEur: "10000000-0000-4000-8000-000000000008",
+    loan: "10000000-0000-4000-8000-000000000009",
+    /** Paid off and archived, as ZenMoney still lists it under Loans. */
+    oldLoan: "10000000-0000-4000-8000-00000000000a",
+    /** Emptied and archived. */
+    oldCard: "10000000-0000-4000-8000-00000000000b",
     /** Another client's data account: hidden and never written. */
     service: "10000000-0000-4000-8000-0000000000ff",
   },
@@ -442,6 +447,30 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       merchant: M.greenMarket,
       payee: "Green Market",
     }),
+    // Dana lent me money: debt account -> cash, named by the payee text only
+    transfer(30, daysAgo(9), A.debt, KZT, 25000, A.wallet, KZT, 25000, { payee: "Dana" }),
+    // a renovation loan paid out to the card and repaid monthly; it is still open
+    transfer(31, daysAgo(200), A.loan, KZT, 600000, A.card, KZT, 600000, {
+      comment: "Renovation loan",
+    }),
+    ...[170, 140, 110, 80, 50, 20].map((days, k) =>
+      transfer(32 + k, daysAgo(days), A.card, KZT, 55000, A.loan, KZT, 55000, {
+        comment: "Loan payment",
+      }),
+    ),
+    // an installment loan, paid off in three payments and archived at zero
+    transfer(40, daysAgo(380), A.oldLoan, KZT, 120000, A.card, KZT, 120000, {
+      comment: "Phone installment",
+    }),
+    ...[350, 320, 290].map((days, k) =>
+      transfer(41 + k, daysAgo(days), A.card, KZT, 40000, A.oldLoan, KZT, 40000, {
+        comment: "Installment payment",
+      }),
+    ),
+    // the old card was emptied into the main one, then archived
+    transfer(45, daysAgo(330), A.oldCard, KZT, 35000, A.card, KZT, 35000, {
+      comment: "Closing the old card",
+    }),
     ...everyday(),
     ...history(),
   ];
@@ -668,6 +697,49 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       instrument: EUR,
       inBalance: false,
       savings: true,
+    }),
+    account({
+      id: A.loan,
+      type: "loan",
+      title: "Renovation Loan",
+      instrument: KZT,
+      company: 9001,
+      inBalance: false,
+      startBalance: 600000,
+      capitalization: true,
+      percent: 17.5,
+      startDate: daysAgo(200),
+      endDateOffset: 12,
+      endDateOffsetInterval: "month",
+      payoffInterval: "month",
+      payoffStep: 1,
+    }),
+    account({
+      id: A.oldLoan,
+      type: "loan",
+      title: "Phone Installment",
+      instrument: KZT,
+      company: 9002,
+      inBalance: false,
+      archive: true,
+      startBalance: 120000,
+      capitalization: true,
+      percent: 0,
+      startDate: daysAgo(380),
+      endDateOffset: 3,
+      endDateOffsetInterval: "month",
+      payoffInterval: "month",
+      payoffStep: 1,
+    }),
+    account({
+      id: A.oldCard,
+      type: "ccard",
+      title: "Old Debit Card",
+      instrument: KZT,
+      company: 9002,
+      syncID: ["1187"],
+      archive: true,
+      startBalance: 35000,
     }),
     // the single system debt account; its instrument is the user's main currency
     account({ id: A.debt, type: "debt", title: "Debts", instrument: KZT, inBalance: false }),

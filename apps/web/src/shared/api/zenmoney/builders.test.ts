@@ -19,13 +19,29 @@ describe("accounts", () => {
   it("groups as ZenMoney does, in panel order", () => {
     expect(accountGroup({ type: "debt", savings: false })).toBe("debts");
     expect(accountGroup({ type: "deposit", savings: true })).toBe("savings");
-    expect(accountGroup({ type: "deposit", savings: false })).toBe("loans");
+    // a deposit is savings with or without the flag, as the Savings screen counts it
+    expect(accountGroup({ type: "deposit", savings: false })).toBe("savings");
     expect(accountGroup({ type: "loan", savings: null })).toBe("loans");
     expect(accountGroup({ type: "ccard", savings: null })).toBe("accounts");
+    expect(accountGroup({ type: "emoney", savings: false })).toBe("accounts");
+    expect(accountGroup({ type: "checking", savings: true })).toBe("savings");
     const groups = groupAccounts(d.account ?? []);
-    expect(groups.map((g) => g.group)).toEqual(["accounts", "savings", "debts"]);
+    expect(groups.map((g) => g.group)).toEqual(["accounts", "savings", "debts", "loans"]);
     const titles = groups[0]?.accounts.map((a) => a.title) ?? [];
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
+    // archived accounts are kept apart, in their own group
+    const loans = groups.find((g) => g.group === "loans");
+    expect(loans?.accounts.map((a) => a.id)).toEqual([demoIds.account.loan]);
+    expect(loans?.archived.map((a) => a.id)).toEqual([demoIds.account.oldLoan]);
+    expect(groups[0]?.archived.map((a) => a.id)).toEqual([demoIds.account.oldCard]);
+    expect(groups[0]?.accounts.some((a) => a.archive)).toBe(false);
+    // every group is there even when it has no accounts
+    expect(groupAccounts([]).map((g) => [g.group, g.accounts.length, g.archived.length])).toEqual([
+      ["accounts", 0, 0],
+      ["savings", 0, 0],
+      ["debts", 0, 0],
+      ["loans", 0, 0],
+    ]);
   });
 });
 

@@ -104,6 +104,20 @@ describe.each([
         (t) => t.tag?.[0] === demoIds.tag.interest && t.incomeAccount !== demoIds.account.deposit,
       ),
     ).toBe(true);
+    // the accounts panel's cases: an open loan, a loan paid off and archived at zero, an archived card
+    const byId = new Map(accounts.map((a) => [a.id, a]));
+    expect(byId.get(demoIds.account.loan)).toMatchObject({ type: "loan", archive: false });
+    expect(byId.get(demoIds.account.loan)?.balance).toBeLessThan(0);
+    expect(byId.get(demoIds.account.oldLoan)).toMatchObject({
+      type: "loan",
+      archive: true,
+      balance: 0,
+    });
+    expect(byId.get(demoIds.account.oldCard)).toMatchObject({
+      type: "ccard",
+      archive: true,
+      balance: 0,
+    });
     const ids = serviceIds(reminders, accounts);
     expect([...ids.reminders]).toEqual([demoIds.reminder.service]);
     expect([...ids.accounts]).toEqual([demoIds.account.service]);

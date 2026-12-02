@@ -1,1 +1,1 @@
-export { AppRail } from "./ui/app-rail.tsx";
+export { AppRail, RailMark } from "./ui/app-rail.tsx";

@@ -8,12 +8,12 @@ import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { changeTheme, themeAtom } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ className }: { className?: string }) {
   const theme = useSelector(themeAtom);
   const titleId = useId();
 
   return (
-    <Field orientation="horizontal">
+    <Field orientation="horizontal" className={className}>
       <FieldTitle id={titleId}>{m.theme_label()}</FieldTitle>
       <SegmentedControl aria-labelledby={titleId} value={theme} onValueChange={changeTheme}>
         <ToggleGroupItem value="system">

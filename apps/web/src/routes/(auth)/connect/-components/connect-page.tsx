@@ -4,7 +4,14 @@ import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card.tsx";
 import {
   Field,
   FieldDescription,
@@ -113,7 +120,8 @@ export function ConnectPage() {
                             className="text-foreground underline underline-offset-4"
                           >
                             zerro.app/token
-                          </a>{" "}
+                          </a>
+                          {/* The rest starts with its own punctuation (": that page…"). */}
                           {m.connect_token_help_after()}
                         </FieldDescription>
                       )}
@@ -197,23 +205,22 @@ export function ConnectPage() {
           </form>
         </CardContent>
       </Card>
-      <Card size="sm">
+      {/* The offer is one header: what the demo is, and the button to open it beside it. */}
+      <Card>
         <CardHeader>
           <CardTitle>{m.connect_demo_title()}</CardTitle>
+          <CardDescription>{m.connect_demo_description()}</CardDescription>
+          <CardAction>
+            <Button
+              variant="secondary"
+              loading={demo.isPending}
+              disabled={busy}
+              onClick={() => demo.mutate()}
+            >
+              {m.connect_demo()}
+            </Button>
+          </CardAction>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
-          <p className="min-w-0 flex-1 type-label font-normal text-muted-foreground">
-            {m.connect_demo_description()}
-          </p>
-          <Button
-            variant="secondary"
-            loading={demo.isPending}
-            disabled={busy}
-            onClick={() => demo.mutate()}
-          >
-            {m.connect_demo()}
-          </Button>
-        </CardContent>
       </Card>
     </>
   );

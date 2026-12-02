@@ -1,4 +1,5 @@
 import { formatShortcut, useIsMac } from "#/components/ui/command-menu.tsx";
+import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
 
 // The app's keyboard shortcuts in TanStack Hotkeys syntax: each is registered with `useHotkey`
 // where its action lives, and the same value is shown next to the action (DESIGN.md,
@@ -24,8 +25,13 @@ type Shortcut = (typeof shortcuts)[keyof typeof shortcuts];
 export const shortcutText = (shortcut: Shortcut): string =>
   typeof shortcut === "string" ? shortcut : shortcut.join(" ");
 
-/** A shortcut as key caps for this platform: ["⌘", "K"] on a Mac, ["Ctrl", "K"] elsewhere. */
-export function useShortcutCaps(): (shortcut: Shortcut) => string[] {
+/**
+ * A shortcut as key caps for this platform: ["⌘", "K"] on a Mac, ["Ctrl", "K"] elsewhere. None on
+ * a touch-first device (a phone, a tablet without a keyboard), where there is no key to press and
+ * the caps would only take room from labels and fields.
+ */
+export function useShortcutCaps(): (shortcut: Shortcut) => string[] | undefined {
   const mac = useIsMac();
-  return (shortcut) => formatShortcut(shortcutText(shortcut), mac);
+  const touch = useTouchPrimary();
+  return (shortcut) => (touch ? undefined : formatShortcut(shortcutText(shortcut), mac));
 }

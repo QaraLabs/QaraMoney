@@ -18,6 +18,9 @@ const toggleVariants = cva(
         default:
           "h-9 min-w-9 px-3 type-body has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
         sm: "h-7 min-w-7 px-2.5 type-label has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
+        // QaraMoney: a square icon toggle at the compact control height, like Button's
+        // `icon-compact` beside it (the Savings eye next to a group's chevron).
+        "icon-sm": "size-7 min-w-7 px-0 [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
     defaultVariants: {

@@ -22,7 +22,8 @@ export function AmountInput({
         className="max-w-full min-w-[1ch] bg-transparent type-display tabular-nums text-foreground outline-none [field-sizing:content] placeholder:text-faint"
         {...props}
       />
-      <span className="shrink-0 type-title text-muted-foreground">{currency}</span>
+      {/* The same size as the number, as in the previews, so the sign reads as part of it. */}
+      <span className="shrink-0 type-display text-muted-foreground">{currency}</span>
     </div>
   );
 }

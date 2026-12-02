@@ -8,12 +8,12 @@ import { changeLocale, localeAtom } from "#/lib/locale.ts";
 import { m } from "#/shared/i18n/messages.js";
 import { locales } from "#/shared/i18n/runtime.js";
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ className }: { className?: string }) {
   const locale = useSelector(localeAtom);
   const titleId = useId();
 
   return (
-    <Field orientation="horizontal">
+    <Field orientation="horizontal" className={className}>
       <FieldTitle id={titleId}>{m.language_label()}</FieldTitle>
       <SegmentedControl aria-labelledby={titleId} value={locale} onValueChange={changeLocale}>
         {locales.map((option) => (

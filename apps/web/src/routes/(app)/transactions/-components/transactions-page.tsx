@@ -31,7 +31,7 @@ import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Tooltip } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { formatMonth } from "#/lib/format-date.ts";
+import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
 import { KeyCaps } from "#/lib/key-cap.tsx";
 import { flowsOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -58,9 +58,9 @@ export function TransactionsPage() {
         {state.status === "ready" ? (
           <Ledgered ledger={state.ledger} />
         ) : (
-          <Card className="min-h-0 flex-1 px-3">
+          <Card size="sm" className="min-h-0 flex-1 px-1">
             {state.status === "error" ? (
-              <Alert variant="destructive">
+              <Alert variant="destructive" className="mx-3 w-auto">
                 <TriangleAlertIcon />
                 <AlertTitle>{m.region_error_title()}</AlertTitle>
                 <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
@@ -86,6 +86,7 @@ function Header() {
   const navigate = route.useNavigate();
   const caps = useShortcutCaps();
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchCaps = caps(shortcuts.search);
 
   useHotkey(shortcuts.search, () => searchRef.current?.focus());
 
@@ -94,7 +95,7 @@ function Header() {
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
       <PageHeaderActions className="max-sm:w-full">
         <search className="max-sm:flex-1">
-          <InputGroup className="w-full sm:w-72">
+          <InputGroup className="w-full sm:w-80">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -118,9 +119,11 @@ function Header() {
                 } else if (event.key === "Escape") event.currentTarget.blur();
               }}
             />
-            <InputGroupAddon align="inline-end">
-              <KeyCaps keys={caps(shortcuts.search)} aria-hidden />
-            </InputGroupAddon>
+            {searchCaps && (
+              <InputGroupAddon align="inline-end">
+                <KeyCaps keys={searchCaps} aria-hidden />
+              </InputGroupAddon>
+            )}
           </InputGroup>
         </search>
         <Button
@@ -172,7 +175,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {month === "all" ? (
             <Button
@@ -254,7 +257,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
       </div>
       <Card className="min-h-0 flex-1 gap-0 py-0">
         {all === undefined ? (
-          <div className="px-3 py-3">
+          <div className="px-1 py-1">
             <ListSkeleton />
           </div>
         ) : groups.length === 0 ? (
@@ -266,7 +269,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                   ? m.tx_empty_search_title({ query: search.q })
                   : month === "all"
                     ? m.tx_empty_all_title()
-                    : m.tx_empty_month_title({ month: formatMonth(month, locale) })}
+                    : m.tx_empty_month_title({ month: formatMonthInText(month, locale) })}
               </EmptyTitle>
               <EmptyDescription>
                 {search.q ? m.tx_empty_search_description() : m.tx_empty_description()}

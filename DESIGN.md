@@ -93,7 +93,11 @@ The mark is a lowercase `qm`: the `q` in gold `#E9B949`, the `m` in the text col
 logo's one fixed colour and does not change with the theme. Sources are in `design/logo/`; the
 single-colour version is for places where gold cannot be used.
 
-- In the app the mark sits at the top of the rail with no tile behind it.
+- In the app the mark sits at the top of the rail with no tile behind it, 18px tall (38px wide),
+  centred in the rail's width and level with the main zone's first line. On the connect and
+  unlock screens it is 28px tall above the title. The component's view box is the mark's own
+  bounds, so a height sizes the whole mark, and the counter of the `q` is a hole, so the mark
+  reads on any surface.
 - The app icon and favicon put the mark on a `#0B0B0C` tile: rounded for the browser tab,
   full-bleed square for touch icons, which the system masks itself.
 - Favicon files live in `apps/web/public`: `favicon.ico` (32px), `icon.svg`,
@@ -137,13 +141,21 @@ Three zones, left to right:
 - **Main zone.** One purpose per screen. A detail (a transaction, an account) opens as a right
   pane, 400px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
+- **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach:
+  the screens, the accounts sheet, sync and Settings, the active one on `surface-raised`. The mark
+  and the command menu stay off it: the screen title names the place, and a phone has no keyboard
+  to drive the menu (its actions are on the screens and in Settings). The main zone takes the full
+  width with an 8px gutter, the month stats sit two to a row, and key caps are not shown on a
+  touch-first device.
 - **Demo.** The demo shows a slim note above the main zone, on every screen, with a way to leave
-  it. The demo data is made up and kept in memory only.
+  it; on a phone the note is one short line. The demo data is made up and kept in memory only.
 
 In both themes the cards stand out from the page: near-black cards on black in dark, white cards
 on a light gray page in light. The page background is `background`. The accounts panel and each main region sit on `surface` with
-a 12px radius and no border. Selection uses `surface-raised`; hover is a light wash one step
-toward it. `outline` is for dividers inside a surface and for field borders.
+a 12px radius and no border. Content inside every main-zone card starts 16px in, on the page
+title's edge, and a card's header action (a total, a link) ends on the same edge as the amounts
+below it. Selection uses `surface-raised`; hover on a row is a light wash part of the way toward
+it, never brighter than the selection. `outline` is for dividers inside a surface and for field borders.
 
 The theme is the reader's choice of system, dark or light, remembered on the device and applied
 before the first paint. Dark is the design's first theme; light keeps every role.
@@ -273,7 +285,7 @@ Key caps are `KeyCaps` from `lib/key-cap`, not shadcn `kbd`.
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
 - **Command palette.** `⌘K` for navigation, actions (new transaction, sync, hide savings, the
   panel, lock), theme and language.
-- **Shortcuts.** `⌘K` menu, `G O` / `G T` / `G S` screens, `N` new transaction, `/` search,
+- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` / `G T` / `G S` screens, `N` new transaction, `/` search,
   `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
   savings, `⌘B` accounts panel, `⌘↵` save. Single-key shortcuts can be turned off in Settings.
 - **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,

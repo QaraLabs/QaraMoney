@@ -6,7 +6,7 @@ import { cn } from "cn";
 // amount on the right. Used for transactions, accounts and movements. Hover is the hover wash;
 // the selected row is the raised surface with an 8px radius. A row that does something renders
 // as that element through `render` (a router link, a button), so it is keyboard-reachable with
-// the shared focus ring. Navigation stays at the call site.
+// the shared focus ring, drawn only for keyboard focus. Navigation stays at the call site.
 //
 //   <Row selected render={<Link to="…" />}>
 //     <IconChip color={category.color}><HouseIcon /></IconChip>
@@ -32,7 +32,9 @@ function Row({ selected = false, render, className, ...props }: RowProps) {
         className: cn(
           "group/row flex min-h-row w-full min-w-0 items-center gap-3 rounded-lg px-3 py-1 text-left type-body text-foreground outline-none",
           // Only an interactive row reacts to the pointer and takes focus.
-          "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-80 [&:is(a,button)]:hover:bg-hover",
+          // Hover goes part of the way to the selection fill, so it never reads as more selected
+          // than the selected row (the generic `hover` wash is brighter than raised in dark).
+          "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-80 [&:is(a,button)]:hover:bg-surface-raised/60",
           "focus-visible:ring-1 focus-visible:ring-ring",
           "data-selected:bg-surface-raised data-selected:hover:bg-surface-raised",
           className,

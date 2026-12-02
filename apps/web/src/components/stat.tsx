@@ -16,7 +16,11 @@ function StatGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="stat-group"
-      className={cn("grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-6", className)}
+      // Two to a row on a phone, where one column would stack four stats into a tall strip.
+      className={cn(
+        "grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:gap-6",
+        className,
+      )}
       {...props}
     />
   );

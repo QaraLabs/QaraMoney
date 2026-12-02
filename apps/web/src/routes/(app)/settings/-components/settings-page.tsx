@@ -32,34 +32,58 @@ export function SettingsPage() {
   const characterKeys = useSelector(characterKeyShortcuts.atom);
   const demo = session === "demo";
 
+  // One column of sections, each as tall as its content, at a width a line of help text reads
+  // at; every row puts its label on the card's content edge and its control on the right.
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
       <PageHeader>
         <PageHeaderTitle>{m.nav_settings()}</PageHeaderTitle>
       </PageHeader>
-      <div className="grid gap-2 xl:grid-cols-2">
-        <Card>
+      <div className="flex w-full max-w-2xl flex-col gap-2">
+        <Card size="sm">
           <CardHeader>
             <CardTitle>{m.settings_appearance()}</CardTitle>
           </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <LanguageSwitcher className="justify-between" />
+            <ThemeSwitcher className="justify-between" />
+          </CardContent>
+        </Card>
+
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle>{m.settings_keyboard()}</CardTitle>
+            <CardDescription>{m.settings_character_keys_help()}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {/* The switch is a whole padded row; pulled out by that padding, its track starts
+                on the content edge like every other control. */}
+            <Switch
+              label={m.settings_character_keys()}
+              checked={characterKeys}
+              onToggle={() => characterKeyShortcuts.set(!characterKeys)}
+              className="-mx-3 -my-2"
+            />
+          </CardContent>
+        </Card>
+
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle>{m.settings_sync()}</CardTitle>
+          </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <LanguageSwitcher />
-            <ThemeSwitcher />
+            <SyncSummary />
             <Separator />
             <div className="flex flex-col gap-1">
-              <Switch
-                label={m.settings_character_keys()}
-                checked={characterKeys}
-                onToggle={() => characterKeyShortcuts.set(!characterKeys)}
-              />
-              <p className="type-label font-normal text-muted-foreground">
-                {m.settings_character_keys_help()}
+              <h3 className="type-body font-medium">{m.settings_where_title()}</h3>
+              <p className="text-muted-foreground">
+                {demo ? m.settings_where_demo() : m.settings_where_body()}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card size="sm">
           <CardHeader>
             <CardTitle>{m.settings_security()}</CardTitle>
             <CardDescription>
@@ -95,23 +119,7 @@ export function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{m.settings_sync()}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <SyncSummary />
-            <Separator />
-            <div className="flex flex-col gap-1">
-              <h3 className="type-body font-medium">{m.settings_where_title()}</h3>
-              <p className="text-muted-foreground">
-                {demo ? m.settings_where_demo() : m.settings_where_body()}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
+        <Card size="sm">
           <CardHeader>
             <CardTitle>{m.settings_about()}</CardTitle>
             <CardDescription>

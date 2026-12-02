@@ -46,7 +46,7 @@ export function AccountsPanel({ onSelect }: { onSelect?: () => void }) {
 
   if (state.status === "error") {
     return (
-      <Alert variant="destructive" className="mx-3">
+      <Alert variant="destructive" className="mx-3 w-auto">
         <TriangleAlertIcon />
         <AlertTitle>{m.region_error_title()}</AlertTitle>
         <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
@@ -118,7 +118,12 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-0.5 px-4">
         <span className="type-label font-normal text-muted-foreground">{m.accounts_balance()}</span>
-        <ConvertedAmount total={balance} currency={main} size="title" />
+        <ConvertedAmount
+          total={balance}
+          currency={main}
+          size="title"
+          tone={balance.money.units < 0 ? "negative" : "plain"}
+        />
       </div>
       {groups.map((group) => (
         <Collapsible
@@ -203,11 +208,10 @@ function GroupHeader({
           shortcut={caps(shortcuts.hideSavings)}
         >
           <Toggle
-            size="sm"
+            size="icon-sm"
             pressed={hidden}
             onPressedChange={(pressed) => hideSavings.set(pressed)}
             aria-label={m.accounts_hide_savings()}
-            className="size-6 min-w-6 px-0"
           >
             {hidden ? <EyeOffIcon /> : <EyeIcon />}
           </Toggle>
@@ -225,7 +229,14 @@ function GroupHeader({
           total={group.total}
           currency={main}
           size="label"
-          tone={group.group === "savings" ? "savings" : "muted"}
+          // a negative balance is red wherever it shows (DESIGN.md, Amounts)
+          tone={
+            group.total.money.units < 0
+              ? "negative"
+              : group.group === "savings"
+                ? "savings"
+                : "muted"
+          }
           hidden={hidden && group.group === "savings"}
         />
       )}

@@ -29,7 +29,7 @@ import { Tooltip } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { formatMonth } from "#/lib/format-date.ts";
+import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
@@ -93,7 +93,7 @@ export function OverviewPage() {
       {state.status === "ready" ? (
         <Month ledger={state.ledger} month={month} />
       ) : state.status === "error" ? (
-        <Card>
+        <Card size="sm">
           <CardContent>
             <Alert variant="destructive">
               <TriangleAlertIcon />
@@ -151,11 +151,11 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
           ? m.overview_more({ percent: formatPercent(stat.change, locale) })
           : m.overview_less({ percent: formatPercent(-stat.change, locale) });
   const latest = current.slice(0, LATEST);
-  const monthName = formatMonth(month, locale);
+  const monthName = formatMonthInText(month, locale);
 
   return (
     <>
-      <Card>
+      <Card size="sm">
         <CardContent>
           <StatGroup>
             <Stat>
@@ -217,9 +217,12 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         <CardHeader>
           <CardTitle>{m.overview_latest({ month: monthName })}</CardTitle>
           <CardAction>
+            {/* Pulled out by the button's own padding, so its label ends on the amounts' edge
+                and the header keeps the title's height. */}
             <Button
               variant="ghost"
               size="compact"
+              className="-my-1 -mr-3"
               render={<Link to="/transactions" search={{ account, month }} />}
             >
               {m.overview_all_transactions()}
@@ -280,8 +283,8 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 function OverviewSkeleton() {
   return (
     <div className="flex flex-col gap-2" aria-busy aria-label={m.status_loading()}>
-      <Card>
-        <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-6">
+      <Card size="sm">
+        <CardContent className="grid grid-cols-2 gap-6 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
           {[0, 1, 2, 3].map((stat) => (
             <div key={stat} className="flex flex-col gap-2">
               <Skeleton className="h-3 w-16" />

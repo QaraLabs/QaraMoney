@@ -383,7 +383,9 @@ const ALWAYS_HIGHLIGHT = "always" as unknown as boolean;
 
 const fieldVariants = cva(
   [
-    "group flex items-center ring-1 cursor-text",
+    // QaraMoney: the ring is inset, so the field has the same 36px box as an input or a select
+    // trigger beside it instead of a ring 1px outside it.
+    "group flex items-center ring-1 ring-inset cursor-text",
     // Listed, never `all`: the chips field springs its height, and size or
     // padding changes must snap instead of easing against that spring.
     "transition-[color,background-color,border-radius,box-shadow,opacity] duration-80",
@@ -394,7 +396,10 @@ const fieldVariants = cva(
       variant: {
         // Framed at rest; the fills step up on hover and focus like an
         // input field.
-        bordered: "ring-border bg-transparent hover:bg-muted/50 focus-within:bg-card",
+        // QaraMoney: as every field (DESIGN.md, Color): no fill, the hover wash, and focus
+        // darkens the border.
+        bordered:
+          "ring-border bg-transparent hover:bg-hover focus-within:bg-transparent focus-within:ring-foreground/40",
         // Invisible at rest — the InputGroup field ladder: muted fill +
         // ring on hover, card fill when focused.
         borderless:

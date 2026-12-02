@@ -16,7 +16,8 @@ import { m } from "#/shared/i18n/messages.js";
 import { DemoBanner } from "./demo-banner.tsx";
 
 // The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
-// the `lg` breakpoint and folds away when the reader collapses it; below that it is a sheet. The
+// the `lg` breakpoint and folds away when the reader collapses it; below that it is a sheet. On
+// a phone the rail is a bar along the bottom and the main zone takes the whole width. The
 // app-wide shortcuts live here, next to the actions they run.
 export function AppShell() {
   const navigate = useNavigate();
@@ -46,13 +47,13 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex h-dvh bg-background">
+    <div className="flex h-dvh bg-background max-sm:flex-col">
       <AppRail
         panelOpen={panelOpen}
         onTogglePanel={togglePanel}
         onOpenPalette={() => setPaletteOpen(true)}
       />
-      <div className="flex min-w-0 flex-1 gap-2 py-2 pr-2">
+      <div className="flex min-h-0 min-w-0 flex-1 gap-2 py-2 pr-2 max-sm:pb-0 max-sm:pl-2">
         {wide && !collapsed && (
           <aside
             aria-label={m.accounts_title()}

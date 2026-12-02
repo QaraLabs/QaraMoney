@@ -24,7 +24,7 @@ const DAY_HEIGHT = 36;
 // a 44px row and the 2px between rows
 const ROW_HEIGHT = 46;
 
-// The list, by day, virtualised: a month of a busy account or a search over every year stays
+// The list, by day, virtualised, its rows 16px in from the card like every card's content: a month of a busy account or a search over every year stays
 // fast. One row at a time is in the tab order; J and K (or the arrows inside the list) move it,
 // Enter opens it, and while a transaction is open they open the next one instead.
 export function TransactionList({
@@ -94,7 +94,7 @@ export function TransactionList({
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 [scrollbar-gutter:stable]"
+      className="min-h-0 flex-1 overflow-y-auto px-1 pb-1 [scrollbar-gutter:stable]"
       role="list"
       aria-label={m.nav_transactions()}
     >

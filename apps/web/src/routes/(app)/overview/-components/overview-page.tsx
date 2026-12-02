@@ -23,7 +23,6 @@ import {
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
-import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
@@ -43,10 +42,10 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
 import { spendingByDay } from "../-lib/spending.ts";
+import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart } from "./spending-chart.tsx";
 
 const route = getRouteApi("/(app)/overview/");
-const LATEST = 8;
 
 export function OverviewPage() {
   const search = route.useSearch();
@@ -151,7 +150,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
       : Math.round(stat.change * 100) === 0
         ? m.overview_same({ month: before })
         : m.overview_vs({ change: formatChange(stat.change, locale), month: before });
-  const shown = day ? current.filter((t) => t.date === day) : current.slice(0, LATEST);
+  const shown = day ? current.filter((t) => t.date === day) : current;
   const daysInMonth = Number(shiftDate(monthRange(month).to, -1).slice(8));
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
   const monthName = formatMonthInText(month, locale);
@@ -253,7 +252,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>{day ? formatDay(day, locale) : m.overview_latest()}</CardTitle>
+          <CardTitle>{day ? formatDay(day, locale) : m.nav_transactions()}</CardTitle>
           <CardAction>
             {/* Pulled out by the button's own padding, so its label ends on the amounts' edge
                 and the header keeps the title's height. */}
@@ -280,36 +279,41 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             )}
           </CardAction>
         </CardHeader>
-        <CardContent className="flex flex-col px-3">
-          {shown.length === 0 ? (
-            <Empty className="py-8">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <TrayIcon />
-                </EmptyMedia>
-                <EmptyTitle>{m.tx_empty_month_title({ month: monthName })}</EmptyTitle>
-                <EmptyDescription>{m.tx_empty_description()}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  render={<Link to="/transactions" search={{ account, month, open: "new" }} />}
-                  nativeButton={false}
-                >
-                  <PlusIcon data-icon="inline-start" />
-                  {m.transactions_new()}
-                </Button>
-              </EmptyContent>
-            </Empty>
-          ) : (
-            shown.map((t) => (
-              <TransactionRow
-                key={t.id}
-                transaction={t}
-                ledger={ledger}
-                render={<Link to="/transactions" search={{ account, month, open: t.id }} />}
-              />
-            ))
-          )}
+        <CardContent className="px-0">
+          <OverviewTransactions
+            key={`${month}:${day ?? ""}`}
+            transactions={shown}
+            ledger={ledger}
+            account={account}
+            month={month}
+            monthCount={current.length}
+            empty={
+              <Empty className="py-0">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <TrayIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>
+                    {day
+                      ? m.overview_empty_day_title()
+                      : m.tx_empty_month_title({ month: monthName })}
+                  </EmptyTitle>
+                  <EmptyDescription>
+                    {day ? m.overview_empty_day_description() : m.tx_empty_description()}
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    render={<Link to="/transactions" search={{ account, month, open: "new" }} />}
+                    nativeButton={false}
+                  >
+                    <PlusIcon data-icon="inline-start" />
+                    {m.transactions_new()}
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            }
+          />
         </CardContent>
       </Card>
 

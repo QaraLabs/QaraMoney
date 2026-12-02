@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { demoDiff, demoIds } from "./fixture";
 import { diffResponseSchema } from "./schema";
 import { serviceIds } from "./service";
+import { fixtureSource } from "./source";
 
 /** Exact amount in 1/10000 units, computed independently of `#/lib/money`. */
 function units(n: number): bigint {
@@ -91,5 +92,30 @@ describe.each([
     const ids = serviceIds(reminders, accounts);
     expect([...ids.reminders]).toEqual([demoIds.reminder.service]);
     expect([...ids.accounts]).toEqual([demoIds.account.service]);
+  });
+});
+
+describe("demo source", () => {
+  it("answers a push with the accounts whose balance it changed, as ZenMoney does", async () => {
+    const d = demoDiff(new Date(2026, 10, 18));
+    const source = fixtureSource(d);
+    const card = (d.account ?? []).find((a) => a.id === demoIds.account.card);
+    const original = (d.transaction ?? []).find(
+      (t) => t.outcomeAccount === demoIds.account.card && t.incomeAccount === t.outcomeAccount,
+    );
+    if (!card || !original) throw new Error("fixture changed");
+
+    // an expense on the card, raised by 100
+    const edited = { ...original, outcome: original.outcome + 100 };
+    const answer = await source.push({ transaction: [edited] }, d.serverTimestamp);
+    expect(answer.transaction).toEqual([edited]);
+    expect(answer.account?.map((a) => [a.id, a.balance])).toEqual([[card.id, card.balance - 100]]);
+
+    // deleting it gives the whole amount back
+    const deleted = await source.push(
+      { transaction: [{ ...edited, deleted: true }] },
+      answer.serverTimestamp,
+    );
+    expect(deleted.account?.[0]?.balance).toBe(card.balance + original.outcome);
   });
 });

@@ -1,8 +1,8 @@
 // The only seam between the sync engine and where the data comes from: ZenMoney called directly from the browser,
 // or the in-memory demo. A future backend would implement the same two calls.
 import { createDiffClient, type DiffClientOptions } from "./client";
-import { demoDiff } from "./fixture";
-import type { DiffPayload, DiffResponse } from "./schema";
+import { accountBalance, demoDiff } from "./fixture";
+import type { Account, DiffPayload, DiffResponse } from "./schema";
 
 export interface DataSource {
   /** Everything changed after `serverTimestamp` (0 = full sync). */
@@ -33,11 +33,49 @@ export function zenmoneySource(
   };
 }
 
-/** In-memory source for the demo and tests: the full data on the first pull, echoes pushes. Stores nothing. */
+/**
+ * In-memory source for the demo and tests: the full data on the first pull, and pushes answered as ZenMoney answers
+ * them, with the pushed rows plus every account whose server-computed balance they changed. Stores nothing.
+ */
 export function fixtureSource(data: DiffResponse = demoDiff()): DataSource {
   let serverTimestamp = data.serverTimestamp;
+  const transactions = new Map((data.transaction ?? []).map((t) => [t.id, t]));
+  const accounts = new Map((data.account ?? []).map((a) => [a.id, a]));
   return {
     pull: async (since) => (since === 0 ? structuredClone(data) : { serverTimestamp }),
-    push: async (changes) => ({ ...structuredClone(changes), serverTimestamp: ++serverTimestamp }),
+    push: async (changes) => {
+      serverTimestamp++;
+      const touched = new Set<string>();
+      const pushedAccounts = new Set<string>();
+      for (const a of changes.account ?? []) {
+        accounts.set(a.id, a);
+        pushedAccounts.add(a.id);
+      }
+      for (const t of changes.transaction ?? []) {
+        // the legs before and after the change both move a balance
+        for (const row of [transactions.get(t.id), t]) {
+          if (row?.incomeAccount) touched.add(row.incomeAccount);
+          if (row?.outcomeAccount) touched.add(row.outcomeAccount);
+        }
+        transactions.set(t.id, t);
+      }
+      const rebalanced: Account[] = [];
+      for (const id of new Set([...touched, ...pushedAccounts])) {
+        const account = accounts.get(id);
+        if (!account) continue;
+        const balance = accountBalance(account, transactions.values());
+        // like the server, answer only with what changed
+        if (balance === account.balance && !pushedAccounts.has(id)) continue;
+        const next = { ...account, balance, changed: serverTimestamp };
+        accounts.set(id, next);
+        rebalanced.push(next);
+      }
+      const answer = structuredClone(changes);
+      return {
+        ...answer,
+        ...(rebalanced.length > 0 ? { account: structuredClone(rebalanced) } : {}),
+        serverTimestamp,
+      };
+    },
   };
 }

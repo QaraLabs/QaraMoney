@@ -75,6 +75,24 @@ const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 /** Unix seconds at noon UTC of a date. */
 const at = (date: string) => Date.parse(`${date}T12:00:00Z`) / 1000;
 
+/**
+ * ZenMoney's balance rule, as the server computes `balance`: startBalance plus incomes minus outcomes of live rows;
+ * a loan's or deposit's startBalance is metadata only.
+ */
+export function accountBalance(
+  account: Pick<Account, "id" | "type" | "startBalance">,
+  transactions: Iterable<Transaction>,
+): number {
+  let units =
+    account.type === "loan" || account.type === "deposit" ? 0 : toUnits(account.startBalance);
+  for (const t of transactions) {
+    if (t.deleted) continue;
+    if (t.incomeAccount === account.id) units += toUnits(t.income);
+    if (t.outcomeAccount === account.id) units -= toUnits(t.outcome);
+  }
+  return fromUnits(units);
+}
+
 /** Demo full-sync response as of `now` (local calendar). */
 export function demoDiff(now: Date = new Date()): DiffResponse {
   const daysAgo = (days: number) =>
@@ -431,16 +449,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     budget(month, T.salary, 0, false, 650000),
   ]);
 
-  // Balance = startBalance + incomes - outcomes of live rows; a deposit's startBalance is metadata only.
-  const balanceOf = (a: Account) => {
-    let units = a.type === "loan" || a.type === "deposit" ? 0 : toUnits(a.startBalance);
-    for (const t of transactions) {
-      if (t.deleted) continue;
-      if (t.incomeAccount === a.id) units += toUnits(t.income);
-      if (t.outcomeAccount === a.id) units -= toUnits(t.outcome);
-    }
-    return { ...a, balance: fromUnits(units) };
-  };
+  const balanceOf = (a: Account) => ({ ...a, balance: accountBalance(a, transactions) });
 
   const accounts: Account[] = [
     account({ id: A.wallet, type: "cash", title: "Wallet", instrument: KZT, startBalance: 20000 }),

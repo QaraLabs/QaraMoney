@@ -14,7 +14,7 @@ const pairs = [
   ["Popover", "popover", "popover-foreground"],
   ["Primary", "primary", "on-primary"],
   ["Secondary text", "surface", "on-surface-variant"],
-  ["Faint text (minor units, axes)", "surface", "on-surface-faint"],
+  ["Faint text (axes, placeholders)", "surface", "on-surface-faint"],
   ["Income", "surface", "income"],
   ["Negative", "surface", "negative"],
   ["Savings", "surface", "savings"],
@@ -29,7 +29,7 @@ const palette = [
   ["outline", "Dividers and field borders (border-border)"],
   ["on-surface", "Text, expenses, primary buttons (text-foreground)"],
   ["on-surface-variant", "Secondary text (text-muted-foreground)"],
-  ["on-surface-faint", "Minor units, disabled, axes (text-faint)"],
+  ["on-surface-faint", "Disabled text, placeholders, axes (text-faint)"],
   ["income", "Money earned (text-income)"],
   ["negative", "Negative balance, overspend, destructive (text-negative)"],
   ["savings", "Savings (text-savings)"],
@@ -106,7 +106,7 @@ export function Foundations() {
           <div className="grid grid-cols-[9rem_10rem_1fr] items-baseline gap-4 px-5 py-4 max-md:grid-cols-1 max-md:gap-1">
             <span className="font-mono type-label font-normal">Amount</span>
             <span className="type-label font-normal text-muted-foreground">
-              tabular-nums, faint minor units
+              tabular-nums, minor units only when not zero
             </span>
             <span className="flex flex-col">
               <Amount value={money(26320, KZT)} currency={{ shortTitle: "KZT" }} />

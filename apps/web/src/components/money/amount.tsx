@@ -6,8 +6,8 @@ import { localeAtom } from "#/lib/locale.ts";
 import { formatMoneyParts, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-// An amount as DESIGN.md sets it (Amounts): tabular numerals, the minor units in the faint ink,
-// and colour only where money changes meaning. Formatting is `formatMoneyParts`; nothing here
+// An amount as DESIGN.md sets it (Amounts): tabular numerals, minor units only when they are not
+// zero and in the same ink, and colour only where money changes meaning. Formatting is `formatMoneyParts`; nothing here
 // computes. Amounts never animate.
 
 const amountVariants = cva("inline-block whitespace-nowrap tabular-nums", {
@@ -37,27 +37,15 @@ interface AmountProps
   extends Omit<React.ComponentProps<"span">, "children">, VariantProps<typeof amountVariants> {
   value: Money;
   currency: CurrencyInfo;
-  /** Lists hide the minor units of whole amounts above 10 000. */
-  hideWholeMinor?: boolean;
   /** Replaces the digits with dots, as when the reader hides their savings. The currency stays. */
   hidden?: boolean;
 }
 
-function Amount({
-  value,
-  currency,
-  tone,
-  size,
-  hideWholeMinor,
-  hidden = false,
-  className,
-  ...props
-}: AmountProps) {
+function Amount({ value, currency, tone, size, hidden = false, className, ...props }: AmountProps) {
   // Subscribed, so a language switch re-renders the amount in the new locale's separators.
   const locale = useSelector(localeAtom);
   const parts = formatMoneyParts(value, currency, locale, {
     sign: tone === "income" ? "always" : "negative",
-    hideWholeMinor,
   });
 
   if (hidden) {
@@ -79,7 +67,7 @@ function Amount({
     <span data-slot="amount" className={cn(amountVariants({ tone, size }), className)} {...props}>
       {parts.sign}
       {parts.integer}
-      {parts.fraction && <span className="text-faint">{parts.fraction}</span>}
+      {parts.fraction}
       {parts.suffix}
     </span>
   );

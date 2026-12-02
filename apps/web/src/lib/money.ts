@@ -176,17 +176,15 @@ export function sumConverted(
 export interface FormatOptions {
   /** 'negative' (default): only negatives get U+2212. 'always': positives also get '+', as income does. */
   readonly sign?: "negative" | "always";
-  /** Lists hide minor units of whole amounts above 10 000 (DESIGN.md, Amounts). */
-  readonly hideWholeMinor?: boolean;
 }
 
-/** A formatted amount in pieces, so the UI can draw minor units fainter. Joined in order they read as one string. */
+/** A formatted amount in pieces. Joined in order they read as one string. */
 export interface MoneyParts {
   /** '', '+' or '−' (U+2212). */
   readonly sign: string;
   /** Whole part with grouping. */
   readonly integer: string;
-  /** Decimal separator and minor digits, or '' when hidden. */
+  /** Decimal separator and minor digits, or '' for a whole amount. */
   readonly fraction: string;
   /** A no-break space and the currency symbol or code. The currency always trails the number (DESIGN.md, Amounts). */
   readonly suffix: string;
@@ -195,7 +193,6 @@ export interface MoneyParts {
 const MINUS = "−";
 /** DESIGN.md: a space groups thousands in every locale; no-break so an amount never wraps. */
 const GROUP = "\u00a0";
-const WHOLE_THRESHOLD = 10_000 * SCALE;
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
@@ -243,8 +240,8 @@ export function formatMoneyParts(
   const format = formatterFor(locale, currency.shortTitle);
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
   const rounded = roundUnits(value.units, digits);
-  const hideMinor =
-    options.hideWholeMinor === true && Math.abs(rounded) > WHOLE_THRESHOLD && rounded % SCALE === 0;
+  // a whole amount shows no minor units at all: `37 300 ₸`, `0 ₸` (DESIGN.md, Amounts)
+  const hideMinor = rounded % SCALE === 0;
   // rounded to the shown digits in integers first, so the float handed to Intl is the nearest to that decimal
   const parts = format.formatToParts(Math.abs(rounded) / SCALE);
 

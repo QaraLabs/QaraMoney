@@ -57,7 +57,7 @@ function Amounts() {
     <Section
       id="amounts"
       title="Amounts"
-      description="Amount formats through lib/money.ts in the reader's locale: tabular numerals, faint minor units, a + for income and a U+2212 minus for a negative balance. Amounts never animate."
+      description="Amount formats through lib/money.ts in the reader's locale: tabular numerals, minor units only when not zero and in the same ink, a + for income and a U+2212 minus for a negative balance. Amounts never animate."
     >
       <Example title="Tones">
         <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
@@ -101,7 +101,7 @@ function Amounts() {
         </Example>
         <Example
           title="Hidden and whole"
-          caption="Hidden savings show dots and keep the currency; lists drop .00 above 10 000."
+          caption="Hidden savings show dots and keep the currency; a whole amount has no minor units."
         >
           <div className="flex flex-col gap-1">
             <Amount
@@ -111,8 +111,8 @@ function Amounts() {
               hidden
             />
             <Amount value={money(5680, USDT)} currency={{ shortTitle: "USDT" }} hidden />
-            <Amount value={money(73688, KZT)} currency={{ shortTitle: "KZT" }} hideWholeMinor />
-            <Amount value={money(9384.5, KZT)} currency={{ shortTitle: "KZT" }} hideWholeMinor />
+            <Amount value={money(73688, KZT)} currency={{ shortTitle: "KZT" }} />
+            <Amount value={money(9384.5, KZT)} currency={{ shortTitle: "KZT" }} />
           </div>
         </Example>
       </div>
@@ -564,7 +564,6 @@ function ExampleScreen() {
                       value={item.amount}
                       currency={currencyOf(item.amount)}
                       tone={item.tone}
-                      hideWholeMinor
                     />
                   </RowTrailing>
                 </Row>

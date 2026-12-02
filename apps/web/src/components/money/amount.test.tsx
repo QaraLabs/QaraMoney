@@ -27,10 +27,15 @@ async function render(element: React.ReactElement) {
   return amount;
 }
 
-test("income leads with a plus and dims the minor units", async () => {
+test("income leads with a plus; a whole amount has no minor units", async () => {
   const amount = await render(<Amount value={money(26320, 10543)} currency={KZT} tone="income" />);
-  expect(amount.textContent).toMatch(/^\+/);
-  expect(amount.querySelector(".text-faint")?.textContent).toBe(".00");
+  expect(amount.textContent).toBe("+26\u00a0320\u00a0₸");
+});
+
+test("minor units that are not zero share the ink of the integer part", async () => {
+  const amount = await render(<Amount value={money(623362.47, 10543)} currency={KZT} />);
+  expect(amount.textContent).toBe("623\u00a0362.47\u00a0₸");
+  expect(amount.children).toHaveLength(0);
 });
 
 test("a negative balance uses the minus sign, not a hyphen", async () => {
@@ -48,5 +53,5 @@ test("a hidden amount shows dots and the currency, never the digits", async () =
 
 test("the currency symbol follows the number, after a no-break space", async () => {
   const amount = await render(<Amount value={money(31240, 10543)} currency={KZT} />);
-  expect(amount.textContent).toBe("31 240.00 ₸");
+  expect(amount.textContent).toBe("31 240 ₸");
 });

@@ -1,7 +1,7 @@
 ---
 version: "alpha"
 name: "QaraMoney"
-description: "Ink-black ledger with quiet neutrals, four money colors that each mean one thing, tabular numerals with dimmed minor units, and charts you can hover."
+description: "Ink-black ledger with quiet neutrals, four money colors that each mean one thing, tabular numerals that never show a zero fraction, and charts you can hover."
 colors:
   background: "#0B0B0C"
   surface: "#131315"
@@ -77,7 +77,7 @@ names as the tokens above.
 
 ## What we take from the analogs, and what we fix
 
-- **Zerro** has the visuals worth keeping: dark canvas, one soft panel per region, dimmed decimals,
+- **Zerro** has the visuals worth keeping: dark canvas, one soft panel per region,
   a balance sparkline behind every account. It has no savings breakdown, monthly-only exchange
   rates, and almost no keyboard.
 - **Budgera** has the structure worth keeping: a persistent accounts panel grouped by purpose, a
@@ -151,7 +151,7 @@ before the first paint. Dark is the design's first theme; light keeps every role
 | `outline`            | Dividers and field borders.                        |
 | `on-surface`         | Text, expense amounts, primary buttons.            |
 | `on-surface-variant` | Secondary text and labels.                         |
-| `on-surface-faint`   | Minor units, disabled text, chart axes.            |
+| `on-surface-faint`   | Disabled text, placeholders, chart axes.           |
 | `income`             | Income amounts and positive deltas.                |
 | `negative`           | Negative balances, overspend, destructive actions. |
 | `savings`            | Savings balances, contributions, the savings line. |
@@ -193,7 +193,7 @@ elevation shadow.
 
 Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
-minor units next to full-contrast digits. The gold focus ring is 1.8:1 on white.
+disabled text, placeholders and chart axes, never for figures. The gold focus ring is 1.8:1 on white.
 
 ## Typography
 
@@ -216,7 +216,8 @@ In code these are the `type-display`, `type-title`, `type-body` and `type-label`
 - Always `tabular-nums`, right-aligned in columns.
 - Space as the thousands separator, comma or point by locale: `26 320,00 ₸`, `31 240.00 ₸`. The
   currency follows the number after a no-break space in every language, also in English.
-- Minor units are drawn in `on-surface-faint`. Whole amounts hide them above 10 000 in lists.
+- Minor units appear only when they are not zero, in the same ink as the integer part:
+  `623 362.47 ₸`, `61.40 USDT`. A whole amount has none: `37 300 ₸`, `0 ₸`, never `5 000.00 ₸`.
 - Income has a leading `+` and the `income` color. Expenses have no sign and plain ink. A negative
   balance has a leading `−` (U+2212) and the `negative` color.
 - A converted amount is shown as an exact figure, with no `≈`. Its tooltip gives the native amount,

@@ -3,7 +3,8 @@ import { change, negate, ratio, sumMoney, type ConvertedTotal } from "#/lib/mone
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 // The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out, what was
-// moved to savings and what is left, each against the month before. Everything is in the main currency through explicit conversions.
+// moved to savings and what is left, each against the month before. Everything is in the main
+// currency through explicit conversions.
 
 export interface Stat {
   readonly total: ConvertedTotal;
@@ -11,15 +12,26 @@ export interface Stat {
   readonly change: number | null;
 }
 
+/**
+ * The month's net transfers between savings and the rest. A month that took more out of savings
+ * than it put in reads as "Taken from savings" with a positive amount, never as a negative amount
+ * "moved to savings" that is a share of income.
+ */
+export interface SavingsStat extends Stat {
+  readonly direction: "moved" | "taken";
+  /** The net amount, positive whichever way it went. `change` compares the signed net. */
+  readonly total: ConvertedTotal;
+  /** Share of income moved to savings; null when money was taken or there was no income. */
+  readonly share: number | null;
+}
+
 export interface MonthSummary {
   readonly income: Stat;
   readonly expenses: Stat;
-  /** Net transfers into savings accounts. */
-  readonly movedToSavings: Stat;
-  /** Income minus expenses minus what was moved to savings. */
+  readonly savings: SavingsStat;
+  /** Income minus expenses minus the net moved to savings. */
   readonly leftOver: Stat;
-  /** Share of income moved to savings and left over; null without income. */
-  readonly savedShare: number | null;
+  /** Share of income left over; null without income. */
   readonly leftShare: number | null;
 }
 
@@ -43,12 +55,18 @@ export function monthSummary(
     change: change(current.money, earlier.money),
   });
   const leftNow = left(now);
+  const moved = now.movedToSavings;
+  const taken = moved.money.units < 0;
   return {
     income: stat(now.income, before.income),
     expenses: stat(now.expenses, before.expenses),
-    movedToSavings: stat(now.movedToSavings, before.movedToSavings),
+    savings: {
+      direction: taken ? "taken" : "moved",
+      total: taken ? { ...moved, money: negate(moved.money) } : moved,
+      change: change(moved.money, before.movedToSavings.money),
+      share: taken ? null : ratio(moved.money, now.income.money),
+    },
     leftOver: stat(leftNow, left(before)),
-    savedShare: ratio(now.movedToSavings.money, now.income.money),
     leftShare: ratio(leftNow.money, now.income.money),
   };
 }

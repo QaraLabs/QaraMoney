@@ -176,6 +176,8 @@
   "overview_income": "Income",
   "overview_expenses": "Expenses",
   "overview_saved": "Moved to savings",
+  "overview_taken": "Taken from savings",
+  "overview_taken_detail": "Added to what is left",
   "overview_left": "Left over",
   "overview_no_comparison": "Nothing last month",
   "overview_same": "Level with {month}",

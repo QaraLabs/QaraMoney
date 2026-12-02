@@ -473,6 +473,12 @@ and "Where it went" as donut and ranked list blocks. Planned operations and the 
 next; until then they are left out rather than drawn as empty boxes. The Overview values
 everything at ZenMoney's current rates, as its stats do.
 
+The third stat is the month's net between savings and the rest. "Moved to savings" is gold with
+its share of income. A month that took more out of savings than it put in reads "Taken from
+savings": the positive amount in transfer blue, "Added to what is left" under it, never a negative
+saving that is a share of income. Every negative figure, percentages included, uses the U+2212
+minus.
+
 The spending chart drives the transaction list. With nothing selected the list shows the latest
 transactions of the month. Hovering or clicking a day puts a crosshair on the chart and the list
 shows that day's transactions, with a control to clear the day.

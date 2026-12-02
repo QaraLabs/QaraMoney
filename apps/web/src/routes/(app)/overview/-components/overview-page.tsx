@@ -176,20 +176,27 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
               </StatValue>
               <StatDetail>{comparison(summary.expenses)}</StatDetail>
             </Stat>
+            {/* money that came back out of savings is a transfer to spend, not a negative saving */}
             <Stat>
-              <StatLabel>{m.overview_saved()}</StatLabel>
+              <StatLabel>
+                {summary.savings.direction === "taken" ? m.overview_taken() : m.overview_saved()}
+              </StatLabel>
               <StatValue>
                 <ConvertedAmount
-                  total={summary.movedToSavings.total}
+                  total={summary.savings.total}
                   currency={main}
-                  tone="savings"
+                  tone={summary.savings.direction === "taken" ? "transfer" : "savings"}
                   size="headline"
                 />
               </StatValue>
               <StatDetail>
-                {summary.savedShare === null
-                  ? comparison(summary.movedToSavings)
-                  : m.overview_of_income({ percent: formatPercent(summary.savedShare, locale) })}
+                {summary.savings.direction === "taken"
+                  ? m.overview_taken_detail()
+                  : summary.savings.share === null
+                    ? comparison(summary.savings)
+                    : m.overview_of_income({
+                        percent: formatPercent(summary.savings.share, locale),
+                      })}
               </StatDetail>
             </Stat>
             <Stat>

@@ -58,19 +58,40 @@ describe("month summary", () => {
     );
     expect(summary.income.total.money).toEqual(money(1000, KZT));
     expect(summary.expenses.total.money).toEqual(money(600, KZT));
-    expect(summary.movedToSavings.total.money).toEqual(money(250, KZT));
+    expect(summary.savings.direction).toBe("moved");
+    expect(summary.savings.total.money).toEqual(money(250, KZT));
     expect(summary.leftOver.total.money).toEqual(money(150, KZT));
     expect(summary.income.change).toBeCloseTo(0.25);
     expect(summary.expenses.change).toBeCloseTo(-0.2);
     // nothing was saved the month before
-    expect(summary.movedToSavings.change).toBeNull();
-    expect(summary.savedShare).toBeCloseTo(0.25);
+    expect(summary.savings.change).toBeNull();
+    expect(summary.savings.share).toBeCloseTo(0.25);
     expect(summary.leftShare).toBeCloseTo(0.15);
   });
 
   it("has no shares in a month without income", () => {
     const summary = monthSummary([expense(10)], [], context);
-    expect(summary.savedShare).toBeNull();
+    expect(summary.savings.share).toBeNull();
     expect(summary.leftOver.total.money).toEqual(money(-10, KZT));
+  });
+
+  it("reads a month that took more out of savings than it put in as taken, with a positive amount", () => {
+    const fromSavings = row({
+      outcomeAccount: A.deposit,
+      incomeAccount: A.card,
+      outcome: 300,
+      income: 300,
+    });
+    const summary = monthSummary(
+      [income(1000), expense(900), toSavings(100), fromSavings],
+      [],
+      context,
+    );
+    expect(summary.savings.direction).toBe("taken");
+    expect(summary.savings.total.money).toEqual(money(200, KZT));
+    // no share of income: nothing of the income went to savings
+    expect(summary.savings.share).toBeNull();
+    // what came back from savings is left to spend
+    expect(summary.leftOver.total.money).toEqual(money(300, KZT));
   });
 });

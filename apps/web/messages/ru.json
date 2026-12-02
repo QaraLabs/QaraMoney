@@ -176,6 +176,8 @@
   "overview_income": "Доходы",
   "overview_expenses": "Расходы",
   "overview_saved": "Отложено",
+  "overview_taken": "Снято со сбережений",
+  "overview_taken_detail": "Добавлено к остатку",
   "overview_left": "Осталось",
   "overview_no_comparison": "В прошлом месяце пусто",
   "overview_same": "На уровне {month}",

@@ -233,18 +233,39 @@ export function Primitives() {
         title="Inputs"
         description="Fields are a 1px border with no fill, strong enough to read on every surface (3:1). Hover adds the wash, focus a gold ring."
       >
-        <Example title="Input" caption="Every field state.">
+        <Example
+          title="Input"
+          caption="Every field state. In an input group the group is the field: its hover wash runs under the addons, edge to edge."
+        >
           <StateMatrix
-            rows={["input"] as const}
+            rows={["input", "input group"] as const}
             states={fieldStates}
-            render={(_, state) => (
-              <Input
-                className="w-44"
-                placeholder="Green Market"
-                aria-invalid={state === "invalid" || undefined}
-                {...previewState(state)}
-              />
-            )}
+            render={(row, state) =>
+              row === "input" ? (
+                <Input
+                  className="w-44"
+                  placeholder="Green Market"
+                  aria-invalid={state === "invalid" || undefined}
+                  {...previewState(state)}
+                />
+              ) : (
+                <InputGroup
+                  className="w-44"
+                  data-preview={state === "hover" ? "hover" : undefined}
+                  data-disabled={state === "disabled" || undefined}
+                >
+                  <InputGroupAddon>
+                    <MagnifyingGlassIcon />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    placeholder="Search"
+                    aria-invalid={state === "invalid" || undefined}
+                    disabled={state === "disabled" || undefined}
+                    data-preview={state === "focus" ? "focus" : undefined}
+                  />
+                </InputGroup>
+              )
+            }
           />
         </Example>
         <div className="grid gap-4 lg:grid-cols-2">

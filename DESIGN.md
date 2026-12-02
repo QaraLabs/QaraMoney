@@ -170,9 +170,15 @@ Rules:
 - A money color is used for text, a 2px line, or a fill at 12 to 16% opacity. Never as a solid
   panel background.
 - Category colors come from the user's ZenMoney categories. Show them as a 28px round icon chip at
-  16% fill with the icon in full color. Do not color the row. ZenMoney's category icons are its
-  artwork, so the chip shows the category's initial in its color; transfers, savings moves and
-  debts show their own icon in their money color.
+  16% fill with the icon in full color, and as the dot of a ranked list. Do not color the row. A
+  ZenMoney colour is RGB in the low 24 bits of an integer; the top byte is ignored, so a category
+  colour is always opaque. A category without a colour takes its parent's, else one of eight
+  palette colours (`--category-1` to `--category-8`, set for each theme) picked by the top-level
+  category's id, so it keeps its colour everywhere.
+- ZenMoney's category icons are its artwork. The chip shows our own reading of the common ZenMoney
+  icon ids as Lucide icons (`category-icon.ts`), the parent's when the category has none, and the
+  category's initial for any other id. Transfers, savings moves and debts show their own icon in
+  their money color.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.
 - Fields (input, select, combobox, date picker, textarea) are a 1px `outline` border on the
@@ -192,6 +198,7 @@ use classes, never raw colours:
 | `on-surface`, `-variant`, `-faint`        | `text-foreground`, `text-muted-foreground`, `text-faint`                          |
 | `primary`, `on-primary`                   | `bg-primary`, `text-primary-foreground`                                           |
 | Money colours                             | `text-income`, `bg-income/12`, and the same for `negative`, `savings`, `transfer` |
+| Category colours without a ZenMoney one   | `var(--category-1)` to `var(--category-8)`, through `categoryColor`               |
 | Behind dialogs and sheets                 | `bg-scrim`                                                                        |
 | Hover and pressed washes                  | `bg-hover`, `bg-active` (Fluid)                                                   |
 
@@ -203,6 +210,9 @@ elevation shadow.
 Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
 disabled text, placeholders and chart axes, never for figures. The gold focus ring is 1.8:1 on white.
+The category palette's icons measure 3.1 to 4.3 on their chip in light and 5 to 7.7 in dark.
+`outline` as a field border is 1.1 to 1.3 against the surfaces it sits on, so a field reads by its
+label and position more than by its border; in dark dialogs (`surface-raised`) it is faintest.
 
 ## Typography
 

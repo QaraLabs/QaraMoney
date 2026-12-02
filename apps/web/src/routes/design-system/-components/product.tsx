@@ -45,6 +45,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
+import { CATEGORY_PALETTE_SIZE } from "#/lib/category.ts";
 import { money } from "#/lib/money.ts";
 
 import { KZT, RUB, USD, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
@@ -185,11 +186,16 @@ function Rows() {
         </Example>
         <Example
           title="Icon chips"
-          caption="28px, 16% fill, icon in full colour. Category colours arrive at runtime."
+          caption="28px, 16% fill, icon in full colour. A category brings its ZenMoney colour, else one of the eight palette colours picked by its id; its icon, else its initial."
         >
           {categories.map((category) => (
             <IconChip key={category.value} color={category.color}>
               <WalletIcon />
+            </IconChip>
+          ))}
+          {Array.from({ length: CATEGORY_PALETTE_SIZE }, (_, index) => (
+            <IconChip key={index} color={`var(--category-${index + 1})`}>
+              <span className="type-label">{"ABCDEFGH".charAt(index)}</span>
             </IconChip>
           ))}
           <IconChip tone="income">

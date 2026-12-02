@@ -5,7 +5,7 @@ import { Amount } from "#/components/money/amount.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { tagColor } from "#/lib/category.ts";
+import { categoryColor } from "#/lib/category.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -13,7 +13,8 @@ import { m } from "#/shared/i18n/messages.js";
 import type { Breakdown } from "../-lib/month-summary.ts";
 
 // "Where it came from" and "Where it went" (DESIGN.md, Overview): a ranked list of top-level
-// categories with each one's share and amount, the long tail folded into one line.
+// categories, each with a dot in its colour, its share and amount, the long tail folded into one
+// line.
 export function BreakdownList({
   title,
   breakdown,
@@ -42,7 +43,7 @@ export function BreakdownList({
         ) : (
           <ol className="flex flex-col">
             {breakdown.rows.map((row) => {
-              const color = row.tag ? tagColor(row.tag.color) : undefined;
+              const color = row.tag ? categoryColor(row.tag, ledger.tagsById) : undefined;
               return (
                 <li key={row.tag?.id ?? "none"} className="flex h-8 items-center gap-3 type-body">
                   <span

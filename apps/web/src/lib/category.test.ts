@@ -1,11 +1,51 @@
-import { expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import { tagColor } from "./category";
+import { buildTag, type Tag } from "#/shared/api/zenmoney/tags.ts";
 
-it("unpacks a ZenMoney ARGB colour", () => {
-  expect(tagColor(0xff2e7d32)).toBe("rgb(46 125 50 / 1)");
-  expect(tagColor(0x801565c0)).toBe("rgb(21 101 192 / 0.5)");
-  expect(tagColor(0x1565c0)).toBe("rgb(21 101 192 / 1)");
-  expect(tagColor(null)).toBeUndefined();
-  expect(tagColor(-1)).toBeUndefined();
+import { CATEGORY_PALETTE_SIZE, categoryColor, paletteIndex, tagColor } from "./category";
+
+describe("tagColor", () => {
+  it("reads the RGB of a packed ZenMoney colour and ignores the top byte", () => {
+    expect(tagColor(0xff2e7d32)).toBe("rgb(46 125 50)");
+    expect(tagColor(0x801565c0)).toBe("rgb(21 101 192)");
+    expect(tagColor(0x1565c0)).toBe("rgb(21 101 192)");
+    // the same colour written as a signed 32-bit int
+    expect(tagColor(0xff2e7d32 | 0)).toBe("rgb(46 125 50)");
+  });
+
+  it("has no colour for a tag without one", () => {
+    expect(tagColor(null)).toBeUndefined();
+    expect(tagColor(1.5)).toBeUndefined();
+  });
+});
+
+describe("categoryColor", () => {
+  const tag = (id: string, color: number | null, parent: string | null = null): Tag => ({
+    ...buildTag({ title: id, parent }, { user: 1, id, now: 0 }),
+    color,
+  });
+
+  it("uses the category's own colour, then its parent's", () => {
+    const food = tag("food", 0xffe8a33d);
+    const cafe = tag("cafe", null, "food");
+    const bakery = tag("bakery", 0xff112233, "food");
+    const byId = new Map([food, cafe, bakery].map((t) => [t.id, t]));
+    expect(categoryColor(cafe, byId)).toBe("rgb(232 163 61)");
+    expect(categoryColor(bakery, byId)).toBe("rgb(17 34 51)");
+  });
+
+  it("falls back to a palette token chosen by the top-level category", () => {
+    const gifts = tag("20000000-0000-4000-8000-00000000000b", null);
+    const flowers = tag("flowers", null, gifts.id);
+    const byId = new Map([gifts, flowers].map((t) => [t.id, t]));
+    const color = categoryColor(gifts, byId);
+    expect(color).toMatch(/^var\(--category-[1-8]\)$/);
+    expect(categoryColor(flowers, byId)).toBe(color);
+  });
+
+  it("spreads ids over the whole palette, the same way every time", () => {
+    const slots = new Set(Array.from({ length: 64 }, (_, i) => paletteIndex(`tag-${i}`)));
+    expect(slots.size).toBe(CATEGORY_PALETTE_SIZE);
+    expect(paletteIndex("tag-1")).toBe(paletteIndex("tag-1"));
+  });
 });

@@ -137,15 +137,27 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     ...a,
   });
 
-  const tag = (id: string, title: string, parent: string | null, income = false): Tag => ({
+  // As in ZenMoney: a top-level category usually has a colour and an icon, a subcategory its own
+  // icon and no colour (it is shown in its parent's). Gifts has neither, like a category made
+  // without picking any.
+  const tag = (
+    id: string,
+    title: string,
+    parent: string | null,
+    {
+      icon = null,
+      color = null,
+      income = false,
+    }: { icon?: string | null; color?: number | null; income?: boolean } = {},
+  ): Tag => ({
     id,
     changed: changedAt,
     user: USER,
     title,
     parent,
-    icon: null,
+    icon,
     picture: null,
-    color: income ? 0xff2e7d32 : 0xff1565c0,
+    color,
     showIncome: income,
     showOutcome: !income,
     budgetIncome: income,
@@ -586,16 +598,20 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     ],
     account: accounts,
     tag: [
-      tag(T.food, "Food", null),
-      tag(T.groceries, "Groceries", T.food),
-      tag(T.cafe, "Cafe", T.food),
-      tag(T.transport, "Transport", null),
-      tag(T.taxi, "Taxi", T.transport),
-      tag(T.home, "Home", null),
-      tag(T.rent, "Rent", T.home),
-      tag(T.utilities, "Utilities", T.home),
-      tag(T.salary, "Salary", null, true),
-      tag(T.interest, "Interest", null, true),
+      tag(T.food, "Food", null, { icon: "1008_lunch", color: 0xffe0a13a }),
+      tag(T.groceries, "Groceries", T.food, { icon: "1001_bunch_ingredients" }),
+      tag(T.cafe, "Cafe", T.food, { icon: "1016_coffee_cup" }),
+      tag(T.transport, "Transport", null, { icon: "3010_bus", color: 0xff9b7fe6 }),
+      tag(T.taxi, "Taxi", T.transport, { icon: "3004_taxi" }),
+      tag(T.home, "Home", null, { icon: "5401_exterior", color: 0xffe57373 }),
+      tag(T.rent, "Rent", T.home, { icon: "9011_mortgage" }),
+      tag(T.utilities, "Utilities", T.home, { icon: "5507_lamp" }),
+      tag(T.salary, "Salary", null, { icon: "9013_portfolio", color: 0xff4cc38a, income: true }),
+      tag(T.interest, "Interest", null, {
+        icon: "9014_percentage",
+        color: 0xff5da9e9,
+        income: true,
+      }),
       tag(T.gifts, "Gifts", null),
     ],
     merchant: [

@@ -225,6 +225,18 @@
   --transfer: #3b7cc0;
   --scrim: rgb(17 17 19 / 0.32);
 
+  /* Colours for ZenMoney categories that have none of their own (DESIGN.md, Color), picked by
+     the category's id, so a category keeps its colour. Only for the icon chip and the dot of a
+     ranked list, never for a row or an amount. */
+  --category-1: #23945f;
+  --category-2: #2f78c4;
+  --category-3: #a8800f;
+  --category-4: #c9602b;
+  --category-5: #7457c9;
+  --category-6: #c04a7e;
+  --category-7: #18898a;
+  --category-8: #c9443c;
+
   /* shadcn's variables, which registry components read directly, as aliases of the roles. */
   --foreground: var(--on-surface);
   --card: var(--surface);
@@ -351,6 +363,15 @@
     --savings: #e9b949;
     --transfer: #6fa8dc;
     --scrim: rgb(0 0 0 / 0.64);
+
+    --category-1: #5bc489;
+    --category-2: #5da9e9;
+    --category-3: #e8c15a;
+    --category-4: #ef8c5a;
+    --category-5: #a68beb;
+    --category-6: #e57ba8;
+    --category-7: #4cc1c1;
+    --category-8: #ee6b63;
 
     --hover: rgb(255 255 255 / 0.05);
     --active: rgb(255 255 255 / 0.08);

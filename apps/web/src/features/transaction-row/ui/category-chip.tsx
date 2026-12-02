@@ -7,13 +7,15 @@ import {
 } from "lucide-react";
 
 import { IconChip } from "#/components/icon-chip.tsx";
-import { tagColor } from "#/lib/category.ts";
-import { topCategoryOf, type Movement } from "#/lib/ledger.ts";
+import { categoryColor } from "#/lib/category.ts";
+import type { Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
-// The 28px chip in front of a transaction (DESIGN.md, Color). A category shows its initial in the
-// category's own ZenMoney colour (ZenMoney's icon artwork is not ours to ship); a transfer, a move
-// into savings and a debt show what they are in their money colour.
+import { categoryIcon } from "../lib/category-icon.ts";
+
+// The 28px chip in front of a transaction (DESIGN.md, Color). A category shows its icon (our Lucide
+// reading of ZenMoney's icon id, see category-icon.ts) or else its initial, in the category's
+// colour; a transfer, a move into savings and a debt show what they are in their money colour.
 export function CategoryChip({
   movement,
   category,
@@ -55,10 +57,14 @@ export function CategoryChip({
       </IconChip>
     );
   }
-  const color = tagColor(category.color) ?? tagColor(topCategoryOf(category, tagsById).color);
+  const Icon = categoryIcon(category, tagsById);
   return (
-    <IconChip color={color} tone={color ? undefined : "neutral"}>
-      <span className="type-label">{category.title.trim().charAt(0).toLocaleUpperCase()}</span>
+    <IconChip color={categoryColor(category, tagsById)}>
+      {Icon ? (
+        <Icon />
+      ) : (
+        <span className="type-label">{category.title.trim().charAt(0).toLocaleUpperCase()}</span>
+      )}
     </IconChip>
   );
 }

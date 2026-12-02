@@ -193,6 +193,11 @@ This app handles personal finance data. These rules are requirements.
 - Routes are file-based TanStack Router routes under `apps/web/src/routes`. Validate search params
   with `validateSearch`. Filters, periods, and selections that a user would expect to share or
   restore live in the URL.
+- Routes are folder-driven. Every route is a folder with an `index.tsx`, its own `-components/`,
+  and `-lib/` when it has pure helpers, such as `routes/(app)/transactions/index.tsx`. A layout or
+  group keeps its `route.tsx` inside its folder. Only `routes/__root.tsx` and the top-level
+  `routes/index.tsx` stay flat files; there are no other flat `name.tsx` routes and no sibling
+  `-name/` folders.
 - TanStack Query owns server state (the ZenMoney replica). TanStack Store is for client state that
   outlives a component and is not in the URL. Do not copy query data into a store.
 - TanStack Form with shadcn `Field` primitives for forms. TanStack Table for tabular data.

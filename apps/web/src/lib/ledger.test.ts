@@ -3,7 +3,14 @@ import { describe, expect, it } from "vite-plus/test";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { flowsOf, movementOf, type LedgerContext } from "./ledger";
+import {
+  balanceHistory,
+  categorySide,
+  flowOf,
+  flowsOf,
+  movementOf,
+  type LedgerContext,
+} from "./ledger";
 import { convert, money, toUnits } from "./money";
 
 const d = demoDiff(new Date(2026, 10, 18));
@@ -37,7 +44,7 @@ const income = (account: string, amount: number) =>
     income: amount,
     outcome: 0,
   });
-const transfer = (from: string, to: string, out: number, inc = out, toInstrument = KZT) =>
+const transfer = (from: string, to: string, out: number, inc = out, toInstrument: number = KZT) =>
   row({
     outcomeAccount: from,
     incomeAccount: to,
@@ -83,5 +90,60 @@ describe("flows", () => {
     const converted = convert(money(10, USD), KZT, rates).money.units;
     expect(flows.expenses.money.units).toBe(converted + toUnits(1));
     expect(flows.expenses.rateDate).not.toBeNull();
+  });
+});
+
+describe("report flows", () => {
+  const tagsById = new Map((d.tag ?? []).map((t) => [t.id, t]));
+  const T = demoIds.tag;
+  const tagged = (t: Transaction, tag: string) => ({ ...t, tag: [tag] });
+
+  it("knows one-sided categories only", () => {
+    expect(categorySide(tagsById.get(T.groceries))).toBe("expense");
+    expect(categorySide(tagsById.get(T.salary))).toBe("income");
+    expect(categorySide(undefined)).toBeNull();
+  });
+
+  it("nets a refund against its expense category and leaves transfers out", () => {
+    expect(flowOf(tagged(expense(A.card, 300), T.groceries), accountsById, tagsById)).toEqual({
+      side: "expense",
+      amount: money(300, KZT),
+      refund: false,
+    });
+    expect(flowOf(tagged(income(A.card, 120), T.groceries), accountsById, tagsById)).toEqual({
+      side: "expense",
+      amount: money(-120, KZT),
+      refund: true,
+    });
+    expect(flowOf(tagged(expense(A.card, 50), T.salary), accountsById, tagsById)).toMatchObject({
+      side: "income",
+      refund: true,
+    });
+    expect(flowOf(income(A.card, 10), accountsById, tagsById)?.side).toBe("income");
+    expect(flowOf(transfer(A.card, A.deposit, 100), accountsById, tagsById)).toBeNull();
+    expect(flowOf(transfer(A.card, A.debt, 100), accountsById, tagsById)).toBeNull();
+    expect(flowOf({ ...expense(A.card, 1), deleted: true }, accountsById, tagsById)).toBeNull();
+  });
+});
+
+describe("balance history", () => {
+  const card = { id: A.card, instrument: KZT, balance: 1000 };
+  const usd = { id: A.usdCard, instrument: USD, balance: 20 };
+  const at = (t: Transaction, date: string) => ({ ...t, date });
+
+  it("rebuilds past balances backwards from today's, future-dated rows included", () => {
+    const history = balanceHistory(
+      [card, usd],
+      [
+        at(expense(A.card, 100), "2026-01-05"),
+        at(transfer(A.card, A.usdCard, 300, 6, USD), "2026-01-10"),
+        at(income(A.card, 50), "2026-02-01"),
+        { ...at(expense(A.card, 999), "2026-01-20"), deleted: true },
+      ],
+      ["2026-01-01", "2026-01-05", "2026-01-31", "2026-02-01"],
+    );
+    expect(history.get(A.card)?.map((m) => m.units / 10_000)).toEqual([1350, 1250, 950, 1000]);
+    expect(history.get(A.usdCard)?.map((m) => m.units / 10_000)).toEqual([14, 14, 20, 20]);
+    expect(history.get(A.usdCard)?.[0]?.instrument).toBe(USD);
   });
 });

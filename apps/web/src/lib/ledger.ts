@@ -4,6 +4,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import {
   negate,
+  toUnits,
   totalConverted,
   transactionKind,
   transactionLegs,
@@ -111,6 +112,113 @@ export function flowsOf(transactions: Iterable<Transaction>, context: LedgerCont
     transfers: total(transfers),
     movedToSavings: total(savings),
   };
+}
+
+// ---- reports: income and expenses with refunds ----
+
+/** The side of a category that only ever shows on one side; null when it shows on both or neither. */
+export function categorySide(tag: Tag | undefined): "income" | "expense" | null {
+  if (!tag) return null;
+  if (tag.showOutcome && !tag.showIncome) return "expense";
+  if (tag.showIncome && !tag.showOutcome) return "income";
+  return null;
+}
+
+export interface Flow {
+  readonly side: "income" | "expense";
+  /**
+   * What the transaction adds to its side, in the account's currency. Negative for a refund: income in an
+   * expense-only category (a returned purchase) lowers that category's expenses instead of counting as income, and
+   * an expense in an income-only category lowers that income.
+   */
+  readonly amount: Money;
+  readonly refund: boolean;
+}
+
+/**
+ * Income or expense of one live transaction for reports, refunds netted against their category. Null for
+ * transfers, savings moves and debts, which are never income or expenses. A category on both sides (or none) keeps
+ * the transaction on its own side.
+ */
+export function flowOf(
+  t: Transaction,
+  accountsById: ReadonlyMap<string, Account>,
+  tagsById: ReadonlyMap<string, Tag>,
+): Flow | null {
+  if (t.deleted) return null;
+  const movement = movementOf(t, accountsById);
+  if (movement !== "income" && movement !== "expense") return null;
+  const value = shownAmount(t, movement);
+  const side = categorySide(categoryOf(t, tagsById));
+  if (side !== null && side !== movement) return { side, amount: negate(value), refund: true };
+  return { side: movement, amount: value, refund: false };
+}
+
+// ---- balances over time ----
+
+/** What one transaction did to one account's balance, in the account's currency; zero when it does not touch it. */
+export function balanceEffect(t: Transaction, accountId: string): number {
+  if (t.deleted) return 0;
+  const legs = transactionLegs(t);
+  return (
+    (t.incomeAccount === accountId ? legs.income.units : 0) -
+    (t.outcomeAccount === accountId ? legs.outcome.units : 0)
+  );
+}
+
+/**
+ * Native balances at the end of each of `dates` (ascending 'YYYY-MM-DD'), aligned with them, per account.
+ *
+ * ZenMoney keeps no balance history, only today's server-computed `balance`, which counts every live transaction,
+ * future-dated ones too. So a past balance is rebuilt backwards: the current balance minus the effect of every live
+ * transaction dated after that day. Limits of the method:
+ * - Deleted transactions count nowhere, as on the server; a deleted row's money is gone from the past too.
+ * - Before an account's first transaction the balance is its opening balance (`startBalance`), even before the
+ *   account existed; ZenMoney records no opening date. Loans and deposits keep `startBalance` outside `balance`, so
+ *   theirs is zero there.
+ * - Changing `startBalance` later moves the whole history by the difference, as it does in ZenMoney.
+ * - A balance the server has not recomputed yet (an unsynced edit) shifts the history until the next sync.
+ */
+export function balanceHistory(
+  accounts: Iterable<Pick<Account, "id" | "instrument" | "balance">>,
+  transactions: Iterable<Transaction>,
+  dates: readonly string[],
+): ReadonlyMap<string, readonly Money[]> {
+  const list = [...accounts];
+  const running = new Map(list.map((a) => [a.id, toUnits(a.balance)]));
+  const live = [...transactions]
+    .filter(
+      (t) =>
+        !t.deleted && (running.has(t.incomeAccount ?? "") || running.has(t.outcomeAccount ?? "")),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const out = new Map(
+    list.map((a) => [
+      a.id,
+      Array.from({ length: dates.length }, (): Money => ({ units: 0, instrument: a.instrument })),
+    ]),
+  );
+  let next = 0;
+  for (let i = dates.length - 1; i >= 0; i--) {
+    const date = dates[i] ?? "";
+    // undo everything dated after this day
+    for (; next < live.length && (live[next]?.date ?? "") > date; next++) {
+      const t = live[next];
+      if (!t) continue;
+      const legs = transactionLegs(t);
+      const into = running.get(t.incomeAccount ?? "");
+      if (into !== undefined && t.incomeAccount !== null)
+        running.set(t.incomeAccount, into - legs.income.units);
+      const outOf = running.get(t.outcomeAccount ?? "");
+      if (outOf !== undefined && t.outcomeAccount !== null)
+        running.set(t.outcomeAccount, outOf + legs.outcome.units);
+    }
+    for (const a of list) {
+      const series = out.get(a.id);
+      if (series) series[i] = { units: running.get(a.id) ?? 0, instrument: a.instrument };
+    }
+  }
+  return out;
 }
 
 /** The older of several rate dates, ignoring totals that converted nothing. */

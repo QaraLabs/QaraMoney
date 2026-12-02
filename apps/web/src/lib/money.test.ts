@@ -4,6 +4,7 @@ import {
   amountInputText,
   change,
   convert,
+  convertAtRate,
   CurrencyMismatchError,
   evaluateAmount,
   formatMoney,
@@ -13,6 +14,7 @@ import {
   parseAmount,
   ratio,
   sumConverted,
+  subtractMoney,
   sumMoney,
   toDecimalString,
   toUnits,
@@ -255,5 +257,38 @@ describe("classification", () => {
       outcome: money(27750, KZT),
       income: money(61.4, USDT),
     });
+  });
+});
+
+describe("convertAtRate", () => {
+  it("rounds once, half away from zero, symmetric in sign", () => {
+    expect(convertAtRate({ units: 10_000, instrument: USD }, KZT, 500.25)).toEqual({
+      units: 5_002_500,
+      instrument: KZT,
+    });
+    expect(convertAtRate({ units: 5, instrument: USD }, KZT, 0.5)).toEqual({
+      units: 3,
+      instrument: KZT,
+    });
+    expect(convertAtRate({ units: -5, instrument: USD }, KZT, 0.5)).toEqual({
+      units: -3,
+      instrument: KZT,
+    });
+  });
+
+  it("keeps an amount already in the target and refuses a rate that is not a price", () => {
+    const value = { units: 42, instrument: KZT };
+    expect(convertAtRate(value, KZT, 7)).toBe(value);
+    expect(() => convertAtRate({ units: 1, instrument: USD }, KZT, 0)).toThrow(RangeError);
+  });
+
+  it("subtracts in one instrument only", () => {
+    expect(subtractMoney({ units: 10, instrument: KZT }, { units: 4, instrument: KZT })).toEqual({
+      units: 6,
+      instrument: KZT,
+    });
+    expect(() =>
+      subtractMoney({ units: 10, instrument: KZT }, { units: 4, instrument: USD }),
+    ).toThrow(CurrencyMismatchError);
   });
 });

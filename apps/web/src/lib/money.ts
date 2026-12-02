@@ -173,6 +173,21 @@ export function convert(
   };
 }
 
+/**
+ * Converts with a known price: `rate` target units per source unit (a historical market rate, or the rate a
+ * cross-currency transfer implies). Rounded once to whole units, half away from zero, so converting an amount and its
+ * negation gives opposite results. The caller keeps the rate's date and source next to the result.
+ */
+export function convertAtRate(value: Money, to: InstrumentId, rate: number): Money {
+  if (value.instrument === to) return value;
+  if (!(rate > 0) || !Number.isFinite(rate)) throw new RangeError(`Invalid rate ${rate}`);
+  const units = Math.round(Math.abs(value.units) * rate);
+  return { units: value.units < 0 ? -units : units, instrument: to };
+}
+
+/** `a - b` in one instrument. */
+export const subtractMoney = (a: Money, b: Money): Money => sumMoney(a.instrument, [a, negate(b)]);
+
 /** Converts every item to `to` (one rounding each) and sums the integers. */
 export function sumConverted(
   to: InstrumentId,

@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { UnknownInstrumentError } from "./money";
+import {
+  buildRateTable,
+  convertAt,
+  dayNumber,
+  eachDay,
+  noteOf,
+  quoteAt,
+  rateCode,
+  requestableDates,
+  sampleDates,
+  sampleStep,
+  shiftDate,
+} from "./rates";
+
+const USD = 1;
+const RUB = 2;
+const KZT = 10543;
+const USDT = 90001;
+const ODD = 90002;
+// noon UTC of 2026-12-01
+const changed = Date.UTC(2026, 11, 1, 12) / 1000;
+const instruments = [
+  { id: USD, shortTitle: "USD", rate: 80, changed },
+  { id: RUB, shortTitle: "RUB", rate: 1, changed },
+  { id: KZT, shortTitle: "KZT", rate: 0.16, changed },
+  { id: USDT, shortTitle: "USDT", rate: 80, changed },
+  { id: ODD, shortTitle: "Bonus points", rate: 0.5, changed },
+];
+const day = (date: string, rates: Record<string, number>) => ({
+  date,
+  rates: new Map(Object.entries(rates)),
+});
+// base KZT: the source quotes units of each code per one tenge
+const table = buildRateTable({
+  base: KZT,
+  instruments,
+  days: [
+    day("2026-01-01", { usd: 0.002, rub: 0.2 }),
+    day("2026-01-08", { usd: 0.0025, rub: 0.25, usdt: 0.0025 }),
+  ],
+  maxAgeDays: 14,
+});
+
+describe("rate table", () => {
+  it("turns the source's units per base into the price of one unit in the base", () => {
+    expect(quoteAt(table, USD, "2026-01-01")).toEqual({
+      rate: 500,
+      rateDate: "2026-01-01",
+      source: "historical",
+    });
+    expect(quoteAt(table, USD, "2026-01-10")).toEqual({
+      rate: 400,
+      rateDate: "2026-01-08",
+      source: "historical",
+    });
+  });
+
+  it("looks back past a day that lacks the currency, within the age limit", () => {
+    expect(quoteAt(table, USDT, "2026-01-09").rateDate).toBe("2026-01-08");
+    expect(quoteAt(table, RUB, "2026-01-07")).toMatchObject({ rate: 5, rateDate: "2026-01-01" });
+  });
+
+  it("falls back to ZenMoney's current rate, marked, before coverage, after the age limit, or for an unknown code", () => {
+    const current = { rate: 500, rateDate: "2026-12-01", source: "current" };
+    expect(quoteAt(table, USD, "2025-12-31")).toEqual(current);
+    expect(quoteAt(table, USD, "2026-01-23")).toEqual(current);
+    expect(quoteAt(table, USDT, "2026-01-05")).toEqual(current);
+    expect(quoteAt(table, ODD, "2026-01-08")).toMatchObject({ rate: 3.125, source: "current" });
+  });
+
+  it("needs no rate for the base and throws for an instrument nobody knows", () => {
+    expect(quoteAt(table, KZT, "2020-01-01")).toEqual({ rate: 1, rateDate: null, source: "same" });
+    expect(() => quoteAt(table, 424242, "2026-01-01")).toThrow(UnknownInstrumentError);
+  });
+
+  it("degrades to current rates when nothing was fetched", () => {
+    const offline = buildRateTable({ base: KZT, instruments, days: [], maxAgeDays: 8 });
+    expect(quoteAt(offline, USD, "2026-01-01").source).toBe("current");
+  });
+
+  it("converts at the date's rate and names it", () => {
+    const valued = convertAt({ units: 1_000_000, instrument: USD }, "2026-01-02", table);
+    expect(valued).toEqual({
+      money: { units: 500_000_000, instrument: KZT },
+      source: { units: 1_000_000, instrument: USD },
+      rate: 500,
+      rateDate: "2026-01-01",
+      rateSource: "historical",
+    });
+    expect(noteOf([valued, convertAt({ units: 1, instrument: USD }, "2025-01-01", table)])).toEqual(
+      {
+        rateDate: "2026-01-01",
+        currentRate: true,
+      },
+    );
+  });
+
+  it("accepts only codes the source can have", () => {
+    expect(rateCode({ shortTitle: "USDT" })).toBe("usdt");
+    expect(rateCode({ shortTitle: "Bonus points" })).toBeNull();
+  });
+});
+
+describe("calendar days and sampling", () => {
+  it("does calendar arithmetic without time zones", () => {
+    expect(shiftDate("2024-02-28", 1)).toBe("2024-02-29");
+    expect(shiftDate("2026-03-01", -1)).toBe("2026-02-28");
+    expect(eachDay("2026-12-30", "2027-01-02")).toEqual([
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+    ]);
+  });
+
+  it("samples daily up to 60 days, weekly for a year, at most 62 dates, anchored on the day number", () => {
+    expect(sampleDates("2026-11-01", "2026-11-30")).toHaveLength(30);
+    expect(sampleStep("2025-12-03", "2026-12-03")).toBe(7);
+    const year = sampleDates("2025-12-03", "2026-12-03");
+    expect(year.length).toBeLessThanOrEqual(62);
+    expect(year[0]).toBe("2025-12-03");
+    expect(year.at(-1)).toBe("2026-12-03");
+    // the inner dates do not move when the period moves a day
+    const next = sampleDates("2025-12-04", "2026-12-04");
+    expect(
+      next
+        .slice(1, -1)
+        .filter((d) => d < "2026-12-03")
+        .every((d) => year.includes(d)),
+    ).toBe(true);
+    expect(year.slice(1, -1).every((d) => dayNumber(d) % 7 === 0)).toBe(true);
+    expect(sampleDates("2016-01-01", "2026-12-03").length).toBeLessThanOrEqual(62);
+    expect(sampleDates("2026-01-02", "2026-01-01")).toEqual([]);
+  });
+
+  it("requests only covered dates up to today", () => {
+    expect(
+      requestableDates(
+        ["2024-03-01", "2024-03-02", "2026-12-04", "2026-12-03", "2024-03-02"],
+        "2026-12-03",
+      ),
+    ).toEqual(["2024-03-02", "2026-12-03"]);
+  });
+});

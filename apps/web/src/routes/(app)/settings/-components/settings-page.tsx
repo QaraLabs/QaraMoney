@@ -24,6 +24,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { ChangePassphraseDialog } from "./change-passphrase-dialog.tsx";
 import { CurrencyFormatField } from "./currency-format-field.tsx";
+import { ExchangeRates } from "./exchange-rates.tsx";
 
 const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 
@@ -81,6 +82,8 @@ export function SettingsPage() {
           </CardContent>
         </Card>
 
+        <ExchangeRates />
+
         <Card>
           <CardHeader>
             <CardTitle>{m.settings_security()}</CardTitle>
@@ -99,7 +102,8 @@ export function SettingsPage() {
                 />
               </Field>
             )}
-            <div className="flex flex-wrap gap-2">
+            {/* on a phone the actions stack, each across the card, so none runs past its edge */}
+            <div className="flex flex-wrap gap-2 max-sm:flex-col max-sm:*:w-full">
               {demo ? (
                 <Button variant="secondary" disabled={lock.isPending} onClick={() => lock.mutate()}>
                   {lock.isPending ? (

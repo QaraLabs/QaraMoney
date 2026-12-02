@@ -7,6 +7,7 @@ import {
   convertAtRate,
   CurrencyMismatchError,
   evaluateAmount,
+  exchangeQuote,
   formatMoney,
   formatMoneyParts,
   fromUnits,
@@ -292,5 +293,33 @@ describe("convertAtRate", () => {
     expect(() =>
       subtractMoney({ units: 10, instrument: KZT }, { units: 4, instrument: USD }),
     ).toThrow(CurrencyMismatchError);
+  });
+});
+
+describe("exchangeQuote", () => {
+  const BTC = 90002;
+  const withBtc = new Map(rates).set(BTC, { id: BTC, rate: 6_000_000, changed: 4000 });
+  const cur = { shortTitle: "KZT" };
+
+  it("prices one unit of a dearer currency in the main one, from ZenMoney's RUB prices", () => {
+    const q = exchangeQuote(USD, KZT, rates);
+    // 80.5 RUB per USD over 0.1612 RUB per KZT
+    expect(q.quantity).toEqual(money(1, USD));
+    expect(q.value).toEqual({ units: Math.round((10_000 * 80.5) / 0.1612), instrument: KZT });
+    expect(formatMoney(q.value, cur, "en")).toBe(`499.38${NBSP}₸`);
+    expect(q.rateDate).toBe(1000);
+  });
+
+  it("scales a cheap currency up by tens so the value keeps its digits", () => {
+    const q = exchangeQuote(KZT, USD, rates);
+    // 1 KZT is 0.002 USD: 1 000 KZT is 2.00 USD
+    expect(q.quantity).toEqual(money(1000, KZT));
+    expect(q.value).toEqual({ units: Math.round((10_000_000 * 0.1612) / 80.5), instrument: USD });
+  });
+
+  it("keeps one unit of a very dear one", () => {
+    const q = exchangeQuote(BTC, KZT, withBtc);
+    expect(q.quantity).toEqual(money(1, BTC));
+    expect(formatMoney(q.value, cur, "en")).toBe(`37${NBSP}220${NBSP}843.67${NBSP}₸`);
   });
 });

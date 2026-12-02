@@ -185,6 +185,35 @@ export function convertAtRate(value: Money, to: InstrumentId, rate: number): Mon
   return { units: value.units < 0 ? -units : units, instrument: to };
 }
 
+/** A rate as a reader reads it: `quantity` of one currency is worth `value` of another. */
+export interface ExchangeQuote {
+  readonly quantity: Money;
+  readonly value: Money;
+  /** Unix seconds the rate is from (see `Conversion.rateDate`). */
+  readonly rateDate: number | null;
+}
+
+/**
+ * ZenMoney's current rate of `from` in `to` ("1 USD = 499.38 ₸"). When one unit is worth less than
+ * one unit of `to`, the quantity grows by powers of ten until it is worth at least one, so the value
+ * keeps three significant digits at two decimals ("1 000 ₸ = 2 $") instead of rounding to "0 $".
+ */
+export function exchangeQuote(
+  from: InstrumentId,
+  to: InstrumentId,
+  rates: ReadonlyMap<InstrumentId, Rate>,
+): ExchangeQuote {
+  for (let quantity = SCALE; ; quantity *= 10) {
+    const conversion = convert({ units: quantity, instrument: from }, to, rates);
+    if (conversion.money.units >= SCALE || quantity >= SCALE * 1e9)
+      return {
+        quantity: conversion.source,
+        value: conversion.money,
+        rateDate: conversion.rateDate,
+      };
+  }
+}
+
 /** `a - b` in one instrument. */
 export const subtractMoney = (a: Money, b: Money): Money => sumMoney(a.instrument, [a, negate(b)]);
 

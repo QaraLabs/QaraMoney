@@ -1,11 +1,9 @@
-import { Link } from "@tanstack/react-router";
-
 import { Logo } from "#/components/logo.tsx";
 import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // One quiet column on the page background: the mark, the screen's card, and a footer with the
-// language and the public design system page.
+// language. The design system page is public by URL only; the app does not link to it.
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center bg-background px-4 py-10">
@@ -17,12 +15,6 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         <div className="w-fit">
           <LanguageSwitcher />
         </div>
-        <Link
-          to="/design-system"
-          className="rounded-md type-label font-normal text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline"
-        >
-          {m.design_system_link()}
-        </Link>
       </footer>
     </div>
   );

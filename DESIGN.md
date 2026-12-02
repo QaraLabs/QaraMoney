@@ -364,8 +364,9 @@ input group, textarea, field, label, select, combobox, checkbox, switch, calenda
 collapsible, scroll area, separator, alert, empty, skeleton, spinner, toast, dialog, alert dialog,
 sheet, popover, tooltip, dropdown menu and command. Primitives live in
 `apps/web/src/components/ui`; the product components below live in `apps/web/src/components` as
-compound slots. `/design-system` renders all of them. shadcn's sidebar is not used: the rail is
-narrower and simpler than what it provides.
+compound slots. `/design-system` renders all of them; it is a technical page, public by URL and
+not linked from the app. shadcn's sidebar is not used: the rail is narrower and simpler than what
+it provides.
 
 Icons are Phosphor at regular weight, 18px in controls and 24px in the rail; inside a tinted chip
 and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per key, through

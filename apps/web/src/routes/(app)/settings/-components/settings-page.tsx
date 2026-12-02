@@ -1,5 +1,5 @@
 import { ArrowSquareOutIcon, LockIcon, SignOutIcon } from "@phosphor-icons/react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 
 import { Page, PageHeader, PageHeaderTitle } from "#/components/page.tsx";
@@ -122,9 +122,6 @@ export function SettingsPage() {
             >
               {m.settings_source()}
               <ArrowSquareOutIcon data-icon="inline-end" />
-            </Button>
-            <Button variant="ghost" render={<Link to="/design-system" />} nativeButton={false}>
-              {m.design_system_link()}
             </Button>
           </CardContent>
         </Card>

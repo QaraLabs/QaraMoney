@@ -35,6 +35,12 @@ function persistedAtom<T>(key: string, schema: z.ZodType<T>, fallback: T) {
 /** Savings balances drawn as dots everywhere (DESIGN.md, Hiding savings). */
 export const hideSavings = persistedAtom("hide-savings", z.boolean(), false);
 
+/**
+ * The accounts the Savings screen counts, by id; null for the default set (`defaultSavingsIds`:
+ * accounts marked as savings, and deposits), so a new savings account joins without a visit here.
+ */
+export const savingsSet = persistedAtom("savings-set", z.array(z.string()).nullable(), null);
+
 /** The accounts panel folded away on wide screens. */
 export const panelCollapsed = persistedAtom("panel-collapsed", z.boolean(), false);
 

@@ -1,8 +1,10 @@
 import {
   IconContext,
   ArrowsLeftRightIcon,
+  ChartBarIcon,
   CommandIcon,
   GearSixIcon,
+  PiggyBankIcon,
   SidebarSimpleIcon,
   SquaresFourIcon,
 } from "@phosphor-icons/react";
@@ -73,6 +75,36 @@ export function AppRail({
           nativeButton={false}
         >
           <ArrowsLeftRightIcon />
+        </Button>
+      </RailItem>
+      <RailItem
+        label={m.nav_savings()}
+        shortcut={shortcuts.savings}
+        side={side}
+        active={Boolean(matchRoute({ to: "/savings" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/savings" search={{ account }} />}
+          nativeButton={false}
+        >
+          <PiggyBankIcon />
+        </Button>
+      </RailItem>
+      <RailItem
+        label={m.nav_analytics()}
+        shortcut={shortcuts.analytics}
+        side={side}
+        active={Boolean(matchRoute({ to: "/analytics" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/analytics" search={keep} />}
+          nativeButton={false}
+        >
+          <ChartBarIcon />
         </Button>
       </RailItem>
       <span className="flex-1 max-sm:hidden" />

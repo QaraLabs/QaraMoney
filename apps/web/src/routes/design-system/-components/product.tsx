@@ -39,6 +39,7 @@ import { currentMonth, type Month } from "#/lib/month.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 
 import { KZT, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
+import { Charts } from "./charts.tsx";
 import { Example, previewState, Section, StateMatrix } from "./showcase.tsx";
 
 const tones = ["plain", "income", "negative", "savings", "transfer", "muted"] as const;
@@ -500,6 +501,7 @@ export function Product() {
       <Amounts />
       <Rows />
       <Controls />
+      <Charts />
       <Rules />
       <Screen />
     </>

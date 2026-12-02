@@ -41,14 +41,28 @@ interface AmountProps
   currency: CurrencyInfo;
   /** Replaces the digits with dots, as when the reader hides their savings. The currency stays. */
   hidden?: boolean;
+  /**
+   * A change rather than a balance: a leading + on a gain whatever the tone, as on a contribution
+   * or a delta. Income always has it.
+   */
+  signed?: boolean;
 }
 
-function Amount({ value, currency, tone, size, hidden = false, className, ...props }: AmountProps) {
+function Amount({
+  value,
+  currency,
+  tone,
+  size,
+  hidden = false,
+  signed = false,
+  className,
+  ...props
+}: AmountProps) {
   // Subscribed, so a language or format switch re-renders the amount in place.
   const locale = useSelector(localeAtom);
   const format = useSelector(currencyFormat.atom);
   const parts = formatMoneyParts(value, currency, locale, {
-    sign: tone === "income" ? "always" : "negative",
+    sign: tone === "income" || signed ? "always" : "negative",
     format,
   });
 

@@ -10,6 +10,9 @@ export const shortcuts = {
   palette: "Mod+K",
   overview: ["G", "O"],
   transactions: ["G", "T"],
+  // G S was already Settings; V for the vault the savings sit in
+  savings: ["G", "V"],
+  analytics: ["G", "A"],
   settings: ["G", "S"],
   newTransaction: "N",
   search: "/",

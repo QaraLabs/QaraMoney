@@ -17,7 +17,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@phosphor-icons/react": "catalog:",
     "@tailwindcss/vite": "^4.1.18",
-    "@tanstack/react-charts": "^1.5.0",
+    "@tanstack/charts": "catalog:",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-hotkeys": "^0.29.6",

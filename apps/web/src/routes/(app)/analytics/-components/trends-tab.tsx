@@ -1,0 +1,168 @@
+import { useSelector } from "@tanstack/react-store";
+import { useMemo, useState } from "react";
+
+import { Amount } from "#/components/money/amount.tsx";
+import { DeltaPill } from "#/components/money/delta-pill.tsx";
+import { ValuedAmount } from "#/components/money/valued-amount.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { hideSavings } from "#/lib/device-preferences.ts";
+import { formatDate } from "#/lib/format-date.ts";
+import { formatPercent } from "#/lib/format-percent.ts";
+import { localeAtom } from "#/lib/locale.ts";
+import { ratio, subtractMoney, sumMoney } from "#/lib/money.ts";
+import { currentMonth, isoDate, monthOf, monthRange } from "#/lib/month.ts";
+import { shiftDate } from "#/lib/rates.ts";
+import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
+import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
+import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
+import { m } from "#/shared/i18n/messages.js";
+
+import {
+  balanceHistoryRows,
+  cashflowByMonth,
+  netWorthByMonth,
+  trendMonths,
+  type TrendRange,
+} from "../-lib/trends.ts";
+import { AnalyticsSkeleton } from "./analytics-page.tsx";
+import { BalanceHistory } from "./balance-history.tsx";
+import { CashflowChart } from "./cashflow-chart.tsx";
+import { NetWorthChart } from "./net-worth-chart.tsx";
+import { useAnalyticsData } from "./use-analytics.ts";
+
+export const groupLabel = (group: AccountGroup): string =>
+  ({
+    accounts: m.accounts_group_accounts(),
+    savings: m.accounts_group_savings(),
+    debts: m.analytics_group_debts(),
+    loans: m.accounts_group_loans(),
+  })[group];
+
+export function TrendsTab({
+  ledger,
+  base,
+  range,
+}: {
+  ledger: Ledger;
+  base: Instrument;
+  range: TrendRange;
+}) {
+  const locale = useSelector(localeAtom);
+  const hidden = useSelector(hideSavings.atom);
+  const today = isoDate(new Date());
+  const now = currentMonth();
+  const all = useMemo(() => [...ledger.accountsById.values()], [ledger]);
+  const [offGroups, setOffGroups] = useState<ReadonlySet<AccountGroup>>(new Set());
+
+  // the first month anything happened, for All: the list is newest first
+  const oldest = useTransactions().data?.at(-1)?.date;
+  const firstMonth = oldest === undefined ? null : monthOf(oldest);
+  const months = useMemo(() => trendMonths(range, now, firstMonth), [range, now, firstMonth]);
+  const first = months[0] ?? now;
+  const { transactions, ctx } = useAnalyticsData(ledger, base, first, now, today);
+
+  const data = useMemo(() => {
+    if (!transactions) return null;
+    return {
+      worth: netWorthByMonth(all, transactions, months, ctx.rates, today),
+      flows: cashflowByMonth(transactions, months, ctx),
+      history: balanceHistoryRows(
+        all,
+        transactions,
+        { from: monthRange(first).from, to: shiftDate(today, 1) },
+        ctx.rates,
+      ),
+    };
+  }, [transactions, all, months, ctx, today, first]);
+
+  if (!data) return <AnalyticsSkeleton />;
+  const currency = ledger.currencyOf(base.id);
+  const lastWorth = data.worth.at(-1);
+  const firstWorth = data.worth[0];
+  const change = lastWorth && firstWorth ? subtractMoney(lastWorth.total, firstWorth.total) : null;
+  const income = sumMoney(
+    base.id,
+    data.flows.map((f) => f.income),
+  );
+  const kept = sumMoney(
+    base.id,
+    data.flows.map((f) => f.kept),
+  );
+  const keptShare = ratio(kept, income);
+
+  return (
+    <>
+      <Card>
+        <CardContent className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <div className="type-body text-muted-foreground">
+              {m.analytics_net_worth_on({ date: formatDate(lastWorth?.date ?? today, locale) })}
+            </div>
+            {lastWorth && (
+              <div className="flex flex-wrap items-center gap-3">
+                <ValuedAmount
+                  value={lastWorth.total}
+                  rates={lastWorth.rates}
+                  currency={currency}
+                  tone={lastWorth.total.units < 0 ? "negative" : "plain"}
+                  size="display"
+                  hidden={hidden}
+                />
+                {change && (
+                  <DeltaPill tone={change.units < 0 ? "negative" : "income"}>
+                    <Amount
+                      value={change}
+                      currency={currency}
+                      tone={change.units < 0 ? "negative" : "income"}
+                      size="label"
+                      hidden={hidden}
+                    />
+                  </DeltaPill>
+                )}
+              </div>
+            )}
+          </div>
+          <NetWorthChart
+            worth={data.worth}
+            currency={currency}
+            hidden={hidden}
+            off={offGroups}
+            onToggle={(group, on) =>
+              setOffGroups((prev) => {
+                const next = new Set(prev);
+                if (on) next.delete(group);
+                else next.add(group);
+                return next;
+              })
+            }
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{m.analytics_cashflow()}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div>
+            <DeltaPill tone={kept.units < 0 ? "negative" : "income"}>
+              <Amount
+                value={kept}
+                currency={currency}
+                tone={kept.units < 0 ? "negative" : "income"}
+                size="label"
+              />
+              {keptShare !== null && (
+                <span>· {m.analytics_kept_share({ share: formatPercent(keptShare, locale) })}</span>
+              )}
+            </DeltaPill>
+          </div>
+          <CashflowChart flows={data.flows} currency={currency} />
+        </CardContent>
+      </Card>
+
+      <BalanceHistory history={data.history} ledger={ledger} currency={currency} hidden={hidden} />
+    </>
+  );
+}

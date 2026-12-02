@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
+import { Route as appAnalyticsIndexRouteImport } from './routes/(app)/analytics/index'
 import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/index'
+import { Route as appSavingsIndexRouteImport } from './routes/(app)/savings/index'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
 import { Route as appTransactionsIndexRouteImport } from './routes/(app)/transactions/index'
 import { Route as authConnectIndexRouteImport } from './routes/(auth)/connect/index'
@@ -37,9 +39,19 @@ const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
   path: '/design-system/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const appAnalyticsIndexRoute = appAnalyticsIndexRouteImport.update({
+  id: '/analytics/',
+  path: '/analytics/',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const appOverviewIndexRoute = appOverviewIndexRouteImport.update({
   id: '/overview/',
   path: '/overview/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appSavingsIndexRoute = appSavingsIndexRouteImport.update({
+  id: '/savings/',
+  path: '/savings/',
   getParentRoute: () => appRouteRoute,
 } as any)
 const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
@@ -66,7 +78,9 @@ const authUnlockIndexRoute = authUnlockIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
+  '/analytics/': typeof appAnalyticsIndexRoute
   '/overview/': typeof appOverviewIndexRoute
+  '/savings/': typeof appSavingsIndexRoute
   '/settings/': typeof appSettingsIndexRoute
   '/transactions/': typeof appTransactionsIndexRoute
   '/connect/': typeof authConnectIndexRoute
@@ -75,7 +89,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemIndexRoute
+  '/analytics': typeof appAnalyticsIndexRoute
   '/overview': typeof appOverviewIndexRoute
+  '/savings': typeof appSavingsIndexRoute
   '/settings': typeof appSettingsIndexRoute
   '/transactions': typeof appTransactionsIndexRoute
   '/connect': typeof authConnectIndexRoute
@@ -87,7 +103,9 @@ export interface FileRoutesById {
   '/(app)': typeof appRouteRouteWithChildren
   '/(auth)': typeof authRouteRouteWithChildren
   '/design-system/': typeof DesignSystemIndexRoute
+  '/(app)/analytics/': typeof appAnalyticsIndexRoute
   '/(app)/overview/': typeof appOverviewIndexRoute
+  '/(app)/savings/': typeof appSavingsIndexRoute
   '/(app)/settings/': typeof appSettingsIndexRoute
   '/(app)/transactions/': typeof appTransactionsIndexRoute
   '/(auth)/connect/': typeof authConnectIndexRoute
@@ -98,7 +116,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/design-system/'
+    | '/analytics/'
     | '/overview/'
+    | '/savings/'
     | '/settings/'
     | '/transactions/'
     | '/connect/'
@@ -107,7 +127,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/design-system'
+    | '/analytics'
     | '/overview'
+    | '/savings'
     | '/settings'
     | '/transactions'
     | '/connect'
@@ -118,7 +140,9 @@ export interface FileRouteTypes {
     | '/(app)'
     | '/(auth)'
     | '/design-system/'
+    | '/(app)/analytics/'
     | '/(app)/overview/'
+    | '/(app)/savings/'
     | '/(app)/settings/'
     | '/(app)/transactions/'
     | '/(auth)/connect/'
@@ -162,11 +186,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignSystemIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)/analytics/': {
+      id: '/(app)/analytics/'
+      path: '/analytics'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof appAnalyticsIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(app)/overview/': {
       id: '/(app)/overview/'
       path: '/overview'
       fullPath: '/overview/'
       preLoaderRoute: typeof appOverviewIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/savings/': {
+      id: '/(app)/savings/'
+      path: '/savings'
+      fullPath: '/savings/'
+      preLoaderRoute: typeof appSavingsIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(app)/settings/': {
@@ -201,13 +239,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface appRouteRouteChildren {
+  appAnalyticsIndexRoute: typeof appAnalyticsIndexRoute
   appOverviewIndexRoute: typeof appOverviewIndexRoute
+  appSavingsIndexRoute: typeof appSavingsIndexRoute
   appSettingsIndexRoute: typeof appSettingsIndexRoute
   appTransactionsIndexRoute: typeof appTransactionsIndexRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
+  appAnalyticsIndexRoute: appAnalyticsIndexRoute,
   appOverviewIndexRoute: appOverviewIndexRoute,
+  appSavingsIndexRoute: appSavingsIndexRoute,
   appSettingsIndexRoute: appSettingsIndexRoute,
   appTransactionsIndexRoute: appTransactionsIndexRoute,
 }

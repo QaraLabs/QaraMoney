@@ -15,6 +15,7 @@ import {
   savingsFlowOf,
   savingsHeadline,
   savingsMovements,
+  savingsPeriod,
   savingsSampling,
   savingsSeries,
   savingsWaterfall,
@@ -364,6 +365,39 @@ describe("savings series, headline and accounts", () => {
     expect(savingsHeadline(empty).changeRatio).toBeNull();
     expect(savingsAccounts(empty, kztRates)).toEqual([]);
     expect(firstSavingsDate(transactions, defaultSavingsIds(accounts))).toBe("2025-12-10");
+  });
+});
+
+describe("savings periods", () => {
+  it("opens the day after the same date months back, so the opening balance is that date's", () => {
+    expect(savingsPeriod("1Y", "2026-12-02", null)).toEqual({
+      from: "2025-12-03",
+      to: "2026-12-03",
+    });
+    expect(savingsPeriod("3M", "2026-12-02", null)).toEqual({
+      from: "2026-09-03",
+      to: "2026-12-03",
+    });
+    expect(savingsPeriod("1M", "2026-01-15", null)).toEqual({
+      from: "2025-12-16",
+      to: "2026-01-16",
+    });
+  });
+
+  it("clamps to the shorter month and starts YTD on 1 January", () => {
+    expect(savingsPeriod("1M", "2026-03-31", null).from).toBe("2026-03-01");
+    expect(savingsPeriod("YTD", "2026-12-02", null)).toEqual({
+      from: "2026-01-01",
+      to: "2026-12-03",
+    });
+  });
+
+  it("starts All on the first day anything touched the set, else today", () => {
+    expect(savingsPeriod("All", "2026-12-02", "2024-05-10").from).toBe("2024-05-10");
+    expect(savingsPeriod("All", "2026-12-02", null)).toEqual({
+      from: "2026-12-02",
+      to: "2026-12-03",
+    });
   });
 });
 

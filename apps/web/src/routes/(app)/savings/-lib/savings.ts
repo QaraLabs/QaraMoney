@@ -203,6 +203,33 @@ export function savingsSampling(period: Period): { dates: string[]; step: number
   return { dates: sampleDates(first, last), step: sampleStep(first, last) };
 }
 
+/** The periods the headline offers (DESIGN.md, Segmented control). */
+export const SAVINGS_PERIODS = ["1M", "3M", "YTD", "1Y", "All"] as const;
+export type SavingsPeriod = (typeof SAVINGS_PERIODS)[number];
+
+/** The same day `months` months earlier, the day clamped to that month's length (Mar 31 → Feb 28). */
+function monthsBefore(date: string, months: number): string {
+  const [y = 1970, m = 1, d = 1] = date.split("-").map(Number);
+  const index = y * 12 + (m - 1) - months;
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/**
+ * The dates a period covers, ending with `today`. 1M, 3M and 1Y open the day after the same date that many months
+ * back, so the opening balance is read on that date: a year to 2 Dec 2026 opens at the balance of 2 Dec 2025. YTD
+ * opens on 1 January; All on the first day anything touched the set (`firstSavingsDate`), or today.
+ */
+export function savingsPeriod(key: SavingsPeriod, today: string, first: string | null): Period {
+  const to = shiftDate(today, 1);
+  const months = { "1M": 1, "3M": 3, "1Y": 12 } as const;
+  if (key === "YTD") return { from: `${today.slice(0, 4)}-01-01`, to };
+  if (key === "All") return { from: first !== null && first < today ? first : today, to };
+  return { from: shiftDate(monthsBefore(today, months[key]), 1), to };
+}
+
 /** The first day anything touched the set: `from` of the All period; null when nothing did. */
 export function firstSavingsDate(
   transactions: readonly Transaction[],
@@ -384,23 +411,16 @@ export function savingsAccounts(series: SavingsSeries, rates: RateTable): Saving
 
 // ---- waterfall ----
 
-export type WaterfallKind =
-  | "contributions"
-  | "withdrawals"
-  | "interest"
-  | "expenses"
-  | "other-income"
-  | "exchange-rate";
-
 /** The bars between opening and closing, in this order. */
-export const WATERFALL_KINDS: readonly WaterfallKind[] = [
+export const WATERFALL_KINDS = [
   "contributions",
   "withdrawals",
   "interest",
   "expenses",
   "other-income",
   "exchange-rate",
-];
+] as const;
+export type WaterfallKind = (typeof WATERFALL_KINDS)[number];
 
 export interface WaterfallBucket {
   readonly kind: WaterfallKind;

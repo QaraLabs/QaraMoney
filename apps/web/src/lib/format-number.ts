@@ -1,0 +1,30 @@
+import { dateLocale } from "./format-date.ts";
+
+// Short forms for chart axes, where an exact amount would crowd the labels. The exact figure is in
+// the tooltip; an axis label only places the grid.
+
+/** A magnitude in a few characters in the reader's language: 8.4M, 450K; 8,4 млн, 450 тыс. */
+export function formatCompact(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 })
+    .format(value)
+    .replace("-", "−");
+}
+
+const dayFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * A chart date (UTC midnight of a calendar day) as an axis label: the short month name for a span
+ * of months ("Mar", "мар."), the day and month for a span of weeks ("14 Mar").
+ */
+export function formatAxisDate(date: Date, locale: string, unit: "day" | "month"): string {
+  const key = `${locale}|${unit}`;
+  let format = dayFormats.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(dateLocale(locale), {
+      timeZone: "UTC",
+      ...(unit === "month" ? { month: "short" } : { day: "numeric", month: "short" }),
+    });
+    dayFormats.set(key, format);
+  }
+  return format.format(date);
+}

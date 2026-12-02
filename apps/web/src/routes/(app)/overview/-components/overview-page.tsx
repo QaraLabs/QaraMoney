@@ -1,9 +1,11 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
+import { PlusIcon, TrayIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
+import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
+import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
@@ -23,17 +25,20 @@ import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { formatMonthInText } from "#/lib/format-date.ts";
+import { monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
+import { formatDay, formatMonth, formatMonthInText } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { buildRateTable, shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { breakdown, monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
-import { BreakdownList } from "./breakdown-list.tsx";
+import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
+import { spendingByDay } from "../-lib/spending.ts";
+import { SpendingChart } from "./spending-chart.tsx";
 
 const route = getRouteApi("/(app)/overview/");
 const LATEST = 8;
@@ -45,7 +50,8 @@ export function OverviewPage() {
   const state = useLedger();
   const syncNow = useSyncNow();
 
-  const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
+  const show = (next: Month) =>
+    void navigate({ search: (prev) => ({ ...prev, month: next, day: undefined }) });
   const go = (count: number) => show(shiftMonth(month, count));
   useHotkey(shortcuts.previousMonth, () => go(-1));
   useHotkey(shortcuts.nextMonth, () => go(1));
@@ -83,7 +89,8 @@ export function OverviewPage() {
 }
 
 function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
-  const { account } = route.useSearch();
+  const { account, day } = route.useSearch();
+  const navigate = route.useNavigate();
   const locale = useSelector(localeAtom);
   const current = useTransactions({ account, ...monthRange(month) }).data;
   const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
@@ -99,15 +106,33 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
     () => (current && previous ? monthSummary(current, previous, context) : null),
     [current, previous, context],
   );
-  const income = useMemo(
-    () => (current ? breakdown(current, "income", context, ledger.tagsById) : null),
-    [current, context, ledger],
+  // The Overview values the month at ZenMoney's current rates, as its stats do: a rate table with
+  // no historical days, so every conversion is today's rate and says so.
+  const analytics = useMemo(
+    (): AnalyticsContext => ({
+      accountsById: ledger.accountsById,
+      tagsById: ledger.tagsById,
+      merchantsById: ledger.merchantsById,
+      rates: buildRateTable({
+        base: ledger.currency,
+        instruments: ledger.instruments.values(),
+        days: [],
+        maxAgeDays: 0,
+      }),
+    }),
+    [ledger],
   );
-  const expenses = useMemo(
-    () => (current ? breakdown(current, "expense", context, ledger.tagsById) : null),
-    [current, context, ledger],
-  );
-  if (!current || !summary || !income || !expenses) return <OverviewSkeleton />;
+  const charts = useMemo(() => {
+    if (!current || !previous) return null;
+    const today = isoDate(new Date());
+    return {
+      income: monthBreakdown(current, month, "income", "category", analytics),
+      expenses: monthBreakdown(current, month, "expense", "category", analytics),
+      spending: spendingByDay(current, month, analytics, today),
+      before: spendingByDay(previous, shiftMonth(month, -1), analytics),
+    };
+  }, [current, previous, month, analytics]);
+  if (!current || !summary || !charts) return <OverviewSkeleton />;
 
   const main = ledger.currencyOf(ledger.currency);
   const comparison = (stat: StatData) =>
@@ -118,7 +143,9 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         : stat.change > 0
           ? m.overview_more({ percent: formatPercent(stat.change, locale) })
           : m.overview_less({ percent: formatPercent(-stat.change, locale) });
-  const latest = current.slice(0, LATEST);
+  const shown = day ? current.filter((t) => t.date === day) : current.slice(0, LATEST);
+  const daysInMonth = Number(shiftDate(monthRange(month).to, -1).slice(8));
+  const previousName = formatMonthInText(shiftMonth(month, -1), locale);
   const monthName = formatMonthInText(month, locale);
 
   return (
@@ -183,23 +210,64 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>{m.overview_latest({ month: monthName })}</CardTitle>
+          <CardTitle>{m.overview_spending({ month: monthName })}</CardTitle>
+          <CardAction className="flex items-center gap-4 type-label font-normal text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <ChartSwatch color="var(--on-surface)" />
+              {formatMonth(month, locale)}
+            </span>
+            <span className="flex items-center gap-2 max-sm:hidden">
+              <ChartSwatch color="var(--on-surface-variant)" shape="dashed" />
+              {formatMonth(shiftMonth(month, -1), locale)}
+            </span>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <SpendingChart
+            current={charts.spending}
+            previous={charts.before}
+            daysInMonth={daysInMonth}
+            currency={main}
+            monthName={monthName}
+            previousName={previousName}
+            onPickDay={(date) => void navigate({ search: (prev) => ({ ...prev, day: date }) })}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {day ? formatDay(day, locale) : m.overview_latest({ month: monthName })}
+          </CardTitle>
           <CardAction>
             {/* Pulled out by the button's own padding, so its label ends on the amounts' edge
                 and the header keeps the title's height. */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-my-1.5 -mr-3.5"
-              render={<Link to="/transactions" search={{ account, month }} />}
-              nativeButton={false}
-            >
-              {m.overview_all_transactions()}
-            </Button>
+            {day ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-my-1.5 -mr-3.5"
+                onClick={() => void navigate({ search: (prev) => ({ ...prev, day: undefined }) })}
+              >
+                <XIcon data-icon="inline-start" />
+                {m.overview_clear_day()}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-my-1.5 -mr-3.5"
+                render={<Link to="/transactions" search={{ account, month }} />}
+                nativeButton={false}
+              >
+                {m.overview_all_transactions()}
+              </Button>
+            )}
           </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col px-3">
-          {latest.length === 0 ? (
+          {shown.length === 0 ? (
             <Empty className="py-8">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -219,7 +287,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
               </EmptyContent>
             </Empty>
           ) : (
-            latest.map((t) => (
+            shown.map((t) => (
               <TransactionRow
                 key={t.id}
                 transaction={t}
@@ -231,19 +299,28 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-3 max-sm:gap-2 lg:grid-cols-2">
-        <BreakdownList
-          title={m.overview_came_from()}
-          breakdown={income}
-          ledger={ledger}
-          tone="income"
-        />
-        <BreakdownList
-          title={m.overview_went()}
-          breakdown={expenses}
-          ledger={ledger}
-          tone="plain"
-        />
+      <div className="grid gap-3 max-sm:gap-2 xl:grid-cols-2">
+        {(
+          [
+            [m.overview_came_from(), charts.income, m.overview_income()],
+            [m.overview_went(), charts.expenses, m.overview_expenses()],
+          ] as const
+        ).map(([heading, b, caption]) => (
+          <Card key={heading}>
+            <CardHeader>
+              <CardTitle>{heading}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BreakdownBlock
+                breakdown={b}
+                ledger={ledger}
+                title={caption}
+                detail={formatMonth(month, locale)}
+                donutSize={200}
+              />
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </>
   );

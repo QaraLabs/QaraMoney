@@ -147,8 +147,8 @@ single-colour version is for places where gold cannot be used.
 
 Three zones, left to right:
 
-- **Rail, 72px.** Logo, then the screens that exist: Overview and Transactions today; Savings,
-  Analytics and Budgets join when they are built, never as placeholders. At the bottom: show or
+- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Savings and
+  Analytics; Budgets joins when it is built, never as a placeholder. At the bottom: show or
   hide the accounts panel, the command menu, sync state (sync now on press, the last sync or the
   error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
   shortcut; the active item sits on `selected` in full ink with its icon filled, the rest are
@@ -356,7 +356,7 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide savings, the
   panel, lock), theme and language.
-- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` / `G T` / `G S` screens, `N` new transaction, `/` search,
+- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` Overview, `G T` Transactions, `G V` Savings, `G A` Analytics, `G S` Settings, `N` new transaction, `/` search,
   `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
   savings, `⌘B` accounts panel, `⌘↵` save. Single-key shortcuts can be turned off in Settings.
 - **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,
@@ -373,7 +373,13 @@ TanStack Charts. Load its Intent skills before building one.
 - Lines are 2px. Areas fill at 12 to 16% of the line color, flat, no gradient.
 - Axes: no axis lines, horizontal grid in `outline`, labels in `on-surface-faint` at 12px.
 - Hover: a vertical crosshair in `on-surface-variant`, a dot on each series, and a tooltip on
-  `surface-raised` listing every series with its exact value, then the total.
+  `surface-raised` listing every series with its exact value, then the total, then the rates a
+  converted value used. The tooltip body is `ChartTooltip` (`components/charts`), which owns its
+  surface; the library only places it. Bars hovered as a column get a 5% ink band instead of a
+  line. Several rows of one period (balance history) share one crosshair by date.
+- Every chart has a text equivalent beside it (the ranked list, the accounts table, the waterfall
+  list) or a name that says what it compares, and is reachable by keyboard: arrows move through
+  points, Enter selects.
 - Legends are chips that toggle series.
 - Sankey for cash flow: income sources on the left, spending groups and savings on the right.
   Links take the color of their destination at 30% and highlight their whole path on hover.
@@ -382,7 +388,10 @@ TanStack Charts. Load its Intent skills before building one.
   Hovering a slice or a row highlights both; the donut's center shows that item's name, amount
   and share, or the total when nothing is hovered. Income gets the same block as expenses.
 - Analytics adds three alternative chart types for the same breakdown: Trend (bars stacked by
-  category across months, with an average line), Tiles (treemap) and Bubbles.
+  category across months, with an average line), Tiles (treemap) and Bubbles (circles whose area
+  is the amount, packed into a wide cluster). Tiles and Bubbles fill at 42% of the line's colour
+  and lift the hovered one; they stay linked to the ranked list as the donut is. A long list
+  folds after seven lines into "N more".
 
 ## Screens
 
@@ -400,9 +409,11 @@ TanStack Charts. Load its Intent skills before building one.
 Top to bottom: month stats, the spending chart, transactions next to planned operations, then
 "Where it came from" (income, left) and "Where it went" (expenses, right).
 
-Built so far: the month stats against the month before, the month's latest transactions, and the
-two ranked lists by top-level category. The spending chart, planned operations, the forecast and
-the donuts come next; until then they are left out rather than drawn as empty boxes.
+Built so far: the month stats against the month before, the spending line
+against the month before, the latest transactions (or a picked day's), and "Where it came from"
+and "Where it went" as donut and ranked list blocks. Planned operations and the forecast come
+next; until then they are left out rather than drawn as empty boxes. The Overview values
+everything at ZenMoney's current rates, as its stats do.
 
 The spending chart drives the transaction list. With nothing selected the list shows the latest
 transactions of the month. Hovering or clicking a day puts a crosshair on the chart and the list
@@ -438,9 +449,10 @@ Everything is shown in one display currency with daily historical rates.
    account or by currency.
 3. **What changed.** A waterfall from opening to closing balance: contributions, withdrawals,
    interest, direct expenses, exchange-rate change. Each bar opens the transactions behind it.
-4. **Movements.** Every transfer into or out of the savings set. A contribution names the income
-   it came from. A withdrawal names the expenses it paid for. A withdrawal that is later repaid,
-   in any account or currency, is shown as one chain: taken, repaid, outstanding.
+4. **Movements.** Every transfer into or out of the savings set, newest first, with both sides of
+   a cross-currency transfer and the value in the display currency. A contribution naming the
+   income it came from, a withdrawal naming the expenses it paid for, and repayment chains need
+   an attribution ZenMoney does not record; they are designed but not built.
 5. **Accounts.** One row per savings account: native balance, converted balance, share of the
    total, change over the period, and a sparkline.
 

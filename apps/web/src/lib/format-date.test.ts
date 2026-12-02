@@ -6,6 +6,7 @@ import {
   formatDay,
   formatMonth,
   formatMonthInText,
+  formatShortDate,
 } from "./format-date";
 import { monthSchema } from "./month";
 
@@ -44,5 +45,12 @@ describe("dates in the reader's language", () => {
     expect(formatAgo(at - 10_000, "en", at)).toBe("now");
     expect(formatAgo(at - 3 * 60_000, "en", at)).toBe("3 minutes ago");
     expect(formatAgo(at - 3 * 60_000, "ru", at)).toBe("3 минуты назад");
+  });
+});
+
+describe("short date", () => {
+  it("drops the year inside the current one", () => {
+    expect(formatShortDate("2026-09-06", "en", now)).toBe("6 Sept");
+    expect(formatShortDate("2025-09-06", "en", now)).toBe("6 Sept 2025");
   });
 });

@@ -4,3 +4,10 @@ export function formatPercent(ratio: number, locale: string): string {
     ratio,
   );
 }
+
+/** A relative change with its sign: 0.04 → "+4%", −0.86 → "−86%" (U+2212), 0 → "0%". */
+export function formatChange(ratio: number, locale: string): string {
+  const text = formatPercent(Math.abs(ratio), locale);
+  const rounded = Math.round(Math.abs(ratio) * 100);
+  return rounded === 0 ? text : `${ratio > 0 ? "+" : "−"}${text}`;
+}

@@ -84,3 +84,13 @@ export function formatAgo(at: number, locale: string, now: number = Date.now()):
   if (Math.abs(hours) < 24) return relative.format(hours, "hour");
   return relative.format(Math.round(hours / 24), "day");
 }
+
+/** "6 Sept", or "6 Sept 2025" outside this year: a date in a crowded row. */
+export function formatShortDate(date: string, locale: string, now: Date = new Date()): string {
+  const day = dateOf(date);
+  return new Intl.DateTimeFormat(dateLocale(locale), {
+    day: "numeric",
+    month: "short",
+    ...(day.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  }).format(day);
+}

@@ -293,3 +293,29 @@ export function monthStrip(
     };
   });
 }
+
+export interface FoldedGroups {
+  /** The largest groups, in order. */
+  readonly top: readonly BreakdownGroup[];
+  /** Everything after them in one line; null when nothing was folded. */
+  readonly rest: {
+    readonly total: Money;
+    readonly share: number | null;
+    readonly count: number;
+  } | null;
+}
+
+/**
+ * The ranked list and the chart show at most `limit` lines: the largest `limit - 1` groups and the
+ * rest in one, so a long tail of small payees does not crowd them. Fewer groups are shown as they are.
+ */
+export function foldGroups(b: MonthBreakdown, limit = 8): FoldedGroups {
+  if (b.groups.length <= limit) return { top: b.groups, rest: null };
+  const top = b.groups.slice(0, limit - 1);
+  const tail = b.groups.slice(limit - 1);
+  const total = sumMoney(
+    b.total.instrument,
+    tail.map((g) => g.total),
+  );
+  return { top, rest: { total, share: ratio(total, b.total), count: tail.length } };
+}

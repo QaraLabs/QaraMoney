@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 
@@ -20,6 +21,9 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     devtools(),
+    // Compiles messages into src/shared/i18n. Options live in project.inlang/paraglide.config.ts,
+    // which the `prepare` compile reads too.
+    paraglideVitePlugin({ project: "./project.inlang" }),
     tailwindcss(),
     tanstackStart({
       // There is no server at runtime. The build prerenders one HTML shell and every route

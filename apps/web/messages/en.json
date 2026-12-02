@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app_name": "QaraMoney",
+  "app_tagline": "Your ZenMoney finances, right in the browser.",
+  "home_placeholder": "Your accounts, transactions and budgets will appear here.",
+  "language_label": "Language",
+  "language_name": "English"
+}

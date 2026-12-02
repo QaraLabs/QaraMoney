@@ -7,10 +7,15 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import { useSelector } from "@tanstack/react-store";
+import { useEffect } from "react";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
 import { FluidProvider } from "#/lib/fluid-provider.tsx";
+import { localeAtom } from "#/lib/locale.ts";
+import { m } from "#/shared/i18n/messages.js";
+import { baseLocale } from "#/shared/i18n/runtime.js";
 
 import appCss from "../styles.css?url";
 
@@ -34,7 +39,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "QaraMoney",
+        title: m.app_name(),
       },
     ],
     links: [
@@ -58,16 +63,27 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 // browser. Holding the outlet until hydration keeps the client's first render identical to the
 // empty shell, so React hydrates without a mismatch and no route content is ever prerendered.
 function RootComponent() {
+  const locale = useSelector(localeAtom);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  // Message functions read the locale when they run, so a component shows a new language only
+  // when it renders again, and memoized ones may not. Keying the outlet on the locale remounts
+  // every route on a switch. Local UI state resets, which is acceptable for a rare action.
   return (
     <ClientOnly>
-      <Outlet />
+      <Outlet key={locale} />
     </ClientOnly>
   );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The shell is prerendered once, in the base locale. RootComponent sets the reader's
+    // locale after hydration.
+    <html lang={baseLocale}>
       <head>
         <HeadContent />
       </head>

@@ -22,16 +22,19 @@ test("switching to Russian re-renders messages without reloading the page", asyn
   await act(async () => {
     root.render(<LanguageSwitcher />);
   });
-  expect(container.querySelector("label")?.firstChild?.textContent).toBe("Language");
+  const title = () => container.querySelector("[data-slot=field-title]")?.textContent;
+  expect(title()).toBe("Language");
 
-  const select = container.querySelector("select");
-  if (!select) throw new Error("The switcher renders no select");
+  const russian = [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === "Русский",
+  );
+  if (!russian) throw new Error("The switcher offers no Russian option");
   await act(async () => {
-    select.value = "ru";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    russian.click();
   });
 
-  expect(container.querySelector("label")?.firstChild?.textContent).toBe("Язык");
+  expect(title()).toBe("Язык");
+  expect(russian.getAttribute("aria-pressed")).toBe("true");
   expect(localStorage.getItem("PARAGLIDE_LOCALE")).toBe("ru");
   expect(reload).not.toHaveBeenCalled();
 

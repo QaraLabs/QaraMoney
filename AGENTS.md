@@ -240,6 +240,24 @@ This app handles personal finance data. These rules are requirements.
 - Keep route-local components local until another route uses them. Put non-visual formatting and
   grouping helpers in `src/lib`.
 - Every action reachable by pointer is reachable by keyboard, with visible focus.
+- Controls come from `components/ui`, and those exports own their look. Pick a `variant` or
+  `size`; do not restyle one with `className`. When none fits and the look is generic, add a
+  variant to the component; a look that belongs to one feature stays in that feature's component.
+  `className` at a call site is for layout: width, flex, grid, margin, position.
+- Do not style a raw `<button>`, `<input>`, `<select>` or `<textarea>` to look like a control a
+  primitive provides. A raw element is right when it is not that control: a semantic row, a resize
+  handle, a swatch.
+- Style with Tailwind classes in the component that renders the element. `styles.css` is only for
+  what classes cannot express: tokens and theme variables, animations, third-party DOM. No
+  `style={{}}` for a static value a class covers; a value computed at runtime is fine.
+- Colours change by theme through tokens (`@variant dark` in `styles.css`). Do not write `dark:`
+  colour overrides in components.
+- Components are small compound slots. Each slot owns its classes, accepts `className`, spreads the
+  remaining props and merges with `cn`. Variants and density are props on the root. Compose or
+  extend instead of copying markup; when two call sites repeat a treatment, make it a variant or a
+  slot.
+- `/design-system` renders every primitive and product component. Add a new one there with its
+  states.
 
 ## Verification
 

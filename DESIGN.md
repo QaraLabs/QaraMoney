@@ -135,8 +135,11 @@ Three zones, left to right:
 
 In both themes the cards stand out from the page: near-black cards on black in dark, white cards
 on a light gray page in light. The page background is `background`. The accounts panel and each main region sit on `surface` with
-a 12px radius and no border. Hover and selection use `surface-raised`. `outline` is for dividers
-inside a surface and for inputs.
+a 12px radius and no border. Selection uses `surface-raised`; hover is a light wash one step
+toward it. `outline` is for dividers inside a surface and for field borders.
+
+The theme is the reader's choice of system, dark or light, remembered on the device and applied
+before the first paint. Dark is the design's first theme; light keeps every role.
 
 ## Color
 
@@ -144,8 +147,8 @@ inside a surface and for inputs.
 | -------------------- | -------------------------------------------------- |
 | `background`         | The page.                                          |
 | `surface`            | Panels and cards.                                  |
-| `surface-raised`     | Hover, selection, inputs, chips.                   |
-| `outline`            | Dividers and input borders.                        |
+| `surface-raised`     | Selection, chips, skeletons.                       |
+| `outline`            | Dividers and field borders.                        |
 | `on-surface`         | Text, expense amounts, primary buttons.            |
 | `on-surface-variant` | Secondary text and labels.                         |
 | `on-surface-faint`   | Minor units, disabled text, chart axes.            |
@@ -163,11 +166,40 @@ Rules:
   16% fill with the icon in full color. Do not color the row.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.
+- Fields (input, select, combobox, date picker, textarea) are a 1px `outline` border on the
+  surface with no fill, so no field is a border and a fill at once. Hover adds the hover wash and
+  focus darkens the border.
+
+### Tokens in code
+
+`apps/web/src/styles.css` holds every token above under its own name (`--surface`,
+`--on-surface-faint`, ...) for dark and light, and points the shadcn variables at them. Components
+use classes, never raw colours:
+
+| Role                                      | Class                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| `background`, `surface`, `surface-raised` | `bg-background`, `bg-card` or `bg-surface`, `bg-surface-raised`                   |
+| `outline`                                 | `border-border`                                                                   |
+| `on-surface`, `-variant`, `-faint`        | `text-foreground`, `text-muted-foreground`, `text-faint`                          |
+| `primary`, `on-primary`                   | `bg-primary`, `text-primary-foreground`                                           |
+| Money colours                             | `text-income`, `bg-income/12`, and the same for `negative`, `savings`, `transfer` |
+| Behind dialogs and sheets                 | `bg-scrim`                                                                        |
+| Hover and pressed washes                  | `bg-hover`, `bg-active` (Fluid)                                                   |
+
+Radius classes: `rounded-md` 6px (sm), `rounded-lg` 8px (md), `rounded-xl` 12px (lg),
+`rounded-full`. Fixed sizes: `h-row` 44px, `w-rail` 56px, `w-panel` 300px, `w-pane` 400px.
+Surfaces have no shadow; only floating layers (menus, popovers, toasts, dialogs) take Fluid's
+elevation shadow.
+
+Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
+(large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
+minor units next to full-contrast digits. The gold focus ring is 1.8:1 on white.
 
 ## Typography
 
 Geist for everything, Geist Mono only for identifiers and keyboard hints. Cyrillic and the tenge
-sign must render; verify both when changing fonts.
+sign must render; verify both when changing fonts. Geist has no `₸` and no arrows, so those glyphs
+come from the system UI face, next in the font stack.
 
 | Style     | Size / weight          | Use                                            |
 | --------- | ---------------------- | ---------------------------------------------- |
@@ -176,7 +208,8 @@ sign must render; verify both when changing fonts.
 | `body`    | 14 / 400               | Rows, forms, most text.                        |
 | `label`   | 12 / 500               | Column heads, group heads, chips, axis labels. |
 
-Sentence case everywhere. No uppercase labels.
+In code these are the `type-display`, `type-title`, `type-body` and `type-label` utilities. A
+`font-*` class next to one of them wins. Sentence case everywhere. No uppercase labels.
 
 ### Amounts
 
@@ -192,7 +225,17 @@ Sentence case everywhere. No uppercase labels.
 ## Components
 
 Built from shadcn/ui on Base UI (`base-nova`), themed through CSS variables. Use the primitive
-before writing markup.
+before writing markup. Primitives live in `apps/web/src/components/ui`; the product components
+below live in `apps/web/src/components` as compound slots. `/design-system` renders all of them.
+
+| Source           | Primitives                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fluid (`@fluid`) | button, tabs, select, combobox, command menu, dropdown, date picker, calendar, dialog, tooltip, switch, checkbox, field, input, textarea, scroll area |
+| shadcn/ui        | Shell and the primitives Fluid does not provide (see Components).                                                                                     |
+
+Key caps are `KeyCaps` from `lib/key-cap`, not shadcn `kbd`.
+
+- **Surface.** `Card`: `surface` fill, 12px, no border, no shadow. Every panel and main region.
 
 - **Row.** 44px, icon chip, title, muted second line (account, payee), amount on the right.
   Selection is a `surface-raised` fill with an 8px radius. Used for transactions, accounts, and
@@ -200,12 +243,15 @@ before writing markup.
 - **Stat.** Label, value in `title`, optional delta. No card of its own when several sit in a row;
   they share one surface and are separated by spacing.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
-- **Segmented control.** Periods (`1M 3M YTD 1Y All`) and view switches. `ToggleGroup`.
+- **Segmented control.** Periods (`1M 3M YTD 1Y All`) and view switches. `SegmentedControl`, on
+  the `segmented` ToggleGroup: an outlined group, the chosen item on `surface-raised`.
 - **Chip filter.** Removable chips above a list; each maps to a URL search param.
 - **Editor.** Tabs for Expense, Income, Transfer, Debt. The amount field is first, large, and
   accepts math (`1200+350*2`). `Field` primitives for layout.
 - **Command palette.** `⌘K` for navigation, search and actions.
-- **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three.
+- **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,
+  inside its Card: skeleton rows the size of the real ones, an Empty with a way forward, an Alert
+  with a retry.
 
 ## Charts
 
@@ -291,9 +337,9 @@ Base UI flavour), so they share one motion system: three spring speeds, a hover 
 glides between items, and labels that change weight without shifting layout. Use it where motion
 helps someone track what changed, and nowhere else.
 
-- **From Fluid:** button, tabs and segmented controls, dropdown and context menu, select and
-  combobox, command menu, date picker and calendar, dialog, tooltip, switch, checkbox, input and
-  field. Add one when a screen needs it: `pnpm dlx shadcn@latest add @fluid/base/<name> --overwrite`,
+- **From Fluid:** button, tabs, dropdown and context menu, select and combobox, command menu,
+  date picker and calendar, dialog, tooltip, switch, checkbox, input and field, scroll area.
+  Fluid has no segmented control or toggle group; those are shadcn's ToggleGroup. Add one when a screen needs it: `pnpm dlx shadcn@latest add @fluid/base/<name> --overwrite`,
   from `apps/web`.
 - **Not from Fluid:** layout, the rail and accounts panel, cards and surfaces, rows, charts,
   tables. These follow the rules in this file. Do not install the full Fluid set or its starter.
@@ -301,6 +347,8 @@ helps someone track what changed, and nowhere else.
   8px controls here, the default size step, Lucide icons. The accent (`--fluid-accent`, used for
   focus rings, selection and the switch) is the logo gold.
 - Amounts never animate their weight or position. Motion is for controls, not for money.
+- App shortcuts go through TanStack Hotkeys. The command menu's own `⌘K` listener stays off
+  (`shortcut={null}`) and a `useHotkey("Mod+K")` opens it.
 - Load the `fluid-functionalism` skill before hand-writing any animation, so custom code uses the
   system's timings.
 

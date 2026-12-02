@@ -2,54 +2,120 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
-@custom-variant dark (&:is(.dark *));
+/* Theming. The theme class sits on <html> (`dark`, or none for light) and is set before first
+   paint by the script in the root route, so `dark` matches the root itself as well as its
+   descendants. Colours change through the tokens below; components never write `dark:` colours. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The design system page pins hover, focus and pressed states with `data-preview`, so a reviewer
+   sees every state side by side. Nothing in the app sets the attribute. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview~="hover"] {
+    @slot;
+  }
+}
+@custom-variant focus-visible (&:focus-visible, &[data-preview~="focus"]);
+@custom-variant active (&:active, &[data-preview~="active"]);
 
 @theme inline {
+  /* Geist has no tenge sign (₸) and no arrows; the system UI face draws those glyphs. */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
+
+  /* DESIGN.md colour roles. `text-faint` is on-surface-faint; the money colours take opacity
+     modifiers for their 12 to 16% tints (`bg-income/12`). */
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-outline: var(--outline);
+  --color-faint: var(--on-surface-faint);
+  --color-income: var(--income);
+  --color-negative: var(--negative);
+  --color-savings: var(--savings);
+  --color-transfer: var(--transfer);
+  --color-scrim: var(--scrim);
+
+  /* shadcn roles. Their variables are aliases of DESIGN.md roles, set on :root below. */
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Fluid Functionalism state tokens. */
   --color-hover: var(--hover);
   --color-active: var(--active);
-  --color-selected: var(--selected);
-  --color-destructive-light: var(--destructive-light);
+  --color-tint: var(--tint);
+  --color-tint-hover: var(--tint-hover);
+  --color-fluid-accent: var(--fluid-accent);
+  --color-shadow-color: var(--shadow-color);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-surface-5: var(--surface-5);
+  --color-surface-6: var(--surface-6);
+  --color-surface-7: var(--surface-7);
+  --color-surface-8: var(--surface-8);
+  --shadow-surface-1: var(--shadow-1);
+  --shadow-surface-2: var(--shadow-2);
+  --shadow-surface-3: var(--shadow-3);
+  --shadow-surface-4: var(--shadow-4);
+  --shadow-surface-5: var(--shadow-5);
+  --shadow-surface-6: var(--shadow-6);
+  --shadow-surface-7: var(--shadow-7);
+  --shadow-surface-8: var(--shadow-8);
+  --focus-ring: var(--focus-ring);
+  --overlay: var(--overlay);
+  --z-sticky: var(--z-sticky);
+  --z-overlay: var(--z-overlay);
+  --z-modal: var(--z-modal);
+  --z-popover: var(--z-popover);
+  --z-tooltip: var(--z-tooltip);
+
+  /* DESIGN.md radius scale on the classes the components use: sm 6px (menu rows), md 8px
+     (controls, popovers), lg 12px (surfaces, dialogs), full (chips, pills). */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 9999px;
+
+  /* Fixed sizes from DESIGN.md: `h-row`, `w-rail`, `w-panel`, `w-pane`. */
+  --spacing-row: 44px;
+  --spacing-rail: 56px;
+  --spacing-panel: 300px;
+  --spacing-pane: 400px;
+
+  /* Fluid's type roles as theme keys, for its own components. App code uses the `type-*`
+     utilities below. */
   --text-display: var(--fs-display);
   --text-display--line-height: var(--lh-display);
   --text-title: var(--fs-title);
@@ -62,40 +128,7 @@
   --text-caption--line-height: var(--lh-caption);
   --text-micro: var(--fs-micro);
   --text-micro--line-height: var(--lh-micro);
-  --lh-micro-compact: var(--lh-micro-compact);
-  --fs-micro-compact: var(--fs-micro-compact);
-  --lh-micro: var(--lh-micro);
-  --fs-micro: var(--fs-micro);
-  --lh-caption-compact: var(--lh-caption-compact);
-  --fs-caption-compact: var(--fs-caption-compact);
-  --lh-caption: var(--lh-caption);
-  --fs-caption: var(--fs-caption);
-  --lh-body-compact: var(--lh-body-compact);
-  --fs-body-compact: var(--fs-body-compact);
-  --lh-body: var(--lh-body);
-  --fs-body: var(--fs-body);
-  --lh-subtitle-compact: var(--lh-subtitle-compact);
-  --fs-subtitle-compact: var(--fs-subtitle-compact);
-  --lh-subtitle: var(--lh-subtitle);
-  --fs-subtitle: var(--fs-subtitle);
-  --lh-title-compact: var(--lh-title-compact);
-  --fs-title-compact: var(--fs-title-compact);
-  --lh-title: var(--lh-title);
-  --fs-title: var(--fs-title);
-  --lh-display-compact: var(--lh-display-compact);
-  --fs-display-compact: var(--fs-display-compact);
-  --lh-display: var(--lh-display);
-  --fs-display: var(--fs-display);
-  --z-tooltip: var(--z-tooltip);
-  --z-popover: var(--z-popover);
-  --z-modal: var(--z-modal);
-  --z-overlay: var(--z-overlay);
-  --z-sticky: var(--z-sticky);
-  --color-tint-hover: var(--tint-hover);
-  --color-tint: var(--tint);
-  --focus-ring: var(--focus-ring);
-  --color-fluid-accent: var(--fluid-accent);
-  --overlay: var(--overlay);
+
   @keyframes spinner-turn {
     to {
       transform: rotate(360deg);
@@ -112,140 +145,287 @@
       stroke-dashoffset: -12;
     }
   }
+  @keyframes sf-reveal-start {
+    from {
+      --sf-start: 1;
+    }
+    to {
+      --sf-start: 0;
+    }
+  }
+  @keyframes sf-reveal-end {
+    from {
+      --sf-end: 0;
+    }
+    to {
+      --sf-end: 1;
+    }
+  }
+  @keyframes sf-divider-start {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes sf-divider-end {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* DESIGN.md type styles. Utilities rather than `text-*` theme keys, so `cn()` never mistakes one
+   for a colour and drops it next to `text-muted-foreground`. The weight reads Tailwind's
+   `--tw-font-weight` first, so a `font-*` class next to a type style always wins, whatever the
+   order of the two rules in the stylesheet. */
+@utility type-display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--tw-font-weight, 500);
+  letter-spacing: -0.03em;
+}
+@utility type-title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--tw-font-weight, 500);
+  letter-spacing: -0.015em;
+}
+@utility type-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--tw-font-weight, 400);
+}
+@utility type-label {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--tw-font-weight, 500);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Light theme. The dark theme below keeps every role and changes only the values. */
+  color-scheme: light;
+
+  --background: #f4f4f2;
+  --surface: #ffffff;
+  --surface-raised: #efefed;
+  --outline: #e6e6e3;
+  --on-surface: #111113;
+  --on-surface-variant: #6b6b70;
+  --on-surface-faint: #a0a0a5;
+  --primary: #111113;
+  --on-primary: #ffffff;
+  --income: #1f9d63;
+  --negative: #d93f36;
+  --savings: #b7820f;
+  --transfer: #3b7cc0;
+  --scrim: rgb(17 17 19 / 0.32);
+
+  /* shadcn's variables, which registry components read directly, as aliases of the roles. */
+  --foreground: var(--on-surface);
+  --card: var(--surface);
+  --card-foreground: var(--on-surface);
+  --popover: var(--surface-3);
+  --popover-foreground: var(--on-surface);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--on-surface);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--on-surface-variant);
+  /* One step past raised, so the unchecked Fluid switch track reads on a panel. */
+  --accent: var(--outline);
+  --accent-foreground: var(--on-surface);
+  --destructive: var(--negative);
+  --border: var(--outline);
+  --input: var(--outline);
+  --ring: var(--fluid-accent);
+  /* Several series step on-surface down before reaching for hues (DESIGN.md, Charts). */
+  --chart-1: color-mix(in oklab, var(--on-surface) 80%, transparent);
+  --chart-2: color-mix(in oklab, var(--on-surface) 55%, transparent);
+  --chart-3: color-mix(in oklab, var(--on-surface) 35%, transparent);
+  --chart-4: color-mix(in oklab, var(--on-surface) 20%, transparent);
+  --chart-5: var(--on-surface-faint);
+
+  /* Hover and pressed washes for any substrate: one surface step over the page or a panel. */
   --hover: rgb(0 0 0 / 0.04);
   --active: rgb(0 0 0 / 0.07);
-  --selected: #d4d4d4;
-  --destructive-light: #fef2f2;
+  --tint: rgb(0 0 0 / 0.06);
+  --tint-hover: rgb(0 0 0 / 0.09);
   --overlay: 0 0 0;
+
+  /* Fluid's elevation ladder on DESIGN.md surfaces: 1 is the page, 2 a panel, 3 and up the
+     floating layers (menus, popovers, dialogs). Light floats are white and lean on their shadow. */
+  --surface-1: var(--background);
+  --surface-2: var(--surface);
+  --surface-3: var(--surface);
+  --surface-4: var(--surface);
+  --surface-5: var(--surface);
+  --surface-6: var(--surface);
+  --surface-7: var(--surface);
+  --surface-8: var(--surface);
+  --shadow-color: rgb(0 0 0 / 0.06);
+  --shadow-1: 0 0 0 1px var(--shadow-color);
+  --shadow-2: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color);
+  --shadow-3:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color);
+  --shadow-4:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color);
+  --shadow-5:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
+    0 12px 12px -6px var(--shadow-color);
+  --shadow-6:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
+    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color);
+  --shadow-7:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
+    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color),
+    0 48px 48px -24px var(--shadow-color);
+  --shadow-8:
+    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
+    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
+    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color),
+    0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
+
+  /* The logo gold, fixed in both themes: focus rings, text selection and the switch. Declared
+     on :root only, as Fluid requires. */
   --fluid-accent: #e9b949;
   --focus-ring: var(--fluid-accent);
-  --tint: rgb(0 0 0 / 0.08);
-  --tint-hover: rgb(0 0 0 / 0.065);
+
+  /* Type roles. Fluid's components read these, and the `type-*` utilities above read them too,
+     so DESIGN.md's display 40, title 20, body 14 and label 12 reach both. Compact is the step
+     down for dense regions. */
+  --fs-display: 40px;
+  --lh-display: 44px;
+  --fs-display-compact: 32px;
+  --lh-display-compact: 36px;
+  --fs-title: 20px;
+  --lh-title: 28px;
+  --fs-title-compact: 16px;
+  --lh-title-compact: 22px;
+  --fs-subtitle: 14px;
+  --lh-subtitle: 20px;
+  --fs-subtitle-compact: 13px;
+  --lh-subtitle-compact: 18px;
+  --fs-body: 14px;
+  --lh-body: 20px;
+  --fs-body-compact: 13px;
+  --lh-body-compact: 18px;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fs-caption-compact: 12px;
+  --lh-caption-compact: 16px;
+  --fs-micro: 11px;
+  --lh-micro: 14px;
+  --fs-micro-compact: 10px;
+  --lh-micro-compact: 12px;
+
   --z-sticky: 30;
   --z-overlay: 40;
   --z-modal: 50;
   --z-popover: 60;
   --z-tooltip: 70;
-  --fs-display: 28px;
-  --lh-display: 34px;
-  --fs-display-compact: 24px;
-  --lh-display-compact: 30px;
-  --fs-title: 16px;
-  --lh-title: 22px;
-  --fs-title-compact: 15px;
-  --lh-title-compact: 20px;
-  --fs-subtitle: 14px;
-  --lh-subtitle: 20px;
-  --fs-subtitle-compact: 13px;
-  --lh-subtitle-compact: 18px;
-  --fs-body: 13px;
-  --lh-body: 20px;
-  --fs-body-compact: 12px;
-  --lh-body-compact: 18px;
-  --fs-caption: 12px;
-  --lh-caption: 16px;
-  --fs-caption-compact: 11px;
-  --lh-caption-compact: 14px;
-  --fs-micro: 11px;
-  --lh-micro: 14px;
-  --fs-micro-compact: 10px;
-  --lh-micro-compact: 12px;
-}
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --hover: rgb(255 255 255 / 0.06);
-  --active: rgb(255 255 255 / 0.1);
-  --selected: #525252;
-  --destructive-light: #450a0a;
-  --overlay: 255 255 255;
-  --tint: rgb(255 255 255 / 0.25);
-  --tint-hover: rgb(255 255 255 / 0.2);
+  @variant dark {
+    color-scheme: dark;
+
+    --background: #0b0b0c;
+    --surface: #131315;
+    --surface-raised: #1b1b1e;
+    --outline: #26262a;
+    --on-surface: #ededeb;
+    --on-surface-variant: #8e8e93;
+    --on-surface-faint: #5c5c61;
+    --primary: #ededeb;
+    --on-primary: #0b0b0c;
+    --income: #4cc38a;
+    --negative: #f2685f;
+    --savings: #e9b949;
+    --transfer: #6fa8dc;
+    --scrim: rgb(0 0 0 / 0.64);
+
+    --hover: rgb(255 255 255 / 0.05);
+    --active: rgb(255 255 255 / 0.08);
+    --tint: rgb(255 255 255 / 0.08);
+    --tint-hover: rgb(255 255 255 / 0.12);
+    --overlay: 255 255 255;
+
+    /* Dark floats step up from surface-raised so a menu inside a dialog still reads as a layer. */
+    --surface-3: var(--surface-raised);
+    --surface-4: #1f1f23;
+    --surface-5: #232327;
+    --surface-6: #27272b;
+    --surface-7: #2b2b30;
+    --surface-8: #2f2f34;
+    --dm-hi-base: rgb(255 255 255 / 0.01);
+    --dm-hi-mid: rgb(255 255 255 / 0.02);
+    --dm-hi-high: rgb(255 255 255 / 0.04);
+    --dm-hi-peak: rgb(255 255 255 / 0.06);
+    --dm-ring-base: rgb(255 255 255 / 0.03);
+    --dm-ring-mid: rgb(255 255 255 / 0.05);
+    --dm-ring-high: rgb(255 255 255 / 0.07);
+    --dm-drop: rgb(0 0 0 / 0.24);
+    --shadow-1: inset 0 0 0 1px var(--dm-ring-base);
+    --shadow-2:
+      inset 0 1px 0 0 var(--dm-hi-base), inset 0 0 0 1px var(--dm-ring-base),
+      0 1px 1px -0.5px var(--dm-drop);
+    --shadow-3:
+      inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-base),
+      0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop);
+    --shadow-4:
+      inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-mid),
+      0 0 0 1px rgb(0 0 0 / 0.14), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
+      0 6px 6px -3px var(--dm-drop);
+    --shadow-5:
+      inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-mid),
+      0 0 0 1px rgb(0 0 0 / 0.16), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
+      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop);
+    --shadow-6:
+      inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-high),
+      0 0 0 1px rgb(0 0 0 / 0.18), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
+      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
+      0 24px 24px -12px var(--dm-drop);
+    --shadow-7:
+      inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high),
+      0 0 0 1px rgb(0 0 0 / 0.2), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
+      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
+      0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop);
+    --shadow-8:
+      inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high),
+      0 0 0 1px rgb(0 0 0 / 0.22), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
+      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
+      0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop),
+      0 96px 96px -48px var(--dm-drop);
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans text-foreground;
+  }
+  body {
+    @apply bg-background type-body text-foreground;
   }
   ::selection {
-    background-color: color-mix(in oklab, var(--fluid-accent, #6b97ff) 25%, transparent);
+    background-color: color-mix(in oklab, var(--fluid-accent) 25%, transparent);
+    @variant dark {
+      background-color: color-mix(in oklab, var(--fluid-accent) 40%, transparent);
+    }
   }
-  .dark ::selection {
-    background-color: color-mix(in oklab, var(--fluid-accent, #6b97ff) 40%, transparent);
-  }
-  :focus-visible {
-    outline: 1px solid var(--focus-ring, #6b97ff);
+  :focus-visible,
+  [data-preview~="focus"] {
+    outline: 1px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: var(--shape-input-radius, 8px);
   }
@@ -253,6 +433,8 @@
     border-radius: 2px;
   }
 }
+
+/* Fluid's shape switch eases radii and colours for one frame window. */
 html.transitioning *,
 html.transitioning *::before,
 html.transitioning *::after {
@@ -263,4 +445,150 @@ html.transitioning *::after {
     border-color 180ms ease-in-out,
     fill 180ms ease-in-out,
     stroke 180ms ease-in-out !important;
+}
+
+/* Fluid scrollbars and scroll fades (third-party DOM and scroll-driven animations). */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+@property --sf-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --sf-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.scroll-fade,
+.scroll-fade-x {
+  --scroll-fade-size: 48px;
+}
+
+@supports (timeline-scope: --sf) {
+  .scroll-divider {
+    position: relative;
+    timeline-scope: --sf-scroller;
+    --scroll-divider-size: 48px;
+  }
+  .scroll-divider .scroll-fade {
+    scroll-timeline-name: --sf-scroller;
+  }
+  .scroll-divider::before,
+  .scroll-divider::after {
+    content: "";
+    position: absolute;
+    left: var(--scroll-divider-inset, 0px);
+    right: var(--scroll-divider-inset, 0px);
+    height: 1px;
+    background-color: var(--border);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+  }
+  .scroll-divider::before {
+    top: 0;
+    animation: sf-divider-start both linear;
+    animation-timeline: --sf-scroller;
+    animation-range: 0 var(--scroll-divider-size);
+  }
+  .scroll-divider:first-child::before {
+    content: none;
+  }
+  .scroll-divider::after {
+    bottom: 0;
+    animation: sf-divider-end both linear;
+    animation-timeline: --sf-scroller;
+    animation-range: calc(100% - var(--scroll-divider-size)) 100%;
+  }
+  .scroll-divider:last-child::after {
+    content: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-fade {
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, var(--sf-start)) 0,
+      #000 var(--scroll-fade-size),
+      #000 calc(100% - var(--scroll-fade-size)),
+      rgba(0, 0, 0, var(--sf-end)) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, var(--sf-start)) 0,
+      #000 var(--scroll-fade-size),
+      #000 calc(100% - var(--scroll-fade-size)),
+      rgba(0, 0, 0, var(--sf-end)) 100%
+    );
+    animation:
+      sf-reveal-start both linear,
+      sf-reveal-end both linear;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
+    animation-range-end: var(--scroll-fade-size), 100%;
+  }
+  .scroll-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, var(--sf-start)) 0,
+      #000 var(--scroll-fade-size),
+      #000 calc(100% - var(--scroll-fade-size)),
+      rgba(0, 0, 0, var(--sf-end)) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, var(--sf-start)) 0,
+      #000 var(--scroll-fade-size),
+      #000 calc(100% - var(--scroll-fade-size)),
+      rgba(0, 0, 0, var(--sf-end)) 100%
+    );
+    animation:
+      sf-reveal-start both linear,
+      sf-reveal-end both linear;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
+    animation-range-end: var(--scroll-fade-size), 100%;
+  }
+}
+
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--overlay) / 0.08) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--overlay) / 0.08);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:vertical {
+    border-left-width: 1px;
+    border-right-width: 5px;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-top-width: 1px;
+    border-bottom-width: 5px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--overlay) / 0.12);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(var(--overlay) / 0.16);
+  }
 }

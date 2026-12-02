@@ -4,5 +4,14 @@
   "app_tagline": "Your ZenMoney finances, right in the browser.",
   "home_placeholder": "Your accounts, transactions and budgets will appear here.",
   "language_label": "Language",
-  "language_name": "English"
+  "language_name": "English",
+  "close": "Close",
+  "status_loading": "Loading",
+  "theme_label": "Theme",
+  "theme_system": "System",
+  "theme_dark": "Dark",
+  "theme_light": "Light",
+  "amount_hidden": "Amount hidden",
+  "filter_remove": "Remove filter",
+  "home_design_system_link": "Design system"
 }

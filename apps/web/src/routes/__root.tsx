@@ -2,6 +2,7 @@ import {
   ClientOnly,
   HeadContent,
   Outlet,
+  ScriptOnce,
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
@@ -12,8 +13,11 @@ import { useEffect } from "react";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
+import { Toaster } from "#/components/ui/toast.tsx";
+import { TooltipProvider } from "#/components/ui/tooltip.tsx";
 import { FluidProvider } from "#/lib/fluid-provider.tsx";
 import { localeAtom } from "#/lib/locale.ts";
+import { themeScript } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
 import { baseLocale } from "#/shared/i18n/runtime.js";
 
@@ -82,15 +86,21 @@ function RootComponent() {
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     // The shell is prerendered once, in the base locale. RootComponent sets the reader's
-    // locale after hydration.
-    <html lang={baseLocale}>
+    // locale after hydration. The theme script sets the `dark` class before first paint, so
+    // the class on <html> differs from the prerendered markup on purpose.
+    <html lang={baseLocale} suppressHydrationWarning>
       <head>
         <HeadContent />
+        <ScriptOnce children={themeScript} />
       </head>
       <body>
-        {/* One place for Fluid Functionalism's shape, size and reduced-motion settings. */}
+        {/* One place for Fluid Functionalism's shape, size and reduced-motion settings. The
+            tooltip provider lets neighbouring tooltips skip the hover delay; the toaster hosts
+            every toast. */}
         <FluidProvider shape="rounded" size="default">
-          {children}
+          <TooltipProvider>
+            <Toaster>{children}</Toaster>
+          </TooltipProvider>
         </FluidProvider>
         <TanStackDevtools
           config={{

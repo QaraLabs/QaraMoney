@@ -6,18 +6,21 @@ import { useMemo } from "react";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { fromUnits } from "#/lib/money.ts";
 
-import type { BreakdownItem, BreakdownSlice, FocusLink } from "./items.ts";
+import { litBy, type BreakdownItem, type BreakdownSlice, type FocusLink } from "./items.ts";
 
-// The donut (DESIGN.md, Charts): categories on the inner ring, their subcategories on the outer ring
-// in a lighter tint of the same colour, each subcategory inside its parent's angle. Hovering any
-// slice dims every other line, both rings; the readout is in the centre, drawn by the block.
-// Lines that net to zero or below (a month of refunds) have no angle to draw and are left out of
-// the ring; they stay in the list.
+// The donut (DESIGN.md, Charts): categories on the inner ring; the outer ring only over a category
+// that has subcategories, split into them in stepped tints of its colour inside its angle. A
+// category with nothing to split has no outer arc. Hovering a category lights it and its
+// subcategories, hovering a subcategory lights it and its category; the rest dims. The readout
+// is in the centre, drawn by the block. Lines that net to zero or below (a month of refunds) have
+// no angle to draw and are left out of the ring; they stay in the list.
 
-const dimOthers = [
+const dimUnlit = [
   {
-    when: (ctx: { datum: BreakdownSlice; focus: { primary: { datum: BreakdownSlice } } }) =>
-      ctx.focus.primary.datum.group !== ctx.datum.group,
+    when: (ctx: {
+      datum: BreakdownSlice;
+      focus: { group: readonly { datum: BreakdownSlice }[] };
+    }) => !ctx.focus.group.some((p) => litBy(p.datum, ctx.datum)),
     style: { opacity: 0.3 },
   },
 ];
@@ -32,16 +35,17 @@ export function Donut({
   items: readonly BreakdownItem[];
   size: number;
   label: string;
-  onActiveChange: (group: string | null) => void;
+  onActiveChange: (key: string | null) => void;
   link: FocusLink;
 }) {
   const definition = useMemo(() => {
     const amount = (s: BreakdownSlice) => fromUnits(s.total.units);
-    const positive = items.filter((i) => i.total.units > 0);
     const inner = pie(
-      positive.map((i) => ({ ...i, amount: amount(i) })),
+      items.filter((i) => i.total.units > 0).map((i) => ({ ...i, amount: amount(i) })),
       { value: "amount" },
     );
+    // A subcategory that nets to zero or below has no angle; its parent's span then still holds
+    // the rest, since a pie spreads what is positive over the whole span.
     const outer = inner.flatMap((slice) =>
       pie(
         slice.children.filter((c) => c.total.units > 0).map((c) => ({ ...c, amount: amount(c) })),
@@ -61,18 +65,17 @@ export function Donut({
               padAngle: () => 0.012,
               cornerRadius: 3,
               fill: (s) => s.color,
-              states: dimOthers,
+              states: dimUnlit,
             }),
             radialArc(outer, {
-              id: "children",
+              id: "subcategories",
               key: "key",
               innerRadius: ({ radius }) => radius * 0.91,
               outerRadius: ({ radius }) => radius,
               padAngle: () => 0.012,
               cornerRadius: 2,
               fill: (s) => s.color,
-              fillOpacity: 0.5,
-              states: dimOthers,
+              states: dimUnlit,
             }),
           ],
         }),
@@ -92,13 +95,13 @@ export function Donut({
         height={size}
         ariaLabel={label}
         onRender={({ scene, interaction }) => {
-          link.current = (group) =>
+          link.current = (key) =>
             interaction.setControlledFocus(
-              group === null ? null : (scene.points.find((p) => p.datum.group === group) ?? null),
+              key === null ? null : (scene.points.find((p) => p.datum.key === key) ?? null),
               { source: "programmatic" },
             );
         }}
-        onFocusChange={(point) => onActiveChange(point?.datum.group ?? null)}
+        onFocusChange={(point) => onActiveChange(point?.datum.key ?? null)}
       />
     </ChartFrame>
   );

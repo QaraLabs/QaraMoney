@@ -320,6 +320,8 @@
   "breakdown_amount": "Сумма",
   "breakdown_share": "{share} за месяц",
   "breakdown_chart_label": "{title} по статьям, {month}",
+  "breakdown_on_category": "{category}: прочее",
+  "breakdown_share_of_parent": "{share} от «{category}»",
   "analytics_all_accounts": "Все карты и счета",
   "analytics_all_savings": "Все сбережения",
   "overview_spending": "Расходы",

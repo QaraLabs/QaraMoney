@@ -5,9 +5,13 @@ import { cn } from "cn";
 // A list row (DESIGN.md, Row): 56px, a 40px icon chip, a title over a muted second line, and the
 // amount on the right; `density="compact"` is the 48px row with a 32px chip, for the accounts
 // panel and ranked lists. Used for transactions, accounts and movements. Hover is the wash; the
-// selected row takes the `selected` fill. Both run the full width of the list, 12px corners. A row that does something renders
+// selected row takes the `selected` fill; a row a linked chart points at (`highlighted`) takes the
+// wash too. Both run the full width of the list, 12px corners. A row that does something renders
 // as that element through `render` (a router link, a button), so it is keyboard-reachable with
-// the shared focus ring, drawn only for keyboard focus. Navigation stays at the call site.
+// the shared focus ring, drawn only for keyboard focus. A pointer press never focuses the row:
+// a row clicked into focus would otherwise show the ring at the next key press anywhere (a
+// shortcut, even Shift), as browsers then treat its focus as keyboard focus. Navigation stays at
+// the call site.
 //
 //   <Row selected render={<Link to="…" />}>
 //     <IconChip color={category.color}><HouseIcon /></IconChip>
@@ -20,14 +24,31 @@ import { cn } from "cn";
 
 interface RowProps extends useRender.ComponentProps<"div"> {
   selected?: boolean;
+  /** Lit from outside, as a chart's hovered mark lights its row in a ranked list. */
+  highlighted?: boolean;
   density?: "default" | "compact";
 }
 
-function Row({ selected = false, density = "default", render, className, ...props }: RowProps) {
+// Keeps a pointer press on the row from focusing it; a press on a control inside it is left alone.
+function keepFocus(event: React.MouseEvent<HTMLElement>) {
+  const target = event.target instanceof Element ? event.target : null;
+  const focusable = target?.closest("a[href],button,input,select,textarea,[tabindex]");
+  if (focusable === event.currentTarget) event.preventDefault();
+}
+
+function Row({
+  selected = false,
+  highlighted = false,
+  density = "default",
+  render,
+  className,
+  ...props
+}: RowProps) {
   const dataAttributes = {
     "data-slot": "row",
     "data-density": density,
     "data-selected": selected || undefined,
+    "data-highlighted": highlighted || undefined,
   };
   return useRender({
     defaultTagName: "div",
@@ -40,9 +61,10 @@ function Row({ selected = false, density = "default", render, className, ...prop
           // Only an interactive row reacts to the pointer. The wash is lighter than the
           // selected fill, so hover never reads as more selected than the selection.
           "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-100 [&:is(a,button)]:hover:bg-accent",
-          "data-selected:bg-selected data-selected:hover:bg-selected",
+          "data-highlighted:bg-accent data-selected:bg-selected data-selected:hover:bg-selected",
           className,
         ),
+        onMouseDown: keepFocus,
       },
       props,
     ),

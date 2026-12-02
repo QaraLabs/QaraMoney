@@ -91,12 +91,14 @@ function itemsOf(
 }
 
 export interface BreakdownChild {
-  /** The subcategory id; the parent's own id for transactions on the parent itself. */
+  /** The subcategory id; the parent's own id for what was recorded on the parent itself. */
   readonly key: string;
   readonly tag: Tag | null;
   readonly total: Money;
-  /** Of the month's total, for the donut's outer ring; null when the total is zero. */
+  /** Of the month's total; null when the total is zero. */
   readonly share: number | null;
+  /** Of its category's total; null when that is zero. */
+  readonly shareOfParent: number | null;
   readonly transactionIds: readonly string[];
 }
 
@@ -114,7 +116,11 @@ export interface BreakdownGroup {
   readonly delta: Money;
   /** Relative change; null when the group had nothing the month before. */
   readonly change: number | null;
-  /** Category grouping: subcategories, largest first; empty for payees. */
+  /**
+   * Category grouping: the subcategories with anything this month, largest first, then what was
+   * recorded on the category itself (its own id as the key) when there is any. Empty when nothing
+   * this month was on a subcategory, and for payees.
+   */
   readonly children: readonly BreakdownChild[];
   readonly transactionIds: readonly string[];
   readonly rates: RateNote;
@@ -188,6 +194,33 @@ export function monthBreakdown(
     before.map((i) => i.valued.money),
   );
 
+  const subcategories = (
+    entries: readonly (readonly [string, readonly Item[]])[],
+    key: string,
+    parentTotal: Money,
+  ): BreakdownChild[] => {
+    // only the category itself: it has nothing to split
+    if (entries.every(([childKey]) => childKey === key)) return [];
+    const children = entries.map(([childKey, items]) => {
+      const childTotal = sumMoney(
+        base,
+        items.map((i) => i.valued.money),
+      );
+      return {
+        key: childKey,
+        tag: items[0]?.childTag ?? null,
+        total: childTotal,
+        share: ratio(childTotal, total),
+        shareOfParent: ratio(childTotal, parentTotal),
+        transactionIds: items.map((i) => i.transaction.id),
+      };
+    });
+    // the part on the category itself goes last, after its subcategories
+    return children.sort(
+      (a, b) => Number(a.key === key) - Number(b.key === key) || b.total.units - a.total.units,
+    );
+  };
+
   const group = (key: string): BreakdownGroup => {
     const entry = now.get(key);
     const list = entry?.list ?? [];
@@ -207,21 +240,7 @@ export function monthBreakdown(
       previous: earlier,
       delta: subtractMoney(value, earlier),
       change: change(value, earlier),
-      children: [...children]
-        .map(([childKey, items]) => {
-          const childTotal = sumMoney(
-            base,
-            items.map((i) => i.valued.money),
-          );
-          return {
-            key: childKey,
-            tag: items[0]?.childTag ?? null,
-            total: childTotal,
-            share: ratio(childTotal, total),
-            transactionIds: items.map((i) => i.transaction.id),
-          };
-        })
-        .sort((a, b) => b.total.units - a.total.units),
+      children: subcategories([...children], key, value),
       transactionIds: list.map((i) => i.transaction.id),
       rates: noteOf(list.map((i) => i.valued)),
     };

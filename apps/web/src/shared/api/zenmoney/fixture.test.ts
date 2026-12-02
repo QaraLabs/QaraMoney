@@ -131,6 +131,8 @@ describe("demo source", () => {
       { transaction: [{ ...edited, deleted: true }] },
       answer.serverTimestamp,
     );
-    expect(deleted.account?.[0]?.balance).toBe(card.balance + original.outcome);
+    expect(units(deleted.account?.[0]?.balance ?? 0)).toBe(
+      units(card.balance) + units(original.outcome),
+    );
   });
 });

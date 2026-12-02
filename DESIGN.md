@@ -223,7 +223,7 @@ Rules:
 - A money color is used for text, a 2px line, or a fill at 12 to 16% opacity. Never as a solid
   panel background.
 - Category colors come from the user's ZenMoney categories. Show them as a 40px round icon chip at
-  16% fill with the icon filled in full color, and as the dot of a ranked list. Do not color the row. A
+  16% fill with the icon filled in full color, in rows and in a ranked list. Do not color the row. A
   ZenMoney colour is RGB in the low 24 bits of an integer; the top byte is ignored, so a category
   colour is always opaque. A category without a colour takes its parent's, else one of eight
   palette colours (`--category-1` to `--category-8`, set for each theme) picked by the top-level
@@ -277,7 +277,9 @@ Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px c
 toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
 
 Focus is one ring: a 2px `brand` outline, 2px out, on every action (buttons, links, tabs, rows,
-the rail), set once in `styles.css`; fields show a gold border and a soft gold ring instead.
+the rail), set once in `styles.css` for keyboard focus only; fields show a gold border and a soft
+gold ring instead. A row never takes focus from a pointer press, so a clicked row cannot show the
+ring at the next key press; pointer hover and selection are the wash and the `selected` fill.
 
 Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
@@ -342,9 +344,10 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
 - **Surface.** `Card`: `surface` fill, 16px, 24px padding, no border, no shadow. Every panel and
   main region.
 - **Row.** 56px, a 40px icon chip, title, muted second line (account, payee), amount on the right.
-  `density="compact"` is 48px with a 32px chip, for accounts. Hover is the wash; selection is the
-  `selected` fill. Both are 12px bands across the list. Used for transactions, accounts, and
-  movements.
+  `density="compact"` is 48px with a 32px chip, for accounts and ranked lists. Hover, and a row
+  that a linked chart points at (`highlighted`), is the wash; selection is the `selected` fill.
+  Both are 12px bands across the list. Used for transactions, accounts, movements and ranked
+  lists.
 - **Stat.** Label in muted body, value in `headline`, optional delta. No card of its own when several sit in a row;
   they share one surface and are separated by spacing.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
@@ -392,13 +395,26 @@ TanStack Charts. Load its Intent skills before building one.
 - Legends are chips that toggle series.
 - Sankey for cash flow: income sources on the left, spending groups and savings on the right.
   Links take the color of their destination at 30% and highlight their whole path on hover.
-- Category breakdowns show a donut and a ranked list side by side, never behind a toggle. The
-  donut's inner ring is categories and its outer ring is their subcategories in a lighter tint.
-  Hovering a slice or a row highlights both; the donut's center shows that item's name, amount
-  and share, or the total when nothing is hovered. Income gets the same block as expenses.
+- Category breakdowns show a donut and a ranked list, never behind a toggle: side by side when
+  the block is wide enough for the list's names and figures, the list under the donut when it is
+  not. The donut's inner ring is categories. The outer ring is drawn only over a category whose
+  month is split across subcategories: one arc per subcategory inside the category's angle, then
+  one for what was recorded on the category itself, in stepped tints of the category's colour
+  (75% down to 35% into the surface), never the subcategories' own colours. A category with no
+  subcategories has no outer arc; grouped by payee there is no outer ring.
+- The ranked list's rows are a 32px icon chip (the category's icon in its colour), name, change,
+  share and amount; the name takes the free width and the figures keep theirs, right-aligned in
+  tabular numerals. A category with subcategories has a chevron and expands in place (click,
+  Enter or Space, the right and left arrows) to indented subcategory rows, each with its own icon
+  in the category's colour; whether it is open is local to the screen. Hovering a category's
+  slice lights it, its arcs and its row; hovering an arc lights it, its category and its
+  subcategory row; hovering or focusing a row lights its marks. The rest dims. The donut's centre
+  shows the hovered item's name, amount and share of the month, or the total when nothing is
+  hovered. Income gets the same block as expenses.
 - Analytics adds three alternative chart types for the same breakdown: Trend (bars stacked by
-  category across months, with an average line), Tiles (treemap) and Bubbles (circles whose area
-  is the amount, packed into a wide cluster). Tiles and Bubbles fill at 42% of the line's colour
+  category across months, with an average line), Tiles (treemap, a split category's tile divided
+  into its subcategories in the donut's tints) and Bubbles (circles whose area is the amount,
+  packed into a wide cluster; categories only). Tiles and Bubbles fill at 42% of the line's colour
   and lift the hovered one; they stay linked to the ranked list as the donut is. A long list
   folds after seven lines into "N more".
 

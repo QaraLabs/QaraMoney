@@ -48,6 +48,13 @@ export const demoIds = {
     salary: "20000000-0000-4000-8000-000000000009",
     interest: "20000000-0000-4000-8000-00000000000a",
     gifts: "20000000-0000-4000-8000-00000000000b",
+    household: "20000000-0000-4000-8000-00000000000c",
+    coffee: "20000000-0000-4000-8000-00000000000d",
+    fuel: "20000000-0000-4000-8000-00000000000e",
+    health: "20000000-0000-4000-8000-00000000000f",
+    leisure: "20000000-0000-4000-8000-000000000010",
+    sideIncome: "20000000-0000-4000-8000-000000000011",
+    freelance: "20000000-0000-4000-8000-000000000012",
   },
   merchant: {
     greenMarket: "30000000-0000-4000-8000-000000000001",
@@ -435,8 +442,51 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       merchant: M.greenMarket,
       payee: "Green Market",
     }),
+    ...everyday(),
     ...history(),
   ];
+
+  /**
+   * The everyday spending and side income of the last two months and this one, so the breakdowns
+   * always have categories split into subcategories (coffee and restaurants beside groceries, fuel
+   * beside taxis, household beside rent, freelance beside interest), amounts on a parent itself
+   * (Food, Side income), and categories with no subcategories (Health, Leisure). A fixed rule by
+   * day, never at random.
+   */
+  function everyday(): Transaction[] {
+    const rows: Transaction[] = [];
+    let n = 500;
+    const from = monthStart(addMonths(today, -2));
+    for (let i = 0; daysAgo(i) >= from; i++) {
+      const date = daysAgo(i);
+      const vary = (base: number, spread: number) => base + ((i * 7919) % spread);
+      if (i % 3 === 1) rows.push(expense(n++, date, A.card, KZT, vary(900, 700), [T.coffee]));
+      if (i % 9 === 4)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(6500, 5000), [T.cafe], { payee: "Bistro 9" }),
+        );
+      if (i % 10 === 2)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(15000, 4000), [T.fuel], { payee: "Fuel Stop" }),
+        );
+      if (i % 14 === 5) rows.push(expense(n++, date, A.card, KZT, vary(4000, 5000), [T.household]));
+      if (i % 15 === 7) rows.push(expense(n++, date, A.wallet, KZT, vary(1500, 1500), [T.food]));
+      if (i % 18 === 6)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(3000, 4000), [T.health], { payee: "Pharmacy" }),
+        );
+      if (i % 16 === 10) rows.push(expense(n++, date, A.card, KZT, vary(3500, 3000), [T.leisure]));
+      if (i % 27 === 1)
+        rows.push(
+          income(n++, date, A.card, KZT, vary(85000, 35000), [T.freelance], {
+            payee: "Studio North",
+          }),
+        );
+      if (i % 40 === 14)
+        rows.push(income(n++, date, A.card, KZT, vary(12000, 6000), [T.sideIncome]));
+    }
+    return rows;
+  }
 
   /**
    * A year of earlier months (3 to 14 months back, so the last two months above stay as they are) for the Savings and
@@ -496,6 +546,14 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       rows.push(transfer(n++, on(7), A.card, KZT, 30000, A.wallet, KZT, 30000, { comment: "ATM" }));
       rows.push(expense(n++, on(11), A.wallet, KZT, vary(9000, 6000, 8), [T.cafe]));
       rows.push(expense(n++, on(21), A.wallet, KZT, vary(8000, 7000, 9), [T.gifts]));
+      for (const d of [2, 10, 16, 22, 26])
+        rows.push(expense(n++, on(d), A.card, KZT, vary(900, 700, d), [T.coffee]));
+      rows.push(expense(n++, on(12), A.card, KZT, vary(15000, 4000, 10), [T.fuel]));
+      rows.push(expense(n++, on(19), A.card, KZT, vary(4000, 5000, 11), [T.household]));
+      rows.push(expense(n++, on(14), A.card, KZT, vary(3000, 4000, 12), [T.health]));
+      rows.push(expense(n++, on(25), A.card, KZT, vary(3500, 3000, 13), [T.leisure]));
+      if (k % 2 === 0)
+        rows.push(income(n++, on(18), A.card, KZT, vary(85000, 35000, 14), [T.freelance]));
       // dollar savings: 400 $ after each salary, and the bank's interest at month end
       rows.push(transfer(n++, on(6), A.card, KZT, 400 * usdRate, A.savingsUsd, USD, 400));
       rows.push(income(n++, on(28), A.savingsUsd, USD, cents((15 - k) * 1.35), [T.interest]));
@@ -707,20 +765,29 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     ],
     account: accounts,
     tag: [
+      // Home, Food, Transport and Side income are split into subcategories; Salary, Health,
+      // Leisure and Gifts are not, so the breakdowns show both kinds
       tag(T.food, "Food", null, { icon: "1008_lunch", color: 0xffe0a13a }),
       tag(T.groceries, "Groceries", T.food, { icon: "1001_bunch_ingredients" }),
-      tag(T.cafe, "Cafe", T.food, { icon: "1016_coffee_cup" }),
+      tag(T.cafe, "Restaurants", T.food, { icon: "1006_pizza" }),
+      tag(T.coffee, "Coffee", T.food, { icon: "1016_coffee_cup" }),
       tag(T.transport, "Transport", null, { icon: "3010_bus", color: 0xff9b7fe6 }),
       tag(T.taxi, "Taxi", T.transport, { icon: "3004_taxi" }),
+      tag(T.fuel, "Fuel", T.transport, { icon: "3505_gasoline" }),
       tag(T.home, "Home", null, { icon: "5401_exterior", color: 0xffe57373 }),
-      tag(T.rent, "Rent", T.home, { icon: "9011_mortgage" }),
+      tag(T.rent, "Rent", T.home, { icon: "3504_hotel" }),
       tag(T.utilities, "Utilities", T.home, { icon: "5507_lamp" }),
+      tag(T.household, "Household", T.home, { icon: "5511_washing_machine" }),
+      tag(T.health, "Health", null, { icon: "6502_pill", color: 0xff4db6ac }),
+      tag(T.leisure, "Leisure", null, { icon: "2003_film_reel", color: 0xfff06292 }),
       tag(T.salary, "Salary", null, { icon: "9013_portfolio", color: 0xff4cc38a, income: true }),
-      tag(T.interest, "Interest", null, {
-        icon: "9014_percentage",
+      tag(T.sideIncome, "Side income", null, {
+        icon: "9002_money_bag",
         color: 0xff5da9e9,
         income: true,
       }),
+      tag(T.freelance, "Freelance", T.sideIncome, { icon: "5505_laptop", income: true }),
+      tag(T.interest, "Interest", T.sideIncome, { icon: "9014_percentage", income: true }),
       tag(T.gifts, "Gifts", null),
     ],
     merchant: [

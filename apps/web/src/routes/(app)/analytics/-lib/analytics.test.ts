@@ -201,8 +201,23 @@ describe("month breakdown by category", () => {
       ["cafe", 3000],
       ["food", 2000],
     ]);
-    expect(b.groups[0]?.children[0]?.share).toBe(15000 / 26500);
+    expect(b.groups[0]?.children[0]).toMatchObject({
+      share: 15000 / 26500,
+      shareOfParent: 15000 / 20000,
+    });
+    // everything on Clothes itself: nothing to split
+    expect(b.groups[1]?.children).toEqual([]);
     expect(b.groups[1]?.transactionIds).toEqual(["t04", "t05"]);
+  });
+
+  it("lists what was on the category itself after its subcategories, whatever its size", () => {
+    const more = [...transactions, spend("2026-02-14", 8000, "food")];
+    const food = monthBreakdown(more, FEB, "expense", "category", ctx).groups[0];
+    expect(food?.children.map((c) => [c.key, c.total.units / 10_000])).toEqual([
+      ["groceries", 15000],
+      ["cafe", 3000],
+      ["food", 10000],
+    ]);
   });
 
   it("compares with the month before, including a group that dropped to nothing", () => {
@@ -403,12 +418,13 @@ describe("analytics over the demo data", () => {
         ).toEqual(b.total);
         expect(b.total).toEqual(kind === "income" ? flows[i]?.income : flows[i]?.expenses);
         for (const g of b.groups)
-          expect(
-            sumMoney(
-              KZT,
-              g.children.map((c) => c.total),
-            ),
-          ).toEqual(g.total);
+          if (g.children.length > 0)
+            expect(
+              sumMoney(
+                KZT,
+                g.children.map((c) => c.total),
+              ),
+            ).toEqual(g.total);
         expect(monthBreakdown(list, month, kind, "payee", demoCtx).total).toEqual(b.total);
       }
     }

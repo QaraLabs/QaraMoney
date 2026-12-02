@@ -18,7 +18,8 @@ import { SliceTooltip } from "./slice-tooltip.tsx";
 // Bubbles (DESIGN.md, Charts): one circle per line, its area the amount, packed into a cluster
 // (`packCircles`). The packing is laid out in pixels of the chart's own size, so the definition
 // is responsive and its scales map pixels one to one (no guides, no margin: the plot is the
-// surface). A circle large enough carries its name.
+// surface). A circle large enough carries its name. Bubbles are categories only: a subcategory
+// hovered in the list lights its category's bubble.
 
 interface Bubble {
   readonly item: BreakdownItem;
@@ -41,7 +42,7 @@ export function Bubbles({
   label: string;
   currency: CurrencyInfo;
   tone: "income" | "plain";
-  onActiveChange: (group: string | null) => void;
+  onActiveChange: (key: string | null) => void;
   link: FocusLink;
 }) {
   const definition = useMemo(() => {
@@ -125,15 +126,18 @@ export function Bubbles({
         initialWidth={560}
         ariaLabel={label}
         onRender={({ scene, interaction }) => {
-          link.current = (group) =>
+          link.current = (key) =>
             interaction.setControlledFocus(
-              group === null
+              key === null
                 ? null
-                : (scene.points.find((p) => p.datum.item.group === group) ?? null),
+                : (scene.points.find(
+                    (p) =>
+                      p.datum.item.key === key || p.datum.item.children.some((c) => c.key === key),
+                  ) ?? null),
               { source: "programmatic" },
             );
         }}
-        onFocusChange={(point) => onActiveChange(point?.datum.item.group ?? null)}
+        onFocusChange={(point) => onActiveChange(point?.datum.item.key ?? null)}
         renderTooltipBody={({ points }) => {
           const bubble = points[0]?.datum;
           return bubble && "item" in bubble ? (

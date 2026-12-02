@@ -11,7 +11,7 @@ import { categoryColor } from "#/lib/category.ts";
 import type { Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
-import { categoryIcon } from "../lib/category-icon.ts";
+import { categoryIcon } from "#/lib/category-icon.ts";
 
 // The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon (our Phosphor
 // reading of ZenMoney's icon id, see category-icon.ts) or else its initial, in the category's

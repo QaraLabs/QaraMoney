@@ -28,7 +28,10 @@ const config = defineConfig({
   define: { "import.meta.env.APP_VERSION": JSON.stringify(version) },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
-    devtools(),
+    // The devtools mirror the browser console into the dev server's terminal and back. Off: it
+    // would copy whatever the app logs (finance data included) out of the browser, and the two
+    // mirrors echo each other, so one logged error grew the dev log by gigabytes.
+    devtools({ consolePiping: { enabled: false } }),
     // Compiles messages into src/shared/i18n. Options live in project.inlang/paraglide.config.ts,
     // which the `prepare` compile reads too.
     paraglideVitePlugin({ project: "./project.inlang" }),

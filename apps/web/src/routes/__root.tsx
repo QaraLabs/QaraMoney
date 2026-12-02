@@ -108,9 +108,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <Toaster>{children}</Toaster>
           </TooltipProvider>
         </FluidProvider>
+        {/* Development only: the Vite plugin strips it from the build. The trigger stays
+            hidden so it never sits on the app's own controls (Save, the rail, the bottom bar);
+            Ctrl+~ opens the panel. */}
         <TanStackDevtools
           config={{
-            position: "bottom-right",
+            triggerHidden: true,
           }}
           plugins={[
             {

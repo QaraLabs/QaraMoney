@@ -89,25 +89,29 @@ describe("sums and conversion", () => {
 });
 
 describe("formatting", () => {
-  it("formats per locale with a space for thousands and the narrow symbol", () => {
+  it("puts the narrow symbol after the number in every locale, with a space for thousands", () => {
     expect(formatMoney(money(26320, KZT), { shortTitle: "KZT" }, "ru")).toBe(
       `26${NBSP}320,00${NBSP}₸`,
     );
-    expect(formatMoney(money(26320, KZT), { shortTitle: "KZT" }, "en")).toBe(`₸26${NBSP}320.00`);
-    expect(formatMoney(money(1234.5, USD), { shortTitle: "USD" }, "en")).toBe(`$1${NBSP}234.50`);
+    expect(formatMoney(money(26320, KZT), { shortTitle: "KZT" }, "en")).toBe(
+      `26${NBSP}320.00${NBSP}₸`,
+    );
+    expect(formatMoney(money(1234.5, USD), { shortTitle: "USD" }, "en")).toBe(
+      `1${NBSP}234.50${NBSP}$`,
+    );
     expect(formatMoney(money(1234.5, USD), { shortTitle: "USD" }, "ru")).toBe(
       `1${NBSP}234,50${NBSP}$`,
     );
   });
 
   it("uses U+2212 for negatives and + only when asked", () => {
-    expect(formatMoney(money(-2, USD), { shortTitle: "USD" }, "en")).toBe("−$2.00");
-    expect(formatMoney(money(2, USD), { shortTitle: "USD" }, "en")).toBe("$2.00");
+    expect(formatMoney(money(-2, USD), { shortTitle: "USD" }, "en")).toBe(`−2.00${NBSP}$`);
+    expect(formatMoney(money(2, USD), { shortTitle: "USD" }, "en")).toBe(`2.00${NBSP}$`);
     expect(formatMoney(money(2, USD), { shortTitle: "USD" }, "en", { sign: "always" })).toBe(
-      "+$2.00",
+      `+2.00${NBSP}$`,
     );
     expect(formatMoney(money(0, USD), { shortTitle: "USD" }, "en", { sign: "always" })).toBe(
-      "$0.00",
+      `0.00${NBSP}$`,
     );
   });
 
@@ -118,7 +122,7 @@ describe("formatting", () => {
 
   it("rounds half away from zero in integers, never through a float", () => {
     // 1.005 is 1.00499999... as a float
-    expect(formatMoney(money(1.005, USD), { shortTitle: "USD" }, "en")).toBe("$1.01");
+    expect(formatMoney(money(1.005, USD), { shortTitle: "USD" }, "en")).toBe(`1.01${NBSP}$`);
     expect(formatMoney(money(-1234.565, KZT), { shortTitle: "KZT" }, "ru")).toBe(
       `−1${NBSP}234,57${NBSP}₸`,
     );
@@ -127,14 +131,13 @@ describe("formatting", () => {
   it("splits parts so minor units can be dimmed, and hides them for whole amounts above 10 000", () => {
     expect(formatMoneyParts(money(26320.5, KZT), { shortTitle: "KZT" }, "ru")).toEqual({
       sign: "",
-      prefix: "",
       integer: `26${NBSP}320`,
       fraction: ",50",
       suffix: `${NBSP}₸`,
     });
     expect(
       formatMoneyParts(money(-61.4, USD), { shortTitle: "USD" }, "en", { hideWholeMinor: true }),
-    ).toEqual({ sign: "−", prefix: "$", integer: "61", fraction: ".40", suffix: "" });
+    ).toEqual({ sign: "−", integer: "61", fraction: ".40", suffix: `${NBSP}$` });
     const whole = { hideWholeMinor: true };
     expect(formatMoney(money(26320, KZT), { shortTitle: "KZT" }, "ru", whole)).toBe(
       `26${NBSP}320${NBSP}₸`,

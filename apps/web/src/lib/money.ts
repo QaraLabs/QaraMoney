@@ -184,28 +184,26 @@ export interface FormatOptions {
 export interface MoneyParts {
   /** '', '+' or '−' (U+2212). */
   readonly sign: string;
-  /** Currency symbol and its spacing when the locale puts it first, else ''. */
-  readonly prefix: string;
   /** Whole part with grouping. */
   readonly integer: string;
   /** Decimal separator and minor digits, or '' when hidden. */
   readonly fraction: string;
-  /** Spacing and currency when the locale puts it last, else ''. */
+  /** A no-break space and the currency symbol or code. The currency always trails the number (DESIGN.md, Amounts). */
   readonly suffix: string;
 }
 
 const MINUS = "−";
 /** DESIGN.md: a space groups thousands in every locale; no-break so an amount never wraps. */
-const GROUP = " ";
+const GROUP = "\u00a0";
 const WHOLE_THRESHOLD = 10_000 * SCALE;
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** A currency formatter, or a plain 2-decimal one for codes Intl rejects (USDT and other non-ISO instruments). */
-function formatterFor(locale: string, code: string): { format: Intl.NumberFormat; iso: boolean } {
+function formatterFor(locale: string, code: string): Intl.NumberFormat {
   const key = `${locale}|${code}`;
   const cached = formatters.get(key);
-  if (cached) return { format: cached, iso: cached.resolvedOptions().style === "currency" };
+  if (cached) return cached;
   let format: Intl.NumberFormat;
   try {
     format = new Intl.NumberFormat(locale, {
@@ -222,7 +220,7 @@ function formatterFor(locale: string, code: string): { format: Intl.NumberFormat
     });
   }
   formatters.set(key, format);
-  return { format, iso: format.resolvedOptions().style === "currency" };
+  return format;
 }
 
 /** Rounds half away from zero to `digits` decimals in integer arithmetic. */
@@ -232,8 +230,9 @@ function roundUnits(units: Units, digits: number): Units {
 }
 
 /**
- * Locale-aware parts of an amount. `locale` comes from the i18n layer; there is no global locale.
- * Negative amounts get U+2212, not a hyphen. Codes that Intl does not know as currencies are shown after the number.
+ * Locale-aware parts of an amount. `locale` comes from the i18n layer; there is no global locale. The locale decides
+ * the decimal mark and the number of minor digits; the layout is the design's in every locale: a no-break space
+ * groups thousands and the currency trails the number (`31 240.00 ₸`, `61,40 USDT`). Negative amounts get U+2212.
  */
 export function formatMoneyParts(
   value: Money,
@@ -241,7 +240,7 @@ export function formatMoneyParts(
   locale: string,
   options: FormatOptions = {},
 ): MoneyParts {
-  const { format, iso } = formatterFor(locale, currency.shortTitle);
+  const format = formatterFor(locale, currency.shortTitle);
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
   const rounded = roundUnits(value.units, digits);
   const hideMinor =
@@ -249,16 +248,14 @@ export function formatMoneyParts(
   // rounded to the shown digits in integers first, so the float handed to Intl is the nearest to that decimal
   const parts = format.formatToParts(Math.abs(rounded) / SCALE);
 
-  let prefix = "";
   let integer = "";
   let fraction = "";
-  let suffix = "";
-  let seenNumber = false;
+  // Intl's symbol where it knows the currency, else the instrument's own code
+  let symbol = currency.shortTitle;
   for (const part of parts) {
     switch (part.type) {
       case "integer":
         integer += part.value;
-        seenNumber = true;
         break;
       case "group":
         integer += GROUP;
@@ -267,15 +264,15 @@ export function formatMoneyParts(
       case "fraction":
         if (!hideMinor) fraction += part.value;
         break;
+      case "currency":
+        symbol = part.value;
+        break;
       default:
-        // currency and literal spacing: before the number or after it
-        if (seenNumber) suffix += part.value;
-        else prefix += part.value;
+      // literal spacing around the symbol: the layout is fixed below
     }
   }
-  if (!iso) suffix += `${GROUP}${currency.shortTitle}`;
   const sign = rounded < 0 ? MINUS : rounded > 0 && options.sign === "always" ? "+" : "";
-  return { sign, prefix, integer, fraction, suffix };
+  return { sign, integer, fraction, suffix: `${GROUP}${symbol}` };
 }
 
 /** The same as `formatMoneyParts`, joined. */
@@ -286,7 +283,7 @@ export function formatMoney(
   options: FormatOptions = {},
 ): string {
   const p = formatMoneyParts(value, currency, locale, options);
-  return `${p.sign}${p.prefix}${p.integer}${p.fraction}${p.suffix}`;
+  return `${p.sign}${p.integer}${p.fraction}${p.suffix}`;
 }
 
 // ---- classification ----

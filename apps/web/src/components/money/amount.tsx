@@ -70,9 +70,7 @@ function Amount({
         {...props}
       >
         <span className="sr-only">{m.amount_hidden()}</span>
-        <span aria-hidden>
-          {parts.prefix}••••{parts.suffix}
-        </span>
+        <span aria-hidden>••••{parts.suffix}</span>
       </span>
     );
   }
@@ -80,7 +78,6 @@ function Amount({
   return (
     <span data-slot="amount" className={cn(amountVariants({ tone, size }), className)} {...props}>
       {parts.sign}
-      {parts.prefix}
       {parts.integer}
       {parts.fraction && <span className="text-faint">{parts.fraction}</span>}
       {parts.suffix}

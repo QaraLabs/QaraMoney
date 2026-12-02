@@ -214,7 +214,8 @@ In code these are the `type-display`, `type-title`, `type-body` and `type-label`
 ### Amounts
 
 - Always `tabular-nums`, right-aligned in columns.
-- Space as the thousands separator, comma or point by locale: `26 320,00 ₸`.
+- Space as the thousands separator, comma or point by locale: `26 320,00 ₸`, `31 240.00 ₸`. The
+  currency follows the number after a no-break space in every language, also in English.
 - Minor units are drawn in `on-surface-faint`. Whole amounts hide them above 10 000 in lists.
 - Income has a leading `+` and the `income` color. Expenses have no sign and plain ink. A negative
   balance has a leading `−` (U+2212) and the `negative` color.

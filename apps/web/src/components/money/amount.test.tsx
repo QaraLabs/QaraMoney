@@ -45,3 +45,8 @@ test("a hidden amount shows dots and the currency, never the digits", async () =
   expect(amount.textContent).not.toMatch(/\d/);
   expect(amount.textContent).toContain("••••");
 });
+
+test("the currency symbol follows the number, after a no-break space", async () => {
+  const amount = await render(<Amount value={money(31240, 10543)} currency={KZT} />);
+  expect(amount.textContent).toBe("31 240.00 ₸");
+});

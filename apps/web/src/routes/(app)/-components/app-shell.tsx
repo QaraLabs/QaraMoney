@@ -75,7 +75,7 @@ export function AppShell() {
             ref={sheetRef}
             initialFocus={sheetRef}
             side="left"
-            className="w-panel max-w-[calc(100vw-2rem)] overflow-y-auto py-5"
+            className="max-w-[calc(100vw-2rem)] overflow-y-auto py-5 data-[side=left]:w-panel"
           >
             <SheetTitle className="sr-only">{m.accounts_title()}</SheetTitle>
             <AccountsPanel onSelect={() => setSheetOpen(false)} />

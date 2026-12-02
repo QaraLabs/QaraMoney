@@ -60,7 +60,7 @@ const typeStyles = [
   ["type-display", "40 / 44, 500, −3%", "The one headline number of a screen", "8 519 200 ₸"],
   [
     "type-headline",
-    "26 / 32, 500, −2%",
+    "26 / 32, 500, −2%; 20px on a phone",
     "Screen titles, stat values, the balance",
     "Накопления · Savings",
   ],

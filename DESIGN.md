@@ -49,7 +49,7 @@ typography:
     fontFamily: "Inter"
     fontSize: 26px
     fontWeight: 500
-    lineHeight: 32px
+    lineHeight: 1.24
     letterSpacing: -0.02em
   title:
     fontFamily: "Inter"
@@ -284,13 +284,13 @@ Inter for everything, from Fontsource; it draws the tenge sign and Cyrillic with
 letters, so amounts set in one face. The system monospace face is only for identifiers. Cyrillic
 and the tenge sign must render; verify both when changing fonts.
 
-| Style      | Size / line, weight | Use                                             |
-| ---------- | ------------------- | ----------------------------------------------- |
-| `display`  | 40 / 44, 500, −3%   | The one headline number of a screen.            |
-| `headline` | 26 / 32, 500, −2%   | Screen titles, stat values, the balance.        |
-| `title`    | 17 / 24, 600, −1%   | Card titles, group heads, dialog titles.        |
-| `body`     | 15 / 22, 400        | Rows, forms, controls, most text.               |
-| `label`    | 13 / 18, 500        | Second lines, column heads, chips, axis labels. |
+| Style      | Size / line, weight                 | Use                                             |
+| ---------- | ----------------------------------- | ----------------------------------------------- |
+| `display`  | 40 / 44, 500, −3%                   | The one headline number of a screen.            |
+| `headline` | 26 / 32, 500, −2% (20px on a phone) | Screen titles, stat values, the balance.        |
+| `title`    | 17 / 24, 600, −1%                   | Card titles, group heads, dialog titles.        |
+| `body`     | 15 / 22, 400                        | Rows, forms, controls, most text.               |
+| `label`    | 13 / 18, 500                        | Second lines, column heads, chips, axis labels. |
 
 In code these are the `type-*` utilities. A `font-*` class next to one of them wins. The
 primitives' own `text-sm` and `text-xs` are moved to body and label in `styles.css`, so a shadcn

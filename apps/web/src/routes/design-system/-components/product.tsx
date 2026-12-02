@@ -8,7 +8,6 @@ import {
   MagnifyingGlassIcon,
   PiggyBankIcon,
   PlusIcon,
-  SidebarSimpleIcon,
   SquaresFourIcon,
   WalletIcon,
 } from "@phosphor-icons/react";
@@ -16,6 +15,13 @@ import { useSelector } from "@tanstack/react-store";
 import { useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
+import {
+  PanelToggle,
+  Strip,
+  StripCardLine,
+  StripDivider,
+  StripItem,
+} from "#/components/blocks/accounts-panel/index.ts";
 import { RailItem } from "#/components/blocks/app-rail/index.ts";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
@@ -204,6 +210,43 @@ function Rows() {
             ))}
           </Card>
         </Example>
+        <Example
+          title="Accounts, collapsed"
+          caption="The panel collapsed to the 64px strip: a chip per account, groups apart by a short rule, the selected one on its square. Hover or focus a chip for its card: the name and balance, and the converted amount for another currency."
+          stage="page"
+        >
+          <div className="flex h-[26rem]">
+            <div className="w-strip shrink-0 rounded-2xl bg-surface">
+              <Strip>
+                <PanelToggle expanded={false} onToggle={() => {}} side="right" />
+                <StripDivider />
+                {accounts.slice(0, 4).map((a, index) => (
+                  <StripItem
+                    key={a.value}
+                    label={a.label}
+                    selected={index === 0}
+                    render={<Button variant="quiet" size="icon-lg" />}
+                    chip={<AccountGlyph type={a.value === "cash" ? "cash" : "ccard"} />}
+                  >
+                    <StripCardLine title={a.label}>
+                      <Amount value={a.balance} currency={currencyOf(a.balance)} />
+                    </StripCardLine>
+                  </StripItem>
+                ))}
+                <StripDivider />
+                <StripItem
+                  label="Term deposit"
+                  render={<Button variant="quiet" size="icon-lg" />}
+                  chip={<AccountGlyph type="deposit" savings tone="savings" />}
+                >
+                  <StripCardLine title="Term deposit">
+                    <Amount value={money(2_450_000, KZT)} currency={{ shortTitle: "KZT" }} />
+                  </StripCardLine>
+                </StripItem>
+              </Strip>
+            </div>
+          </div>
+        </Example>
         <Example title="Row states" className="lg:col-span-2">
           <StateMatrix
             rows={["row"] as const}
@@ -361,11 +404,6 @@ function Screen() {
             </Button>
           </RailItem>
           <span className="flex-1" />
-          <RailItem label="Show accounts" shortcut={shortcuts.togglePanel} side="right">
-            <Button variant="quiet" size="icon-lg">
-              <SidebarSimpleIcon />
-            </Button>
-          </RailItem>
           <RailItem label="Command menu" shortcut={shortcuts.palette} side="right">
             <Button variant="quiet" size="icon-lg">
               <CommandIcon />
@@ -381,17 +419,18 @@ function Screen() {
           </RailItem>
         </nav>
         <aside className="flex w-72 shrink-0 flex-col gap-5 rounded-2xl bg-surface py-5 max-lg:hidden">
-          <div className="flex flex-col gap-1 px-5">
+          <div className="relative flex flex-col gap-1 px-5">
             <span className="text-muted-foreground">Balance</span>
             <Amount
               value={money(2113376.21, KZT)}
               currency={{ shortTitle: "KZT" }}
               size="headline"
             />
+            <PanelToggle expanded onToggle={() => {}} className="absolute -top-1 right-3" />
           </div>
           <div className="flex flex-col px-2">
             <div className="flex h-11 items-center justify-between px-3">
-              <span className="type-body font-semibold">Cards and accounts</span>
+              <span className="type-label text-muted-foreground">Cards and accounts</span>
             </div>
             {accounts.slice(0, 3).map((a) => (
               <Row key={a.value} density="compact">
@@ -407,7 +446,7 @@ function Screen() {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <PageHeader className="sm:px-3">
+          <PageHeader>
             <PageHeaderTitle>Overview</PageHeaderTitle>
             <PageHeaderActions>
               <MonthPicker month={month} onMonthChange={setMonth} />

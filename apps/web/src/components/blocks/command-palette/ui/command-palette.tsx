@@ -56,12 +56,13 @@ interface PaletteItem {
 export function CommandPalette({
   open,
   onOpenChange,
-  panelOpen,
+  panelLabel,
   onTogglePanel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  panelOpen: boolean;
+  /** What the panel action does now: collapse or expand the panel, or show or hide the sheet. */
+  panelLabel: string;
   onTogglePanel: () => void;
 }) {
   const navigate = useNavigate();
@@ -138,7 +139,7 @@ export function CommandPalette({
         },
         {
           id: "panel",
-          label: panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts(),
+          label: panelLabel,
           icon: SidebarSimpleIcon,
           shortcut: shortcuts.togglePanel,
           onSelect: onTogglePanel,

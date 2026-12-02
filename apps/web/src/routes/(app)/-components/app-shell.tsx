@@ -1,9 +1,10 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Outlet, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
+import { cn } from "cn";
 import { useRef, useState } from "react";
 
-import { AccountsPanel } from "#/components/blocks/accounts-panel/index.ts";
+import { AccountsPanel, AccountsStrip } from "#/components/blocks/accounts-panel/index.ts";
 import { AppRail } from "#/components/blocks/app-rail/index.ts";
 import { CommandPalette } from "#/components/blocks/command-palette/index.ts";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
@@ -16,7 +17,8 @@ import { m } from "#/shared/i18n/messages.js";
 import { DemoBanner } from "./demo-banner.tsx";
 
 // The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
-// the `lg` breakpoint and folds away when the reader collapses it; below that it is a sheet. On
+// the `lg` breakpoint and collapses to a strip of account chips, with its toggle inside it;
+// below that it is a sheet the rail opens. On
 // a phone the rail is a bar along the bottom and the main zone takes the whole width. The
 // app-wide shortcuts live here, next to the actions they run.
 export function AppShell() {
@@ -33,6 +35,20 @@ export function AppShell() {
 
   const panelOpen = wide ? !collapsed : sheetOpen;
   const togglePanel = () => (wide ? panelCollapsed.set(!collapsed) : setSheetOpen((o) => !o));
+  const panelLabel = wide
+    ? collapsed
+      ? m.accounts_expand()
+      : m.accounts_collapse()
+    : sheetOpen
+      ? m.rail_hide_accounts()
+      : m.rail_show_accounts();
+  // The toggle that was pressed is replaced by the other state's toggle: keep focus on it.
+  const toggleFromButton = () => {
+    togglePanel();
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>("[data-panel-toggle]")?.focus(),
+    );
+  };
 
   useHotkey(shortcuts.palette, () => setPaletteOpen((open) => !open));
   useHotkey(shortcuts.togglePanel, togglePanel);
@@ -54,17 +70,28 @@ export function AppShell() {
     <div className="flex h-dvh bg-background max-sm:flex-col">
       <AppRail
         panelOpen={panelOpen}
+        panelLabel={panelLabel}
         onTogglePanel={togglePanel}
         onOpenPalette={() => setPaletteOpen(true)}
       />
       {/* On a phone the page clears the notch (viewport-fit=cover) and keeps a gap above the bar. */}
       <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-[max(0.5rem,env(safe-area-inset-top))] max-sm:pb-2">
-        {wide && !collapsed && (
+        {wide && (
           <aside
             aria-label={m.accounts_title()}
-            className="w-panel shrink-0 overflow-y-auto rounded-2xl bg-surface py-5"
+            className={cn(
+              "shrink-0 overflow-hidden rounded-2xl bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none",
+              collapsed ? "w-strip" : "w-panel",
+            )}
           >
-            <AccountsPanel />
+            {collapsed ? (
+              <AccountsStrip onExpand={toggleFromButton} />
+            ) : (
+              // at the panel's full width while the strip widens into it, so nothing reflows
+              <div className="h-full w-panel overflow-y-auto py-5">
+                <AccountsPanel onCollapse={toggleFromButton} />
+              </div>
+            )}
           </aside>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
@@ -88,7 +115,7 @@ export function AppShell() {
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
-        panelOpen={panelOpen}
+        panelLabel={panelLabel}
         onTogglePanel={togglePanel}
       />
     </div>

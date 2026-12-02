@@ -29,6 +29,7 @@ import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { balanceOf, debtsOf, panelGroups, type Debts, type PanelGroup } from "../lib/panel.ts";
+import { PanelToggle } from "./accounts-strip.tsx";
 
 // The accounts panel (DESIGN.md, Layout): "Balance" on top, then the groups as ZenMoney names
 // them. Selecting an account filters the screen through the `account` search param; selecting
@@ -41,7 +42,14 @@ const groupTitle: Record<AccountGroup, () => string> = {
   loans: m.accounts_group_loans,
 };
 
-export function AccountsPanel({ onSelect }: { onSelect?: () => void }) {
+export function AccountsPanel({
+  onSelect,
+  onCollapse,
+}: {
+  onSelect?: () => void;
+  /** Inline on a wide screen: the panel then has the toggle that collapses it to the strip. */
+  onCollapse?: () => void;
+}) {
   const state = useLedger();
   const syncNow = useSyncNow();
 
@@ -60,7 +68,7 @@ export function AccountsPanel({ onSelect }: { onSelect?: () => void }) {
     );
   }
   if (state.status === "pending") return <PanelSkeleton />;
-  return <PanelContent ledger={state.ledger} onSelect={onSelect} />;
+  return <PanelContent ledger={state.ledger} onSelect={onSelect} onCollapse={onCollapse} />;
 }
 
 function PanelSkeleton() {
@@ -86,7 +94,15 @@ function PanelSkeleton() {
   );
 }
 
-function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => void }) {
+function PanelContent({
+  ledger,
+  onSelect,
+  onCollapse,
+}: {
+  ledger: Ledger;
+  onSelect?: () => void;
+  onCollapse?: () => void;
+}) {
   const { account: selected } = useSearch({ strict: false });
   const hidden = useSelector(hideSavings.atom);
   const collapsed = useSelector(collapsedGroups.atom);
@@ -117,7 +133,7 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 px-5">
+      <div className="relative flex flex-col gap-1 px-5">
         <span className="type-body text-muted-foreground">{m.accounts_balance()}</span>
         <ConvertedAmount
           total={balance}
@@ -126,6 +142,9 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
           tone={balance.money.units < 0 ? "negative" : "plain"}
           className="w-fit"
         />
+        {onCollapse && (
+          <PanelToggle expanded onToggle={onCollapse} className="absolute -top-1 right-3" />
+        )}
       </div>
       {groups.map((group) => (
         <Collapsible

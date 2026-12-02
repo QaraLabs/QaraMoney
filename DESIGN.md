@@ -148,13 +148,23 @@ single-colour version is for places where gold cannot be used.
 Three zones, left to right:
 
 - **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Savings and
-  Analytics; Budgets joins when it is built, never as a placeholder. At the bottom: show or
-  hide the accounts panel, the command menu, sync state (sync now on press, the last sync or the
+  Analytics; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
+  sheet (only below `lg`, where the panel is a sheet), the command menu, sync state (sync now on press, the last sync or the
   error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
   shortcut; the active item sits on `selected` in full ink with its icon filled, the rest are
   outlined in muted ink.
-- **Accounts panel, 340px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
-  relearning. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
+- **Accounts panel, 340px, collapsible to a 64px strip.** Named and grouped as in ZenMoney, so
+  nothing needs relearning. From `lg` it has two states, remembered on the device: expanded
+  (`w-panel`) and collapsed to the strip (`w-strip`). Its own toggle switches them, a quiet
+  sidebar icon button at the top right of the Balance block and at the top of the strip, as do
+  `⌘B` and the command menu; the width change is quick (200ms), not animated under reduced
+  motion, and the main zone reflows. The strip holds one 48px button per account with its 32px
+  glyph chip, in the panel's groups and order, a short rule between groups and no titles or
+  totals; savings chips take the savings tint with a gold glyph, the selected account sits on the
+  `selected` square, and Debts show a chip per person. A chip does what its row does. Hover or
+  focus opens a card to the right: the name and native balance, and for another currency a muted
+  line with the converted amount and its rate date; hidden savings show dots. The strip scrolls
+  when the accounts do not fit. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
   Savings, Debts, Loans. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
   it, remembered on the device; Debts shows owed to me / I owe, with one row per person. Each row
   shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
@@ -275,7 +285,7 @@ spacing, not from roundness.
 
 Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px chip,
 `size-chip-sm`), controls `h-10` 40px and `h-9` 36px small, rail buttons 48px, `w-rail` 72px,
-`w-panel` 340px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
+`w-panel` 340px, `w-strip` 64px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
 toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
 
 Focus is one ring: a 2px `brand` outline, 2px out, on every action (buttons, links, tabs, rows,

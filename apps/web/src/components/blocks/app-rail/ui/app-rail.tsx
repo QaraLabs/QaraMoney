@@ -20,7 +20,8 @@ import { shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The rail (DESIGN.md, Layout): the mark, the screens that exist, and at the bottom the accounts
-// panel, the command menu, sync and settings. 48px buttons with 24px icons and tooltips that
+// sheet (below `lg`, where the panel is a sheet; wider, the panel has its own toggle), the
+// command menu, sync and settings. 48px buttons with 24px icons and tooltips that
 // name the shortcut; the active screen sits on the `selected` fill. Moving between screens keeps
 // the selected account and month.
 //
@@ -30,10 +31,12 @@ import { m } from "#/shared/i18n/messages.js";
 // keyboard to drive the menu, the screen title names the place, and sync is in Settings.
 export function AppRail({
   panelOpen,
+  panelLabel,
   onTogglePanel,
   onOpenPalette,
 }: {
   panelOpen: boolean;
+  panelLabel: string;
   onTogglePanel: () => void;
   onOpenPalette: () => void;
 }) {
@@ -109,12 +112,14 @@ export function AppRail({
         </Button>
       </RailItem>
       <span className="flex-1 max-sm:hidden" />
-      <RailItem
-        label={panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts()}
-        shortcut={shortcuts.togglePanel}
-        side={side}
-      >
-        <Button variant="quiet" size="icon-lg" aria-pressed={panelOpen} onClick={onTogglePanel}>
+      <RailItem label={panelLabel} shortcut={shortcuts.togglePanel} side={side}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          aria-pressed={panelOpen}
+          className="lg:hidden"
+          onClick={onTogglePanel}
+        >
           <SidebarSimpleIcon />
         </Button>
       </RailItem>

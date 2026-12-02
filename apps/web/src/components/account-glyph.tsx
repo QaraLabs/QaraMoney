@@ -25,10 +25,19 @@ const glyphs: Record<string, Icon> = {
   emoney: WalletIcon,
 };
 
-function AccountGlyph({ type, savings = false }: { type: string; savings?: boolean }) {
+function AccountGlyph({
+  type,
+  savings = false,
+  tone,
+}: {
+  type: string;
+  savings?: boolean;
+  /** `savings`: the savings tint with a gold glyph, as the collapsed panel marks its savings. */
+  tone?: "savings";
+}) {
   const Glyph = savings ? PiggyBankIcon : (glyphs[type] ?? WalletIcon);
   return (
-    <IconChip size="sm">
+    <IconChip size="sm" tone={tone}>
       <Glyph />
     </IconChip>
   );

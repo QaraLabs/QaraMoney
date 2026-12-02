@@ -1,5 +1,5 @@
-import { enGB } from "@daypicker/react/locale/en-GB";
-import { ru } from "@daypicker/react/locale/ru";
+import { enGB } from "react-day-picker/locale/en-GB";
+import { ru } from "react-day-picker/locale/ru";
 
 import { dateOf, isoDate, monthStart, type Month } from "./month";
 

@@ -1,11 +1,11 @@
 import { useSelector } from "@tanstack/react-store";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Field, FieldTitle } from "#/components/ui/field.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
-import { changeTheme, themeAtom } from "#/lib/theme.ts";
+import { changeTheme, themeAtom, themePreferences } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 export function ThemeSwitcher({ className }: { className?: string }) {
@@ -15,7 +15,12 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   return (
     <Field orientation="horizontal" className={className}>
       <FieldTitle id={titleId}>{m.theme_label()}</FieldTitle>
-      <SegmentedControl aria-labelledby={titleId} value={theme} onValueChange={changeTheme}>
+      <SegmentedControl
+        aria-labelledby={titleId}
+        value={theme}
+        values={themePreferences}
+        onValueChange={changeTheme}
+      >
         <ToggleGroupItem value="system">
           <MonitorIcon data-icon="inline-start" />
           {m.theme_system()}

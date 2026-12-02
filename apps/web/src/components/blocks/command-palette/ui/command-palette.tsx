@@ -1,34 +1,37 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useSelector } from "@tanstack/react-store";
 import {
-  ArrowLeftRightIcon,
+  ArrowsClockwiseIcon,
+  ArrowsLeftRightIcon,
   EyeIcon,
-  EyeOffIcon,
-  LanguagesIcon,
-  LayoutGridIcon,
+  EyeSlashIcon,
+  GearSixIcon,
   LockIcon,
-  LogOutIcon,
   MonitorIcon,
   MoonIcon,
-  PanelLeftIcon,
   PlusIcon,
-  RefreshCwIcon,
-  SettingsIcon,
+  SidebarSimpleIcon,
+  SignOutIcon,
+  SquaresFourIcon,
   SunIcon,
-} from "lucide-react";
+  TranslateIcon,
+  type Icon,
+} from "@phosphor-icons/react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useSelector } from "@tanstack/react-store";
 
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import {
-  CommandMenu,
-  CommandMenuDialog,
-  CommandMenuEmpty,
-  CommandMenuFooter,
-  CommandMenuInput,
-  CommandMenuList,
-  type CommandMenuItemData,
-} from "#/components/ui/command-menu.tsx";
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+  Command,
+} from "#/components/ui/command.tsx";
 import { hideSavings } from "#/lib/device-preferences.ts";
 import { changeLocale } from "#/lib/locale.ts";
-import { shortcuts, shortcutText } from "#/lib/shortcuts.ts";
+import { shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { changeTheme } from "#/lib/theme.ts";
 import { useLock, useSession } from "#/shared/api/zenmoney/session.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
@@ -36,8 +39,18 @@ import { m } from "#/shared/i18n/messages.js";
 import { locales } from "#/shared/i18n/runtime.js";
 
 // ⌘K (DESIGN.md, Components): go to a screen, run an action, switch theme or language. Each
-// action with a shortcut shows it. The menu's own listener is off; the shell opens it with
-// TanStack Hotkeys.
+// action with a shortcut shows it. The shell opens it with TanStack Hotkeys; picking an item
+// closes it.
+
+interface PaletteItem {
+  id: string;
+  label: string;
+  icon: Icon;
+  shortcut?: Shortcut;
+  keywords?: string[];
+  onSelect: () => void;
+}
+
 export function CommandPalette({
   open,
   onOpenChange,
@@ -55,134 +68,150 @@ export function CommandPalette({
   const lock = useLock();
   const syncNow = useSyncNow();
   const hidden = useSelector(hideSavings.atom);
+  const caps = useShortcutCaps();
 
-  const go = m.palette_group_go();
-  const actions = m.palette_group_actions();
-  const preferences = m.palette_group_preferences();
-
-  const items: CommandMenuItemData[] = [
+  const groups: { heading: string; items: PaletteItem[] }[] = [
     {
-      value: "overview",
-      label: m.nav_overview(),
-      group: go,
-      icon: LayoutGridIcon,
-      shortcut: shortcutText(shortcuts.overview),
-      onSelect: () => void navigate({ to: "/overview", search: { account } }),
-    },
-    {
-      value: "transactions",
-      label: m.nav_transactions(),
-      group: go,
-      icon: ArrowLeftRightIcon,
-      shortcut: shortcutText(shortcuts.transactions),
-      onSelect: () => void navigate({ to: "/transactions", search: { account } }),
-    },
-    {
-      value: "settings",
-      label: m.nav_settings(),
-      group: go,
-      icon: SettingsIcon,
-      shortcut: shortcutText(shortcuts.settings),
-      onSelect: () => void navigate({ to: "/settings", search: { account } }),
-    },
-    {
-      value: "new",
-      label: m.transactions_new(),
-      group: actions,
-      icon: PlusIcon,
-      shortcut: shortcutText(shortcuts.newTransaction),
-      onSelect: () => void navigate({ to: "/transactions", search: { account, open: "new" } }),
-    },
-    {
-      value: "sync",
-      label: m.sync_now(),
-      group: actions,
-      icon: RefreshCwIcon,
-      onSelect: () => syncNow.mutate(),
-    },
-    {
-      value: "hide-savings",
-      label: hidden ? m.accounts_show_savings() : m.accounts_hide_savings(),
-      group: actions,
-      icon: hidden ? EyeIcon : EyeOffIcon,
-      shortcut: shortcutText(shortcuts.hideSavings),
-      onSelect: () => hideSavings.set(!hidden),
-    },
-    {
-      value: "panel",
-      label: panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts(),
-      group: actions,
-      icon: PanelLeftIcon,
-      shortcut: shortcutText(shortcuts.togglePanel),
-      onSelect: onTogglePanel,
-    },
-    session === "demo"
-      ? {
-          value: "leave-demo",
-          label: m.demo_leave(),
-          group: actions,
-          icon: LogOutIcon,
-          onSelect: () => lock.mutate(),
-        }
-      : {
-          value: "lock",
-          label: m.lock_now(),
-          group: actions,
-          icon: LockIcon,
-          onSelect: () => lock.mutate(),
+      heading: m.palette_group_go(),
+      items: [
+        {
+          id: "overview",
+          label: m.nav_overview(),
+          icon: SquaresFourIcon,
+          shortcut: shortcuts.overview,
+          onSelect: () => void navigate({ to: "/overview", search: { account } }),
         },
-    {
-      value: "theme-system",
-      label: m.palette_theme({ theme: m.theme_system() }),
-      group: preferences,
-      icon: MonitorIcon,
-      onSelect: () => changeTheme("system"),
-    },
-    {
-      value: "theme-dark",
-      label: m.palette_theme({ theme: m.theme_dark() }),
-      group: preferences,
-      icon: MoonIcon,
-      onSelect: () => changeTheme("dark"),
-    },
-    {
-      value: "theme-light",
-      label: m.palette_theme({ theme: m.theme_light() }),
-      group: preferences,
-      icon: SunIcon,
-      onSelect: () => changeTheme("light"),
-    },
-    ...locales.map((locale): CommandMenuItemData => ({
-      value: `language-${locale}`,
-      // named in itself, so a reader finds theirs in any language
-      label: `${m.language_label()}: ${m.language_name({}, { locale })}`,
-      // found by its English name ("Russian") and by the word for language in either
-      keywords: [
-        "language",
-        "язык",
-        new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale,
+        {
+          id: "transactions",
+          label: m.nav_transactions(),
+          icon: ArrowsLeftRightIcon,
+          shortcut: shortcuts.transactions,
+          onSelect: () => void navigate({ to: "/transactions", search: { account } }),
+        },
+        {
+          id: "settings",
+          label: m.nav_settings(),
+          icon: GearSixIcon,
+          shortcut: shortcuts.settings,
+          onSelect: () => void navigate({ to: "/settings", search: { account } }),
+        },
       ],
-      group: preferences,
-      icon: LanguagesIcon,
-      onSelect: () => changeLocale(locale),
-    })),
+    },
+    {
+      heading: m.palette_group_actions(),
+      items: [
+        {
+          id: "new",
+          label: m.transactions_new(),
+          icon: PlusIcon,
+          shortcut: shortcuts.newTransaction,
+          onSelect: () => void navigate({ to: "/transactions", search: { account, open: "new" } }),
+        },
+        {
+          id: "sync",
+          label: m.sync_now(),
+          icon: ArrowsClockwiseIcon,
+          onSelect: () => syncNow.mutate(),
+        },
+        {
+          id: "hide-savings",
+          label: hidden ? m.accounts_show_savings() : m.accounts_hide_savings(),
+          icon: hidden ? EyeIcon : EyeSlashIcon,
+          shortcut: shortcuts.hideSavings,
+          onSelect: () => hideSavings.set(!hidden),
+        },
+        {
+          id: "panel",
+          label: panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts(),
+          icon: SidebarSimpleIcon,
+          shortcut: shortcuts.togglePanel,
+          onSelect: onTogglePanel,
+        },
+        session === "demo"
+          ? {
+              id: "leave-demo",
+              label: m.demo_leave(),
+              icon: SignOutIcon,
+              onSelect: () => lock.mutate(),
+            }
+          : { id: "lock", label: m.lock_now(), icon: LockIcon, onSelect: () => lock.mutate() },
+      ],
+    },
+    {
+      heading: m.palette_group_preferences(),
+      items: [
+        {
+          id: "theme-system",
+          label: m.palette_theme({ theme: m.theme_system() }),
+          icon: MonitorIcon,
+          onSelect: () => changeTheme("system"),
+        },
+        {
+          id: "theme-dark",
+          label: m.palette_theme({ theme: m.theme_dark() }),
+          icon: MoonIcon,
+          onSelect: () => changeTheme("dark"),
+        },
+        {
+          id: "theme-light",
+          label: m.palette_theme({ theme: m.theme_light() }),
+          icon: SunIcon,
+          onSelect: () => changeTheme("light"),
+        },
+        ...locales.map((locale): PaletteItem => ({
+          id: `language-${locale}`,
+          // named in itself, so a reader finds theirs in any language
+          label: `${m.language_label()}: ${m.language_name({}, { locale })}`,
+          // found by its English name ("Russian") and by the word for language in either
+          keywords: [
+            "language",
+            "язык",
+            new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale,
+          ],
+          icon: TranslateIcon,
+          onSelect: () => changeLocale(locale),
+        })),
+      ],
+    },
   ];
 
   return (
-    <CommandMenuDialog
+    <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      shortcut={null}
       title={m.palette_title()}
       description={m.palette_description()}
     >
-      <CommandMenu items={items}>
-        <CommandMenuInput placeholder={m.palette_placeholder()} />
-        <CommandMenuList>
-          <CommandMenuEmpty>{m.palette_empty()}</CommandMenuEmpty>
-        </CommandMenuList>
-        <CommandMenuFooter />
-      </CommandMenu>
-    </CommandMenuDialog>
+      <Command>
+        <CommandInput placeholder={m.palette_placeholder()} />
+        <CommandList>
+          <CommandEmpty>{m.palette_empty()}</CommandEmpty>
+          {groups.map((group) => (
+            <CommandGroup key={group.heading} heading={group.heading}>
+              {group.items.map((item) => (
+                <CommandItem
+                  key={item.id}
+                  // cmdk matches the query against the value; the label is what the reader types
+                  value={`${item.label} ${item.id}`}
+                  keywords={item.keywords}
+                  onSelect={() => {
+                    onOpenChange(false);
+                    item.onSelect();
+                  }}
+                >
+                  <item.icon />
+                  {item.label}
+                  {item.shortcut && caps(item.shortcut) && (
+                    <CommandShortcut>
+                      <ShortcutKeys keys={caps(item.shortcut)} />
+                    </CommandShortcut>
+                  )}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ))}
+        </CommandList>
+      </Command>
+    </CommandDialog>
   );
 }

@@ -12,16 +12,16 @@ export function ShellSkeleton() {
       aria-busy
       aria-label={m.status_loading()}
     >
-      <div className="flex shrink-0 items-center gap-3 max-sm:order-last max-sm:h-14 max-sm:justify-around sm:w-rail sm:flex-col sm:pb-3">
+      <div className="flex shrink-0 items-center gap-2 max-sm:order-last max-sm:h-16 max-sm:justify-around sm:w-rail sm:flex-col sm:pb-4">
         <RailMark />
-        <Skeleton className="size-9 rounded-lg" />
-        <Skeleton className="size-9 rounded-lg" />
+        <Skeleton className="size-12 rounded-4xl" />
+        <Skeleton className="size-12 rounded-4xl" />
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 gap-2 py-2 pr-2 max-sm:pb-0 max-sm:pl-2">
-        <div className="hidden w-panel shrink-0 rounded-xl bg-surface lg:block" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Skeleton className="mx-4 mt-4 h-6 w-40" />
-          <div className="flex-1 rounded-xl bg-surface" />
+      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-2 max-sm:pb-0">
+        <div className="hidden w-panel shrink-0 rounded-2xl bg-surface lg:block" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <Skeleton className="mx-6 mt-5 h-8 w-44" />
+          <div className="flex-1 rounded-2xl bg-surface" />
         </div>
       </div>
     </div>

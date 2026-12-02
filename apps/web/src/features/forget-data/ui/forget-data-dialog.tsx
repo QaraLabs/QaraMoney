@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 
 import {
   AlertDialog,
@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "#/components/ui/alert-dialog.tsx";
 import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { useForget } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -28,9 +29,8 @@ export function ForgetDataDialog({
   const forget = useForget();
   return (
     <AlertDialog>
-      <AlertDialogTrigger
-        render={<Button variant="destructive" leadingIcon={Trash2Icon} className={className} />}
-      >
+      <AlertDialogTrigger render={<Button variant="destructive" className={className} />}>
+        <TrashIcon data-icon="inline-start" />
         {m.forget_trigger()}
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -42,7 +42,7 @@ export function ForgetDataDialog({
           <AlertDialogCancel>{m.cancel()}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            loading={forget.isPending}
+            disabled={forget.isPending}
             onClick={() =>
               forget.mutate(undefined, {
                 onSuccess: () => onForgotten?.(),
@@ -55,6 +55,7 @@ export function ForgetDataDialog({
               })
             }
           >
+            {forget.isPending && <Spinner data-icon="inline-start" />}
             {m.forget_confirm()}
           </AlertDialogAction>
         </AlertDialogFooter>

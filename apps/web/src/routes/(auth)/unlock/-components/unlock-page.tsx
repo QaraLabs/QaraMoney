@@ -1,12 +1,13 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { TriangleAlertIcon } from "lucide-react";
+import { WarningIcon } from "@phosphor-icons/react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent } from "#/components/ui/card.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { ForgetDataDialog } from "#/features/forget-data/index.ts";
 import { shownError } from "#/lib/field-error.ts";
 import { useUnlock } from "#/shared/api/zenmoney/session.ts";
@@ -31,10 +32,7 @@ export function UnlockPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="type-title">{m.unlock_title()}</h1>
-        <p className="text-muted-foreground">{m.unlock_intro()}</p>
-      </div>
+      <h1 className="type-headline">{m.unlock_title()}</h1>
       <Card>
         <CardContent>
           <form
@@ -82,24 +80,22 @@ export function UnlockPage() {
               </form.Field>
               {unlock.error && !wrong && (
                 <Alert variant="destructive" role="alert">
-                  <TriangleAlertIcon />
+                  <WarningIcon />
                   <AlertTitle>{m.unlock_failed()}</AlertTitle>
                   <AlertDescription>{sessionErrorMessage(unlock.error)}</AlertDescription>
                 </Alert>
               )}
-              <Button type="submit" loading={unlock.isPending}>
+              <Button type="submit" size="lg" disabled={unlock.isPending}>
+                {unlock.isPending && <Spinner data-icon="inline-start" />}
                 {m.unlock_submit()}
               </Button>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
-      <div className="flex flex-col gap-2">
-        <p className="type-label font-normal text-muted-foreground">{m.unlock_forgot()}</p>
-        <ForgetDataDialog
-          className="self-start"
-          onForgotten={() => void navigate({ to: "/connect", replace: true })}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-muted-foreground">{m.unlock_forgot()}</p>
+        <ForgetDataDialog onForgotten={() => void navigate({ to: "/connect", replace: true })} />
       </div>
     </>
   );

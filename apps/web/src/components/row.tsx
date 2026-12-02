@@ -2,9 +2,10 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
 
-// A list row (DESIGN.md, Row): 44px, an icon chip, a title over a muted second line, and the
-// amount on the right. Used for transactions, accounts and movements. Hover is the hover wash;
-// the selected row is the raised surface with an 8px radius. A row that does something renders
+// A list row (DESIGN.md, Row): 56px, a 40px icon chip, a title over a muted second line, and the
+// amount on the right; `density="compact"` is the 48px row with a 32px chip, for the accounts
+// panel and ranked lists. Used for transactions, accounts and movements. Hover is the wash; the
+// selected row takes the `selected` fill. Both run the full width of the list, 12px corners. A row that does something renders
 // as that element through `render` (a router link, a button), so it is keyboard-reachable with
 // the shared focus ring, drawn only for keyboard focus. Navigation stays at the call site.
 //
@@ -19,10 +20,15 @@ import { cn } from "cn";
 
 interface RowProps extends useRender.ComponentProps<"div"> {
   selected?: boolean;
+  density?: "default" | "compact";
 }
 
-function Row({ selected = false, render, className, ...props }: RowProps) {
-  const dataAttributes = { "data-slot": "row", "data-selected": selected || undefined };
+function Row({ selected = false, density = "default", render, className, ...props }: RowProps) {
+  const dataAttributes = {
+    "data-slot": "row",
+    "data-density": density,
+    "data-selected": selected || undefined,
+  };
   return useRender({
     defaultTagName: "div",
     render,
@@ -30,13 +36,11 @@ function Row({ selected = false, render, className, ...props }: RowProps) {
       {
         ...dataAttributes,
         className: cn(
-          "group/row flex min-h-row w-full min-w-0 items-center gap-3 rounded-lg px-3 py-1 text-left type-body text-foreground outline-none",
-          // Only an interactive row reacts to the pointer and takes focus.
-          // Hover goes part of the way to the selection fill, so it never reads as more selected
-          // than the selected row (the generic `hover` wash is brighter than raised in dark).
-          "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-80 [&:is(a,button)]:hover:bg-surface-raised/60",
-          "focus-visible:ring-1 focus-visible:ring-ring",
-          "data-selected:bg-surface-raised data-selected:hover:bg-surface-raised",
+          "group/row flex min-h-row w-full min-w-0 items-center gap-4 rounded-xl px-3 py-2 text-left type-body text-foreground outline-none data-[density=compact]:min-h-row-compact data-[density=compact]:gap-3 data-[density=compact]:py-1.5",
+          // Only an interactive row reacts to the pointer. The wash is lighter than the
+          // selected fill, so hover never reads as more selected than the selection.
+          "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-100 [&:is(a,button)]:hover:bg-accent",
+          "data-selected:bg-selected data-selected:hover:bg-selected",
           className,
         ),
       },

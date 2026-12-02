@@ -1,120 +1,147 @@
 import {
-  ArrowLeftRightIcon,
-  BriefcaseBusinessIcon,
-  ChartColumnIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
+  ArrowsClockwiseIcon,
+  ArrowsLeftRightIcon,
+  BasketIcon,
   CommandIcon,
+  GearSixIcon,
   HouseIcon,
-  LayoutGridIcon,
+  MagnifyingGlassIcon,
   PiggyBankIcon,
-  RefreshCwIcon,
-  SettingsIcon,
-  ShoppingBasketIcon,
-  TargetIcon,
-  TriangleAlertIcon,
+  PlusIcon,
+  SidebarSimpleIcon,
+  SquaresFourIcon,
   WalletIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
+import { useSelector } from "@tanstack/react-store";
 import { useState } from "react";
 
+import { AccountGlyph } from "#/components/account-glyph.tsx";
+import { RailItem } from "#/components/blocks/app-rail/index.ts";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
+import { Logo } from "#/components/logo.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
+import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card.tsx";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "#/components/ui/empty.tsx";
-import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
-import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
-import { CATEGORY_PALETTE_SIZE } from "#/lib/category.ts";
-import { money } from "#/lib/money.ts";
+import { currencyFormat } from "#/lib/device-preferences.ts";
+import { localeAtom } from "#/lib/locale.ts";
+import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
+import { currentMonth, type Month } from "#/lib/month.ts";
+import { shortcuts } from "#/lib/shortcuts.ts";
 
-import { KZT, RUB, USD, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
-import { Example, Section } from "./showcase.tsx";
+import { KZT, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
+import { Example, previewState, Section, StateMatrix } from "./showcase.tsx";
 
 const tones = ["plain", "income", "negative", "savings", "transfer", "muted"] as const;
+const sizes = ["label", "body", "title", "headline", "display"] as const;
+const periods = ["1m", "3m", "ytd", "1y", "all"] as const;
 
 function Amounts() {
+  const locale = useSelector(localeAtom);
+  const format = useSelector(currencyFormat.atom);
+  const example = money(-123456.78, KZT);
   return (
     <Section
       id="amounts"
       title="Amounts"
-      description="Amount formats through lib/money.ts in the reader's locale: tabular numerals, minor units only when not zero and in the same ink, a + for income and a U+2212 minus for a negative balance. Amounts never animate."
+      description="Formatted by lib/money.ts only: tabular numerals, minor units only when not zero and in the same ink, a + for income and a U+2212 minus for a negative balance. Amounts never animate."
     >
-      <Example title="Tones">
-        <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
-          {tones.map((tone) => {
-            const value =
-              tone === "negative"
-                ? money(-7200, KZT)
-                : money(tone === "plain" ? 31240 : 160000, KZT);
-            return (
-              <div key={tone} className="flex flex-col gap-1">
-                <span className="font-mono type-label font-normal text-muted-foreground">
-                  {tone}
-                </span>
-                <Amount value={value} currency={currencyOf(value)} tone={tone} />
-              </div>
-            );
-          })}
-        </div>
-      </Example>
-      <Example title="Sizes" caption="label, body, title and the one display number of a screen.">
-        <div className="flex flex-wrap items-baseline gap-6">
-          {(["label", "body", "title", "display"] as const).map((size) => (
-            <Amount
-              key={size}
-              value={money(8519200, KZT)}
-              currency={{ shortTitle: "KZT" }}
-              size={size}
-            />
-          ))}
-        </div>
-      </Example>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Currencies" caption="USDT is not ISO: the code goes after the number.">
-          <div className="flex flex-col gap-1">
-            {[money(26320, KZT), money(18.99, USD), money(1250.5, RUB), money(61.4, USDT)].map(
-              (value) => (
-                <Amount key={value.instrument} value={value} currency={currencyOf(value)} />
-              ),
-            )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Example title="Tones" caption="Colour only where money changes meaning.">
+          <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
+            {tones.map((tone) => {
+              const value =
+                tone === "negative"
+                  ? money(-7200, KZT)
+                  : money(tone === "plain" ? 31240 : 160000, KZT);
+              return (
+                <div key={tone} className="flex flex-col gap-1">
+                  <span className="font-mono type-label font-normal text-muted-foreground">
+                    {tone}
+                  </span>
+                  <Amount value={value} currency={currencyOf(value)} tone={tone} />
+                </div>
+              );
+            })}
           </div>
         </Example>
-        <Example
-          title="Hidden and whole"
-          caption="Hidden savings show dots and keep the currency; a whole amount has no minor units."
-        >
-          <div className="flex flex-col gap-1">
+        <Example title="Sizes and edge cases" caption="A code that is not ISO; hidden savings.">
+          <div className="flex w-full flex-col gap-2">
+            {sizes.map((size) => (
+              <Amount
+                key={size}
+                value={money(8519200, KZT)}
+                currency={{ shortTitle: "KZT" }}
+                size={size}
+              />
+            ))}
+            <Amount value={money(61.4, USDT)} currency={{ shortTitle: "USDT" }} />
             <Amount
               value={money(3940000, KZT)}
               currency={{ shortTitle: "KZT" }}
               tone="savings"
               hidden
             />
-            <Amount value={money(5680, USDT)} currency={{ shortTitle: "USDT" }} hidden />
-            <Amount value={money(73688, KZT)} currency={{ shortTitle: "KZT" }} />
-            <Amount value={money(9384.5, KZT)} currency={{ shortTitle: "KZT" }} />
           </div>
+        </Example>
+        <Example
+          title="Currency formats"
+          caption="The Settings choice, applied to every amount. The one in use is marked."
+          className="lg:col-span-2"
+        >
+          <div className="grid w-full gap-x-8 gap-y-2 sm:grid-cols-2">
+            {CURRENCY_FORMATS.map((option) => (
+              <div key={option} className="flex items-baseline justify-between gap-4">
+                <span className="font-mono type-label font-normal text-muted-foreground">
+                  {option}
+                  {option === format && " · in use"}
+                </span>
+                <span className="tabular-nums">
+                  {formatMoney(example, { shortTitle: "KZT" }, locale, { format: option })}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Example>
+        <Example title="Delta pill">
+          <DeltaPill tone="income">+6.7%</DeltaPill>
+          <DeltaPill tone="negative">+12%</DeltaPill>
+          <DeltaPill tone="savings">+1 365 040 ₸ · 19.1%</DeltaPill>
+          <DeltaPill>0%</DeltaPill>
+        </Example>
+        <Example
+          title="Icon chips"
+          caption="40px, or 32px in compact rows; filled icons on a 16% tint."
+        >
+          <IconChip color={categories[0].color}>
+            <HouseIcon />
+          </IconChip>
+          <IconChip color={categories[1].color}>
+            <BasketIcon />
+          </IconChip>
+          <IconChip tone="transfer">
+            <ArrowsLeftRightIcon />
+          </IconChip>
+          <IconChip tone="savings">
+            <PiggyBankIcon />
+          </IconChip>
+          <IconChip tone="income">
+            <WalletIcon />
+          </IconChip>
+          <IconChip color={categories[4].color}>
+            <span className="type-label">T</span>
+          </IconChip>
+          <AccountGlyph type="ccard" />
+          <AccountGlyph type="deposit" savings />
         </Example>
       </div>
     </Section>
@@ -122,94 +149,270 @@ function Amounts() {
 }
 
 function Rows() {
-  const [selected, setSelected] = useState<string>("t1");
   return (
     <Section
       id="rows"
-      title="Rows, chips, stats"
-      description="Product components composed from the primitives, each a set of slots."
+      title="Rows"
+      description="56px rows with a 40px chip; 48px compact rows with a 32px chip in the accounts panel. Hover is the wash, selection the selected fill, both full width with 12px corners."
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Row" caption="44px; selection is the raised fill. These rows are buttons.">
-          <div className="flex w-full flex-col gap-0.5" role="list">
-            {transactions.map((item) => (
-              <Row
-                key={item.id}
-                role="listitem"
-                selected={selected === item.id}
-                render={<button type="button" onClick={() => setSelected(item.id)} />}
-              >
-                {item.category ? (
-                  <IconChip color={item.category.color}>
-                    {item.category.value === "household" ? <HouseIcon /> : <ShoppingBasketIcon />}
-                  </IconChip>
-                ) : item.tone === "income" ? (
-                  <IconChip tone="income">
-                    <BriefcaseBusinessIcon />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Example title="Transactions" stage="page">
+          <Card className="w-full gap-2 px-3 py-3">
+            {transactions.map((t, index) => (
+              <Row key={t.id} selected={index === 2} render={<button type="button" />}>
+                {t.category ? (
+                  <IconChip color={t.category.color}>
+                    {index === 0 ? <HouseIcon /> : <BasketIcon />}
                   </IconChip>
                 ) : (
-                  <IconChip tone="transfer">
-                    <ArrowLeftRightIcon />
+                  <IconChip tone={t.tone === "income" ? "income" : "transfer"}>
+                    {t.tone === "income" ? <WalletIcon /> : <ArrowsLeftRightIcon />}
                   </IconChip>
                 )}
                 <RowContent>
-                  <RowTitle>{item.title}</RowTitle>
-                  <RowDescription>{item.detail}</RowDescription>
+                  <RowTitle>{t.title}</RowTitle>
+                  <RowDescription>{t.detail}</RowDescription>
                 </RowContent>
                 <RowTrailing>
-                  <Amount value={item.amount} currency={currencyOf(item.amount)} tone={item.tone} />
+                  <Amount value={t.amount} currency={currencyOf(t.amount)} tone={t.tone} />
                 </RowTrailing>
               </Row>
             ))}
-            <Row>
-              <IconChip tone="savings">
-                <PiggyBankIcon />
-              </IconChip>
-              <RowContent>
-                <RowTitle>Kaspi Gold → Crypto wallet</RowTitle>
-                <RowDescription>Transfer to savings · a static row</RowDescription>
-              </RowContent>
-              <RowTrailing>
-                <Amount value={money(27750, KZT)} currency={{ shortTitle: "KZT" }} tone="savings" />
-                <span className="type-label font-normal text-muted-foreground">
-                  →{" "}
-                  <Amount
-                    value={money(61.4, USDT)}
-                    currency={{ shortTitle: "USDT" }}
-                    tone="muted"
-                    size="label"
-                  />
-                </span>
-              </RowTrailing>
-            </Row>
-          </div>
+          </Card>
+        </Example>
+        <Example title="Accounts, compact" stage="page">
+          <Card className="w-full gap-1 px-2 py-3">
+            {accounts.map((a, index) => (
+              <Row
+                key={a.value}
+                density="compact"
+                selected={index === 0}
+                render={<button type="button" />}
+              >
+                <AccountGlyph
+                  type={a.value === "cash" ? "cash" : "ccard"}
+                  savings={a.value === "deposit"}
+                />
+                <RowContent>
+                  <RowTitle>{a.label}</RowTitle>
+                </RowContent>
+                <RowTrailing>
+                  <Amount value={a.balance} currency={currencyOf(a.balance)} />
+                </RowTrailing>
+              </Row>
+            ))}
+          </Card>
+        </Example>
+        <Example title="Row states" className="lg:col-span-2">
+          <StateMatrix
+            rows={["row"] as const}
+            states={["default", "hover", "focus", "selected"]}
+            render={(_, state) => (
+              <Row
+                className="w-60"
+                selected={state === "selected"}
+                render={<button type="button" />}
+                {...previewState(state)}
+              >
+                <IconChip color={categories[2].color}>
+                  <BasketIcon />
+                </IconChip>
+                <RowContent>
+                  <RowTitle>Restaurants</RowTitle>
+                  <RowDescription>Halyk · Corner Café</RowDescription>
+                </RowContent>
+                <RowTrailing>
+                  <Amount value={money(7100, KZT)} currency={{ shortTitle: "KZT" }} />
+                </RowTrailing>
+              </Row>
+            )}
+          />
+        </Example>
+      </div>
+    </Section>
+  );
+}
+
+function Controls() {
+  const [period, setPeriod] = useState<(typeof periods)[number]>("1y");
+  const [month, setMonth] = useState<Month>(currentMonth());
+  return (
+    <Section
+      id="product-controls"
+      title="Product controls"
+      description="Composed from the primitives: the page header, the month picker, chips, the segmented control and shortcut keys."
+    >
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Example title="Page header" className="lg:col-span-2" stage="page">
+          <PageHeader className="w-full sm:px-0">
+            <PageHeaderTitle>Overview</PageHeaderTitle>
+            <PageHeaderActions>
+              <MonthPicker month={month} onMonthChange={setMonth} />
+            </PageHeaderActions>
+          </PageHeader>
         </Example>
         <Example
-          title="Icon chips"
-          caption="28px, 16% fill, icon in full colour. A category brings its ZenMoney colour, else one of the eight palette colours picked by its id; its icon, else its initial."
+          title="Month picker"
+          caption="Arrows step a month; the name opens a year of months. As a filter it can be cleared."
         >
-          {categories.map((category) => (
-            <IconChip key={category.value} color={category.color}>
-              <WalletIcon />
-            </IconChip>
-          ))}
-          {Array.from({ length: CATEGORY_PALETTE_SIZE }, (_, index) => (
-            <IconChip key={index} color={`var(--category-${index + 1})`}>
-              <span className="type-label">{"ABCDEFGH".charAt(index)}</span>
-            </IconChip>
-          ))}
-          <IconChip tone="income">
-            <BriefcaseBusinessIcon />
-          </IconChip>
-          <IconChip tone="transfer">
-            <ArrowLeftRightIcon />
-          </IconChip>
-          <IconChip>
-            <WalletIcon />
-          </IconChip>
+          <MonthPicker month={month} onMonthChange={setMonth} />
+          <MonthPicker
+            month={month}
+            onMonthChange={setMonth}
+            clearLabel="Show every month"
+            onClear={() => {}}
+          />
         </Example>
-        <Example title="Stats" stage="page" caption="Several stats share one surface.">
-          <Card className="w-full">
+        <Example title="Segmented control" caption="One value, always set.">
+          <SegmentedControl
+            aria-label="Period"
+            value={period}
+            values={periods}
+            onValueChange={setPeriod}
+          >
+            {periods.map((p) => (
+              <ToggleGroupItem key={p} value={p}>
+                {p.toUpperCase()}
+              </ToggleGroupItem>
+            ))}
+          </SegmentedControl>
+        </Example>
+        <Example title="Filter chips">
+          <FilterChip>
+            <FilterChipLabel>Kaspi Gold</FilterChipLabel>
+            <FilterChipRemove aria-label="Show every account" />
+          </FilterChip>
+          <FilterChip>
+            <FilterChipLabel>
+              A very long account name that has to truncate somewhere
+            </FilterChipLabel>
+            <FilterChipRemove />
+          </FilterChip>
+        </Example>
+        <Example title="Shortcut keys" caption="One cap per key; hidden on touch-first devices.">
+          <ShortcutKeys keys={["⌘", "K"]} />
+          <ShortcutKeys keys={["G", "O"]} />
+          <ShortcutKeys keys={["⇧", "H"]} />
+          <ShortcutKeys keys={["/"]} />
+        </Example>
+        <Example title="Logo" caption="The q in logo gold in both themes; the m in ink.">
+          <Logo className="h-5" aria-label="QaraMoney" />
+          <Logo className="h-8" aria-label="QaraMoney" />
+        </Example>
+      </div>
+    </Section>
+  );
+}
+
+function Rules() {
+  const caption = "text-muted-foreground";
+  return (
+    <Section id="rules" title="Do and don't" description="The rules that are easiest to break.">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Example title="Expenses are plain ink" verdict="do">
+          <Amount value={money(23456.78, KZT)} currency={{ shortTitle: "KZT" }} />
+        </Example>
+        <Example title="Colour an expense red" verdict="dont">
+          <Amount value={money(23456.78, KZT)} currency={{ shortTitle: "KZT" }} tone="negative" />
+          <span className={caption}>Red means a negative balance or an overspend.</span>
+        </Example>
+        <Example title="One primary action" verdict="do">
+          <Button>Save</Button>
+          <Button variant="ghost">Duplicate</Button>
+        </Example>
+        <Example title="Two primary actions side by side" verdict="dont">
+          <Button>Save</Button>
+          <Button>Duplicate</Button>
+        </Example>
+        <Example title="A whole amount has no minor units" verdict="do">
+          <span className="tabular-nums">37 300 ₸</span>
+        </Example>
+        <Example title="Zero minor units, or a ≈" verdict="dont">
+          <span className="tabular-nums">≈ 37 300.00 ₸</span>
+        </Example>
+      </div>
+    </Section>
+  );
+}
+
+// The overview, rebuilt from the tokens and components only.
+function Screen() {
+  const [month, setMonth] = useState<Month>(currentMonth());
+  return (
+    <Section
+      id="screen"
+      title="Screen"
+      description="The rail, the accounts panel and the main zone, from the components on this page."
+    >
+      <div className="flex min-h-[560px] gap-3 overflow-hidden rounded-3xl bg-background p-3 ring-1 ring-border max-md:flex-col">
+        <nav className="flex shrink-0 flex-col items-center gap-2 max-md:hidden sm:w-14">
+          <div className="flex h-14 items-center">
+            <Logo className="h-4.5" aria-label="QaraMoney" />
+          </div>
+          <RailItem label="Overview" shortcut={shortcuts.overview} side="right" active>
+            <Button variant="quiet" size="icon-lg">
+              <SquaresFourIcon />
+            </Button>
+          </RailItem>
+          <RailItem label="Transactions" shortcut={shortcuts.transactions} side="right">
+            <Button variant="quiet" size="icon-lg">
+              <ArrowsLeftRightIcon />
+            </Button>
+          </RailItem>
+          <span className="flex-1" />
+          <RailItem label="Show accounts" shortcut={shortcuts.togglePanel} side="right">
+            <Button variant="quiet" size="icon-lg">
+              <SidebarSimpleIcon />
+            </Button>
+          </RailItem>
+          <RailItem label="Command menu" shortcut={shortcuts.palette} side="right">
+            <Button variant="quiet" size="icon-lg">
+              <CommandIcon />
+            </Button>
+          </RailItem>
+          <Button variant="quiet" size="icon-lg" aria-label="Sync now">
+            <ArrowsClockwiseIcon />
+          </Button>
+          <RailItem label="Settings" shortcut={shortcuts.settings} side="right">
+            <Button variant="quiet" size="icon-lg">
+              <GearSixIcon />
+            </Button>
+          </RailItem>
+        </nav>
+        <aside className="flex w-72 shrink-0 flex-col gap-5 rounded-2xl bg-surface py-5 max-lg:hidden">
+          <div className="flex flex-col gap-1 px-5">
+            <span className="text-muted-foreground">Balance</span>
+            <Amount
+              value={money(2113376.21, KZT)}
+              currency={{ shortTitle: "KZT" }}
+              size="headline"
+            />
+          </div>
+          <div className="flex flex-col px-2">
+            <div className="flex h-11 items-center justify-between px-3">
+              <span className="type-body font-semibold">Cards and accounts</span>
+            </div>
+            {accounts.slice(0, 3).map((a) => (
+              <Row key={a.value} density="compact">
+                <AccountGlyph type="ccard" />
+                <RowContent>
+                  <RowTitle>{a.label}</RowTitle>
+                </RowContent>
+                <RowTrailing>
+                  <Amount value={a.balance} currency={currencyOf(a.balance)} />
+                </RowTrailing>
+              </Row>
+            ))}
+          </div>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <PageHeader className="sm:px-3">
+            <PageHeaderTitle>Overview</PageHeaderTitle>
+            <PageHeaderActions>
+              <MonthPicker month={month} onMonthChange={setMonth} />
+            </PageHeaderActions>
+          </PageHeader>
+          <Card>
             <CardContent>
               <StatGroup>
                 <Stat>
@@ -219,10 +422,10 @@ function Rows() {
                       value={money(648000, KZT)}
                       currency={{ shortTitle: "KZT" }}
                       tone="income"
-                      size="title"
+                      size="headline"
                     />
                   </StatValue>
-                  <StatDetail>4% more than October</StatDetail>
+                  <StatDetail>4% more than the month before</StatDetail>
                 </Stat>
                 <Stat>
                   <StatLabel>Expenses</StatLabel>
@@ -230,352 +433,61 @@ function Rows() {
                     <Amount
                       value={money(412600, KZT)}
                       currency={{ shortTitle: "KZT" }}
-                      size="title"
+                      size="headline"
                     />
                   </StatValue>
-                  <StatDetail>8% less than October</StatDetail>
+                  <StatDetail>8% less than the month before</StatDetail>
                 </Stat>
                 <Stat>
-                  <StatLabel>Total savings</StatLabel>
+                  <StatLabel>Moved to savings</StatLabel>
                   <StatValue>
                     <Amount
-                      value={money(8519200, KZT)}
+                      value={money(160000, KZT)}
                       currency={{ shortTitle: "KZT" }}
-                      size="title"
+                      tone="savings"
+                      size="headline"
                     />
-                    <DeltaPill tone="savings">+19,1%</DeltaPill>
                   </StatValue>
+                  <StatDetail>25% of income</StatDetail>
                 </Stat>
               </StatGroup>
             </CardContent>
           </Card>
-        </Example>
-        <Example title="Filter chips and delta pills">
-          <FilterChip>
-            <FilterChipLabel>December 2026</FilterChipLabel>
-            <FilterChipRemove aria-label="Remove December 2026" />
-          </FilterChip>
-          <FilterChip>
-            <FilterChipLabel>Kaspi Gold</FilterChipLabel>
-            <FilterChipRemove aria-label="Remove Kaspi Gold" />
-          </FilterChip>
-          <DeltaPill tone="income">+6,7%</DeltaPill>
-          <DeltaPill tone="negative">−3,2%</DeltaPill>
-          <DeltaPill>0%</DeltaPill>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-function RegionStates() {
-  return (
-    <Section
-      id="states"
-      title="Region states"
-      description="The recipe every data region follows: Skeleton rows the size of the real ones while loading, Empty with a way forward, and an Alert with a retry on error. All inside the region's Card."
-    >
-      <div className="grid gap-4 md:grid-cols-3">
-        <Example title="Loading" stage="page">
-          <Card className="w-full" size="sm" aria-busy>
+          <Card className="flex-1">
             <CardHeader>
-              <CardTitle>Transactions</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              {[0, 1, 2].map((row) => (
-                <div key={row} className="flex h-9 items-center gap-3">
-                  <Skeleton className="size-7 rounded-full" />
-                  <Skeleton className="h-3.5 flex-1" />
-                  <Skeleton className="h-3.5 w-14" />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </Example>
-        <Example title="Empty" stage="page">
-          <Card className="w-full" size="sm">
-            <CardHeader>
-              <CardTitle>Transactions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Empty className="p-2">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <ArrowLeftRightIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>Nothing on 15 November</EmptyTitle>
-                  <EmptyDescription>Pick another day on the chart.</EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            </CardContent>
-          </Card>
-        </Example>
-        <Example title="Error" stage="page">
-          <Card className="w-full" size="sm">
-            <CardHeader>
-              <CardTitle>Transactions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Alert variant="destructive">
-                <TriangleAlertIcon />
-                <AlertTitle>Could not load</AlertTitle>
-                <AlertDescription>The local copy could not be read.</AlertDescription>
-                <AlertAction>
-                  <Button variant="secondary" size="compact">
-                    Retry
-                  </Button>
-                </AlertAction>
-              </Alert>
-            </CardContent>
-          </Card>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-function EdgeCases() {
-  return (
-    <Section id="edge-cases" title="Edge cases">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Long names truncate; amounts never wrap">
-          <div className="flex w-full flex-col gap-0.5">
-            <Row>
-              <IconChip color={categories[2].color}>
-                <ShoppingBasketIcon />
-              </IconChip>
-              <RowContent>
-                <RowTitle>
-                  Restaurants and cafés with a very long subcategory name that keeps going
-                </RowTitle>
-                <RowDescription>
-                  Kaspi Gold · Ресторан «Достархан» на проспекте Абая, второй этаж
-                </RowDescription>
-              </RowContent>
-              <RowTrailing>
-                <Amount value={money(123456789012.34, KZT)} currency={{ shortTitle: "KZT" }} />
-              </RowTrailing>
-            </Row>
-            <Row>
-              <IconChip tone="negative">
-                <WalletIcon />
-              </IconChip>
-              <RowContent>
-                <RowTitle>Credit card</RowTitle>
-                <RowDescription>A negative balance</RowDescription>
-              </RowContent>
-              <RowTrailing>
-                <Amount
-                  value={money(-1250000.5, KZT)}
-                  currency={{ shortTitle: "KZT" }}
-                  tone="negative"
-                />
-              </RowTrailing>
-            </Row>
-          </div>
-        </Example>
-        <Example title="Huge, tiny and non-ISO">
-          <div className="flex flex-col gap-1">
-            <Amount
-              value={money(987654321098, KZT)}
-              currency={{ shortTitle: "KZT" }}
-              size="title"
-            />
-            <Amount value={money(0.0001, USDT)} currency={{ shortTitle: "USDT" }} />
-            <Amount value={money(0, KZT)} currency={{ shortTitle: "KZT" }} />
-            {accounts.map((account) => (
-              <Amount
-                key={account.value}
-                value={account.balance}
-                currency={currencyOf(account.balance)}
-                hidden={account.value === "deposit"}
-              />
-            ))}
-          </div>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-function DoAndDont() {
-  return (
-    <Section
-      id="rules"
-      title="Do and don't"
-      description="The DESIGN.md rules that are easiest to break."
-    >
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example verdict="do" title="Expenses are plain ink" caption="Spending is the normal case.">
-          <Amount value={money(11300, KZT)} currency={{ shortTitle: "KZT" }} />
-        </Example>
-        <Example
-          verdict="dont"
-          title="Colour an expense red"
-          caption="Red means a negative balance or an overspend."
-        >
-          <Amount value={money(11300, KZT)} currency={{ shortTitle: "KZT" }} tone="negative" />
-        </Example>
-        <Example verdict="do" title="One step: a fill without a border" stage="page">
-          <Card size="sm" className="w-48">
-            <CardContent>Surface</CardContent>
-          </Card>
-        </Example>
-        <Example verdict="dont" title="A border and a fill, or a card in a card" stage="page">
-          <Card size="sm" className="w-48 border border-border">
-            <CardContent>
-              <Card size="sm">
-                <CardContent>Nested</CardContent>
-              </Card>
-            </CardContent>
-          </Card>
-        </Example>
-        <Example verdict="do" title="A conversion at a known rate is exact">
-          <Amount value={money(27750, KZT)} currency={{ shortTitle: "KZT" }} />
-        </Example>
-        <Example verdict="dont" title="Mark amounts as approximate">
-          <span className="tabular-nums">≈ 27 750 ₸</span>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-const rail = [
-  { label: "Overview", icon: LayoutGridIcon },
-  { label: "Transactions", icon: ArrowLeftRightIcon },
-  { label: "Savings", icon: PiggyBankIcon },
-  { label: "Analytics", icon: ChartColumnIcon },
-  { label: "Budgets", icon: TargetIcon },
-] as const;
-
-function ExampleScreen() {
-  const [period, setPeriod] = useState("1m");
-  return (
-    <Section
-      id="screen"
-      title="Example screen"
-      description="Rail, accounts panel and a list region, built only from the kit. The rail and panel are layout, not Fluid."
-    >
-      <div className="flex min-h-[28rem] gap-2 overflow-x-auto rounded-xl border border-dashed border-border p-2">
-        <nav
-          aria-label="Example rail"
-          className="flex w-rail shrink-0 flex-col items-center gap-1 py-2"
-        >
-          <TooltipGroup>
-            {rail.map(({ label, icon: Icon }, index) => (
-              <Tooltip key={label} content={label} side="right">
-                <Button variant="ghost" size="icon" aria-label={label} active={index === 1}>
-                  <Icon />
-                </Button>
-              </Tooltip>
-            ))}
-            <span className="flex-1" />
-            <Tooltip content="Command menu" shortcut="⌘K" side="right">
-              <Button variant="ghost" size="icon" aria-label="Command menu">
-                <CommandIcon />
-              </Button>
-            </Tooltip>
-            <Tooltip content="Synced 2 minutes ago" side="right">
-              <Button variant="ghost" size="icon" aria-label="Sync now">
-                <RefreshCwIcon />
-              </Button>
-            </Tooltip>
-            <Tooltip content="Settings" side="right">
-              <Button variant="ghost" size="icon" aria-label="Settings">
-                <SettingsIcon />
-              </Button>
-            </Tooltip>
-          </TooltipGroup>
-        </nav>
-        <Card className="w-panel shrink-0 max-lg:hidden" size="sm">
-          <CardHeader>
-            <CardDescription>Balance</CardDescription>
-            <Amount value={money(82785.9, KZT)} currency={{ shortTitle: "KZT" }} size="title" />
-          </CardHeader>
-          <CardContent className="flex flex-col gap-0.5 px-1">
-            {accounts.map((account) => (
-              <Row
-                key={account.value}
-                selected={account.value === "kaspi"}
-                render={<a href="#screen" />}
-              >
-                <IconChip>
-                  <WalletIcon />
-                </IconChip>
-                <RowContent>
-                  <RowTitle>{account.label}</RowTitle>
-                </RowContent>
-                <RowTrailing>
-                  <Amount
-                    value={account.balance}
-                    currency={currencyOf(account.balance)}
-                    tone={account.value === "deposit" ? "savings" : "plain"}
-                  />
-                </RowTrailing>
-              </Row>
-            ))}
-          </CardContent>
-        </Card>
-        <div className="flex min-w-80 flex-1 flex-col gap-2">
-          <PageHeader className="px-2">
-            <PageHeaderTitle>Transactions</PageHeaderTitle>
-            <PageHeaderActions>
-              <SegmentedControl aria-label="Period" value={period} onValueChange={setPeriod}>
-                <ToggleGroupItem value="1m">1M</ToggleGroupItem>
-                <ToggleGroupItem value="3m">3M</ToggleGroupItem>
-                <ToggleGroupItem value="1y">1Y</ToggleGroupItem>
-              </SegmentedControl>
-              <Button variant="ghost" size="icon-compact" aria-label="Previous month">
-                <ChevronLeftIcon />
-              </Button>
-              <Button variant="ghost" size="icon-compact" aria-label="Next month">
-                <ChevronRightIcon />
-              </Button>
-            </PageHeaderActions>
-          </PageHeader>
-          <Card size="sm" className="flex-1">
-            <CardHeader>
-              <CardTitle>Today, 2 December</CardTitle>
+              <CardTitle>Latest</CardTitle>
               <CardAction>
-                <Amount
-                  value={money(40024.5, KZT)}
-                  currency={{ shortTitle: "KZT" }}
-                  tone="muted"
-                  size="label"
-                />
+                <InputGroup className="w-52 max-sm:hidden">
+                  <InputGroupAddon>
+                    <MagnifyingGlassIcon />
+                  </InputGroupAddon>
+                  <InputGroupInput aria-label="Search" placeholder="Search" />
+                </InputGroup>
               </CardAction>
             </CardHeader>
-            <CardContent className="flex flex-col gap-0.5 px-1">
-              {transactions.map((item, index) => (
-                <Row key={item.id} selected={index === 0} render={<a href="#screen" />}>
-                  <IconChip
-                    color={item.category?.color}
-                    tone={
-                      item.tone === "income"
-                        ? "income"
-                        : item.tone === "transfer"
-                          ? "transfer"
-                          : "neutral"
-                    }
-                  >
-                    {item.tone === "transfer" ? <ArrowLeftRightIcon /> : <WalletIcon />}
+            <CardContent className="flex flex-col px-3">
+              {transactions.slice(0, 3).map((t, index) => (
+                <Row key={t.id}>
+                  <IconChip color={t.category?.color} tone="transfer">
+                    {index === 1 ? <ArrowsLeftRightIcon /> : <BasketIcon />}
                   </IconChip>
                   <RowContent>
-                    <RowTitle>{item.title}</RowTitle>
-                    <RowDescription>{item.detail}</RowDescription>
+                    <RowTitle>{t.title}</RowTitle>
+                    <RowDescription>{t.detail}</RowDescription>
                   </RowContent>
                   <RowTrailing>
-                    <Amount
-                      value={item.amount}
-                      currency={currencyOf(item.amount)}
-                      tone={item.tone}
-                    />
+                    <Amount value={t.amount} currency={currencyOf(t.amount)} tone={t.tone} />
                   </RowTrailing>
                 </Row>
               ))}
             </CardContent>
           </Card>
+          <div className="flex justify-end">
+            <Button>
+              <PlusIcon data-icon="inline-start" />
+              New transaction
+            </Button>
+          </div>
         </div>
       </div>
     </Section>
@@ -587,10 +499,9 @@ export function Product() {
     <>
       <Amounts />
       <Rows />
-      <RegionStates />
-      <EdgeCases />
-      <DoAndDont />
-      <ExampleScreen />
+      <Controls />
+      <Rules />
+      <Screen />
     </>
   );
 }

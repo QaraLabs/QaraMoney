@@ -9,8 +9,8 @@ import { m } from "#/shared/i18n/messages.js";
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center bg-background px-4 py-10">
-      <main className="flex w-full max-w-md flex-1 flex-col justify-center gap-6">
-        <Logo className="h-7 self-start" aria-label={m.app_name()} />
+      <main className="flex w-full max-w-md flex-1 flex-col justify-center gap-5">
+        <Logo className="mb-3 h-8 self-start" aria-label={m.app_name()} />
         {children}
       </main>
       <footer className="mt-10 flex w-full max-w-md flex-wrap items-center justify-between gap-4">
@@ -19,7 +19,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         </div>
         <Link
           to="/design-system"
-          className="rounded-md type-label font-normal text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-1 focus-visible:ring-ring"
+          className="rounded-md type-label font-normal text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline"
         >
           {m.design_system_link()}
         </Link>

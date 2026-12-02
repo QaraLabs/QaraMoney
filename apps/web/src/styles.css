@@ -1,8 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/inter";
 
 /* Theming. The theme class sits on <html> (`dark`, or none for light) and is set before first
    paint by the script in the root route, so `dark` matches the root itself as well as its
@@ -25,9 +24,10 @@
 @custom-variant active (&:active, &[data-preview~="active"]);
 
 @theme inline {
-  /* Geist has no tenge sign (₸) and no arrows; the system UI face draws those glyphs. */
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  /* Inter draws Latin, Cyrillic (Kazakh letters included) and the tenge sign. Key caps and
+     identifiers use the system monospace face. */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
 
   /* DESIGN.md colour roles. `text-faint` is on-surface-faint; the money colours take opacity
@@ -35,8 +35,13 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-high: var(--surface-high);
+  --color-selected: var(--selected);
   --color-outline: var(--outline);
+  --color-outline-strong: var(--outline-strong);
   --color-faint: var(--on-surface-faint);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--on-brand);
   --color-income: var(--income);
   --color-negative: var(--negative);
   --color-savings: var(--savings);
@@ -67,116 +72,25 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Fluid Functionalism state tokens. */
-  --color-hover: var(--hover);
-  --color-active: var(--active);
-  --color-tint: var(--tint);
-  --color-tint-hover: var(--tint-hover);
-  --color-fluid-accent: var(--fluid-accent);
-  --color-shadow-color: var(--shadow-color);
-  --color-surface-1: var(--surface-1);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-surface-4: var(--surface-4);
-  --color-surface-5: var(--surface-5);
-  --color-surface-6: var(--surface-6);
-  --color-surface-7: var(--surface-7);
-  --color-surface-8: var(--surface-8);
-  --shadow-surface-1: var(--shadow-1);
-  --shadow-surface-2: var(--shadow-2);
-  --shadow-surface-3: var(--shadow-3);
-  --shadow-surface-4: var(--shadow-4);
-  --shadow-surface-5: var(--shadow-5);
-  --shadow-surface-6: var(--shadow-6);
-  --shadow-surface-7: var(--shadow-7);
-  --shadow-surface-8: var(--shadow-8);
-  --focus-ring: var(--focus-ring);
-  --overlay: var(--overlay);
-  --z-sticky: var(--z-sticky);
-  --z-overlay: var(--z-overlay);
-  --z-modal: var(--z-modal);
-  --z-popover: var(--z-popover);
-  --z-tooltip: var(--z-tooltip);
-
-  /* DESIGN.md radius scale on the classes the components use: sm 6px (menu rows), md 8px
-     (controls, popovers), lg 12px (surfaces, dialogs), full (chips, pills). */
-  --radius-sm: 6px;
+  /* Radius (DESIGN.md, Shape). The maia style rounds controls to pills: buttons, fields, chips
+     and badges use `rounded-4xl`, which at 20px is a full pill up to a 40px control. Surfaces
+     (cards, popovers, the panel) are 16px, menu and list rows 12px. */
+  --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
-  --radius-2xl: 12px;
-  --radius-3xl: 12px;
-  --radius-4xl: 9999px;
+  --radius-2xl: 16px;
+  --radius-3xl: 18px;
+  --radius-4xl: 20px;
 
-  /* Fixed sizes from DESIGN.md: `h-row`, `w-rail`, `w-panel`, `w-pane`. */
-  --spacing-row: 44px;
-  --spacing-rail: 56px;
-  --spacing-panel: 300px;
-  --spacing-pane: 400px;
-
-  /* Fluid's type roles as theme keys, for its own components. App code uses the `type-*`
-     utilities below. */
-  --text-display: var(--fs-display);
-  --text-display--line-height: var(--lh-display);
-  --text-title: var(--fs-title);
-  --text-title--line-height: var(--lh-title);
-  --text-subtitle: var(--fs-subtitle);
-  --text-subtitle--line-height: var(--lh-subtitle);
-  --text-body: var(--fs-body);
-  --text-body--line-height: var(--lh-body);
-  --text-caption: var(--fs-caption);
-  --text-caption--line-height: var(--lh-caption);
-  --text-micro: var(--fs-micro);
-  --text-micro--line-height: var(--lh-micro);
-
-  @keyframes spinner-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes spinner-breathe {
-    0%,
-    100% {
-      stroke-dasharray: 0.01 49.99;
-      stroke-dashoffset: -25;
-    }
-    50% {
-      stroke-dasharray: 26 24;
-      stroke-dashoffset: -12;
-    }
-  }
-  @keyframes sf-reveal-start {
-    from {
-      --sf-start: 1;
-    }
-    to {
-      --sf-start: 0;
-    }
-  }
-  @keyframes sf-reveal-end {
-    from {
-      --sf-end: 0;
-    }
-    to {
-      --sf-end: 1;
-    }
-  }
-  @keyframes sf-divider-start {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes sf-divider-end {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
+  /* Fixed sizes from DESIGN.md: list rows, icon chips, the rail, the panel and the detail pane. */
+  --spacing-row: 56px;
+  --spacing-row-compact: 48px;
+  --spacing-chip: 40px;
+  --spacing-chip-sm: 32px;
+  --spacing-rail: 72px;
+  --spacing-panel: 340px;
+  --spacing-pane: 420px;
 }
 
 /* DESIGN.md type styles. Utilities rather than `text-*` theme keys, so `cn()` never mistakes one
@@ -184,25 +98,31 @@
    `--tw-font-weight` first, so a `font-*` class next to a type style always wins, whatever the
    order of the two rules in the stylesheet. */
 @utility type-display {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
+  font-size: clamp(32px, 2.4vw + 14px, 40px);
+  line-height: 1.1;
   font-weight: var(--tw-font-weight, 500);
   letter-spacing: -0.03em;
 }
-@utility type-title {
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
+@utility type-headline {
+  font-size: 26px;
+  line-height: 32px;
   font-weight: var(--tw-font-weight, 500);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+}
+@utility type-title {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: var(--tw-font-weight, 600);
+  letter-spacing: -0.01em;
 }
 @utility type-body {
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-size: 15px;
+  line-height: 22px;
   font-weight: var(--tw-font-weight, 400);
 }
 @utility type-label {
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: var(--tw-font-weight, 500);
 }
 
@@ -213,7 +133,11 @@
   --background: #f4f4f2;
   --surface: #ffffff;
   --surface-raised: #efefed;
+  --surface-high: #ffffff;
+  /* The chosen item of a set: the active screen in the rail, a selected row, the pressed segment. */
+  --selected: #e4e4e0;
   --outline: #e6e6e3;
+  --outline-strong: #8e8e93;
   --on-surface: #111113;
   --on-surface-variant: #6b6b70;
   --on-surface-faint: #a0a0a5;
@@ -224,6 +148,13 @@
   --savings: #b7820f;
   --transfer: #3b7cc0;
   --scrim: rgb(17 17 19 / 0.32);
+  /* A wash for hover and the highlighted menu row; translucent, so it reads on any surface. */
+  --wash: rgb(0 0 0 / 0.05);
+
+  /* The logo gold, fixed in both themes: focus rings, text selection, checked switches and
+     checkboxes. */
+  --brand: #e9b949;
+  --on-brand: #0b0b0c;
 
   /* Colours for ZenMoney categories that have none of their own (DESIGN.md, Color), picked by
      the category's id, so a category keeps its colour. Only for the icon chip and the dot of a
@@ -241,20 +172,19 @@
   --foreground: var(--on-surface);
   --card: var(--surface);
   --card-foreground: var(--on-surface);
-  --popover: var(--surface-3);
+  --popover: var(--surface-high);
   --popover-foreground: var(--on-surface);
   --primary-foreground: var(--on-primary);
   --secondary: var(--surface-raised);
   --secondary-foreground: var(--on-surface);
   --muted: var(--surface-raised);
   --muted-foreground: var(--on-surface-variant);
-  /* One step past raised, so the unchecked Fluid switch track reads on a panel. */
-  --accent: var(--outline);
+  --accent: var(--wash);
   --accent-foreground: var(--on-surface);
   --destructive: var(--negative);
   --border: var(--outline);
-  --input: var(--outline);
-  --ring: var(--fluid-accent);
+  --input: var(--outline-strong);
+  --ring: var(--brand);
   /* Several series step on-surface down before reaching for hues (DESIGN.md, Charts). */
   --chart-1: color-mix(in oklab, var(--on-surface) 80%, transparent);
   --chart-2: color-mix(in oklab, var(--on-surface) 55%, transparent);
@@ -262,97 +192,16 @@
   --chart-4: color-mix(in oklab, var(--on-surface) 20%, transparent);
   --chart-5: var(--on-surface-faint);
 
-  /* Hover and pressed washes for any substrate: one surface step over the page or a panel. */
-  --hover: rgb(0 0 0 / 0.04);
-  --active: rgb(0 0 0 / 0.07);
-  --tint: rgb(0 0 0 / 0.06);
-  --tint-hover: rgb(0 0 0 / 0.09);
-  --overlay: 0 0 0;
-
-  /* Fluid's elevation ladder on DESIGN.md surfaces: 1 is the page, 2 a panel, 3 and up the
-     floating layers (menus, popovers, dialogs). Light floats are white and lean on their shadow. */
-  --surface-1: var(--background);
-  --surface-2: var(--surface);
-  --surface-3: var(--surface);
-  --surface-4: var(--surface);
-  --surface-5: var(--surface);
-  --surface-6: var(--surface);
-  --surface-7: var(--surface);
-  --surface-8: var(--surface);
-  --shadow-color: rgb(0 0 0 / 0.06);
-  --shadow-1: 0 0 0 1px var(--shadow-color);
-  --shadow-2: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color);
-  --shadow-3:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color);
-  --shadow-4:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color);
-  --shadow-5:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
-    0 12px 12px -6px var(--shadow-color);
-  --shadow-6:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
-    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color);
-  --shadow-7:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
-    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color),
-    0 48px 48px -24px var(--shadow-color);
-  --shadow-8:
-    0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color),
-    0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color),
-    0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color),
-    0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
-
-  /* The logo gold, fixed in both themes: focus rings, text selection and the switch. Declared
-     on :root only, as Fluid requires. */
-  --fluid-accent: #e9b949;
-  --focus-ring: var(--fluid-accent);
-
-  /* Type roles. Fluid's components read these, and the `type-*` utilities above read them too,
-     so DESIGN.md's display 40, title 20, body 14 and label 12 reach both. Compact is the step
-     down for dense regions. */
-  --fs-display: 40px;
-  --lh-display: 44px;
-  --fs-display-compact: 32px;
-  --lh-display-compact: 36px;
-  --fs-title: 20px;
-  --lh-title: 28px;
-  --fs-title-compact: 16px;
-  --lh-title-compact: 22px;
-  --fs-subtitle: 14px;
-  --lh-subtitle: 20px;
-  --fs-subtitle-compact: 13px;
-  --lh-subtitle-compact: 18px;
-  --fs-body: 14px;
-  --lh-body: 20px;
-  --fs-body-compact: 13px;
-  --lh-body-compact: 18px;
-  --fs-caption: 12px;
-  --lh-caption: 16px;
-  --fs-caption-compact: 12px;
-  --lh-caption-compact: 16px;
-  --fs-micro: 11px;
-  --lh-micro: 14px;
-  --fs-micro-compact: 10px;
-  --lh-micro-compact: 12px;
-
-  --z-sticky: 30;
-  --z-overlay: 40;
-  --z-modal: 50;
-  --z-popover: 60;
-  --z-tooltip: 70;
-
   @variant dark {
     color-scheme: dark;
 
     --background: #0b0b0c;
     --surface: #131315;
     --surface-raised: #1b1b1e;
+    --surface-high: #232327;
+    --selected: #2b2b30;
     --outline: #26262a;
+    --outline-strong: #6e6e74;
     --on-surface: #ededeb;
     --on-surface-variant: #8e8e93;
     --on-surface-faint: #5c5c61;
@@ -363,6 +212,7 @@
     --savings: #e9b949;
     --transfer: #6fa8dc;
     --scrim: rgb(0 0 0 / 0.64);
+    --wash: rgb(255 255 255 / 0.06);
 
     --category-1: #5bc489;
     --category-2: #5da9e9;
@@ -372,60 +222,27 @@
     --category-6: #e57ba8;
     --category-7: #4cc1c1;
     --category-8: #ee6b63;
-
-    --hover: rgb(255 255 255 / 0.05);
-    --active: rgb(255 255 255 / 0.08);
-    --tint: rgb(255 255 255 / 0.08);
-    --tint-hover: rgb(255 255 255 / 0.12);
-    --overlay: 255 255 255;
-
-    /* Dark floats step up from surface-raised so a menu inside a dialog still reads as a layer. */
-    --surface-3: var(--surface-raised);
-    --surface-4: #1f1f23;
-    --surface-5: #232327;
-    --surface-6: #27272b;
-    --surface-7: #2b2b30;
-    --surface-8: #2f2f34;
-    --dm-hi-base: rgb(255 255 255 / 0.01);
-    --dm-hi-mid: rgb(255 255 255 / 0.02);
-    --dm-hi-high: rgb(255 255 255 / 0.04);
-    --dm-hi-peak: rgb(255 255 255 / 0.06);
-    --dm-ring-base: rgb(255 255 255 / 0.03);
-    --dm-ring-mid: rgb(255 255 255 / 0.05);
-    --dm-ring-high: rgb(255 255 255 / 0.07);
-    --dm-drop: rgb(0 0 0 / 0.24);
-    --shadow-1: inset 0 0 0 1px var(--dm-ring-base);
-    --shadow-2:
-      inset 0 1px 0 0 var(--dm-hi-base), inset 0 0 0 1px var(--dm-ring-base),
-      0 1px 1px -0.5px var(--dm-drop);
-    --shadow-3:
-      inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-base),
-      0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop);
-    --shadow-4:
-      inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-mid),
-      0 0 0 1px rgb(0 0 0 / 0.14), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
-      0 6px 6px -3px var(--dm-drop);
-    --shadow-5:
-      inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-mid),
-      0 0 0 1px rgb(0 0 0 / 0.16), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
-      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop);
-    --shadow-6:
-      inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-high),
-      0 0 0 1px rgb(0 0 0 / 0.18), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
-      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
-      0 24px 24px -12px var(--dm-drop);
-    --shadow-7:
-      inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high),
-      0 0 0 1px rgb(0 0 0 / 0.2), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
-      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
-      0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop);
-    --shadow-8:
-      inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high),
-      0 0 0 1px rgb(0 0 0 / 0.22), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop),
-      0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop),
-      0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop),
-      0 96px 96px -48px var(--dm-drop);
   }
+}
+
+/* Floating layers (menus, popovers, dialogs, toasts) take one shadow; surfaces take none. In dark
+   the shadow barely shows, so a floating layer also steps up to `surface-high`. */
+@theme {
+  /* The type scale moves up one step for the components' own text classes, so a primitive's
+     `text-sm` is body (15px) and `text-xs` is label (13px). */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 15px;
+  --text-sm--line-height: 22px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 8px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-2xl: 0 12px 32px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.08);
 }
 
 @layer base {
@@ -434,182 +251,38 @@
   }
   html {
     @apply bg-background font-sans text-foreground;
+    -webkit-font-smoothing: antialiased;
   }
   body {
     @apply bg-background type-body text-foreground;
   }
   ::selection {
-    background-color: color-mix(in oklab, var(--fluid-accent) 25%, transparent);
-    @variant dark {
-      background-color: color-mix(in oklab, var(--fluid-accent) 40%, transparent);
-    }
-  }
-  :focus-visible,
-  [data-preview~="focus"] {
-    outline: 1px solid var(--focus-ring);
-    outline-offset: 2px;
-    border-radius: var(--shape-input-radius, 8px);
-  }
-  a:focus-visible {
-    border-radius: 2px;
+    background-color: color-mix(in oklab, var(--brand) 30%, transparent);
   }
 }
 
-/* Fluid's shape switch eases radii and colours for one frame window. */
-html.transitioning *,
-html.transitioning *::before,
-html.transitioning *::after {
-  transition:
-    border-radius 180ms ease-in-out,
-    background-color 180ms ease-in-out,
-    color 180ms ease-in-out,
-    border-color 180ms ease-in-out,
-    fill 180ms ease-in-out,
-    stroke 180ms ease-in-out !important;
-}
-
-/* Fluid scrollbars and scroll fades (third-party DOM and scroll-driven animations). */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-@property --sf-start {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --sf-end {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-.scroll-fade,
-.scroll-fade-x {
-  --scroll-fade-size: 48px;
-}
-
-@supports (timeline-scope: --sf) {
-  .scroll-divider {
-    position: relative;
-    timeline-scope: --sf-scroller;
-    --scroll-divider-size: 48px;
-  }
-  .scroll-divider .scroll-fade {
-    scroll-timeline-name: --sf-scroller;
-  }
-  .scroll-divider::before,
-  .scroll-divider::after {
-    content: "";
-    position: absolute;
-    left: var(--scroll-divider-inset, 0px);
-    right: var(--scroll-divider-inset, 0px);
-    height: 1px;
-    background-color: var(--border);
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0;
-  }
-  .scroll-divider::before {
-    top: 0;
-    animation: sf-divider-start both linear;
-    animation-timeline: --sf-scroller;
-    animation-range: 0 var(--scroll-divider-size);
-  }
-  .scroll-divider:first-child::before {
-    content: none;
-  }
-  .scroll-divider::after {
-    bottom: 0;
-    animation: sf-divider-end both linear;
-    animation-timeline: --sf-scroller;
-    animation-range: calc(100% - var(--scroll-divider-size)) 100%;
-  }
-  .scroll-divider:last-child::after {
-    content: none;
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .scroll-fade {
-    mask-image: linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, var(--sf-start)) 0,
-      #000 var(--scroll-fade-size),
-      #000 calc(100% - var(--scroll-fade-size)),
-      rgba(0, 0, 0, var(--sf-end)) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, var(--sf-start)) 0,
-      #000 var(--scroll-fade-size),
-      #000 calc(100% - var(--scroll-fade-size)),
-      rgba(0, 0, 0, var(--sf-end)) 100%
-    );
-    animation:
-      sf-reveal-start both linear,
-      sf-reveal-end both linear;
-    animation-timeline: scroll(self), scroll(self);
-    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
-  }
-  .scroll-fade-x {
-    mask-image: linear-gradient(
-      to right,
-      rgba(0, 0, 0, var(--sf-start)) 0,
-      #000 var(--scroll-fade-size),
-      #000 calc(100% - var(--scroll-fade-size)),
-      rgba(0, 0, 0, var(--sf-end)) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      rgba(0, 0, 0, var(--sf-start)) 0,
-      #000 var(--scroll-fade-size),
-      #000 calc(100% - var(--scroll-fade-size)),
-      rgba(0, 0, 0, var(--sf-end)) 100%
-    );
-    animation:
-      sf-reveal-start both linear,
-      sf-reveal-end both linear;
-    animation-timeline: scroll(self inline), scroll(self inline);
-    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
-  }
+/* Keyboard focus on an action is a 2px gold outline, 2px out (DESIGN.md, Focus). Unlayered, so it
+   beats a component's `outline-none`. Fields keep their own ring. */
+:is(
+  a[href],
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="option"],
+  [role="menuitem"],
+  [tabindex="0"]
+):is(:focus-visible, [data-preview~="focus"]) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
 }
 
 @media (pointer: fine) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--overlay) / 0.08) transparent;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track,
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--overlay) / 0.08);
-    border: 3px solid transparent;
-    background-clip: content-box;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:vertical {
-    border-left-width: 1px;
-    border-right-width: 5px;
-  }
-  ::-webkit-scrollbar-thumb:horizontal {
-    border-top-width: 1px;
-    border-bottom-width: 5px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--overlay) / 0.12);
-  }
-  ::-webkit-scrollbar-thumb:active {
-    background-color: rgb(var(--overlay) / 0.16);
+    scrollbar-color: color-mix(in oklab, var(--on-surface) 14%, transparent) transparent;
   }
 }

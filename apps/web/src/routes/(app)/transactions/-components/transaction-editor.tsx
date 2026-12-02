@@ -2,10 +2,12 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { CopyIcon, SearchXIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useMemo } from "react";
+import { CopyIcon, MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 
+import { DatePicker } from "#/components/date-picker.tsx";
 import { Amount } from "#/components/money/amount.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +28,6 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "#/components/ui/combobox.tsx";
-import { DatePicker } from "#/components/ui/date-picker.tsx";
 import {
   Empty,
   EmptyContent,
@@ -43,15 +44,21 @@ import {
   FieldLabel,
 } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "#/components/ui/select.tsx";
-import { Tabs, TabsItem } from "#/components/ui/tabs.tsx";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#/components/ui/select.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
+import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { toast } from "#/components/ui/toast.tsx";
-import { Tooltip } from "#/components/ui/tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { hideSavings } from "#/lib/device-preferences.ts";
-import { calendarOptions, dateLocale } from "#/lib/format-date.ts";
-import { KeyCaps } from "#/lib/key-cap.tsx";
 import { isSavingsAccount, topCategoryOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { amountInputText, evaluateAmount } from "#/lib/money.ts";
@@ -143,13 +150,13 @@ function Gone({ onClose }: { onClose: () => void }) {
     <Empty className="flex-1">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <SearchXIcon />
+          <MagnifyingGlassIcon />
         </EmptyMedia>
         <EmptyTitle>{m.editor_gone_title()}</EmptyTitle>
         <EmptyDescription>{m.editor_gone_description()}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="secondary" size="compact" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose}>
           {m.close()}
         </Button>
       </EmptyContent>
@@ -229,7 +236,7 @@ function EditorForm({
   const suggested = cross ? suggestedReceived(values, ledger) : null;
 
   useHotkey(shortcuts.save, () => void form.handleSubmit());
-  useHotkey("Escape", onClose);
+  useHotkey(shortcuts.close, onClose);
 
   const accountsFor = (forKind: EditorKind) =>
     ledger.accounts.filter((a) => forKind === "transfer" || a.type !== "debt");
@@ -258,6 +265,17 @@ function EditorForm({
     }
     return list;
   }, [ledger, values.payee, locale]);
+
+  // A payee the reader types that is not in the list is offered as a new one, first.
+  const [payeeQuery, setPayeeQuery] = useState("");
+  const payeeItems = useMemo(() => {
+    const values = payees.map((p) => p.value);
+    const typed = payeeQuery.trim();
+    const known = payees.some(
+      (p) => p.label.toLocaleLowerCase(locale) === typed.toLocaleLowerCase(locale),
+    );
+    return typed && !known ? [payeeValue.text(typed), ...values] : values;
+  }, [payees, payeeQuery, locale]);
 
   const accountHint = (accountId: string) => {
     const account = ledger.accountsById.get(accountId);
@@ -288,38 +306,45 @@ function EditorForm({
         void form.handleSubmit();
       }}
     >
-      <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+      <div className="flex items-center gap-2 px-6 pt-5 pb-3">
         <form.Field name="kind">
           {(field) => (
             <Tabs
-              size="compact"
-              selectedIndex={EDITOR_KINDS.indexOf(field.state.value)}
-              onSelect={(index) => field.handleChange(EDITOR_KINDS[index] ?? "expense")}
-              aria-label={m.editor_kind()}
+              value={field.state.value}
+              onValueChange={(next: EditorKind) => field.handleChange(next)}
             >
-              {EDITOR_KINDS.map((option, index) => (
-                <TabsItem key={option} index={index} label={kindLabel[option]()} />
-              ))}
+              <TabsList aria-label={m.editor_kind()}>
+                {EDITOR_KINDS.map((option) => (
+                  <TabsTrigger key={option} value={option}>
+                    {kindLabel[option]()}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
             </Tabs>
           )}
         </form.Field>
         <span className="flex-1" />
-        <KeyCaps keys={["Esc"]} aria-hidden className="max-sm:hidden" />
-        <Tooltip content={m.close()} shortcut={["Esc"]}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-compact"
-            aria-label={m.close()}
-            onClick={onClose}
+        <ShortcutKeys keys={caps(shortcuts.close)} className="max-sm:hidden" />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="quiet"
+                size="icon-sm"
+                aria-label={m.close()}
+                onClick={onClose}
+              />
+            }
           >
             <XIcon />
-          </Button>
+          </TooltipTrigger>
+          <TooltipContent>{m.close()}</TooltipContent>
         </Tooltip>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
-        <FieldGroup>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-3">
+        <FieldGroup className="gap-5">
           <form.Field name="amount">
             {(field) => {
               const error = field.state.meta.errors.find((e) => typeof e === "string");
@@ -436,21 +461,23 @@ function EditorForm({
                   <Field>
                     <FieldLabel htmlFor="editor-category">{m.editor_category()}</FieldLabel>
                     <Combobox
-                      items={categories}
-                      value={field.state.value}
-                      onValueChange={(next) => field.handleChange(next)}
+                      items={categories.map((c) => c.value)}
+                      itemToStringLabel={(value: string) => labelOf(categories, value)}
+                      value={field.state.value || null}
+                      onValueChange={(next: string | null) => field.handleChange(next ?? "")}
                     >
                       <ComboboxInput
                         id="editor-category"
                         placeholder={m.editor_category_placeholder()}
-                        clearable
+                        showClear={Boolean(field.state.value)}
+                        className="w-full"
                       />
                       <ComboboxContent>
                         <ComboboxEmpty>{m.editor_category_empty()}</ComboboxEmpty>
                         <ComboboxList>
-                          {(item) => (
-                            <ComboboxItem key={itemValue(item)} value={itemValue(item)}>
-                              {itemLabel(item)}
+                          {(value: string) => (
+                            <ComboboxItem key={value} value={value}>
+                              {labelOf(categories, value)}
                             </ComboboxItem>
                           )}
                         </ComboboxList>
@@ -480,22 +507,26 @@ function EditorForm({
               <Field>
                 <FieldLabel htmlFor="editor-payee">{m.editor_payee()}</FieldLabel>
                 <Combobox
-                  items={payees}
-                  value={field.state.value}
-                  onValueChange={(next) => field.handleChange(next)}
-                  onCreate={(text) => ({ value: payeeValue.text(text), label: text })}
+                  items={payeeItems}
+                  itemToStringLabel={(value: string) => labelOf(payees, value)}
+                  value={field.state.value || null}
+                  onValueChange={(next: string | null) => field.handleChange(next ?? "")}
+                  onInputValueChange={setPayeeQuery}
                 >
                   <ComboboxInput
                     id="editor-payee"
                     placeholder={m.editor_payee_placeholder()}
-                    clearable
+                    showClear={Boolean(field.state.value)}
+                    className="w-full"
                   />
                   <ComboboxContent>
                     <ComboboxEmpty>{m.editor_payee_empty()}</ComboboxEmpty>
                     <ComboboxList>
-                      {(item) => (
-                        <ComboboxItem key={itemValue(item)} value={itemValue(item)}>
-                          {itemLabel(item)}
+                      {(value: string) => (
+                        <ComboboxItem key={value} value={value}>
+                          {payees.some((p) => p.value === value)
+                            ? labelOf(payees, value)
+                            : m.editor_payee_new({ name: labelOf(payees, value) })}
                         </ComboboxItem>
                       )}
                     </ComboboxList>
@@ -511,11 +542,8 @@ function EditorForm({
                 <FieldLabel htmlFor="editor-date">{m.editor_date()}</FieldLabel>
                 <DatePicker
                   id="editor-date"
-                  locale={dateLocale(locale)}
-                  calendarProps={calendarOptions(locale)}
-                  clearable={false}
                   value={dateOf(field.state.value)}
-                  onValueChange={(date) => date && field.handleChange(isoDate(date))}
+                  onValueChange={(date) => field.handleChange(isoDate(date))}
                 />
               </Field>
             )}
@@ -538,20 +566,12 @@ function EditorForm({
         </FieldGroup>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 px-4 pt-2 pb-4">
+      <div className="flex flex-wrap items-center gap-2 px-6 pt-3 pb-5">
         {original && (
           <>
             <AlertDialog>
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="compact"
-                    leadingIcon={Trash2Icon}
-                  />
-                }
-              >
+              <AlertDialogTrigger render={<Button type="button" variant="destructive" />}>
+                <TrashIcon data-icon="inline-start" />
                 {m.editor_delete()}
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -583,18 +603,19 @@ function EditorForm({
             <Button
               type="button"
               variant="ghost"
-              size="compact"
-              leadingIcon={CopyIcon}
               onClick={() =>
                 void navigate({ search: (prev) => ({ ...prev, open: "new", copy: original.id }) })
               }
             >
+              <CopyIcon data-icon="inline-start" />
               {m.editor_duplicate()}
             </Button>
           </>
         )}
-        <Button type="submit" shortcut={caps(shortcuts.save)} className="ml-auto">
+        <Button type="submit" className="ml-auto" disabled={save.isPending}>
+          {save.isPending && <Spinner data-icon="inline-start" />}
           {m.editor_save()}
+          <ShortcutKeys keys={caps(shortcuts.save)} />
         </Button>
       </div>
     </form>
@@ -621,18 +642,22 @@ function AccountField({
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger
-          id={id}
-          placeholder={m.editor_account_placeholder()}
-          aria-invalid={error ? true : undefined}
-        />
-        <SelectContent>
-          {accounts.map((account, index) => (
-            <SelectItem key={account.id} index={index} value={account.id}>
-              {account.title}
-            </SelectItem>
-          ))}
+      <Select
+        items={accounts.map((account) => ({ value: account.id, label: account.title }))}
+        value={value || null}
+        onValueChange={(next: string | null) => onChange(next ?? "")}
+      >
+        <SelectTrigger id={id} aria-invalid={error ? true : undefined} className="w-full">
+          <SelectValue placeholder={m.editor_account_placeholder()} />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          <SelectGroup>
+            {accounts.map((account) => (
+              <SelectItem key={account.id} value={account.id}>
+                {account.title}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       {error ? <FieldError>{error}</FieldError> : hint}
@@ -640,6 +665,12 @@ function AccountField({
   );
 }
 
-type Item = string | { value: string; label: string };
-const itemValue = (item: Item) => (typeof item === "string" ? item : item.value);
-const itemLabel = (item: Item) => (typeof item === "string" ? item : item.label);
+interface Option {
+  value: string;
+  label: string;
+}
+
+/** An option's label; a payee typed by hand (`payee:<text>`) is its own text. */
+const labelOf = (options: readonly Option[], value: string) =>
+  options.find((option) => option.value === value)?.label ??
+  (value.startsWith("payee:") ? value.slice("payee:".length) : "");

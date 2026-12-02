@@ -1,8 +1,8 @@
-import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
+import { ArrowsClockwiseIcon, WarningCircleIcon } from "@phosphor-icons/react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
-import { Tooltip } from "#/components/ui/tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -15,22 +15,27 @@ export function SyncButton({ side = "right" }: { side?: "right" | "top" }) {
   const syncNow = useSyncNow();
   const action = status.error ? m.sync_retry() : m.sync_now();
   return (
-    <Tooltip content={`${label} · ${action}`} side={side}>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`${action}. ${label}`}
-        aria-busy={status.syncing || undefined}
-        onClick={() => syncNow.mutate()}
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="quiet"
+            size="icon-lg"
+            aria-label={`${action}. ${label}`}
+            aria-busy={status.syncing || undefined}
+            onClick={() => syncNow.mutate()}
+          />
+        }
       >
         {status.syncing ? (
           <Spinner aria-hidden />
         ) : status.error ? (
-          <CircleAlertIcon className="text-negative" />
+          <WarningCircleIcon className="text-negative" />
         ) : (
-          <RefreshCwIcon />
+          <ArrowsClockwiseIcon />
         )}
-      </Button>
+      </TooltipTrigger>
+      <TooltipContent side={side}>{`${label} · ${action}`}</TooltipContent>
     </Tooltip>
   );
 }

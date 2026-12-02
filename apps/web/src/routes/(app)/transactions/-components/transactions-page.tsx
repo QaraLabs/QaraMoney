@@ -1,20 +1,14 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  InboxIcon,
-  PlusIcon,
-  SearchIcon,
-  SearchXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
 import { useMemo, useRef } from "react";
 
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
+import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card } from "#/components/ui/card.tsx";
@@ -28,14 +22,12 @@ import {
 } from "#/components/ui/empty.tsx";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
-import { Tooltip } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
-import { KeyCaps } from "#/lib/key-cap.tsx";
+import { formatMonthInText } from "#/lib/format-date.ts";
 import { flowsOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { currentMonth, monthRange, shiftMonth } from "#/lib/month.ts";
+import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
@@ -52,20 +44,20 @@ export function TransactionsPage() {
   const state = useLedger();
   const syncNow = useSyncNow();
   return (
-    <div className="flex min-h-0 flex-1 gap-2">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 gap-3 max-sm:gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
         <Header />
         {state.status === "ready" ? (
           <Ledgered ledger={state.ledger} />
         ) : (
-          <Card size="sm" className="min-h-0 flex-1 px-1">
+          <Card className="min-h-0 flex-1 px-3">
             {state.status === "error" ? (
               <Alert variant="destructive" className="mx-3 w-auto">
-                <TriangleAlertIcon />
+                <WarningIcon />
                 <AlertTitle>{m.region_error_title()}</AlertTitle>
                 <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
                 <AlertAction>
-                  <Button variant="secondary" size="compact" onClick={() => syncNow.mutate()}>
+                  <Button variant="secondary" size="sm" onClick={() => syncNow.mutate()}>
                     {m.sync_retry()}
                   </Button>
                 </AlertAction>
@@ -91,13 +83,13 @@ function Header() {
   useHotkey(shortcuts.search, () => searchRef.current?.focus());
 
   return (
-    <PageHeader className="pr-0">
+    <PageHeader className="sm:pr-0">
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
-      <PageHeaderActions className="max-sm:w-full">
-        <search className="max-sm:flex-1">
-          <InputGroup className="w-full sm:w-80">
+      <PageHeaderActions className="flex-1 flex-nowrap">
+        <search className="max-w-80 min-w-48 flex-1">
+          <InputGroup className="w-full">
             <InputGroupAddon>
-              <SearchIcon />
+              <MagnifyingGlassIcon />
             </InputGroupAddon>
             <InputGroupInput
               ref={searchRef}
@@ -121,19 +113,19 @@ function Header() {
             />
             {searchCaps && (
               <InputGroupAddon align="inline-end">
-                <KeyCaps keys={searchCaps} aria-hidden />
+                <ShortcutKeys keys={searchCaps} />
               </InputGroupAddon>
             )}
           </InputGroup>
         </search>
         <Button
-          leadingIcon={PlusIcon}
-          shortcut={caps(shortcuts.newTransaction)}
           onClick={() =>
             void navigate({ search: (prev) => ({ ...prev, open: "new", copy: undefined }) })
           }
         >
+          <PlusIcon data-icon="inline-start" />
           {m.tx_new_short()}
+          <ShortcutKeys keys={caps(shortcuts.newTransaction)} />
         </Button>
       </PageHeaderActions>
     </PageHeader>
@@ -165,57 +157,33 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const main = ledger.currencyOf(ledger.currency);
   const account = search.account ? ledger.accountsById.get(search.account) : undefined;
 
+  const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
   const moveMonth = (count: number) => {
-    if (month === "all") return;
-    void navigate({ search: (prev) => ({ ...prev, month: shiftMonth(month, count) }) });
+    if (month !== "all") show(shiftMonth(month, count));
   };
   useHotkey(shortcuts.previousMonth, () => moveMonth(-1), { enabled: month !== "all" });
   useHotkey(shortcuts.nextMonth, () => moveMonth(1), { enabled: month !== "all" });
-  const caps = useShortcutCaps();
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
           {month === "all" ? (
             <Button
-              variant="tertiary"
-              size="compact"
-              leadingIcon={PlusIcon}
+              variant="outline"
+              size="sm"
               onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
             >
+              <PlusIcon data-icon="inline-start" />
               {m.tx_filter_month()}
             </Button>
           ) : (
-            <FilterChip className="pl-0">
-              <Tooltip content={m.ui_previous_month()} shortcut={caps(shortcuts.previousMonth)}>
-                <Button
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={m.ui_previous_month()}
-                  onClick={() => moveMonth(-1)}
-                >
-                  <ChevronLeftIcon />
-                </Button>
-              </Tooltip>
-              <FilterChipLabel className="tabular-nums">
-                {formatMonth(month, locale)}
-              </FilterChipLabel>
-              <Tooltip content={m.ui_next_month()} shortcut={caps(shortcuts.nextMonth)}>
-                <Button
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={m.ui_next_month()}
-                  onClick={() => moveMonth(1)}
-                >
-                  <ChevronRightIcon />
-                </Button>
-              </Tooltip>
-              <FilterChipRemove
-                aria-label={m.tx_filter_remove_month()}
-                onClick={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
-              />
-            </FilterChip>
+            <MonthPicker
+              month={month}
+              onMonthChange={show}
+              clearLabel={m.tx_filter_remove_month()}
+              onClear={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
+            />
           )}
           {account && (
             <FilterChip>
@@ -229,7 +197,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             </FilterChip>
           )}
         </div>
-        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 type-label font-normal text-muted-foreground">
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground sm:pr-1">
           <div className="flex items-center gap-1.5">
             <dt>{m.tx_total_income()}</dt>
             <dd>
@@ -245,25 +213,22 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
           <div className="flex items-center gap-1.5">
             <dt>{m.tx_total_transfers()}</dt>
             <dd>
-              <ConvertedAmount
-                total={flows.transfers}
-                currency={main}
-                tone="transfer"
-                size="label"
-              />
+              <ConvertedAmount total={flows.transfers} currency={main} tone="transfer" />
             </dd>
           </div>
         </dl>
       </div>
       <Card className="min-h-0 flex-1 gap-0 py-0">
         {all === undefined ? (
-          <div className="px-1 py-1">
+          <div className="p-3">
             <ListSkeleton />
           </div>
         ) : groups.length === 0 ? (
           <Empty className="flex-1">
             <EmptyHeader>
-              <EmptyMedia variant="icon">{search.q ? <SearchXIcon /> : <InboxIcon />}</EmptyMedia>
+              <EmptyMedia variant="icon">
+                {search.q ? <MagnifyingGlassIcon /> : <TrayIcon />}
+              </EmptyMedia>
               <EmptyTitle>
                 {search.q
                   ? m.tx_empty_search_title({ query: search.q })
@@ -279,17 +244,15 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               {search.q ? (
                 <Button
                   variant="secondary"
-                  size="compact"
                   onClick={() => void navigate({ search: (prev) => ({ ...prev, q: undefined }) })}
                 >
                   {m.tx_clear_search()}
                 </Button>
               ) : (
                 <Button
-                  size="compact"
-                  leadingIcon={PlusIcon}
                   onClick={() => void navigate({ search: (prev) => ({ ...prev, open: "new" }) })}
                 >
+                  <PlusIcon data-icon="inline-start" />
                   {m.transactions_new()}
                 </Button>
               )}
@@ -308,17 +271,17 @@ function ListSkeleton() {
     <div className="flex flex-col" aria-busy aria-label={m.status_loading()}>
       {[0, 1].map((group) => (
         <div key={group} className="flex flex-col">
-          <div className="flex h-9 items-center px-3">
-            <Skeleton className="h-3 w-32" />
+          <div className="flex h-11 items-center px-3">
+            <Skeleton className="h-4 w-36" />
           </div>
           {[0, 1, 2, 3].map((row) => (
-            <div key={row} className="flex h-row items-center gap-3 px-3">
-              <Skeleton className="size-7 rounded-full" />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Skeleton className="h-3.5 w-1/3" />
-                <Skeleton className="h-3 w-1/4" />
+            <div key={row} className="flex h-row items-center gap-4 px-3">
+              <Skeleton className="size-chip rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3.5 w-1/4" />
               </div>
-              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-4 w-20" />
             </div>
           ))}
         </div>

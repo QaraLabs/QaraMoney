@@ -1,6 +1,6 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { ChevronDownIcon, EyeIcon, EyeOffIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
+import { CaretDownIcon, EyeIcon, EyeSlashIcon, WarningIcon, UserIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
@@ -17,7 +17,8 @@ import {
 } from "#/components/ui/collapsible.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
-import { Tooltip } from "#/components/ui/tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { collapsedGroups, hideSavings } from "#/lib/device-preferences.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
@@ -47,11 +48,11 @@ export function AccountsPanel({ onSelect }: { onSelect?: () => void }) {
   if (state.status === "error") {
     return (
       <Alert variant="destructive" className="mx-3 w-auto">
-        <TriangleAlertIcon />
+        <WarningIcon />
         <AlertTitle>{m.region_error_title()}</AlertTitle>
         <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
         <AlertAction>
-          <Button variant="secondary" size="compact" onClick={() => syncNow.mutate()}>
+          <Button variant="secondary" size="sm" onClick={() => syncNow.mutate()}>
             {m.sync_retry()}
           </Button>
         </AlertAction>
@@ -64,19 +65,19 @@ export function AccountsPanel({ onSelect }: { onSelect?: () => void }) {
 
 function PanelSkeleton() {
   return (
-    <div className="flex flex-col gap-6 px-4" aria-busy aria-label={m.status_loading()}>
+    <div className="flex flex-col gap-7 px-5" aria-busy aria-label={m.status_loading()}>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-16" />
-        <Skeleton className="h-6 w-36" />
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-8 w-40" />
       </div>
       {[0, 1].map((group) => (
         <div key={group} className="flex flex-col gap-1">
-          <Skeleton className="mb-2 h-3 w-28" />
+          <Skeleton className="mb-2 h-4 w-32" />
           {[0, 1, 2].map((row) => (
-            <div key={row} className="flex h-row items-center gap-3">
-              <Skeleton className="size-7 rounded-full" />
-              <Skeleton className="h-3.5 flex-1" />
-              <Skeleton className="h-3.5 w-16" />
+            <div key={row} className="flex h-row-compact items-center gap-3">
+              <Skeleton className="size-chip-sm rounded-full" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-16" />
             </div>
           ))}
         </div>
@@ -115,14 +116,15 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
     collapsedGroups.set(open ? collapsed.filter((g) => g !== group) : [...collapsed, group]);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-0.5 px-4">
-        <span className="type-label font-normal text-muted-foreground">{m.accounts_balance()}</span>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1 px-5">
+        <span className="type-body text-muted-foreground">{m.accounts_balance()}</span>
         <ConvertedAmount
           total={balance}
           currency={main}
-          size="title"
+          size="headline"
           tone={balance.money.units < 0 ? "negative" : "plain"}
+          className="w-fit"
         />
       </div>
       {groups.map((group) => (
@@ -138,7 +140,7 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
             hidden={hidden}
             debts={group.group === "debts" ? debts : null}
           />
-          <CollapsibleContent className="flex flex-col gap-0.5 px-1">
+          <CollapsibleContent className="flex flex-col px-2">
             {group.group === "debts" ? (
               <DebtRows ledger={ledger} debts={debts} />
             ) : (
@@ -148,6 +150,7 @@ function PanelContent({ ledger, onSelect }: { ledger: Ledger; onSelect?: () => v
                 return (
                   <Row
                     key={account.id}
+                    density="compact"
                     selected={isSelected}
                     aria-current={isSelected ? "true" : undefined}
                     render={
@@ -200,26 +203,31 @@ function GroupHeader({
   const title = groupTitle[group.group]();
 
   return (
-    <div className="flex h-8 items-center gap-1 pr-2 pl-4">
-      <span className="type-label font-normal text-muted-foreground">{title}</span>
+    <div className="flex h-11 items-center gap-1 pr-3 pl-5">
+      <span className="truncate type-body font-semibold text-foreground">{title}</span>
       {group.group === "savings" && (
-        <Tooltip
-          content={hidden ? m.accounts_show_savings() : m.accounts_hide_savings()}
-          shortcut={caps(shortcuts.hideSavings)}
-        >
-          <Toggle
-            size="icon-sm"
-            pressed={hidden}
-            onPressedChange={(pressed) => hideSavings.set(pressed)}
-            aria-label={m.accounts_hide_savings()}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Toggle
+                size="sm"
+                pressed={hidden}
+                onPressedChange={(pressed) => hideSavings.set(pressed)}
+                aria-label={m.accounts_hide_savings()}
+              />
+            }
           >
-            {hidden ? <EyeOffIcon /> : <EyeIcon />}
-          </Toggle>
+            {hidden ? <EyeSlashIcon /> : <EyeIcon />}
+          </TooltipTrigger>
+          <TooltipContent>
+            {hidden ? m.accounts_show_savings() : m.accounts_hide_savings()}
+            <ShortcutKeys keys={caps(shortcuts.hideSavings)} />
+          </TooltipContent>
         </Tooltip>
       )}
-      <span className="flex-1" />
+      <span className="min-w-2 flex-1" />
       {debts ? (
-        <span className="type-label font-normal text-muted-foreground tabular-nums">
+        <span className="shrink-0 type-label text-muted-foreground tabular-nums">
           <Amount value={debts.owedToMe} currency={main} tone="muted" size="label" />
           {" / "}
           <Amount value={debts.iOwe} currency={main} tone="muted" size="label" />
@@ -243,13 +251,13 @@ function GroupHeader({
       <CollapsibleTrigger
         render={
           <Button
-            variant="ghost"
-            size="icon-compact"
+            variant="quiet"
+            size="icon-sm"
             aria-label={m.accounts_group_toggle({ group: title })}
           />
         }
       >
-        <ChevronDownIcon className="transition-transform duration-150 group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+        <CaretDownIcon className="transition-transform duration-150 group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       </CollapsibleTrigger>
     </div>
   );
@@ -259,15 +267,11 @@ function DebtRows({ ledger, debts }: { ledger: Ledger; debts: Debts | null }) {
   const main = ledger.currencyOf(ledger.currency);
   if (!debts) return null;
   if (debts.people.length === 0) {
-    return (
-      <p className="px-3 py-2 type-label font-normal text-muted-foreground">
-        {m.accounts_no_debts()}
-      </p>
-    );
+    return <p className="px-3 py-2 type-body text-muted-foreground">{m.accounts_no_debts()}</p>;
   }
   return debts.people.map((debt) => (
-    <Row key={debt.key}>
-      <IconChip>
+    <Row key={debt.key} density="compact">
+      <IconChip size="sm">
         <UserIcon />
       </IconChip>
       <RowContent>

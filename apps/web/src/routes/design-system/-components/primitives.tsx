@@ -1,27 +1,21 @@
-import { useHotkey } from "@tanstack/react-hotkeys";
-import { useSelector } from "@tanstack/react-store";
 import {
-  ArrowLeftRightIcon,
-  ChartColumnIcon,
-  ChevronDownIcon,
-  CommandIcon,
+  ArrowSquareOutIcon,
+  CaretDownIcon,
   CopyIcon,
-  EyeIcon,
-  EyeOffIcon,
-  InboxIcon,
-  KeyRoundIcon,
-  LayoutGridIcon,
-  PiggyBankIcon,
+  DotsThreeIcon,
+  MagnifyingGlassIcon,
+  PencilSimpleIcon,
   PlusIcon,
-  RefreshCwIcon,
-  SettingsIcon,
-  TargetIcon,
-  Trash2Icon,
-  TriangleAlertIcon,
-} from "lucide-react";
+  TrashIcon,
+  TrayIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
+import { useSelector } from "@tanstack/react-store";
 import { useState } from "react";
 
-import { SegmentedControl } from "#/components/segmented-control.tsx";
+import { DatePicker } from "#/components/date-picker.tsx";
+import { MonthPicker } from "#/components/month-picker.tsx";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,19 +27,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "#/components/ui/alert-dialog.tsx";
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Badge } from "#/components/ui/badge.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Calendar } from "#/components/ui/calendar.tsx";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card.tsx";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Checkbox } from "#/components/ui/checkbox.tsx";
 import {
   Collapsible,
@@ -61,26 +46,31 @@ import {
   ComboboxList,
 } from "#/components/ui/combobox.tsx";
 import {
-  CommandMenu,
-  CommandMenuDialog,
-  CommandMenuEmpty,
-  CommandMenuFooter,
-  CommandMenuInput,
-  CommandMenuList,
-  type CommandMenuItemData,
-} from "#/components/ui/command-menu.tsx";
-import { DatePicker } from "#/components/ui/date-picker.tsx";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "#/components/ui/command.tsx";
 import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "#/components/ui/dialog.tsx";
-import { DropdownContent, DropdownMenu, DropdownTrigger } from "#/components/ui/dropdown.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu.tsx";
 import {
   Empty,
   EmptyContent,
@@ -96,29 +86,24 @@ import {
   FieldGroup,
   FieldLabel,
 } from "#/components/ui/field.tsx";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "#/components/ui/input-group.tsx";
 import { Input } from "#/components/ui/input.tsx";
-import { MenuItem } from "#/components/ui/menu-item.tsx";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "#/components/ui/popover.tsx";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
+import { Kbd, KbdGroup } from "#/components/ui/kbd.tsx";
+import { Label } from "#/components/ui/label.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover.tsx";
 import { ScrollArea } from "#/components/ui/scroll-area.tsx";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "#/components/ui/select.tsx";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#/components/ui/select.tsx";
 import { Separator } from "#/components/ui/separator.tsx";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -126,575 +111,520 @@ import {
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
-import { Tabs, TabsItem } from "#/components/ui/tabs.tsx";
+import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
-import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
-import { KeyCaps } from "#/lib/key-cap.tsx";
-import { calendarOptions, dateLocale } from "#/lib/format-date.ts";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
+import { calendarOptions } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
+import { currentMonth, type Month } from "#/lib/month.ts";
 
-import { accounts, categories } from "./fixtures.ts";
-import { Example, Section, StateMatrix, previewState } from "./showcase.tsx";
+import { accounts, categories, payees } from "./fixtures.ts";
+import { Example, previewState, Section, StateMatrix } from "./showcase.tsx";
 
-const buttonVariants = ["primary", "secondary", "tertiary", "ghost", "destructive"] as const;
+const buttonVariants = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "quiet",
+  "destructive",
+  "link",
+] as const;
+const fieldStates = ["default", "hover", "focus", "disabled", "invalid"] as const;
+const categoryItems = categories.map((c) => c.value);
+const categoryLabel = (value: string) => categories.find((c) => c.value === value)?.label ?? "";
 
-function Actions() {
-  const [period, setPeriod] = useState("1y");
-  return (
-    <Section
-      id="actions"
-      title="Actions"
-      description="Fluid buttons: primary is ink on black, there is no brand accent. Focus is the 1px gold ring."
-    >
-      <Example title="Button states" caption="Every state pinned with data-preview.">
-        <StateMatrix
-          rows={buttonVariants}
-          states={["default", "hover", "focus", "active", "disabled", "loading"]}
-          render={(variant, state) => (
-            <Button
-              variant={variant}
-              loading={state === "loading"}
-              {...(state === "loading" ? {} : previewState(state))}
-            >
-              Save
-            </Button>
-          )}
-        />
-      </Example>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Sizes, icons and shortcuts" caption="36px default, 28px compact.">
-          <Button leadingIcon={PlusIcon} shortcut="N">
-            New
-          </Button>
-          <Button variant="secondary" size="compact" leadingIcon={CopyIcon}>
-            Duplicate
-          </Button>
-          <Button variant="primary" shortcut="⌘↵">
-            Save
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Sync now">
-            <RefreshCwIcon />
-          </Button>
-          <Button variant="ghost" size="icon-compact" aria-label="Settings">
-            <SettingsIcon />
-          </Button>
-          <Button variant="destructive" leadingIcon={Trash2Icon}>
-            Delete
-          </Button>
-        </Example>
-        <Example
-          title="Segmented control and toggles"
-          caption="One value, always set. ToggleGroup for several on/off options."
-        >
-          <SegmentedControl aria-label="Period" value={period} onValueChange={setPeriod}>
-            {["1m", "3m", "ytd", "1y", "all"].map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {value === "ytd" ? "YTD" : value === "all" ? "All" : value.toUpperCase()}
-              </ToggleGroupItem>
-            ))}
-          </SegmentedControl>
-          <ToggleGroup aria-label="Series" multiple defaultValue={["income"]} size="sm">
-            <ToggleGroupItem value="income">Income</ToggleGroupItem>
-            <ToggleGroupItem value="expenses">Expenses</ToggleGroupItem>
-            <ToggleGroupItem value="transfers">Transfers</ToggleGroupItem>
-          </ToggleGroup>
-          <Toggle aria-label="Hide savings" size="sm">
-            <EyeOffIcon />
-          </Toggle>
-        </Example>
-        <Example title="Badges" caption="Money tones tint at 12%.">
-          <Badge>2 pending</Badge>
-          <Badge variant="outline">Planned</Badge>
-          <Badge variant="income">+6,7%</Badge>
-          <Badge variant="negative">−12%</Badge>
-          <Badge variant="savings">+1 365 040 ₸</Badge>
-          <Badge variant="transfer">Transfer</Badge>
-          <Badge variant="default">New</Badge>
-        </Example>
-        <Example title="Key caps" caption="KeyCaps from lib/key-cap: one cap per key.">
-          <KeyCaps keys="⌘K" />
-          <KeyCaps keys="⇧⌘O" />
-          <KeyCaps keys={["Esc"]} />
-          <span className="rounded-lg bg-primary px-2 py-1">
-            <KeyCaps keys="⌘↵" tone="inverted" />
-          </span>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-function Inputs() {
+export function Primitives() {
   const locale = useSelector(localeAtom);
-  const [showPassphrase, setShowPassphrase] = useState(false);
-  const [account, setAccount] = useState<string>(accounts[0].value);
-  const [category, setCategory] = useState("household");
-  const [hideSavings, setHideSavings] = useState(false);
-  const [includeTransfers, setIncludeTransfers] = useState(true);
-  const [date, setDate] = useState<Date | undefined>(new Date(2026, 11, 2));
+  const [date, setDate] = useState(() => new Date(2026, 11, 2, 12));
+  const [month, setMonth] = useState<Month>(currentMonth());
+  const [account, setAccount] = useState<string | null>("kaspi");
+  // Controlled from "none", so the inline menu does not scroll its first item into view on load.
+  const [command, setCommand] = useState("none");
 
   return (
-    <Section
-      id="inputs"
-      title="Inputs"
-      description="Fluid fields: a 1px outline on the surface, the hover wash, and a border that darkens on focus. Labels sit above, muted."
-    >
-      <Example title="Field states">
-        <StateMatrix
-          rows={["input"] as const}
-          states={["default", "hover", "focus", "disabled", "invalid"]}
-          render={(_, state) => (
-            <Input
-              aria-label={`Payee, ${state}`}
-              placeholder="Payee"
-              className="w-40"
-              aria-invalid={state === "invalid" || undefined}
-              {...previewState(state)}
-            />
-          )}
-        />
-      </Example>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Connect and unlock" caption="InputGroup with a show/hide button.">
-          <FieldGroup className="w-full max-w-sm">
-            <Field>
-              <FieldLabel htmlFor="ds-token">ZenMoney token</FieldLabel>
-              <InputGroup>
-                <InputGroupAddon>
-                  <KeyRoundIcon />
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="ds-token"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="Paste the token"
-                />
-              </InputGroup>
-              <FieldDescription>It stays in this browser.</FieldDescription>
-            </Field>
-            <Field data-invalid>
-              <FieldLabel htmlFor="ds-passphrase">Passphrase</FieldLabel>
-              <InputGroup>
-                <InputGroupInput
-                  id="ds-passphrase"
-                  type={showPassphrase ? "text" : "password"}
-                  autoComplete="current-password"
-                  defaultValue="correct horse"
-                  aria-invalid
-                />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
-                    aria-pressed={showPassphrase}
-                    onClick={() => setShowPassphrase((shown) => !shown)}
-                  >
-                    {showPassphrase ? <EyeOffIcon /> : <EyeIcon />}
-                  </InputGroupButton>
-                </InputGroupAddon>
-              </InputGroup>
-              <FieldError>That passphrase does not open this data.</FieldError>
-            </Field>
-            <Field data-disabled>
-              <FieldLabel htmlFor="ds-disabled">Server</FieldLabel>
-              <Input id="ds-disabled" disabled defaultValue="api.zenmoney.ru" />
-            </Field>
-          </FieldGroup>
+    <>
+      <Section
+        id="actions"
+        title="Actions"
+        description="One primary action per group. The primary button is ink on black in dark and inverse in light; there is no brand-coloured button."
+      >
+        <Example title="Button" caption="Variant by state, pinned without interaction.">
+          <StateMatrix
+            rows={buttonVariants}
+            states={["default", "hover", "focus", "active", "disabled", "loading"]}
+            render={(variant, state) => (
+              <Button variant={variant} {...previewState(state === "loading" ? "disabled" : state)}>
+                {state === "loading" && <Spinner data-icon="inline-start" />}
+                Save
+              </Button>
+            )}
+          />
         </Example>
-        <Example title="Pickers" caption="Select, Combobox and DatePicker from Fluid.">
-          <FieldGroup className="w-full max-w-sm">
-            <Field>
-              <FieldLabel>Account</FieldLabel>
-              <Select value={account} onValueChange={setAccount}>
-                <SelectTrigger placeholder="Choose an account" />
-                <SelectContent>
-                  {accounts.map((item, index) => (
-                    <SelectItem key={item.value} index={index} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>Category</FieldLabel>
-              <Combobox
-                items={categories.map(({ value, label }) => ({ value, label }))}
-                value={category}
-                onValueChange={setCategory}
-              >
-                <ComboboxInput placeholder="Search categories" />
-                <ComboboxContent>
-                  <ComboboxEmpty>No category by that name</ComboboxEmpty>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem
-                        key={typeof item === "string" ? item : item.value}
-                        value={typeof item === "string" ? item : item.value}
-                      >
-                        {typeof item === "string" ? item : item.label}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </Field>
-            <Field>
-              <FieldLabel>Date</FieldLabel>
-              <DatePicker
-                value={date}
-                onValueChange={setDate}
-                locale={dateLocale(locale)}
-                calendarProps={calendarOptions(locale)}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Example title="Sizes" caption="xs 28 · sm 36 · default 40 · lg 48">
+            <Button size="xs">Extra small</Button>
+            <Button size="sm">Small</Button>
+            <Button>Default</Button>
+            <Button size="lg">Large</Button>
+          </Example>
+          <Example
+            title="With icons and keys"
+            caption="Icons carry data-icon; a shortcut sits inside."
+          >
+            <Button>
+              <PlusIcon data-icon="inline-start" />
+              New
+              <KbdGroup>
+                <Kbd>N</Kbd>
+              </KbdGroup>
+            </Button>
+            <Button variant="outline">
+              Source
+              <ArrowSquareOutIcon data-icon="inline-end" />
+            </Button>
+            <Button variant="quiet" size="icon" aria-label="Edit">
+              <PencilSimpleIcon />
+            </Button>
+            <Button variant="secondary" size="icon-sm" aria-label="Copy">
+              <CopyIcon />
+            </Button>
+            <Button variant="destructive">
+              <TrashIcon data-icon="inline-start" />
+              Delete
+            </Button>
+          </Example>
+          <Example
+            title="Toggle and toggle group"
+            caption="A pressed toggle takes the selected fill."
+          >
+            <Toggle aria-label="Bold">B</Toggle>
+            <Toggle defaultPressed aria-label="Pressed">
+              On
+            </Toggle>
+            <ToggleGroup defaultValue={["month"]} spacing={1}>
+              <ToggleGroupItem value="week">Week</ToggleGroupItem>
+              <ToggleGroupItem value="month">Month</ToggleGroupItem>
+              <ToggleGroupItem value="year">Year</ToggleGroupItem>
+            </ToggleGroup>
+          </Example>
+          <Example title="Badge and key caps">
+            <Badge>Default</Badge>
+            <Badge variant="secondary">Secondary</Badge>
+            <Badge variant="outline">Outline</Badge>
+            <Badge variant="income">+6.7%</Badge>
+            <Badge variant="negative">−2.1%</Badge>
+            <Badge variant="savings">Savings</Badge>
+            <Badge variant="transfer">Transfer</Badge>
+            <KbdGroup>
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd>
+            </KbdGroup>
+            <Kbd>Esc</Kbd>
+          </Example>
+        </div>
+      </Section>
+
+      <Section
+        id="inputs"
+        title="Inputs"
+        description="Fields are a 1px border with no fill, strong enough to read on every surface (3:1). Hover adds the wash, focus a gold ring."
+      >
+        <Example title="Input" caption="Every field state.">
+          <StateMatrix
+            rows={["input"] as const}
+            states={fieldStates}
+            render={(_, state) => (
+              <Input
+                className="w-44"
+                placeholder="Green Market"
+                aria-invalid={state === "invalid" || undefined}
+                {...previewState(state)}
               />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="ds-comment">Comment</FieldLabel>
-              <Textarea id="ds-comment" placeholder="Add a comment" />
-            </Field>
-          </FieldGroup>
+            )}
+          />
         </Example>
-        <Example title="Settings controls">
-          <FieldGroup className="w-full max-w-sm">
-            <Switch
-              label="Hide savings"
-              checked={hideSavings}
-              onToggle={() => setHideSavings((hidden) => !hidden)}
-            />
-            <Field orientation="horizontal">
-              <Checkbox
-                id="ds-transfers"
-                checked={includeTransfers}
-                onCheckedChange={setIncludeTransfers}
-              />
-              <FieldLabel htmlFor="ds-transfers">Show transfers in the list</FieldLabel>
-            </Field>
-          </FieldGroup>
-        </Example>
-        <Example title="Calendar">
-          {/* The month title's slide layer reaches past the grid; a popup clips it, so inline
-              the example does too. */}
-          <div className="overflow-hidden p-1">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Example title="Field" caption="Label, control, then a hint or an error.">
+            <FieldGroup className="max-w-sm gap-5">
+              <Field>
+                <FieldLabel htmlFor="ds-token">ZenMoney token</FieldLabel>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <MagnifyingGlassIcon />
+                  </InputGroupAddon>
+                  <InputGroupInput id="ds-token" placeholder="Search payee, comment, amount" />
+                  <InputGroupAddon align="inline-end">
+                    <Kbd>/</Kbd>
+                  </InputGroupAddon>
+                </InputGroup>
+                <FieldDescription>Get a token at zerro.app/token</FieldDescription>
+              </Field>
+              <Field data-invalid>
+                <FieldLabel htmlFor="ds-pass">Passphrase</FieldLabel>
+                <Input id="ds-pass" type="password" defaultValue="short" aria-invalid />
+                <FieldError>Use at least 8 characters.</FieldError>
+              </Field>
+              <Field data-disabled>
+                <FieldLabel htmlFor="ds-disabled">Disabled</FieldLabel>
+                <Input id="ds-disabled" disabled placeholder="Not now" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="ds-comment">Comment</FieldLabel>
+                <Textarea id="ds-comment" placeholder="Add a comment" />
+              </Field>
+            </FieldGroup>
+          </Example>
+          <Example title="Select, combobox, date and month" caption="Popups on surface-high.">
+            <FieldGroup className="max-w-sm gap-5">
+              <Field>
+                <FieldLabel htmlFor="ds-account">Account</FieldLabel>
+                <Select
+                  items={accounts.map((a) => ({ value: a.value, label: a.label }))}
+                  value={account}
+                  onValueChange={(next: string | null) => setAccount(next)}
+                >
+                  <SelectTrigger id="ds-account" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectGroup>
+                      {accounts.map((a) => (
+                        <SelectItem key={a.value} value={a.value}>
+                          {a.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="ds-category">Category</FieldLabel>
+                <Combobox items={categoryItems} itemToStringLabel={categoryLabel}>
+                  <ComboboxInput
+                    id="ds-category"
+                    placeholder="Choose a category"
+                    className="w-full"
+                  />
+                  <ComboboxContent>
+                    <ComboboxEmpty>No category by that name</ComboboxEmpty>
+                    <ComboboxList>
+                      {(value: string) => (
+                        <ComboboxItem key={value} value={value}>
+                          {categoryLabel(value)}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="ds-date">Date</FieldLabel>
+                <DatePicker id="ds-date" value={date} onValueChange={setDate} />
+              </Field>
+              <Field>
+                <FieldLabel>Month</FieldLabel>
+                <MonthPicker month={month} onMonthChange={setMonth} className="w-fit" />
+              </Field>
+            </FieldGroup>
+          </Example>
+          <Example title="Checkbox and switch" caption="Checked controls take the logo gold.">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <Checkbox id="ds-check" defaultChecked />
+                <Label htmlFor="ds-check">Include transfers</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Checkbox id="ds-check-off" />
+                <Label htmlFor="ds-check-off">Unchecked</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Checkbox id="ds-check-bad" aria-invalid />
+                <Label htmlFor="ds-check-bad">Invalid</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch id="ds-switch" defaultChecked />
+                <Label htmlFor="ds-switch">Single-key shortcuts</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch id="ds-switch-off" />
+                <Label htmlFor="ds-switch-off">Off</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch id="ds-switch-disabled" disabled defaultChecked />
+                <Label htmlFor="ds-switch-disabled">Disabled</Label>
+              </div>
+            </div>
+          </Example>
+          <Example title="Calendar" caption="Week starts on Monday; today on the raised fill.">
             <Calendar
               mode="single"
               selected={date}
-              onSelect={setDate}
+              onSelect={(next) => next && setDate(next)}
+              className="rounded-2xl"
               {...calendarOptions(locale)}
             />
-          </div>
-        </Example>
-      </div>
-    </Section>
-  );
-}
+          </Example>
+        </div>
+      </Section>
 
-function Navigation() {
-  const [tab, setTab] = useState(0);
-  return (
-    <Section id="navigation" title="Navigation and structure">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Tabs" caption="The editor's kinds of operation.">
-          <Tabs selectedIndex={tab} onSelect={setTab}>
-            {["Expense", "Income", "Transfer", "Debt"].map((label, index) => (
-              <TabsItem key={label} index={index} label={label} />
-            ))}
-          </Tabs>
-        </Example>
-        <Example title="Collapsible group" caption="An accounts panel group.">
-          <Collapsible defaultOpen className="flex w-full flex-col gap-1">
-            <CollapsibleTrigger
-              className="self-start"
-              render={<Button variant="ghost" size="compact" trailingIcon={ChevronDownIcon} />}
-            >
-              Cards and accounts
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-1 px-3 type-body">
-              {accounts.slice(0, 3).map((item) => (
-                <span key={item.value}>{item.label}</span>
-              ))}
-            </CollapsibleContent>
-          </Collapsible>
-        </Example>
-        <Example title="Scroll area and separator">
-          <ScrollArea className="h-32 w-full">
-            <div className="flex flex-col gap-2 pr-3">
-              {Array.from({ length: 12 }, (_, index) => (
-                <div key={index} className="flex flex-col gap-2">
-                  <span>Operation {index + 1}</span>
-                  <Separator />
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
-        </Example>
-        <Example title="Card" stage="page" caption="The surface primitive: fill, 12px, no border.">
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle>Planned</CardTitle>
-              <CardDescription>What is still to pay this month</CardDescription>
-              <CardAction>4 of 4 paid</CardAction>
-            </CardHeader>
-            <CardContent>Internet, gym, rent and deposit interest.</CardContent>
-            <CardFooter>
-              <Button variant="tertiary" size="compact">
-                Show all
-              </Button>
-            </CardFooter>
-          </Card>
-        </Example>
-      </div>
-    </Section>
-  );
-}
-
-function Feedback() {
-  return (
-    <Section
-      id="feedback"
-      title="Feedback"
-      description="Every data region has an empty, a loading and an error state."
-    >
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Alerts">
-          <Alert>
-            <InboxIcon />
-            <AlertTitle>Synced 2 minutes ago</AlertTitle>
-            <AlertDescription>Changes made on your phone appear on the next sync.</AlertDescription>
-          </Alert>
-          <Alert variant="destructive">
-            <TriangleAlertIcon />
-            <AlertTitle>Sync failed</AlertTitle>
-            <AlertDescription>ZenMoney did not answer. Your data is safe here.</AlertDescription>
-            <AlertAction>
-              <Button variant="secondary" size="compact">
-                Retry
-              </Button>
-            </AlertAction>
-          </Alert>
-        </Example>
-        <Example title="Toast" caption="Base UI toast, one viewport at the root.">
-          <Button
-            variant="secondary"
-            onClick={() =>
-              toast.add({ title: "Saved", description: "Groceries, 9 384,50 ₸", type: "success" })
-            }
-          >
-            Show a toast
-          </Button>
-          <Button
-            variant="tertiary"
-            onClick={() =>
-              toast.add({
-                title: "Could not save",
-                description: "You are offline. It will save when you are back.",
-                type: "error",
-              })
-            }
-          >
-            Show an error toast
-          </Button>
-        </Example>
-        <Example title="Loading" caption="Skeletons the size of the real rows; a spinner for sync.">
-          <div className="flex w-full flex-col gap-3">
-            {[0, 1, 2].map((row) => (
-              <div key={row} className="flex items-center gap-3">
-                <Skeleton className="size-7 rounded-full" />
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <Skeleton className="h-3.5 w-1/2" />
-                  <Skeleton className="h-3 w-1/3" />
-                </div>
-                <Skeleton className="h-3.5 w-16" />
+      <Section
+        id="structure"
+        title="Structure"
+        description="Cards, tabs, folding groups and scroll areas."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Example title="Card" caption="16px corners, 24px padding, no border." stage="page">
+            <Card className="w-full">
+              <CardHeader>
+                <CardTitle>Where it went</CardTitle>
+                <CardAction className="text-muted-foreground">412 600 ₸</CardAction>
+              </CardHeader>
+              <CardContent className="text-muted-foreground">
+                A card's content starts on its title's edge.
+              </CardContent>
+            </Card>
+          </Example>
+          <Example title="Tabs" caption="A pill list; the chosen tab is a floating chip.">
+            <Tabs defaultValue="expense">
+              <TabsList>
+                <TabsTrigger value="expense">Expense</TabsTrigger>
+                <TabsTrigger value="income">Income</TabsTrigger>
+                <TabsTrigger value="transfer">Transfer</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </Example>
+          <Example title="Collapsible">
+            <Collapsible defaultOpen className="flex w-full flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="type-body font-semibold">Cards and accounts</span>
+                <CollapsibleTrigger
+                  render={<Button variant="quiet" size="icon-sm" aria-label="Fold" />}
+                >
+                  <CaretDownIcon />
+                </CollapsibleTrigger>
               </div>
-            ))}
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Spinner aria-label="Syncing" /> Syncing
-            </span>
-          </div>
-        </Example>
-        <Example title="Empty">
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <InboxIcon />
-              </EmptyMedia>
-              <EmptyTitle>No operations in December</EmptyTitle>
-              <EmptyDescription>Add one, or pick another month.</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button size="compact" leadingIcon={PlusIcon}>
-                New operation
-              </Button>
-            </EmptyContent>
-          </Empty>
-        </Example>
-      </div>
-    </Section>
-  );
-}
+              <CollapsibleContent className="text-muted-foreground">
+                Kaspi Gold, Halyk, Cash
+              </CollapsibleContent>
+            </Collapsible>
+          </Example>
+          <Example title="Scroll area and separator">
+            <ScrollArea className="h-32 w-full rounded-xl">
+              <div className="flex flex-col">
+                {payees.concat(payees).map((p, index) => (
+                  <div key={index} className="flex flex-col">
+                    <span className="py-2">{p.label}</span>
+                    <Separator />
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </Example>
+        </div>
+      </Section>
 
-const commands: CommandMenuItemData[] = [
-  { value: "overview", label: "Overview", group: "Go to", icon: LayoutGridIcon, shortcut: "g o" },
-  { value: "transactions", label: "Transactions", group: "Go to", icon: ArrowLeftRightIcon },
-  { value: "savings", label: "Savings", group: "Go to", icon: PiggyBankIcon },
-  { value: "analytics", label: "Analytics", group: "Go to", icon: ChartColumnIcon },
-  { value: "new", label: "New operation", group: "Actions", icon: PlusIcon, shortcut: "n" },
-  { value: "sync", label: "Sync now", group: "Actions", icon: RefreshCwIcon },
-];
-
-const railItems = [
-  { label: "Overview", icon: LayoutGridIcon },
-  { label: "Transactions", icon: ArrowLeftRightIcon },
-  { label: "Savings", icon: PiggyBankIcon },
-  { label: "Analytics", icon: ChartColumnIcon },
-  { label: "Budgets", icon: TargetIcon },
-] as const;
-
-function Overlays() {
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  // The palette's own listener is off (`shortcut={null}`): app shortcuts go through TanStack
-  // Hotkeys.
-  useHotkey("Mod+K", () => setPaletteOpen((open) => !open));
-
-  return (
-    <Section id="overlays" title="Overlays" description="A real trigger for each overlay.">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Example title="Tooltips" caption="A rail of icon buttons shares one gliding bubble.">
-          <nav aria-label="Rail sample" className="flex flex-col gap-1">
-            <TooltipGroup>
-              {railItems.map(({ label, icon: Icon }) => (
-                <Tooltip key={label} content={label} side="right">
-                  <Button variant="ghost" size="icon" aria-label={label}>
-                    <Icon />
+      <Section
+        id="feedback"
+        title="Feedback"
+        description="Every data region has a loading, empty and error state."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Example title="Alert" className="lg:col-span-2">
+            <div className="flex w-full flex-col gap-3">
+              <Alert>
+                <WarningIcon />
+                <AlertTitle>Sync paused</AlertTitle>
+                <AlertDescription>ZenMoney asked to slow down.</AlertDescription>
+              </Alert>
+              <Alert variant="destructive">
+                <WarningIcon />
+                <AlertTitle>Could not load</AlertTitle>
+                <AlertDescription>ZenMoney could not be reached.</AlertDescription>
+                <AlertAction>
+                  <Button variant="secondary" size="sm">
+                    Try again
                   </Button>
-                </Tooltip>
-              ))}
-            </TooltipGroup>
-          </nav>
-          <Tooltip content="Command menu" shortcut="⌘K">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Command menu"
-              onClick={() => setPaletteOpen(true)}
-            >
-              <CommandIcon />
-            </Button>
-          </Tooltip>
-        </Example>
-        <Example title="Menus and popovers">
-          <DropdownMenu>
-            <DropdownTrigger
-              render={
-                <Button variant="tertiary" trailingIcon={ChevronDownIcon}>
-                  Actions
+                </AlertAction>
+              </Alert>
+            </div>
+          </Example>
+          <Example title="Empty">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <TrayIcon />
+                </EmptyMedia>
+                <EmptyTitle>No transactions in December</EmptyTitle>
+                <EmptyDescription>Add one or pick another month.</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button>
+                  <PlusIcon data-icon="inline-start" />
+                  New transaction
                 </Button>
+              </EmptyContent>
+            </Empty>
+          </Example>
+          <Example
+            title="Loading"
+            caption="Skeletons the size of the real rows; a spinner in a busy control."
+          >
+            <div className="flex w-full flex-col">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="flex h-row items-center gap-4">
+                  <Skeleton className="size-chip rounded-full" />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3.5 w-1/4" />
+                  </div>
+                  <Skeleton className="h-4 w-20" />
+                </div>
+              ))}
+              <div className="mt-3 flex items-center gap-3 text-muted-foreground">
+                <Spinner /> Syncing
+              </div>
+            </div>
+          </Example>
+          <Example title="Toast">
+            <Button
+              variant="outline"
+              onClick={() => toast.add({ title: "Passphrase changed", type: "success" })}
+            >
+              Show a toast
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                toast.add({
+                  title: "Could not save",
+                  description: "ZenMoney did not take the change, so it was undone here.",
+                  type: "error",
+                })
               }
-            />
-            <DropdownContent>
-              <MenuItem index={0} icon={CopyIcon} label="Duplicate" shortcut="⌘D" />
-              <MenuItem index={1} icon={Trash2Icon} label="Delete" destructive />
-            </DropdownContent>
-          </DropdownMenu>
-          <Popover>
-            <PopoverTrigger render={<Button variant="tertiary" />}>Rate details</PopoverTrigger>
-            <PopoverContent>
-              <PopoverHeader>
-                <PopoverTitle>61,40 USDT</PopoverTitle>
-                <PopoverDescription>
-                  At 452,07 ₸ per USDT, rate of 2 December 2026.
-                </PopoverDescription>
-              </PopoverHeader>
-            </PopoverContent>
-          </Popover>
-        </Example>
-        <Example title="Dialogs" caption="Fluid Dialog for a task, AlertDialog to confirm.">
+            >
+              Show an error
+            </Button>
+          </Example>
+        </div>
+      </Section>
+
+      <Section id="overlays" title="Overlays" description="Each opens from a real trigger.">
+        <Example title="Dialog, alert dialog, sheet, popover, tooltip, menu">
           <Dialog>
-            <DialogTrigger render={<Button variant="secondary">Change passphrase</Button>} />
+            <DialogTrigger render={<Button variant="outline" />}>Dialog</DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Change passphrase</DialogTitle>
-                <DialogDescription>
-                  Your data is encrypted again with the new one.
-                </DialogDescription>
               </DialogHeader>
-              <FieldGroup className="mt-4">
-                <Field>
-                  <FieldLabel htmlFor="ds-new-passphrase">New passphrase</FieldLabel>
-                  <Input id="ds-new-passphrase" type="password" autoComplete="new-password" />
-                </Field>
-              </FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="ds-new">New passphrase</FieldLabel>
+                <Input id="ds-new" type="password" />
+              </Field>
               <DialogFooter>
-                <DialogClose render={<Button variant="tertiary">Cancel</Button>} />
+                <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
                 <Button>Change</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
           <AlertDialog>
             <AlertDialogTrigger render={<Button variant="destructive" />}>
-              Forget data
+              Delete…
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Forget the data on this device?</AlertDialogTitle>
+                <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  The encrypted copy and the token are removed from this browser. Your ZenMoney
-                  account is not touched.
+                  It is deleted in ZenMoney too and can’t be brought back.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive">Forget</AlertDialogAction>
+                <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-        </Example>
-        <Example
-          title="Sheet and command menu"
-          caption="The accounts panel as a sheet on narrow screens; ⌘K anywhere on this page."
-        >
           <Sheet>
-            <SheetTrigger render={<Button variant="tertiary" />}>Accounts</SheetTrigger>
-            <SheetContent side="left" className="w-panel">
+            <SheetTrigger render={<Button variant="outline" />}>Sheet</SheetTrigger>
+            <SheetContent side="left">
               <SheetHeader>
                 <SheetTitle>Accounts</SheetTitle>
-                <SheetDescription>Balance of in-balance accounts.</SheetDescription>
               </SheetHeader>
             </SheetContent>
           </Sheet>
-          <Button variant="tertiary" shortcut="⌘K" onClick={() => setPaletteOpen(true)}>
-            Command menu
-          </Button>
-          <CommandMenuDialog
-            open={paletteOpen}
-            onOpenChange={setPaletteOpen}
-            shortcut={null}
-            title="Command menu"
-            description="Search for a screen or an action."
-          >
-            <CommandMenu items={commands}>
-              <CommandMenuInput placeholder="Go to, search or run…" />
-              <CommandMenuList>
-                <CommandMenuEmpty>Nothing matches</CommandMenuEmpty>
-              </CommandMenuList>
-              <CommandMenuFooter />
-            </CommandMenu>
-          </CommandMenuDialog>
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>Popover</PopoverTrigger>
+            <PopoverContent>Converted to KZT at the rates of 2 December 2026</PopoverContent>
+          </Popover>
+          <Tooltip>
+            <TooltipTrigger render={<Button variant="outline" />}>Tooltip</TooltipTrigger>
+            <TooltipContent>
+              Command menu
+              <KbdGroup>
+                <Kbd>⌘</Kbd>
+                <Kbd>K</Kbd>
+              </KbdGroup>
+            </TooltipContent>
+          </Tooltip>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="outline" size="icon" aria-label="More" />}
+            >
+              <DotsThreeIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem>
+                  <CopyIcon />
+                  Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <PencilSimpleIcon />
+                  Edit
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem variant="destructive">
+                  <TrashIcon />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </Example>
-      </div>
-    </Section>
-  );
-}
-
-export function Primitives() {
-  return (
-    <>
-      <Actions />
-      <Inputs />
-      <Navigation />
-      <Feedback />
-      <Overlays />
+        <Example title="Command" caption="The ⌘K menu, inline.">
+          <Command className="max-w-md" value={command} onValueChange={setCommand}>
+            <CommandInput placeholder="Go to, run or switch…" />
+            <CommandList>
+              <CommandEmpty>Nothing matches</CommandEmpty>
+              <CommandGroup heading="Go to">
+                <CommandItem value="overview">
+                  Overview
+                  <CommandShortcut>
+                    <KbdGroup>
+                      <Kbd>G</Kbd>
+                      <Kbd>O</Kbd>
+                    </KbdGroup>
+                  </CommandShortcut>
+                </CommandItem>
+                <CommandItem value="transactions">
+                  Transactions
+                  <CommandShortcut>
+                    <KbdGroup>
+                      <Kbd>G</Kbd>
+                      <Kbd>T</Kbd>
+                    </KbdGroup>
+                  </CommandShortcut>
+                </CommandItem>
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </Example>
+      </Section>
     </>
   );
 }

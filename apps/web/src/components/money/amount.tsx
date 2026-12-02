@@ -2,13 +2,14 @@ import { useSelector } from "@tanstack/react-store";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
+import { currencyFormat } from "#/lib/device-preferences.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { formatMoneyParts, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // An amount as DESIGN.md sets it (Amounts): tabular numerals, minor units only when they are not
-// zero and in the same ink, and colour only where money changes meaning. Formatting is `formatMoneyParts`; nothing here
-// computes. Amounts never animate.
+// zero and in the same ink, and colour only where money changes meaning. Formatting is `formatMoneyParts`, in the
+// reader's Currency format; nothing here computes. Amounts never animate.
 
 const amountVariants = cva("inline-block whitespace-nowrap tabular-nums", {
   variants: {
@@ -27,6 +28,7 @@ const amountVariants = cva("inline-block whitespace-nowrap tabular-nums", {
       label: "type-label",
       body: "type-body",
       title: "type-title",
+      headline: "type-headline",
       display: "type-display",
     },
   },
@@ -42,10 +44,12 @@ interface AmountProps
 }
 
 function Amount({ value, currency, tone, size, hidden = false, className, ...props }: AmountProps) {
-  // Subscribed, so a language switch re-renders the amount in the new locale's separators.
+  // Subscribed, so a language or format switch re-renders the amount in place.
   const locale = useSelector(localeAtom);
+  const format = useSelector(currencyFormat.atom);
   const parts = formatMoneyParts(value, currency, locale, {
     sign: tone === "income" ? "always" : "negative",
+    format,
   });
 
   if (hidden) {
@@ -58,7 +62,9 @@ function Amount({ value, currency, tone, size, hidden = false, className, ...pro
         {...props}
       >
         <span className="sr-only">{m.amount_hidden()}</span>
-        <span aria-hidden>••••{parts.suffix}</span>
+        <span aria-hidden>
+          {parts.prefix}••••{parts.suffix}
+        </span>
       </span>
     );
   }
@@ -66,6 +72,7 @@ function Amount({ value, currency, tone, size, hidden = false, className, ...pro
   return (
     <span data-slot="amount" className={cn(amountVariants({ tone, size }), className)} {...props}>
       {parts.sign}
+      {parts.prefix}
       {parts.integer}
       {parts.fraction}
       {parts.suffix}

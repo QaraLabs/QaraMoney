@@ -13,29 +13,29 @@ const sections = [
   ["color", "Colour"],
   ["type", "Type"],
   ["shape", "Shape"],
+  ["elevation", "Elevation"],
   ["actions", "Actions"],
   ["inputs", "Inputs"],
-  ["navigation", "Structure"],
+  ["structure", "Structure"],
   ["feedback", "Feedback"],
   ["overlays", "Overlays"],
   ["amounts", "Amounts"],
   ["rows", "Rows"],
-  ["states", "States"],
-  ["edge-cases", "Edge cases"],
-  ["rules", "Rules"],
+  ["product-controls", "Product controls"],
+  ["rules", "Do and don't"],
   ["screen", "Screen"],
 ] as const;
 
 export function DesignSystemPage() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-8 pb-24">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-10 pb-24">
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="type-display">QaraMoney design system</h1>
           <p className="max-w-prose text-muted-foreground">
-            DESIGN.md rendered with the kit itself. Tokens in styles.css, primitives in
-            components/ui, product components in components. Switch the theme and the language to
-            check both.
+            DESIGN.md rendered with the kit: shadcn/ui in the maia style on Base UI, Inter and
+            Phosphor, themed with QaraMoney's tokens. Tokens live in styles.css, primitives in
+            components/ui, product components in components.
           </p>
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-3">
@@ -46,7 +46,7 @@ export function DesignSystemPage() {
             <LanguageSwitcher />
           </div>
         </div>
-        <nav aria-label="Sections" className="flex flex-wrap gap-x-4 gap-y-1">
+        <nav aria-label="Sections" className="flex flex-wrap gap-x-5 gap-y-2">
           {sections.map(([id, label]) => (
             <a
               key={id}

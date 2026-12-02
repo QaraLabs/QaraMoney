@@ -1,7 +1,6 @@
 import { useSelector } from "@tanstack/react-store";
-import { cn } from "cn";
 
-import { Tooltip } from "#/components/ui/tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import type { ConvertedTotal } from "#/lib/money.ts";
@@ -20,21 +19,15 @@ function ConvertedAmount({ total, ...props }: ConvertedAmountProps) {
   const locale = useSelector(localeAtom);
   if (total.rateDate === null || props.hidden) return <Amount value={total.money} {...props} />;
   return (
-    <Tooltip
-      content={m.converted_at({
-        currency: props.currency.shortTitle,
-        date: formatDate(total.rateDate, locale),
-      })}
-    >
-      <Amount
-        {...props}
-        value={total.money}
-        tabIndex={0}
-        className={cn(
-          "rounded-md outline-none focus-visible:ring-1 focus-visible:ring-ring",
-          props.className,
-        )}
-      />
+    <Tooltip>
+      {/* Focusable, so a keyboard reader reaches the rate date too. */}
+      <TooltipTrigger render={<Amount {...props} value={total.money} tabIndex={0} />} />
+      <TooltipContent>
+        {m.converted_at({
+          currency: props.currency.shortTitle,
+          date: formatDate(total.rateDate, locale),
+        })}
+      </TooltipContent>
     </Tooltip>
   );
 }

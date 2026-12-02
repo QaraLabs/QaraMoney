@@ -20,9 +20,8 @@ type Item =
   | { readonly kind: "day"; readonly key: string; readonly group: DayGroup }
   | { readonly kind: "row"; readonly key: string; readonly transaction: Transaction };
 
-const DAY_HEIGHT = 36;
-// a 44px row and the 2px between rows
-const ROW_HEIGHT = 46;
+const DAY_HEIGHT = 44;
+const ROW_HEIGHT = 56;
 
 // The list, by day, virtualised, its rows 16px in from the card like every card's content: a month of a busy account or a search over every year stays
 // fast. One row at a time is in the tab order; J and K (or the arrows inside the list) move it,
@@ -94,7 +93,7 @@ export function TransactionList({
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 flex-1 overflow-y-auto px-1 pb-1 [scrollbar-gutter:stable]"
+      className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-gutter:stable]"
       role="list"
       aria-label={m.nav_transactions()}
     >
@@ -112,8 +111,8 @@ export function TransactionList({
               role="listitem"
             >
               {item.kind === "day" ? (
-                <div className="flex h-9 items-end justify-between gap-3 px-3 pb-1.5">
-                  <h2 className="truncate type-label font-normal text-muted-foreground">
+                <div className="flex h-11 items-end justify-between gap-3 px-3 pb-2">
+                  <h2 className="truncate type-label text-muted-foreground">
                     {formatDay(item.group.date, locale)}
                   </h2>
                   <span className="flex shrink-0 items-center gap-1.5 type-label font-normal text-muted-foreground">
@@ -139,7 +138,7 @@ export function TransactionList({
                   </span>
                 </div>
               ) : (
-                <div className="pb-0.5">
+                <div>
                   <TransactionRow
                     transaction={item.transaction}
                     ledger={ledger}

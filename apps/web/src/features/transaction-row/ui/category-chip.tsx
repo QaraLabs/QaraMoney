@@ -1,10 +1,10 @@
 import {
   ArrowDownLeftIcon,
-  ArrowLeftRightIcon,
+  ArrowsLeftRightIcon,
   HandCoinsIcon,
   PiggyBankIcon,
   ReceiptIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 
 import { IconChip } from "#/components/icon-chip.tsx";
 import { categoryColor } from "#/lib/category.ts";
@@ -13,7 +13,7 @@ import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
 import { categoryIcon } from "../lib/category-icon.ts";
 
-// The 28px chip in front of a transaction (DESIGN.md, Color). A category shows its icon (our Lucide
+// The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon (our Phosphor
 // reading of ZenMoney's icon id, see category-icon.ts) or else its initial, in the category's
 // colour; a transfer, a move into savings and a debt show what they are in their money colour.
 export function CategoryChip({
@@ -35,7 +35,7 @@ export function CategoryChip({
   if (movement === "transfer" || movement === "from-savings") {
     return (
       <IconChip tone="transfer">
-        <ArrowLeftRightIcon />
+        <ArrowsLeftRightIcon />
       </IconChip>
     );
   }

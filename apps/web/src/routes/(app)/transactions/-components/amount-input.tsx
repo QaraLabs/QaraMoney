@@ -10,7 +10,7 @@ export function AmountInput({
   return (
     <div
       className={cn(
-        "flex items-baseline gap-2 rounded-lg px-1 ring-1 ring-transparent transition-colors duration-80 focus-within:ring-border has-aria-invalid:ring-destructive",
+        "flex items-baseline gap-2 rounded-2xl px-2 ring-2 ring-transparent transition-colors duration-100 focus-within:ring-ring has-aria-invalid:ring-destructive",
         className,
       )}
     >

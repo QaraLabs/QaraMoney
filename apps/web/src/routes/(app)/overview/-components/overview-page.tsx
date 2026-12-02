@@ -1,16 +1,11 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  InboxIcon,
-  PlusIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
+import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
@@ -25,15 +20,14 @@ import {
   EmptyTitle,
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
-import { Tooltip } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
+import { formatMonthInText } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
-import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -47,60 +41,34 @@ const LATEST = 8;
 export function OverviewPage() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const locale = useSelector(localeAtom);
-  const caps = useShortcutCaps();
   const month = search.month ?? currentMonth();
   const state = useLedger();
   const syncNow = useSyncNow();
 
-  const go = (count: number) =>
-    void navigate({ search: (prev) => ({ ...prev, month: shiftMonth(month, count) }) });
+  const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
+  const go = (count: number) => show(shiftMonth(month, count));
   useHotkey(shortcuts.previousMonth, () => go(-1));
   useHotkey(shortcuts.nextMonth, () => go(1));
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-      <PageHeader className="pr-0">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
+      <PageHeader className="sm:pr-0">
         <PageHeaderTitle>{m.nav_overview()}</PageHeaderTitle>
         <PageHeaderActions>
-          <div className="flex items-center gap-1 rounded-lg p-0.5 ring-1 ring-border">
-            <Tooltip content={m.ui_previous_month()} shortcut={caps(shortcuts.previousMonth)}>
-              <Button
-                variant="ghost"
-                size="icon-compact"
-                aria-label={m.ui_previous_month()}
-                onClick={() => go(-1)}
-              >
-                <ChevronLeftIcon />
-              </Button>
-            </Tooltip>
-            <h2 className="min-w-32 text-center type-body" aria-live="polite">
-              {formatMonth(month, locale)}
-            </h2>
-            <Tooltip content={m.ui_next_month()} shortcut={caps(shortcuts.nextMonth)}>
-              <Button
-                variant="ghost"
-                size="icon-compact"
-                aria-label={m.ui_next_month()}
-                onClick={() => go(1)}
-              >
-                <ChevronRightIcon />
-              </Button>
-            </Tooltip>
-          </div>
+          <MonthPicker month={month} onMonthChange={show} />
         </PageHeaderActions>
       </PageHeader>
       {state.status === "ready" ? (
         <Month ledger={state.ledger} month={month} />
       ) : state.status === "error" ? (
-        <Card size="sm">
+        <Card>
           <CardContent>
             <Alert variant="destructive">
-              <TriangleAlertIcon />
+              <WarningIcon />
               <AlertTitle>{m.region_error_title()}</AlertTitle>
               <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
               <AlertAction>
-                <Button variant="secondary" size="compact" onClick={() => syncNow.mutate()}>
+                <Button variant="secondary" size="sm" onClick={() => syncNow.mutate()}>
                   {m.sync_retry()}
                 </Button>
               </AlertAction>
@@ -155,7 +123,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
   return (
     <>
-      <Card size="sm">
+      <Card>
         <CardContent>
           <StatGroup>
             <Stat>
@@ -165,7 +133,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                   total={summary.income.total}
                   currency={main}
                   tone="income"
-                  size="title"
+                  size="headline"
                 />
               </StatValue>
               <StatDetail>{comparison(summary.income)}</StatDetail>
@@ -173,7 +141,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             <Stat>
               <StatLabel>{m.overview_expenses()}</StatLabel>
               <StatValue>
-                <ConvertedAmount total={summary.expenses.total} currency={main} size="title" />
+                <ConvertedAmount total={summary.expenses.total} currency={main} size="headline" />
               </StatValue>
               <StatDetail>{comparison(summary.expenses)}</StatDetail>
             </Stat>
@@ -184,7 +152,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                   total={summary.movedToSavings.total}
                   currency={main}
                   tone="savings"
-                  size="title"
+                  size="headline"
                 />
               </StatValue>
               <StatDetail>
@@ -200,7 +168,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                   total={summary.leftOver.total}
                   currency={main}
                   tone={summary.leftOver.total.money.units < 0 ? "negative" : "plain"}
-                  size="title"
+                  size="headline"
                 />
               </StatValue>
               <StatDetail>
@@ -213,7 +181,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         </CardContent>
       </Card>
 
-      <Card size="sm">
+      <Card>
         <CardHeader>
           <CardTitle>{m.overview_latest({ month: monthName })}</CardTitle>
           <CardAction>
@@ -221,30 +189,31 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                 and the header keeps the title's height. */}
             <Button
               variant="ghost"
-              size="compact"
-              className="-my-1 -mr-3"
+              size="sm"
+              className="-my-1.5 -mr-3.5"
               render={<Link to="/transactions" search={{ account, month }} />}
+              nativeButton={false}
             >
               {m.overview_all_transactions()}
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent className="flex flex-col gap-0.5 px-1">
+        <CardContent className="flex flex-col px-3">
           {latest.length === 0 ? (
-            <Empty className="p-4">
+            <Empty className="py-8">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
-                  <InboxIcon />
+                  <TrayIcon />
                 </EmptyMedia>
                 <EmptyTitle>{m.tx_empty_month_title({ month: monthName })}</EmptyTitle>
                 <EmptyDescription>{m.tx_empty_description()}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button
-                  size="compact"
-                  leadingIcon={PlusIcon}
                   render={<Link to="/transactions" search={{ account, month, open: "new" }} />}
+                  nativeButton={false}
                 >
+                  <PlusIcon data-icon="inline-start" />
                   {m.transactions_new()}
                 </Button>
               </EmptyContent>
@@ -262,7 +231,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-2 lg:grid-cols-2">
+      <div className="grid gap-3 max-sm:gap-2 lg:grid-cols-2">
         <BreakdownList
           title={m.overview_came_from()}
           breakdown={income}
@@ -282,25 +251,25 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
 
 function OverviewSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-busy aria-label={m.status_loading()}>
-      <Card size="sm">
-        <CardContent className="grid grid-cols-2 gap-6 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+    <div className="flex flex-col gap-3 max-sm:gap-2" aria-busy aria-label={m.status_loading()}>
+      <Card>
+        <CardContent className="grid grid-cols-2 gap-8 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
           {[0, 1, 2, 3].map((stat) => (
             <div key={stat} className="flex flex-col gap-2">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-6 w-28" />
-              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-8 w-32" />
+              <Skeleton className="h-4 w-24" />
             </div>
           ))}
         </CardContent>
       </Card>
-      <Card size="sm">
+      <Card>
         <CardContent className="flex flex-col">
           {[0, 1, 2, 3].map((row) => (
-            <div key={row} className="flex h-row items-center gap-3">
-              <Skeleton className="size-7 rounded-full" />
-              <Skeleton className="h-3.5 flex-1" />
-              <Skeleton className="h-3.5 w-20" />
+            <div key={row} className="flex h-row items-center gap-4">
+              <Skeleton className="size-chip rounded-full" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-20" />
             </div>
           ))}
         </CardContent>

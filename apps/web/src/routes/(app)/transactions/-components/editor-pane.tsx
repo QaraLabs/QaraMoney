@@ -9,7 +9,7 @@ import { TransactionEditor } from "./transaction-editor.tsx";
 
 const route = getRouteApi("/(app)/transactions/");
 
-// The detail opens as a 400px pane beside the list on wide screens and as a full-height sheet on
+// The detail opens as a 420px pane beside the list on wide screens and as a full-height sheet on
 // narrow ones (DESIGN.md, Layout). Which transaction is open is the `open` search param.
 export function EditorPane({ ledger }: { ledger: Ledger }) {
   const { open, copy } = route.useSearch();
@@ -38,7 +38,7 @@ export function EditorPane({ ledger }: { ledger: Ledger }) {
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-pane"
+        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-(--spacing-pane)"
       >
         {editor}
       </SheetContent>

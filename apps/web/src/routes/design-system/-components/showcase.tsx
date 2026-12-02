@@ -16,9 +16,9 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-20 flex-col gap-4">
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-20 flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 id={`${id}-title`} className="type-title text-foreground">
+        <h2 id={`${id}-title`} className="type-headline text-foreground">
           {title}
         </h2>
         {description && <p className="max-w-prose text-muted-foreground">{description}</p>}
@@ -58,7 +58,7 @@ export function Example({
       <div
         className={cn(
           "flex min-w-0 flex-wrap items-start gap-3",
-          stage === "surface" ? "rounded-xl bg-surface p-5" : "py-1",
+          stage === "surface" ? "rounded-2xl bg-surface p-6" : "py-1",
         )}
       >
         {children}
@@ -198,7 +198,7 @@ export function ColorPair({
         ref={ref}
         // The pair is chosen at runtime, so its colours are inline variables.
         style={{ backgroundColor: `var(--${background})`, color: `var(--${foreground})` }}
-        className="flex h-20 items-end justify-between rounded-lg p-3 shadow-surface-1"
+        className="flex h-20 items-end justify-between rounded-xl p-3 ring-1 ring-border"
       >
         <span className="type-title">Aa</span>
         {ratio !== null && (
@@ -224,7 +224,7 @@ export function Swatch({ token, use }: { token: string; use: string }) {
       <span
         aria-hidden
         style={{ backgroundColor: `var(--${token})` }}
-        className="size-9 shrink-0 rounded-lg shadow-surface-1"
+        className="size-10 shrink-0 rounded-xl ring-1 ring-border"
       />
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-mono type-label font-normal">{token}</span>

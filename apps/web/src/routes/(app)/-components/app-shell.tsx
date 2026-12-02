@@ -1,7 +1,7 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Outlet, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { AccountsPanel } from "#/components/blocks/accounts-panel/index.ts";
 import { AppRail } from "#/components/blocks/app-rail/index.ts";
@@ -28,6 +28,8 @@ export function AppShell() {
   const hidden = useSelector(hideSavings.atom);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // The sheet takes focus itself, so no row or figure inside it lights up as focused on open.
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const panelOpen = wide ? !collapsed : sheetOpen;
   const togglePanel = () => (wide ? panelCollapsed.set(!collapsed) : setSheetOpen((o) => !o));
@@ -53,16 +55,16 @@ export function AppShell() {
         onTogglePanel={togglePanel}
         onOpenPalette={() => setPaletteOpen(true)}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 gap-2 py-2 pr-2 max-sm:pb-0 max-sm:pl-2">
+      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-2 max-sm:pb-0">
         {wide && !collapsed && (
           <aside
             aria-label={m.accounts_title()}
-            className="w-panel shrink-0 overflow-y-auto rounded-xl bg-surface py-4"
+            className="w-panel shrink-0 overflow-y-auto rounded-2xl bg-surface py-5"
           >
             <AccountsPanel />
           </aside>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
           {session === "demo" && <DemoBanner />}
           <Outlet />
         </div>
@@ -70,8 +72,10 @@ export function AppShell() {
       {!wide && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetContent
+            ref={sheetRef}
+            initialFocus={sheetRef}
             side="left"
-            className="w-panel max-w-[calc(100vw-2rem)] overflow-y-auto py-4"
+            className="w-panel max-w-[calc(100vw-2rem)] overflow-y-auto py-5"
           >
             <SheetTitle className="sr-only">{m.accounts_title()}</SheetTitle>
             <AccountsPanel onSelect={() => setSheetOpen(false)} />

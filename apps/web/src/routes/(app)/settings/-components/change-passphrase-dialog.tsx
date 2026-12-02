@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { KeyRoundIcon } from "lucide-react";
+import { KeyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -15,6 +14,7 @@ import {
 } from "#/components/ui/dialog.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { shownError } from "#/lib/field-error.ts";
 import { passphraseProblem } from "#/lib/passphrase.ts";
@@ -60,13 +60,10 @@ export function ChangePassphraseDialog() {
         }
       }}
     >
-      <DialogTrigger
-        render={
-          <Button variant="secondary" leadingIcon={KeyRoundIcon}>
-            {m.passphrase_change()}
-          </Button>
-        }
-      />
+      <DialogTrigger render={<Button variant="secondary" />}>
+        <KeyIcon data-icon="inline-start" />
+        {m.passphrase_change()}
+      </DialogTrigger>
       <DialogContent>
         <form
           noValidate
@@ -77,7 +74,6 @@ export function ChangePassphraseDialog() {
         >
           <DialogHeader>
             <DialogTitle>{m.passphrase_change()}</DialogTitle>
-            <DialogDescription>{m.passphrase_change_description()}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="mt-4">
             <form.Field
@@ -169,14 +165,11 @@ export function ChangePassphraseDialog() {
             </form.Field>
           </FieldGroup>
           <DialogFooter className="mt-6">
-            <DialogClose
-              render={
-                <Button variant="tertiary" type="button">
-                  {m.cancel()}
-                </Button>
-              }
-            />
-            <Button type="submit" loading={change.isPending}>
+            <DialogClose render={<Button variant="ghost" type="button" />}>
+              {m.cancel()}
+            </DialogClose>
+            <Button type="submit" disabled={change.isPending}>
+              {change.isPending && <Spinner data-icon="inline-start" />}
               {m.passphrase_change_submit()}
             </Button>
           </DialogFooter>

@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vite-plus/test";
 
+import { currencyFormat } from "#/lib/device-preferences.ts";
 import { money } from "#/lib/money.ts";
 
 import { Amount } from "./amount.tsx";
@@ -54,4 +55,16 @@ test("a hidden amount shows dots and the currency, never the digits", async () =
 test("the currency symbol follows the number, after a no-break space", async () => {
   const amount = await render(<Amount value={money(31240, 10543)} currency={KZT} />);
   expect(amount.textContent).toBe("31 240 ₸");
+});
+
+test("a new currency format re-renders the amount in place", async () => {
+  const amount = await render(<Amount value={money(-123456.78, 10543)} currency={KZT} />);
+  expect(amount.textContent).toBe("−123 456.78 ₸");
+  await act(async () => {
+    currencyFormat.set("comma-point");
+  });
+  expect(amount.textContent).toBe("−₸123,456.78");
+  await act(async () => {
+    currencyFormat.set("auto");
+  });
 });

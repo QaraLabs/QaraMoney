@@ -17,7 +17,6 @@ import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import { Toaster } from "#/components/ui/toast.tsx";
 import { TooltipProvider } from "#/components/ui/tooltip.tsx";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
-import { FluidProvider } from "#/lib/fluid-provider.tsx";
 import { localeAtom } from "#/lib/locale.ts";
 import { themeScript } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -100,14 +99,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <ScriptOnce children={themeScript} />
       </head>
       <body>
-        {/* One place for Fluid Functionalism's shape, size and reduced-motion settings. The
-            tooltip provider lets neighbouring tooltips skip the hover delay; the toaster hosts
-            every toast. */}
-        <FluidProvider shape="rounded" size="default">
-          <TooltipProvider>
-            <Toaster>{children}</Toaster>
-          </TooltipProvider>
-        </FluidProvider>
+        {/* The tooltip provider lets neighbouring tooltips skip the hover delay; the toaster
+            hosts every toast. */}
+        <TooltipProvider>
+          <Toaster>{children}</Toaster>
+        </TooltipProvider>
         {/* Development only: the Vite plugin strips it from the build. The trigger stays
             hidden so it never sits on the app's own controls (Save, the rail, the bottom bar);
             Ctrl+~ opens the panel. */}

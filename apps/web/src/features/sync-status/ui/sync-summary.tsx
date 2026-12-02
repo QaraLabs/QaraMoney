@@ -1,6 +1,7 @@
-import { RefreshCwIcon } from "lucide-react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 
 import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -15,13 +16,12 @@ export function SyncSummary() {
       <p role="status" className={status.error ? "text-negative" : "text-muted-foreground"}>
         {label}
       </p>
-      <Button
-        variant="secondary"
-        size="compact"
-        leadingIcon={RefreshCwIcon}
-        loading={status.syncing}
-        onClick={() => syncNow.mutate()}
-      >
+      <Button variant="secondary" disabled={status.syncing} onClick={() => syncNow.mutate()}>
+        {status.syncing ? (
+          <Spinner data-icon="inline-start" />
+        ) : (
+          <ArrowsClockwiseIcon data-icon="inline-start" />
+        )}
         {status.error ? m.sync_retry() : m.sync_now()}
       </Button>
     </div>

@@ -6,12 +6,16 @@ colors:
   background: "#0B0B0C"
   surface: "#131315"
   surface-raised: "#1B1B1E"
+  surface-high: "#232327"
+  selected: "#2B2B30"
   outline: "#26262A"
+  outline-strong: "#6E6E74"
   on-surface: "#EDEDEB"
   on-surface-variant: "#8E8E93"
   on-surface-faint: "#5C5C61"
   primary: "#EDEDEB"
   on-primary: "#0B0B0C"
+  brand: "#E9B949"
   income: "#4CC38A"
   negative: "#F2685F"
   savings: "#E9B949"
@@ -20,50 +24,68 @@ colors-light:
   background: "#F4F4F2"
   surface: "#FFFFFF"
   surface-raised: "#EFEFED"
+  surface-high: "#FFFFFF"
+  selected: "#E4E4E0"
   outline: "#E6E6E3"
+  outline-strong: "#8E8E93"
   on-surface: "#111113"
   on-surface-variant: "#6B6B70"
   on-surface-faint: "#A0A0A5"
   primary: "#111113"
   on-primary: "#FFFFFF"
+  brand: "#E9B949"
   income: "#1F9D63"
   negative: "#D93F36"
   savings: "#B7820F"
   transfer: "#3B7CC0"
 typography:
   display:
-    fontFamily: "Geist"
+    fontFamily: "Inter"
     fontSize: 40px
     fontWeight: 500
     lineHeight: 1.1
     letterSpacing: -0.03em
+  headline:
+    fontFamily: "Inter"
+    fontSize: 26px
+    fontWeight: 500
+    lineHeight: 32px
+    letterSpacing: -0.02em
   title:
-    fontFamily: "Geist"
-    fontSize: 20px
-    fontWeight: 500
-    letterSpacing: -0.015em
+    fontFamily: "Inter"
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: -0.01em
   body:
-    fontFamily: "Geist"
-    fontSize: 14px
+    fontFamily: "Inter"
+    fontSize: 15px
     fontWeight: 400
-    lineHeight: 20px
+    lineHeight: 22px
   label:
-    fontFamily: "Geist"
-    fontSize: 12px
+    fontFamily: "Inter"
+    fontSize: 13px
     fontWeight: 500
+    lineHeight: 18px
   amount:
-    fontFamily: "Geist"
+    fontFamily: "Inter"
     fontFeatureSettings: "tnum"
 rounded:
   sm: 6px
-  md: 8px
-  lg: 12px
+  md: 12px
+  lg: 16px
+  pill: 20px
   full: 999px
 spacing:
   unit: 4px
-  row: 44px
-  rail: 56px
-  panel: 300px
+  row: 56px
+  row-compact: 48px
+  chip: 40px
+  chip-sm: 32px
+  control: 40px
+  rail: 72px
+  panel: 340px
+  pane: 420px
 ---
 
 # QaraMoney
@@ -93,8 +115,9 @@ The mark is a lowercase `qm`: the `q` in gold `#E9B949`, the `m` in the text col
 logo's one fixed colour and does not change with the theme. Sources are in `design/logo/`; the
 single-colour version is for places where gold cannot be used.
 
-- In the app the mark sits at the top of the rail with no tile behind it, 18px tall (38px wide),
-  centred in the rail's width and level with the main zone's first line. On the connect and
+- In the app the mark sits at the top of the rail with no tile behind it, 20px tall, centred in
+  the rail's width and level with the main zone's first line. It is a link home: the Overview with
+  no filters, named for screen readers and focusable like any action. On the connect and
   unlock screens it is 28px tall above the title. The component's view box is the mark's own
   bounds, so a height sizes the whole mark, and the counter of the `q` is a hole, so the mark
   reads on any surface.
@@ -115,31 +138,33 @@ single-colour version is for places where gold cannot be used.
    spending is the normal case and should not shout.
 4. **Charts answer on hover.** Every chart has a crosshair and a tooltip with the exact figures and
    their breakdown. A chart that cannot be read exactly is decoration.
-5. **Dense, not cramped.** One compact density across the app. Separation comes from spacing and
-   one surface step, not from borders around everything.
+5. **Roomy, not loose.** One comfortable density across the app: 15px text, 56px rows, 40px
+   controls, 24px inside a card. Separation comes from spacing and tonal surface steps, not from
+   borders around everything.
 6. **Keyboard first.** Every action has a shortcut, shown next to the action.
 
 ## Layout
 
 Three zones, left to right:
 
-- **Rail, 56px.** Logo, then the screens that exist: Overview and Transactions today; Savings,
+- **Rail, 72px.** Logo, then the screens that exist: Overview and Transactions today; Savings,
   Analytics and Budgets join when they are built, never as placeholders. At the bottom: show or
   hide the accounts panel, the command menu, sync state (sync now on press, the last sync or the
-  error in the tooltip) and Settings. Icons with tooltips that name the shortcut; the active item
-  sits on a raised surface.
-- **Accounts panel, 300px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
+  error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
+  shortcut; the active item sits on `selected` in full ink with its icon filled, the rest are
+  outlined in muted ink.
+- **Accounts panel, 340px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
   relearning. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
-  Savings, Debts, Loans. Each group header shows its converted total and a chevron that collapses
+  Savings, Debts, Loans. Each group header names the group in body semibold and shows its converted total and a chevron that collapses
   it, remembered on the device; Debts shows owed to me / I owe, with one row per person. Each row
-  shows a glyph by account type (bank logos are ZenMoney's artwork and not ours to ship), the
-  name, and the native balance. Selecting an account filters the main zone and is stored in the
+  shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
+  the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
   URL; selecting it again clears it. The converted totals name their rate date on hover.
 - **Hiding savings.** The Savings header has an eye toggle right after the group name. When off, the group total and every
   savings balance are replaced with dots everywhere in the app, including the Savings screen and
   chart tooltips. The choice is remembered on the device. Shortcut shown in the tooltip.
 - **Main zone.** One purpose per screen. A detail (a transaction, an account) opens as a right
-  pane, 400px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
+  pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach:
   the screens, the accounts sheet, sync and Settings, the active one on `surface-raised`. The mark
@@ -148,14 +173,16 @@ Three zones, left to right:
   width with an 8px gutter, the month stats sit two to a row, and key caps are not shown on a
   touch-first device.
 - **Demo.** The demo shows a slim note above the main zone, on every screen, with a way to leave
-  it; on a phone the note is one short line. The demo data is made up and kept in memory only.
+  it. The demo data is made up and kept in memory only.
 
 In both themes the cards stand out from the page: near-black cards on black in dark, white cards
-on a light gray page in light. The page background is `background`. The accounts panel and each main region sit on `surface` with
-a 12px radius and no border. Content inside every main-zone card starts 16px in, on the page
-title's edge, and a card's header action (a total, a link) ends on the same edge as the amounts
-below it. Selection uses `surface-raised`; hover on a row is a light wash part of the way toward
-it, never brighter than the selection. `outline` is for dividers inside a surface and for field borders.
+on a light gray page in light. The page background is `background`; surfaces sit 12px apart (8px
+on a phone). The accounts panel and each main region sit on `surface` with a 16px radius and no
+border. Content inside every main-zone card starts 24px in, on its title's edge, and a card's
+header action (a total, a link) ends on the same edge as the amounts below it. A list inside a
+card runs its rows the full width of the card less 12px, so the hover wash and the selection are
+wide, rounded bands. Selection uses `selected`; hover is the translucent `wash`, lighter than the
+selection. `outline` is for dividers inside a surface; `outline-strong` is for field borders.
 
 The theme is the reader's choice of system, dark or light, remembered on the device and applied
 before the first paint. Dark is the design's first theme; light keeps every role.
@@ -166,8 +193,12 @@ before the first paint. Dark is the design's first theme; light keeps every role
 | -------------------- | -------------------------------------------------- |
 | `background`         | The page.                                          |
 | `surface`            | Panels and cards.                                  |
-| `surface-raised`     | Selection, chips, skeletons.                       |
-| `outline`            | Dividers and field borders.                        |
+| `surface-raised`     | Chips, skeletons, secondary buttons.               |
+| `surface-high`       | Popovers, menus, dialogs, the chosen tab.          |
+| `selected`           | The chosen item: rail, row, segment, toggle.       |
+| `wash`               | Hover and the highlighted menu row (translucent).  |
+| `outline`            | Dividers inside a surface.                         |
+| `outline-strong`     | Field and outline-button borders, 3:1 or more.     |
 | `on-surface`         | Text, expense amounts, primary buttons.            |
 | `on-surface-variant` | Secondary text and labels.                         |
 | `on-surface-faint`   | Disabled text, placeholders, chart axes.           |
@@ -175,27 +206,29 @@ before the first paint. Dark is the design's first theme; light keeps every role
 | `negative`           | Negative balances, overspend, destructive actions. |
 | `savings`            | Savings balances, contributions, the savings line. |
 | `transfer`           | Transfers between own accounts.                    |
+| `brand`              | Logo gold: focus ring, text selection, checked.    |
 
 Rules:
 
-- The primary button is ink on black: `primary` fill, `on-primary` text. There is no brand accent.
+- The primary button is ink on black: `primary` fill, `on-primary` text. The logo gold is the one
+  accent and never fills a button: it marks focus, text selection and a checked switch or box.
 - A money color is used for text, a 2px line, or a fill at 12 to 16% opacity. Never as a solid
   panel background.
-- Category colors come from the user's ZenMoney categories. Show them as a 28px round icon chip at
-  16% fill with the icon in full color, and as the dot of a ranked list. Do not color the row. A
+- Category colors come from the user's ZenMoney categories. Show them as a 40px round icon chip at
+  16% fill with the icon filled in full color, and as the dot of a ranked list. Do not color the row. A
   ZenMoney colour is RGB in the low 24 bits of an integer; the top byte is ignored, so a category
   colour is always opaque. A category without a colour takes its parent's, else one of eight
   palette colours (`--category-1` to `--category-8`, set for each theme) picked by the top-level
   category's id, so it keeps its colour everywhere.
 - ZenMoney's category icons are its artwork. The chip shows our own reading of the common ZenMoney
-  icon ids as Lucide icons (`category-icon.ts`), the parent's when the category has none, and the
+  icon ids as Phosphor icons (`category-icon.ts`), the parent's when the category has none, and the
   category's initial for any other id. Transfers, savings moves and debts show their own icon in
   their money color.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.
-- Fields (input, select, combobox, date picker, textarea) are a 1px `outline` border on the
-  surface with no fill, so no field is a border and a fill at once. Hover adds the hover wash and
-  focus darkens the border.
+- Fields (input, select, combobox, date picker, textarea) are a 1px `outline-strong` pill border on
+  the surface with no fill, so no field is a border and a fill at once. Hover adds the wash; focus
+  turns the border gold with a soft gold ring.
 
 ### Tokens in code
 
@@ -205,48 +238,74 @@ use classes, never raw colours:
 
 | Role                                      | Class                                                                             |
 | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `background`, `surface`, `surface-raised` | `bg-background`, `bg-card` or `bg-surface`, `bg-surface-raised`                   |
-| `outline`                                 | `border-border`                                                                   |
+| `background`, `surface`, `surface-raised` | `bg-background`, `bg-card` or `bg-surface`, `bg-muted` or `bg-surface-raised`     |
+| `surface-high`, `selected`, `wash`        | `bg-popover`, `bg-selected`, `bg-accent`                                          |
+| `outline`, `outline-strong`               | `border-border`, `border-input`                                                   |
+| `brand`                                   | `bg-brand`, `ring-ring`                                                           |
 | `on-surface`, `-variant`, `-faint`        | `text-foreground`, `text-muted-foreground`, `text-faint`                          |
 | `primary`, `on-primary`                   | `bg-primary`, `text-primary-foreground`                                           |
 | Money colours                             | `text-income`, `bg-income/12`, and the same for `negative`, `savings`, `transfer` |
 | Category colours without a ZenMoney one   | `var(--category-1)` to `var(--category-8)`, through `categoryColor`               |
 | Behind dialogs and sheets                 | `bg-scrim`                                                                        |
-| Hover and pressed washes                  | `bg-hover`, `bg-active` (Fluid)                                                   |
 
-Radius classes: `rounded-md` 6px (sm), `rounded-lg` 8px (md), `rounded-xl` 12px (lg),
-`rounded-full`. Fixed sizes: `h-row` 44px, `w-rail` 56px, `w-panel` 300px, `w-pane` 400px.
-Surfaces have no shadow; only floating layers (menus, popovers, toasts, dialogs) take Fluid's
-elevation shadow.
+## Shape and size
+
+The kit is shadcn/ui's maia style with the preset's small radius (`bbWTBFw`): soft, round
+controls, generous spacing. The pen file's 8px controls and 12px cards were reconciled to it:
+controls became pills and surfaces 16px, which is what gives the roomy, tonal feel.
+
+| Class          | Value | Use                                                           |
+| -------------- | ----- | ------------------------------------------------------------- |
+| `rounded-md`   | 6px   | Key caps, the checkbox.                                       |
+| `rounded-xl`   | 12px  | List rows, menu and select items.                             |
+| `rounded-2xl`  | 16px  | Cards, the panel, popovers, menus, toasts, the editor pane.   |
+| `rounded-4xl`  | 20px  | Buttons, fields, chips, badges, tabs, dialogs: a pill to 40px |
+| `rounded-full` | 999px | Icon chips, the switch, the focus outline follows the shape.  |
+
+Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px chip,
+`size-chip-sm`), controls `h-10` 40px and `h-9` 36px small, rail buttons 48px, `w-rail` 72px,
+`w-panel` 340px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
+toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
+
+Focus is one ring: a 2px `brand` outline, 2px out, on every action (buttons, links, tabs, rows,
+the rail), set once in `styles.css`; fields show a gold border and a soft gold ring instead.
 
 Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for
-disabled text, placeholders and chart axes, never for figures. The gold focus ring is 1.8:1 on white.
-The category palette's icons measure 3.1 to 4.3 on their chip in light and 5 to 7.7 in dark.
-`outline` as a field border is 1.1 to 1.3 against the surfaces it sits on, so a field reads by its
-label and position more than by its border; in dark dialogs (`surface-raised`) it is faintest.
+disabled text, placeholders and chart axes, never for figures. The gold focus ring is 1.8:1 on white
+and 10:1 on dark. The category palette's icons measure 3.1 to 4.3 on their chip in light and 5 to
+7.7 in dark. `outline-strong` as a field border measures 3.3 on white and 2.8 on `surface-raised`
+in light, and 3.9, 3.7, 3.4 and 3.1 on the dark page, surface, raised and dialog surfaces, so a
+field is visible on every surface (the old `outline` border measured 1.1 to 1.3).
 
 ## Typography
 
-Geist for everything, Geist Mono only for identifiers and keyboard hints. Cyrillic and the tenge
-sign must render; verify both when changing fonts. Geist has no `₸` and no arrows, so those glyphs
-come from the system UI face, next in the font stack.
+Inter for everything, from Fontsource; it draws the tenge sign and Cyrillic with the Kazakh
+letters, so amounts set in one face. The system monospace face is only for identifiers. Cyrillic
+and the tenge sign must render; verify both when changing fonts.
 
-| Style     | Size / weight          | Use                                            |
-| --------- | ---------------------- | ---------------------------------------------- |
-| `display` | 40 / 500, -3% tracking | The one headline number of a screen.           |
-| `title`   | 20 / 500               | Screen titles, tile values.                    |
-| `body`    | 14 / 400               | Rows, forms, most text.                        |
-| `label`   | 12 / 500               | Column heads, group heads, chips, axis labels. |
+| Style      | Size / line, weight | Use                                             |
+| ---------- | ------------------- | ----------------------------------------------- |
+| `display`  | 40 / 44, 500, −3%   | The one headline number of a screen.            |
+| `headline` | 26 / 32, 500, −2%   | Screen titles, stat values, the balance.        |
+| `title`    | 17 / 24, 600, −1%   | Card titles, group heads, dialog titles.        |
+| `body`     | 15 / 22, 400        | Rows, forms, controls, most text.               |
+| `label`    | 13 / 18, 500        | Second lines, column heads, chips, axis labels. |
 
-In code these are the `type-display`, `type-title`, `type-body` and `type-label` utilities. A
-`font-*` class next to one of them wins. Sentence case everywhere. No uppercase labels.
+In code these are the `type-*` utilities. A `font-*` class next to one of them wins. The
+primitives' own `text-sm` and `text-xs` are moved to body and label in `styles.css`, so a shadcn
+component sets its text on the same scale. Sentence case everywhere. No uppercase labels.
 
 ### Amounts
 
 - Always `tabular-nums`, right-aligned in columns.
-- Space as the thousands separator, comma or point by locale: `26 320,00 ₸`, `31 240.00 ₸`. The
-  currency follows the number after a no-break space in every language, also in English.
+- By default ("Automatic" in Settings), a space is the thousands separator, comma or point by
+  locale: `26 320,50 ₸`, `31 240.50 ₸`, and the currency follows the number after a no-break space
+  in every language, also in English.
+- The reader may pick a fixed currency format in Settings, kept on the device:
+  `₸ 123'456.78`, `123.456,78 ₸`, `₸1,23,456.78`, `₸123,456.78` or `123 456,78 ₸`. It applies to
+  every amount through `formatMoneyParts`; a code such as USDT keeps a space from the digits, and
+  the sign leads: `−₸123,456.78`. The other rules below hold in every format.
 - Minor units appear only when they are not zero, in the same ink as the integer part:
   `623 362.47 ₸`, `61.40 USDT`. A whole amount has none: `37 300 ₸`, `0 ₸`, never `5 000.00 ₸`.
 - Income has a leading `+` and the `income` color. Expenses have no sign and plain ink. A negative
@@ -257,33 +316,45 @@ In code these are the `type-display`, `type-title`, `type-body` and `type-label`
 
 ## Components
 
-Built from shadcn/ui on Base UI (`base-nova`), themed through CSS variables. Use the primitive
-before writing markup. Primitives live in `apps/web/src/components/ui`; the product components
-below live in `apps/web/src/components` as compound slots. `/design-system` renders all of them.
+One kit: shadcn/ui on Base UI in the maia style, from the preset `bbWTBFw` (maia, neutral, Inter,
+Phosphor, small radius, subtle menu accent), with this file's colours in place of the preset's
+amber theme. Every control is a shadcn primitive: button, toggle, toggle group, badge, kbd, input,
+input group, textarea, field, label, select, combobox, checkbox, switch, calendar, tabs, card,
+collapsible, scroll area, separator, alert, empty, skeleton, spinner, toast, dialog, alert dialog,
+sheet, popover, tooltip, dropdown menu and command. Primitives live in
+`apps/web/src/components/ui`; the product components below live in `apps/web/src/components` as
+compound slots. `/design-system` renders all of them. shadcn's sidebar is not used: the rail is
+narrower and simpler than what it provides.
 
-| Source           | Primitives                                                                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fluid (`@fluid`) | button, tabs, select, combobox, command menu, dropdown, date picker, calendar, dialog, tooltip, switch, checkbox, field, input, textarea, scroll area |
-| shadcn/ui        | Shell and the primitives Fluid does not provide (see Components).                                                                                     |
+Icons are Phosphor at regular weight, 18px in controls and 24px in the rail; inside a tinted chip
+and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per key, through
+`ShortcutKeys` and `useShortcutCaps`, which ask TanStack Hotkeys how the platform writes a key.
 
-Key caps are `KeyCaps` from `lib/key-cap`, not shadcn `kbd`.
-
-- **Surface.** `Card`: `surface` fill, 12px, no border, no shadow. Every panel and main region.
-
-- **Row.** 44px, icon chip, title, muted second line (account, payee), amount on the right.
-  Selection is a `surface-raised` fill with an 8px radius. Used for transactions, accounts, and
+- **Surface.** `Card`: `surface` fill, 16px, 24px padding, no border, no shadow. Every panel and
+  main region.
+- **Row.** 56px, a 40px icon chip, title, muted second line (account, payee), amount on the right.
+  `density="compact"` is 48px with a 32px chip, for accounts. Hover is the wash; selection is the
+  `selected` fill. Both are 12px bands across the list. Used for transactions, accounts, and
   movements.
-- **Stat.** Label, value in `title`, optional delta. No card of its own when several sit in a row;
+- **Stat.** Label in muted body, value in `headline`, optional delta. No card of its own when several sit in a row;
   they share one surface and are separated by spacing.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
-- **Segmented control.** Periods (`1M 3M YTD 1Y All`) and view switches. `SegmentedControl`, on
-  the `segmented` ToggleGroup: an outlined group, the chosen item on `surface-raised`.
-- **Chip filter.** Removable chips above a list; each maps to a URL search param.
-- **Editor.** Tabs for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
+- **Segmented control.** Periods (`1M 3M YTD 1Y All`), view switches, theme and language.
+  `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined pill of joined
+  segments, the chosen one on `selected`.
+- **Chip filter.** Removable 36px pill chips on `surface-raised` above a list; each maps to a URL
+  search param.
+- **Month picker.** The month a screen shows, as an outlined pill: previous and next month on its
+  ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
+  twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
+  month can be picked, with data or without, and arrows move through the grid. It writes the same
+  `month` search param as the arrows and `[` `]`. On Transactions it is a filter and ends with a
+  remove button that shows every month.
+- **Editor.** A pill tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
   edited as the transfer it is). The amount field is first, large, and accepts math
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
-- **Command palette.** `⌘K` for navigation, actions (new transaction, sync, hide savings, the
+- **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide savings, the
   panel, lock), theme and language.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` / `G T` / `G S` screens, `N` new transaction, `/` search,
   `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
@@ -375,25 +446,14 @@ Everything is shown in one display currency with daily historical rates.
 
 ## Motion
 
-Interactive controls come from [Fluid Functionalism](https://www.fluidfunctionalism.com) (`@fluid`,
-Base UI flavour), so they share one motion system: three spring speeds, a hover highlight that
-glides between items, and labels that change weight without shifting layout. Use it where motion
-helps someone track what changed, and nowhere else.
+The preset's own transitions, kept restrained: popovers, menus and tooltips fade and zoom in about
+100ms, sheets slide in 200ms, and colour changes on hover and press take 100 to 150ms. Nothing
+springs, glides or bounces, and no animation is added by hand. Motion is there so a reader sees
+where a layer came from, and nowhere else.
 
-- **From Fluid:** button, tabs, dropdown and context menu, select and combobox, command menu,
-  date picker and calendar, dialog, tooltip, switch, checkbox, input and field, scroll area.
-  Fluid has no segmented control or toggle group; those are shadcn's ToggleGroup. Add one when a screen needs it: `pnpm dlx shadcn@latest add @fluid/base/<name> --overwrite`,
-  from `apps/web`.
-- **Not from Fluid:** layout, the rail and accounts panel, cards and surfaces, rows, charts,
-  tables. These follow the rules in this file. Do not install the full Fluid set or its starter.
-- **Settings** live in one place, `FluidProvider` in the root route: `shape="rounded"` to match the
-  8px controls here, the default size step, Lucide icons. The accent (`--fluid-accent`, used for
-  focus rings, selection and the switch) is the logo gold.
-- Amounts never animate their weight or position. Motion is for controls, not for money.
-- App shortcuts go through TanStack Hotkeys. The command menu's own `⌘K` listener stays off
-  (`shortcut={null}`) and a `useHotkey("Mod+K")` opens it.
-- Load the `fluid-functionalism` skill before hand-writing any animation, so custom code uses the
-  system's timings.
+- Amounts never animate. Motion is for controls, not for money.
+- The animation utilities come from `tw-animate-css`, which shadcn's styles import.
+- App shortcuts go through TanStack Hotkeys; a `useHotkey("Mod+K")` opens the command menu.
 
 ## Registries
 

@@ -22,7 +22,7 @@ test("switching to Russian re-renders messages without reloading the page", asyn
   await act(async () => {
     root.render(<LanguageSwitcher />);
   });
-  const title = () => container.querySelector("[data-slot=field-title]")?.textContent;
+  const title = () => container.querySelector("[data-slot=field-label]")?.textContent;
   expect(title()).toBe("Language");
 
   const russian = [...container.querySelectorAll("button")].find(

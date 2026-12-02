@@ -1,17 +1,10 @@
 import { useForm } from "@tanstack/react-form";
-import { EyeIcon, EyeOffIcon, KeyRoundIcon, TriangleAlertIcon } from "lucide-react";
+import { EyeIcon, EyeSlashIcon, KeyIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card.tsx";
+import { Card, CardContent, CardTitle } from "#/components/ui/card.tsx";
 import {
   Field,
   FieldDescription,
@@ -26,6 +19,7 @@ import {
   InputGroupInput,
 } from "#/components/ui/input-group.tsx";
 import { Input } from "#/components/ui/input.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { shownError } from "#/lib/field-error.ts";
 import { MIN_PASSPHRASE, passphraseProblem } from "#/lib/passphrase.ts";
 import { useConnect, useStartDemo } from "#/shared/api/zenmoney/session.ts";
@@ -55,10 +49,7 @@ export function ConnectPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="type-title">{m.connect_title()}</h1>
-        <p className="text-muted-foreground">{m.connect_intro()}</p>
-      </div>
+      <h1 className="type-headline">{m.connect_title()}</h1>
       <Card>
         <CardContent>
           <form
@@ -83,7 +74,7 @@ export function ConnectPage() {
                       <FieldLabel htmlFor={field.name}>{m.connect_token_label()}</FieldLabel>
                       <InputGroup>
                         <InputGroupAddon>
-                          <KeyRoundIcon />
+                          <KeyIcon />
                         </InputGroupAddon>
                         <InputGroupInput
                           id={field.name}
@@ -100,11 +91,13 @@ export function ConnectPage() {
                         />
                         <InputGroupAddon align="inline-end">
                           <InputGroupButton
+                            size="icon-sm"
+                            variant="quiet"
                             aria-label={showToken ? m.connect_token_hide() : m.connect_token_show()}
                             aria-pressed={showToken}
                             onClick={() => setShowToken((shown) => !shown)}
                           >
-                            {showToken ? <EyeOffIcon /> : <EyeIcon />}
+                            {showToken ? <EyeSlashIcon /> : <EyeIcon />}
                           </InputGroupButton>
                         </InputGroupAddon>
                       </InputGroup>
@@ -112,17 +105,10 @@ export function ConnectPage() {
                         <FieldError>{error}</FieldError>
                       ) : (
                         <FieldDescription>
-                          {m.connect_token_help_before()}{" "}
-                          <a
-                            href={TOKEN_PAGE}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-foreground underline underline-offset-4"
-                          >
+                          {m.connect_token_help()}{" "}
+                          <a href={TOKEN_PAGE} target="_blank" rel="noreferrer">
                             zerro.app/token
                           </a>
-                          {/* The rest starts with its own punctuation (": that page…"). */}
-                          {m.connect_token_help_after()}
                         </FieldDescription>
                       )}
                     </Field>
@@ -193,34 +179,28 @@ export function ConnectPage() {
               </form.Field>
               {failure && (
                 <Alert variant="destructive" role="alert">
-                  <TriangleAlertIcon />
+                  <WarningIcon />
                   <AlertTitle>{m.connect_failed()}</AlertTitle>
                   <AlertDescription>{sessionErrorMessage(failure)}</AlertDescription>
                 </Alert>
               )}
-              <Button type="submit" loading={connect.isPending} disabled={busy}>
+              <Button type="submit" size="lg" disabled={busy}>
+                {connect.isPending && <Spinner data-icon="inline-start" />}
                 {connect.isPending ? m.connect_submitting() : m.connect_submit()}
               </Button>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
-      {/* The offer is one header: what the demo is, and the button to open it beside it. */}
-      <Card>
-        <CardHeader>
+      {/* The offer is one header: the question and the button to open the demo beside it. */}
+      <Card size="sm">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>{m.connect_demo_title()}</CardTitle>
-          <CardDescription>{m.connect_demo_description()}</CardDescription>
-          <CardAction>
-            <Button
-              variant="secondary"
-              loading={demo.isPending}
-              disabled={busy}
-              onClick={() => demo.mutate()}
-            >
-              {m.connect_demo()}
-            </Button>
-          </CardAction>
-        </CardHeader>
+          <Button variant="secondary" disabled={busy} onClick={() => demo.mutate()}>
+            {demo.isPending && <Spinner data-icon="inline-start" />}
+            {m.connect_demo()}
+          </Button>
+        </CardContent>
       </Card>
     </>
   );

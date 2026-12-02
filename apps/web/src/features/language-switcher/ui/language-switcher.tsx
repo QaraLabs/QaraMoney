@@ -15,7 +15,12 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return (
     <Field orientation="horizontal" className={className}>
       <FieldTitle id={titleId}>{m.language_label()}</FieldTitle>
-      <SegmentedControl aria-labelledby={titleId} value={locale} onValueChange={changeLocale}>
+      <SegmentedControl
+        aria-labelledby={titleId}
+        value={locale}
+        values={locales}
+        onValueChange={changeLocale}
+      >
         {locales.map((option) => (
           // Each language is named in itself, so a reader can find theirs in any locale.
           <ToggleGroupItem key={option} value={option} lang={option}>

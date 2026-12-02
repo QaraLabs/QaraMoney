@@ -1,24 +1,26 @@
-import { Link, useMatchRoute, useSearch } from "@tanstack/react-router";
 import {
-  ArrowLeftRightIcon,
+  IconContext,
+  ArrowsLeftRightIcon,
   CommandIcon,
-  LayoutGridIcon,
-  PanelLeftIcon,
-  SettingsIcon,
-} from "lucide-react";
+  GearSixIcon,
+  SidebarSimpleIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react";
+import { Link, useMatchRoute, useSearch } from "@tanstack/react-router";
 
 import { Logo } from "#/components/logo.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { SyncButton } from "#/features/sync-status/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
-import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The rail (DESIGN.md, Layout): the mark, the screens that exist, and at the bottom the accounts
-// panel, the command menu, sync and settings. Icons with tooltips that name the shortcut; the
-// active screen sits on the raised surface. Moving between screens keeps the selected account
-// and month.
+// panel, the command menu, sync and settings. 48px buttons with 24px icons and tooltips that
+// name the shortcut; the active screen sits on the `selected` fill. Moving between screens keeps
+// the selected account and month.
 //
 // On a phone (below `sm`) the same items are a bar along the bottom of the screen, in thumb
 // reach: the screens, the accounts sheet, sync and settings. The mark and the command menu stay
@@ -32,7 +34,6 @@ export function AppRail({
   onTogglePanel: () => void;
   onOpenPalette: () => void;
 }) {
-  const caps = useShortcutCaps();
   const matchRoute = useMatchRoute();
   const { account, month } = useSearch({ strict: false });
   const keep = { account, month: month === "all" ? undefined : month };
@@ -41,82 +42,127 @@ export function AppRail({
   return (
     <nav
       aria-label={m.rail_label()}
-      className="flex shrink-0 items-center max-sm:order-last max-sm:h-14 max-sm:justify-around max-sm:px-2 sm:w-rail sm:flex-col sm:gap-1 sm:pb-3"
+      className="flex shrink-0 items-center max-sm:order-last max-sm:h-16 max-sm:justify-around max-sm:px-2 sm:w-rail sm:flex-col sm:gap-2 sm:pb-4"
     >
       <RailMark />
-      <TooltipGroup>
-        <Tooltip content={m.nav_overview()} shortcut={caps(shortcuts.overview)} side={side}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.nav_overview()}
-            active={Boolean(matchRoute({ to: "/overview" }))}
-            render={<Link to="/overview" search={keep} />}
-          >
-            <LayoutGridIcon />
-          </Button>
-        </Tooltip>
-        <Tooltip content={m.nav_transactions()} shortcut={caps(shortcuts.transactions)} side={side}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.nav_transactions()}
-            active={Boolean(matchRoute({ to: "/transactions" }))}
-            render={<Link to="/transactions" search={{ account, month }} />}
-          >
-            <ArrowLeftRightIcon />
-          </Button>
-        </Tooltip>
-        <span className="flex-1 max-sm:hidden" />
-        <Tooltip
-          content={panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts()}
-          shortcut={caps(shortcuts.togglePanel)}
-          side={side}
+      <RailItem
+        label={m.nav_overview()}
+        shortcut={shortcuts.overview}
+        side={side}
+        active={Boolean(matchRoute({ to: "/overview" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/overview" search={keep} />}
+          nativeButton={false}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts()}
-            aria-pressed={panelOpen}
-            onClick={onTogglePanel}
-          >
-            <PanelLeftIcon />
-          </Button>
-        </Tooltip>
-        <Tooltip content={m.palette_title()} shortcut={caps(shortcuts.palette)} side={side}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.palette_title()}
-            className="max-sm:hidden"
-            onClick={onOpenPalette}
-          >
-            <CommandIcon />
-          </Button>
-        </Tooltip>
-        <SyncButton side={side} />
-        <Tooltip content={m.nav_settings()} shortcut={caps(shortcuts.settings)} side={side}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.nav_settings()}
-            active={Boolean(matchRoute({ to: "/settings" }))}
-            render={<Link to="/settings" search={{ account }} />}
-          >
-            <SettingsIcon />
-          </Button>
-        </Tooltip>
-      </TooltipGroup>
+          <SquaresFourIcon />
+        </Button>
+      </RailItem>
+      <RailItem
+        label={m.nav_transactions()}
+        shortcut={shortcuts.transactions}
+        side={side}
+        active={Boolean(matchRoute({ to: "/transactions" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/transactions" search={{ account, month }} />}
+          nativeButton={false}
+        >
+          <ArrowsLeftRightIcon />
+        </Button>
+      </RailItem>
+      <span className="flex-1 max-sm:hidden" />
+      <RailItem
+        label={panelOpen ? m.rail_hide_accounts() : m.rail_show_accounts()}
+        shortcut={shortcuts.togglePanel}
+        side={side}
+      >
+        <Button variant="quiet" size="icon-lg" aria-pressed={panelOpen} onClick={onTogglePanel}>
+          <SidebarSimpleIcon />
+        </Button>
+      </RailItem>
+      <RailItem label={m.palette_title()} shortcut={shortcuts.palette} side={side}>
+        <Button variant="quiet" size="icon-lg" className="max-sm:hidden" onClick={onOpenPalette}>
+          <CommandIcon />
+        </Button>
+      </RailItem>
+      <SyncButton side={side} />
+      <RailItem
+        label={m.nav_settings()}
+        shortcut={shortcuts.settings}
+        side={side}
+        active={Boolean(matchRoute({ to: "/settings" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/settings" search={{ account }} />}
+          nativeButton={false}
+        >
+          <GearSixIcon />
+        </Button>
+      </RailItem>
     </nav>
   );
 }
 
-// The mark at the top of the rail, centred in the rail's width and level with the main zone's
-// first line. Shared with the shell's loading frame, so the mark stays put when the session opens.
+// One rail button with its tooltip. The button is the tooltip's trigger and is named by the
+// label. The active screen's button is on the `selected` fill in full ink with its icon filled,
+// as a navigation rail marks where you are; the rest are outlined and muted.
+const filled = { weight: "fill" } as const;
+const regular = { weight: "regular" } as const;
+
+export function RailItem({
+  label,
+  shortcut,
+  side,
+  active = false,
+  children,
+}: {
+  label: string;
+  shortcut: Shortcut;
+  side: "right" | "top";
+  active?: boolean;
+  children: React.ReactElement<React.ComponentProps<typeof Button>>;
+}) {
+  const caps = useShortcutCaps();
+  return (
+    <Tooltip>
+      <IconContext.Provider value={active ? filled : regular}>
+        <TooltipTrigger
+          render={children}
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          data-active={active || undefined}
+          className="data-active:bg-selected data-active:text-foreground"
+        />
+      </IconContext.Provider>
+      <TooltipContent side={side}>
+        {label}
+        <ShortcutKeys keys={caps(shortcut)} />
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+// The mark at the top of the rail: a link home to the Overview with no filters, centred in the
+// rail's width and level with the main zone's first line. Shared with the shell's loading frame,
+// so the mark stays put when the session opens.
 export function RailMark() {
   return (
-    <div className="flex h-16 items-center max-sm:hidden">
-      <Logo className="h-4.5" aria-label={m.app_name()} />
+    <div className="flex h-20 items-center max-sm:hidden">
+      <Link
+        to="/overview"
+        search={{}}
+        aria-label={m.nav_home()}
+        className="flex h-10 items-center rounded-xl px-2 outline-none"
+      >
+        <Logo className="h-5" aria-hidden />
+      </Link>
     </div>
   );
 }

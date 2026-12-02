@@ -17,6 +17,7 @@ import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import { Toaster } from "#/components/ui/toast.tsx";
 import { TooltipProvider } from "#/components/ui/tooltip.tsx";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
+import { focusModalityScript } from "#/lib/focus-modality.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { themeScript } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -97,6 +98,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
         <ScriptOnce children={themeScript} />
+        <ScriptOnce children={focusModalityScript} />
       </head>
       <body>
         {/* The tooltip provider lets neighbouring tooltips skip the hover delay; the toaster

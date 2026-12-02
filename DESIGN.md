@@ -310,9 +310,13 @@ tall), rail buttons 48px, `w-rail` 72px,
 toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
 
 Focus is one ring: a 2px `brand` outline, 2px out, on every action (buttons, links, tabs, rows,
-the rail), set once in `styles.css` for keyboard focus only; fields show a gold border and a soft
-gold ring instead. A row never takes focus from a pointer press, so a clicked row cannot show the
-ring at the next key press; pointer hover and selection are the wash and the `selected` fill.
+the rail, segments, chips, chart hosts), set once in `styles.css` for keyboard focus only; fields
+show a gold border and a soft gold ring instead, also when clicked into. Browsers call a clicked
+control's focus visible at the next key press, Shift or ⌘ alone included, so the app tracks how
+focus last moved (`lib/focus-modality.ts`): after a pointer press no control shows a ring until a
+key that moves or acts on focus (Tab, the arrows, Enter) is pressed. The browser's own ring on a
+focused chart is never drawn. A row never takes focus from a pointer press; pointer hover and
+selection are the wash and the `selected` fill.
 
 Contrast: in light, `income`, `negative`, `savings` and `transfer` measure 3.4 to 4.5 on `surface`
 (large-text level), and `on-surface-faint` fails in both themes by design, since it is reserved for

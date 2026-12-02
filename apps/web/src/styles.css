@@ -20,7 +20,11 @@
     @slot;
   }
 }
-@custom-variant focus-visible (&:focus-visible, &[data-preview~="focus"]);
+/* Keyboard focus only: after a pointer press (`data-focus="pointer"` on <html>, set by
+   lib/focus-modality.ts) a control shows no focus state, even when a later Shift or ⌘ makes the
+   browser call its focus visible. A text field keeps its ring when clicked into: it is where the
+   typing goes. */
+@custom-variant focus-visible (&:is(:focus-visible:is(input, textarea, :root:not([data-focus="pointer"]) *), [data-preview~="focus"]));
 @custom-variant active (&:active, &[data-preview~="active"]);
 
 @theme inline {
@@ -306,7 +310,13 @@ html:has(> body [data-slot="app-shell"]) {
 }
 
 /* Keyboard focus on an action is a 2px gold outline, 2px out (DESIGN.md, Focus). Unlayered, so it
-   beats a component's `outline-none`. Fields keep their own ring. */
+   beats a component's `outline-none`. Fields keep their own ring. Nothing else draws an outline
+   for focus: not the browser's own ring on a focused chart (an SVG with a tabindex), and nothing
+   at all once a pointer press moved focus (lib/focus-modality.ts). */
+:focus:not(:focus-visible),
+:root[data-focus="pointer"] :focus-visible:not(input, textarea, [data-preview~="focus"]) {
+  outline: none;
+}
 :is(
   a[href],
   button,
@@ -318,7 +328,7 @@ html:has(> body [data-slot="app-shell"]) {
   [role="option"],
   [role="menuitem"],
   [tabindex="0"]
-):is(:focus-visible, [data-preview~="focus"]) {
+):is(:root:not([data-focus="pointer"]) :focus-visible, [data-preview~="focus"]) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   --tw-ring-shadow: 0 0 #0000;

@@ -45,6 +45,8 @@
   "forget_description": "The token and the encrypted copy are removed from this browser. Your ZenMoney account stays as it is.",
   "forget_confirm": "Forget",
   "forget_failed": "Could not remove the data",
+  "forgot_passphrase_lost": "The passphrase can’t be recovered.",
+  "forgot_passphrase_way_out": "You can forget the data on this device and connect again with your ZenMoney token. Nothing is deleted in ZenMoney.",
   "sync_now": "Sync now",
   "sync_retry": "Try again",
   "sync_syncing": "Syncing",

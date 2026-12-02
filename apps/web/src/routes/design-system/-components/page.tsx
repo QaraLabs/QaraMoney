@@ -46,6 +46,11 @@ export function DesignSystemPage() {
           <div className="w-auto">
             <LanguageSwitcher />
           </div>
+          {/* The connect and unlock footer's presentation of the same two switches. */}
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher variant="menu" />
+            <ThemeSwitcher variant="menu" />
+          </div>
         </div>
         <nav aria-label="Sections" className="flex flex-wrap gap-x-5 gap-y-2">
           {sections.map(([id, label]) => (

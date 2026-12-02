@@ -93,10 +93,11 @@ export function UnlockPage() {
           </form>
         </CardContent>
       </Card>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <p className="text-muted-foreground">{m.unlock_forgot()}</p>
-        <ForgetDataDialog onForgotten={() => void navigate({ to: "/connect", replace: true })} />
-      </div>
+      <ForgetDataDialog
+        variant="forgot"
+        className="self-center"
+        onForgotten={() => void navigate({ to: "/connect", replace: true })}
+      />
     </>
   );
 }

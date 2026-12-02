@@ -390,6 +390,9 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
 - **Segmented control.** Periods (`1M 3M YTD 1Y All`), view switches, theme and language.
   `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
   segments, the chosen one on `selected`.
+- **Footer menus.** The connect and unlock screens put language on the left of their footer and
+  theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
+  hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable 36px chips on `surface-raised` above a list; each maps to a URL
   search param.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its

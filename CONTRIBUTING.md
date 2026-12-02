@@ -1,0 +1,74 @@
+# Contributing
+
+How changes reach `main`, for people and agents alike. Coding rules live in
+[AGENTS.md](AGENTS.md). Visual rules live in [DESIGN.md](DESIGN.md).
+
+## One problem per PR
+
+- Each PR solves one underlying problem. Count problems, not files. One fix may touch a package,
+  the app, tests, and docs.
+- A cleanup, refactor, dependency bump, or second fix goes in its own PR unless the first change
+  cannot work without it.
+- A large diff that solves one problem is fine. A small diff that does two things is not.
+- Read your diff against `main` before opening the PR. Remove what the problem does not need:
+  drive-by formatting, renames, debug leftovers.
+- Do not widen scope while working. Report unrelated problems you find instead of fixing them in
+  passing.
+
+## Stack dependent changes
+
+When work has several parts that depend on each other, open a stack instead of one combined PR.
+Each layer is one PR and one problem, and reviewers see only that layer's diff.
+
+- Plan the layers before writing code. Splitting a finished branch afterwards tends to leave
+  layers that only work together.
+- Put foundations at the bottom: a data-model change below its consumers, a refactor below the
+  feature that needs it.
+- Every layer builds and passes its checks on its own, so `main` stays green after each merge.
+- Fix a problem in the layer that owns it, then sync the layers above. Do not patch a lower
+  layer's concern from the top.
+- Independent changes are not a stack. Open them as separate PRs against `main` so one can merge
+  without waiting for the other.
+- Merge from the bottom up.
+
+Use [bstack](https://github.com/wsehl/bstack), where each commit on one local branch becomes
+one PR, or [`gh stack`](https://github.com/github/gh-stack), where each layer is its own branch.
+Both produce a native GitHub stack. Pick one per stack and let it own the branches, bases, and PR
+fields. Do not edit those by hand or mix the two tools on one stack.
+
+## Titles
+
+PRs are squash-merged, so the PR title becomes the commit on `main`. Use Conventional Commits.
+
+- Use `type(scope): summary` with the area as scope, such as `web`, `sync`, `savings`, `design`,
+  or `repo`.
+- Say what changes for the person using the app, not which functions moved.
+  - Good: `fix(savings): count a cross-currency transfer once in the period total`
+  - Bad: `fix(savings): update sumTransfers to check instrument`
+- Use `feat` and `fix` only for changes to what the app does. Everything else is `refactor`,
+  `test`, `docs`, `build`, `ci`, or `chore`.
+
+## Descriptions
+
+Follow the [PR template](.github/pull_request_template.md): Problem, Change, Verification. With
+bstack the commit body is the PR description, so write it the same way.
+
+- Problem: the problem in a sentence or two.
+- Change: how this solves it. If it spans areas, say why each part belongs to the same fix. Do not
+  list files or summarize the diff.
+- Verification: say how you checked the change and what you saw. "Tests pass" is not evidence.
+  State what you could not check.
+- Use short, plain sentences. One fact per sentence.
+- Write what a reviewer needs to judge the change. A complex change can take more room. Do not pad
+  a simple one.
+- UI changes need before and after screenshots, in light and dark when both are affected. Add a
+  short video when the change is about motion or timing.
+- Take screenshots from the demo account. Never show a real account's data.
+- Upload evidence to the PR. Do not commit it.
+- Never write to a real ZenMoney account to verify a change unless the task explicitly calls for
+  it.
+
+## Design
+
+A change to how the product looks or behaves starts in `design/` and `DESIGN.md`. Update them in
+the same PR as the code, or in the layer directly below it in a stack.

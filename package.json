@@ -1,0 +1,40 @@
+{
+  "name": "qaramoney",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp run @qaramoney/web#dev",
+    "ready": "vp check && vp run -r test && vp run -r build"
+  },
+  "devDependencies": {
+    "@tanstack/intent": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.5.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "intent": {
+    "exclude": [
+      "@tanstack/devtools",
+      "@tanstack/devtools-vite",
+      "@tanstack/devtools-event-client",
+      "dotenv",
+      "@tanstack/match-sorter-utils",
+      "@tanstack/virtual-file-routes",
+      "@tanstack/react-router#lifecycle/*",
+      "@tanstack/react-start#lifecycle/*",
+      "@tanstack/react-table#migrate-v8-to-v9",
+      "@tanstack/table-core#migrate-*",
+      "@tanstack/charts#migrate-to-tanstack-charts",
+      "@tanstack/charts#extend-tanstack-charts"
+    ]
+  }
+}

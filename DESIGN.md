@@ -1,0 +1,310 @@
+---
+version: "alpha"
+name: "QaraMoney"
+description: "Ink-black ledger with quiet neutrals, four money colors that each mean one thing, tabular numerals with dimmed minor units, and charts you can hover."
+colors:
+  background: "#0B0B0C"
+  surface: "#131315"
+  surface-raised: "#1B1B1E"
+  outline: "#26262A"
+  on-surface: "#EDEDEB"
+  on-surface-variant: "#8E8E93"
+  on-surface-faint: "#5C5C61"
+  primary: "#EDEDEB"
+  on-primary: "#0B0B0C"
+  income: "#4CC38A"
+  negative: "#F2685F"
+  savings: "#E9B949"
+  transfer: "#6FA8DC"
+colors-light:
+  background: "#F4F4F2"
+  surface: "#FFFFFF"
+  surface-raised: "#EFEFED"
+  outline: "#E6E6E3"
+  on-surface: "#111113"
+  on-surface-variant: "#6B6B70"
+  on-surface-faint: "#A0A0A5"
+  primary: "#111113"
+  on-primary: "#FFFFFF"
+  income: "#1F9D63"
+  negative: "#D93F36"
+  savings: "#B7820F"
+  transfer: "#3B7CC0"
+typography:
+  display:
+    fontFamily: "Geist"
+    fontSize: 40px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.03em
+  title:
+    fontFamily: "Geist"
+    fontSize: 20px
+    fontWeight: 500
+    letterSpacing: -0.015em
+  body:
+    fontFamily: "Geist"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+  label:
+    fontFamily: "Geist"
+    fontSize: 12px
+    fontWeight: 500
+  amount:
+    fontFamily: "Geist"
+    fontFeatureSettings: "tnum"
+rounded:
+  sm: 6px
+  md: 8px
+  lg: 12px
+  full: 999px
+spacing:
+  unit: 4px
+  row: 44px
+  rail: 56px
+  panel: 300px
+---
+
+# QaraMoney
+
+> A ledger on black. Neutral surfaces, numbers set like a bank statement, and color spent only
+> where money changes meaning: earned, lost, saved, moved.
+
+"Qara" is Kazakh for black. The app is dark-first, with a light theme that keeps the same roles.
+The pen.dev source is [`design/qaramoney.pen`](design/qaramoney.pen); its variables carry the same
+names as the tokens above.
+
+## What we take from the analogs, and what we fix
+
+- **Zerro** has the visuals worth keeping: dark canvas, one soft panel per region, dimmed decimals,
+  a balance sparkline behind every account. It has no savings breakdown, monthly-only exchange
+  rates, and almost no keyboard.
+- **Budgera** has the structure worth keeping: a persistent accounts panel grouped by purpose, a
+  month dashboard, an editor with expense, income, transfer and debt tabs. Its analytics stop at a
+  category donut.
+- **Neither answers the savings question.** Money leaves a deposit, pays for something large, and
+  comes back months later into another account in another currency. The Savings screen is the
+  product's reason to exist and gets the most design attention.
+
+## Logo
+
+The mark is a lowercase `qm`: the `q` in gold `#E9B949`, the `m` in the text colour. Gold is the
+logo's one fixed colour and does not change with the theme. Sources are in `design/logo/`; the
+single-colour version is for places where gold cannot be used.
+
+- In the app the mark sits at the top of the rail with no tile behind it.
+- The app icon and favicon put the mark on a `#0B0B0C` tile: rounded for the browser tab,
+  full-bleed square for touch icons, which the system masks itself.
+- Favicon files live in `apps/web/public`: `favicon.ico` (32px), `icon.svg`,
+  `apple-touch-icon.png` (180px), `icon-192.png`, `icon-512.png` and `manifest.webmanifest`.
+  Regenerate all of them from `design/logo/` when the mark changes.
+
+## Principles
+
+1. **A number is never alone.** Every amount shows its currency. Every converted amount can show
+   the native amount and the rate date on hover.
+2. **Transfers are not spending.** Income, expenses and transfers are three things with three
+   treatments. No total mixes them.
+3. **Color means one thing.** Green is money earned. Red is a negative balance or an overspend.
+   Gold is savings. Blue is money moving between your own accounts. Expenses are plain ink, because
+   spending is the normal case and should not shout.
+4. **Charts answer on hover.** Every chart has a crosshair and a tooltip with the exact figures and
+   their breakdown. A chart that cannot be read exactly is decoration.
+5. **Dense, not cramped.** One compact density across the app. Separation comes from spacing and
+   one surface step, not from borders around everything.
+6. **Keyboard first.** Every action has a shortcut, shown next to the action.
+
+## Layout
+
+Three zones, left to right:
+
+- **Rail, 56px.** Logo, then Overview, Transactions, Savings, Analytics, Budgets. Settings and sync
+  state at the bottom. Icons with tooltips; the active item sits on a raised surface.
+- **Accounts panel, 300px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
+  relearning. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
+  Savings, Debts, Loans. Each group header shows its converted total and a chevron that collapses
+  it; Debts shows owed to me / I owe. Each row shows the bank logo or a glyph, the name, and the
+  native balance. Selecting an account filters the main zone and is stored in the URL.
+- **Hiding savings.** The Savings header has an eye toggle right after the group name. When off, the group total and every
+  savings balance are replaced with dots everywhere in the app, including the Savings screen and
+  chart tooltips. The choice is remembered on the device. Shortcut shown in the tooltip.
+- **Main zone.** One purpose per screen. A detail (a transaction, an account) opens as a right
+  pane, 400px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
+  becomes a full page.
+
+In both themes the cards stand out from the page: near-black cards on black in dark, white cards
+on a light gray page in light. The page background is `background`. The accounts panel and each main region sit on `surface` with
+a 12px radius and no border. Hover and selection use `surface-raised`. `outline` is for dividers
+inside a surface and for inputs.
+
+## Color
+
+| Token                | Role                                               |
+| -------------------- | -------------------------------------------------- |
+| `background`         | The page.                                          |
+| `surface`            | Panels and cards.                                  |
+| `surface-raised`     | Hover, selection, inputs, chips.                   |
+| `outline`            | Dividers and input borders.                        |
+| `on-surface`         | Text, expense amounts, primary buttons.            |
+| `on-surface-variant` | Secondary text and labels.                         |
+| `on-surface-faint`   | Minor units, disabled text, chart axes.            |
+| `income`             | Income amounts and positive deltas.                |
+| `negative`           | Negative balances, overspend, destructive actions. |
+| `savings`            | Savings balances, contributions, the savings line. |
+| `transfer`           | Transfers between own accounts.                    |
+
+Rules:
+
+- The primary button is ink on black: `primary` fill, `on-primary` text. There is no brand accent.
+- A money color is used for text, a 2px line, or a fill at 12 to 16% opacity. Never as a solid
+  panel background.
+- Category colors come from the user's ZenMoney categories. Show them as a 28px round icon chip at
+  16% fill with the icon in full color. Do not color the row.
+- Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
+  for more hues. The series that the screen is about takes its money color.
+
+## Typography
+
+Geist for everything, Geist Mono only for identifiers and keyboard hints. Cyrillic and the tenge
+sign must render; verify both when changing fonts.
+
+| Style     | Size / weight          | Use                                            |
+| --------- | ---------------------- | ---------------------------------------------- |
+| `display` | 40 / 500, -3% tracking | The one headline number of a screen.           |
+| `title`   | 20 / 500               | Screen titles, tile values.                    |
+| `body`    | 14 / 400               | Rows, forms, most text.                        |
+| `label`   | 12 / 500               | Column heads, group heads, chips, axis labels. |
+
+Sentence case everywhere. No uppercase labels.
+
+### Amounts
+
+- Always `tabular-nums`, right-aligned in columns.
+- Space as the thousands separator, comma or point by locale: `26 320,00 ₸`.
+- Minor units are drawn in `on-surface-faint`. Whole amounts hide them above 10 000 in lists.
+- Income has a leading `+` and the `income` color. Expenses have no sign and plain ink. A negative
+  balance has a leading `−` (U+2212) and the `negative` color.
+- A converted amount is shown as an exact figure, with no `≈`. Its tooltip gives the native amount,
+  the rate, and the rate date.
+- Cross-currency transfers show both sides: `27 750 ₸ → 61,40 USDT`.
+
+## Components
+
+Built from shadcn/ui on Base UI (`base-nova`), themed through CSS variables. Use the primitive
+before writing markup.
+
+- **Row.** 44px, icon chip, title, muted second line (account, payee), amount on the right.
+  Selection is a `surface-raised` fill with an 8px radius. Used for transactions, accounts, and
+  movements.
+- **Stat.** Label, value in `title`, optional delta. No card of its own when several sit in a row;
+  they share one surface and are separated by spacing.
+- **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
+- **Segmented control.** Periods (`1M 3M YTD 1Y All`) and view switches. `ToggleGroup`.
+- **Chip filter.** Removable chips above a list; each maps to a URL search param.
+- **Editor.** Tabs for Expense, Income, Transfer, Debt. The amount field is first, large, and
+  accepts math (`1200+350*2`). `Field` primitives for layout.
+- **Command palette.** `⌘K` for navigation, search and actions.
+- **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three.
+
+## Charts
+
+TanStack Charts. Load its Intent skills before building one.
+
+- Prefer classic chart types that people already know how to read: bars for amounts per period,
+  diverging bars for income against expenses, a line for a running total. Reach for an area only
+  when the filled region itself means something, as in the savings growth chart.
+- Lines are 2px. Areas fill at 12 to 16% of the line color, flat, no gradient.
+- Axes: no axis lines, horizontal grid in `outline`, labels in `on-surface-faint` at 12px.
+- Hover: a vertical crosshair in `on-surface-variant`, a dot on each series, and a tooltip on
+  `surface-raised` listing every series with its exact value, then the total.
+- Legends are chips that toggle series.
+- Sankey for cash flow: income sources on the left, spending groups and savings on the right.
+  Links take the color of their destination at 30% and highlight their whole path on hover.
+- Category breakdowns show a donut and a ranked list side by side, never behind a toggle. The
+  donut's inner ring is categories and its outer ring is their subcategories in a lighter tint.
+  Hovering a slice or a row highlights both; the donut's center shows that item's name, amount
+  and share, or the total when nothing is hovered. Income gets the same block as expenses.
+- Analytics adds three alternative chart types for the same breakdown: Trend (bars stacked by
+  category across months, with an average line), Tiles (treemap) and Bubbles.
+
+## Screens
+
+| Screen       | Question it answers                                                 |
+| ------------ | ------------------------------------------------------------------- |
+| Overview     | How is this month going?                                            |
+| Transactions | What happened, and is it recorded right?                            |
+| Savings      | How much have I saved, where did it come from, and where did it go? |
+| Analytics    | Where does my money go over time, and how is my net worth moving?   |
+| Budgets      | Am I within plan?                                                   |
+| Account      | What happened on this account?                                      |
+
+### Overview
+
+Top to bottom: month stats, the spending chart, transactions next to planned operations, then
+"Where it came from" (income, left) and "Where it went" (expenses, right).
+
+The spending chart drives the transaction list. With nothing selected the list shows the latest
+transactions of the month. Hovering or clicking a day puts a crosshair on the chart and the list
+shows that day's transactions, with a control to clear the day.
+
+A finished month shows the whole month: the spending line runs to the last day against the
+previous month, the fourth stat is "Left over", and planned operations show what was paid.
+
+The current month adds a forecast. The actual line stops at today; a dashed line continues to the
+end of the month with a shaded range around it. The forecast is planned operations still to come
+plus the average daily spend of recent months. The Expenses stat states the forecast total, and the
+fourth stat becomes "Left to spend" with a per-day figure.
+
+### Analytics
+
+Three tabs. Breakdown: one month of expenses or income, by category or payee, as a donut, trend,
+tiles or bubbles, with a month strip, the change against the previous month, what grew and fell,
+and the largest transactions. Trends: net worth by month stacked by account group, income and
+expenses as diverging monthly bars (income up, expenses down) with a line for the amount kept, and
+balance history: one overall row for cards and accounts, one for savings, then a row per account.
+Hovering any row moves one shared crosshair, and every row reads out that day. Year in review: not designed yet.
+
+### Savings
+
+The savings set is every account marked as savings or of type deposit, editable by the user.
+Everything is shown in one display currency with daily historical rates.
+
+1. **Headline.** Total savings, change over the period as a delta pill, period and currency
+   controls.
+2. **Growth chart.** The value line in `savings` over a dashed net-contributions line. The gap
+   between them is growth that the user did not deposit: interest and exchange-rate change. Hover
+   shows the date, the total, each account, and contributions to date. A toggle stacks the area by
+   account or by currency.
+3. **What changed.** A waterfall from opening to closing balance: contributions, withdrawals,
+   interest, direct expenses, exchange-rate change. Each bar opens the transactions behind it.
+4. **Movements.** Every transfer into or out of the savings set. A contribution names the income
+   it came from. A withdrawal names the expenses it paid for. A withdrawal that is later repaid,
+   in any account or currency, is shown as one chain: taken, repaid, outstanding.
+5. **Accounts.** One row per savings account: native balance, converted balance, share of the
+   total, change over the period, and a sparkline.
+
+## Registries
+
+Vetted for this stack (React 19, Tailwind 4, Base UI). Dry-run before adding.
+
+| Registry            | Use                                                                             |
+| ------------------- | ------------------------------------------------------------------------------- |
+| shadcn/ui           | Shell, primitives, `sidebar`, `command`, `kbd`, `calendar`.                     |
+| Dice UI (`@diceui`) | `data-table`, `data-grid`, `mask-input`, `action-bar`.                          |
+| coss ui (`@coss`)   | Date-range and number-field particles only. Its base components overwrite ours. |
+| ReUI (`@reui`)      | `date-selector` for month, quarter and year periods.                            |
+| bklit (`@bklit`)    | Reference for Sankey and crosshair interaction.                                 |
+
+Also from npm: `@number-flow/react` for animated amounts, `@tanstack/react-virtual` for long lists,
+`frimousse` for the emoji picker. Avoid Tremor (stale), Kibo UI (Radix-only), and the `@tablecn`
+namespace (not the well-known project).
+
+## Do not
+
+- Do not use gradients, glows, glass, or shadows on surfaces.
+- Do not put a border and a fill on the same container.
+- Do not nest cards.
+- Do not color an expense red.
+- Do not mark amounts as approximate. A conversion at a known rate is exact.
+- Do not add a control that does nothing.

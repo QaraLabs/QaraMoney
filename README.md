@@ -14,7 +14,7 @@ vp check          # format, lint and type-check
 vp run ready      # check, test and build everything
 ```
 
-- `apps/web` is the TanStack Start application.
+- `apps/web` is the TanStack Start application. It builds to static files in `apps/web/dist/client`. CI deploys `main` to GitHub Pages and sets `BASE_PATH=/QaraMoney/` for the sub-path.
 - `design/` holds the pen.dev design source and exported previews.
 - [`DESIGN.md`](DESIGN.md) is the design system. [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) cover how to work in the repository.
 

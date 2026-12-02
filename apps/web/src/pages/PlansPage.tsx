@@ -36,6 +36,7 @@ import { Columns } from '../components/charts/Columns.tsx'
 import { useCollection, useList, useStore } from '../data/hooks.ts'
 import { dateFormat, errorText, t, useT, type Key } from '../i18n/index.ts'
 import { Link } from '../router.tsx'
+import { GoalChips } from './GoalsPage.tsx'
 import { OperationPanel, tagTree, type PanelTarget } from './OperationPanel.tsx'
 import './plans.css'
 
@@ -172,6 +173,8 @@ export function PlansPage() {
           {t('plan.settings')}
         </button>
       </div>
+
+      {view === 'month' && <GoalChips />}
 
       {settings && (
         <div className="plan-settings">

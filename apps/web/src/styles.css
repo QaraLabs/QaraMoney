@@ -189,7 +189,7 @@ button.op-cells:hover { background: var(--bg); }
   .mobile-foot { display: block; margin-top: 24px; max-width: 420px; }
   .tabbar {
     position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--tabbar); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--border);
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface); border-top: 1px solid var(--border);
   }
   .tabbar a { display: grid; place-items: center; font-size: 12px; font-weight: 500; color: var(--muted); text-decoration: none; overflow: hidden; }
   .tabbar a[aria-current='page'] { color: var(--accent); box-shadow: inset 0 2px var(--accent); }

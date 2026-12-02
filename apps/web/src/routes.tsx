@@ -4,6 +4,7 @@ import type { Key } from './i18n/index.ts'
 import { AccountPage } from './pages/AccountPage.tsx'
 import { AccountsPage } from './pages/AccountsPage.tsx'
 import { AnalyticsPage } from './pages/AnalyticsPage.tsx'
+import { GoalsPage } from './pages/GoalsPage.tsx'
 import { Placeholder } from './pages/Placeholder.tsx'
 import { PlansPage } from './pages/PlansPage.tsx'
 import { SettingsPage } from './pages/settings/SettingsPage.tsx'
@@ -21,6 +22,7 @@ export const routes: Route[] = [
   { path: '/accounts/:id', title: 'nav.account', Page: AccountPage },
   { path: '/transactions', title: 'nav.transactions', nav: true, Page: TransactionsPage },
   { path: '/plans', title: 'nav.plans', nav: true, Page: PlansPage },
+  { path: '/goals', title: 'nav.goals', nav: true, Page: GoalsPage },
   { path: '/analytics', title: 'nav.analytics', nav: true, Page: AnalyticsPage },
   { path: '/settings', title: 'nav.settings', nav: true, Page: SettingsPage },
   { path: '/settings/:section', title: 'nav.settings', Page: SettingsPage },

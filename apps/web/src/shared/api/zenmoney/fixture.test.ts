@@ -32,12 +32,13 @@ describe.each([
     expect(diffResponseSchema.parse(structuredClone(d))).toEqual(d);
   });
 
-  it("is dated around now", () => {
+  it("is dated around now, with a year of history before the last two months", () => {
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const dates = transactions.map((t) => t.date).sort();
     expect(dates.at(-1)).toBe(today);
-    const first = new Date(dates[0] ?? today);
-    expect(now.getTime() - first.getTime()).toBeLessThan(62 * 86400_000);
+    const age = (date: string) => (now.getTime() - new Date(date).getTime()) / 86400_000;
+    expect(age(dates[0] ?? today)).toBeGreaterThan(365);
+    expect(age(dates[0] ?? today)).toBeLessThan(15 * 31);
   });
 
   it("keeps references and shapes consistent", () => {
@@ -89,6 +90,20 @@ describe.each([
     expect(accounts.some((a) => a.savings && a.type === "deposit")).toBe(true);
     expect(accounts.some((a) => a.instrument === demoIds.instrument.USDT)).toBe(true);
     expect(transactions.some((t) => t.incomeInstrument !== t.outcomeInstrument)).toBe(true);
+    const savings = accounts.filter((a) => a.savings);
+    expect(new Set(savings.map((a) => a.instrument)).size).toBeGreaterThanOrEqual(3);
+    const saved = new Set(savings.map((a) => a.id));
+    // a withdrawal from savings and interest on a savings account that is not a deposit
+    expect(
+      transactions.some(
+        (t) => saved.has(t.outcomeAccount ?? "") && !saved.has(t.incomeAccount ?? ""),
+      ),
+    ).toBe(true);
+    expect(
+      transactions.some(
+        (t) => t.tag?.[0] === demoIds.tag.interest && t.incomeAccount !== demoIds.account.deposit,
+      ),
+    ).toBe(true);
     const ids = serviceIds(reminders, accounts);
     expect([...ids.reminders]).toEqual([demoIds.reminder.service]);
     expect([...ids.accounts]).toEqual([demoIds.account.service]);

@@ -31,6 +31,8 @@ export const demoIds = {
     deposit: "10000000-0000-4000-8000-000000000004",
     usdt: "10000000-0000-4000-8000-000000000005",
     debt: "10000000-0000-4000-8000-000000000006",
+    savingsUsd: "10000000-0000-4000-8000-000000000007",
+    savingsEur: "10000000-0000-4000-8000-000000000008",
     /** Another client's data account: hidden and never written. */
     service: "10000000-0000-4000-8000-0000000000ff",
   },
@@ -433,7 +435,97 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       merchant: M.greenMarket,
       payee: "Green Market",
     }),
+    ...history(),
   ];
+
+  /**
+   * A year of earlier months (3 to 14 months back, so the last two months above stay as they are) for the Savings and
+   * Analytics screens: salary that grew once, rent and everyday spending, monthly dollar savings with interest, euro
+   * savings every quarter, one withdrawal for a trip and a refund. Amounts vary by a fixed rule, never at random.
+   */
+  function history(): Transaction[] {
+    const rows: Transaction[] = [];
+    let n = 1000;
+    // amounts are JSON numbers with at most 2 decimals, as a bank sends them
+    const cents = (x: number) => Math.round(x * 100) / 100;
+    for (let k = 14; k >= 3; k--) {
+      const month = addMonths(today, -k).slice(0, 7);
+      const on = (d: number) => `${month}-${pad(d)}`;
+      const vary = (base: number, spread: number, salt: number) =>
+        base + ((k * 7919 + salt * 104729) % spread);
+      // the tenge slowly weakens: 470 ₸ per dollar 14 months ago, about 503 three months ago
+      const usdRate = 512 - k * 3;
+      const eurRate = usdRate + 45;
+
+      rows.push(
+        income(n++, on(5), A.card, KZT, k > 8 ? 600000 : 650000, [T.salary], {
+          payee: "Employer LLP",
+        }),
+      );
+      rows.push(expense(n++, on(3), A.card, KZT, 180000, [T.rent], { payee: "Landlord" }));
+      for (const [i, d] of [6, 13, 20, 27].entries()) {
+        rows.push(
+          expense(n++, on(d), A.card, KZT, vary(12000, 6000, i) + 0.5 * (i % 2), [T.groceries], {
+            merchant: M.greenMarket,
+            payee: "Green Market",
+          }),
+        );
+      }
+      rows.push(
+        expense(n++, on(9), A.card, KZT, vary(3500, 2500, 5), [T.cafe], {
+          merchant: M.metroCafe,
+          payee: "Metro Cafe",
+        }),
+      );
+      rows.push(
+        expense(n++, on(17), A.card, KZT, vary(2200, 1800, 6), [T.taxi], {
+          merchant: M.cityTaxi,
+          payee: "City Taxi",
+        }),
+      );
+      rows.push(
+        expense(n++, on(24), A.card, KZT, vary(21000, 9000, 7), [T.utilities], {
+          payee: "City Utilities",
+        }),
+      );
+      rows.push(
+        expense(n++, on(15), A.usdCard, USD, 18.99, [T.utilities], {
+          comment: "Cloud storage",
+        }),
+      );
+      rows.push(transfer(n++, on(7), A.card, KZT, 30000, A.wallet, KZT, 30000, { comment: "ATM" }));
+      rows.push(expense(n++, on(11), A.wallet, KZT, vary(9000, 6000, 8), [T.cafe]));
+      rows.push(expense(n++, on(21), A.wallet, KZT, vary(8000, 7000, 9), [T.gifts]));
+      // dollar savings: 400 $ after each salary, and the bank's interest at month end
+      rows.push(transfer(n++, on(6), A.card, KZT, 400 * usdRate, A.savingsUsd, USD, 400));
+      rows.push(income(n++, on(28), A.savingsUsd, USD, cents((15 - k) * 1.35), [T.interest]));
+      if (k % 3 === 2) {
+        rows.push(transfer(n++, on(8), A.card, KZT, 150 * eurRate, A.savingsEur, EUR, 150));
+        rows.push(income(n++, on(28), A.savingsEur, EUR, cents((15 - k) * 0.85), [T.interest]));
+      }
+      if (k === 6) {
+        // a trip paid from savings, partly spent straight from the dollar account
+        rows.push(
+          transfer(n++, on(10), A.savingsUsd, USD, 500, A.card, KZT, 500 * usdRate, {
+            comment: "Trip",
+          }),
+        );
+        rows.push(expense(n++, on(12), A.card, KZT, 186400, [T.home], { comment: "Trip" }));
+        rows.push(expense(n++, on(14), A.savingsUsd, USD, 120, [T.cafe], { comment: "Trip" }));
+      }
+      if (k === 9) {
+        // a returned purchase: income in an expense category
+        rows.push(
+          income(n++, on(23), A.card, KZT, 6480, [T.groceries], {
+            merchant: M.greenMarket,
+            payee: "Green Market",
+            comment: "Refund",
+          }),
+        );
+      }
+    }
+    return rows;
+  }
 
   const budget = (
     date: string,
@@ -501,6 +593,23 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       endDateOffsetInterval: "month",
       payoffInterval: "month",
       payoffStep: 1,
+    }),
+    account({
+      id: A.savingsUsd,
+      type: "checking",
+      title: "Altyn Savings",
+      instrument: USD,
+      company: 9002,
+      inBalance: false,
+      savings: true,
+    }),
+    account({
+      id: A.savingsEur,
+      type: "cash",
+      title: "Euro Reserve",
+      instrument: EUR,
+      inBalance: false,
+      savings: true,
     }),
     // the single system debt account; its instrument is the user's main currency
     account({ id: A.debt, type: "debt", title: "Debts", instrument: KZT, inBalance: false }),

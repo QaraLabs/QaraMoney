@@ -1,0 +1,405 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { sumMoney } from "#/lib/money.ts";
+import { monthSchema } from "#/lib/month.ts";
+import { buildRateTable } from "#/lib/rates.ts";
+import type { Account } from "#/shared/api/zenmoney/accounts.ts";
+import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
+import type { Merchant } from "#/shared/api/zenmoney/merchants.ts";
+import type { Tag } from "#/shared/api/zenmoney/tags.ts";
+import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
+
+import { monthBreakdown, monthStrip, type AnalyticsContext } from "./breakdown";
+import {
+  analyticsSampling,
+  balanceHistoryRows,
+  cashflowByMonth,
+  monthEnd,
+  monthsBetween,
+  netWorthByMonth,
+} from "./trends";
+
+const USD = 1;
+const RUB = 2;
+const KZT = 10543;
+const changed = Date.UTC(2026, 1, 10, 12) / 1000;
+const instruments = [
+  { id: USD, shortTitle: "USD", rate: 100, changed },
+  { id: RUB, shortTitle: "RUB", rate: 1, changed },
+  { id: KZT, shortTitle: "KZT", rate: 0.2, changed },
+];
+// USD is 500 ₸ at the end of January and 510 ₸ from Feb 14
+const rates = buildRateTable({
+  base: KZT,
+  instruments,
+  days: [
+    { date: "2026-01-31", rates: new Map([["usd", 1 / 500]]) },
+    { date: "2026-02-14", rates: new Map([["usd", 1 / 510]]) },
+  ],
+  maxAgeDays: 40,
+});
+const JAN = monthSchema.parse("2026-01");
+const FEB = monthSchema.parse("2026-02");
+const TODAY = "2026-02-20";
+
+function account(a: Partial<Account> & Pick<Account, "id" | "type" | "instrument">): Account {
+  return {
+    changed,
+    user: 1,
+    role: null,
+    company: null,
+    title: a.id,
+    syncID: null,
+    balance: 0,
+    startBalance: 0,
+    creditLimit: 0,
+    inBalance: true,
+    savings: false,
+    enableCorrection: false,
+    enableSMS: false,
+    archive: false,
+    private: false,
+    capitalization: null,
+    percent: null,
+    startDate: null,
+    endDateOffset: null,
+    endDateOffsetInterval: null,
+    payoffStep: null,
+    payoffInterval: null,
+    ...a,
+  };
+}
+
+const accounts = [
+  account({ id: "card", type: "ccard", instrument: KZT, balance: 300000 }),
+  account({ id: "usd", type: "ccard", instrument: USD, balance: 90 }),
+  account({ id: "dep", type: "deposit", instrument: KZT, savings: true, balance: 50000 }),
+  account({ id: "loan", type: "loan", instrument: KZT, balance: -100000 }),
+  account({ id: "debt", type: "debt", instrument: KZT, balance: 5000 }),
+];
+const instrumentOf = new Map(accounts.map((a) => [a.id, a.instrument]));
+
+function tag(id: string, side: "income" | "expense" | "both", parent: string | null = null): Tag {
+  return {
+    id,
+    changed,
+    user: 1,
+    title: id,
+    parent,
+    icon: null,
+    picture: null,
+    color: null,
+    showIncome: side !== "expense",
+    showOutcome: side !== "income",
+    budgetIncome: false,
+    budgetOutcome: false,
+    required: null,
+    archive: false,
+    staticId: null,
+  };
+}
+const tags = [
+  tag("food", "expense"),
+  tag("groceries", "expense", "food"),
+  tag("cafe", "expense", "food"),
+  tag("clothes", "expense"),
+  tag("taxi", "expense"),
+  tag("salary", "income"),
+  tag("misc", "both"),
+];
+const merchants: Merchant[] = [{ id: "m1", changed, user: 1, title: "Green Market", mcc: null }];
+
+let n = 0;
+function tx(
+  date: string,
+  from: string,
+  outcome: number,
+  to: string,
+  income: number,
+  more: Partial<Transaction> = {},
+): Transaction {
+  n += 1;
+  return {
+    id: `t${String(n).padStart(2, "0")}`,
+    changed,
+    created: changed,
+    user: 1,
+    deleted: false,
+    hold: null,
+    source: null,
+    qrCode: null,
+    incomeBankID: null,
+    outcomeBankID: null,
+    incomeAccount: to,
+    incomeInstrument: instrumentOf.get(to) ?? KZT,
+    income,
+    outcomeAccount: from,
+    outcomeInstrument: instrumentOf.get(from) ?? KZT,
+    outcome,
+    tag: null,
+    merchant: null,
+    payee: null,
+    originalPayee: null,
+    comment: null,
+    date,
+    mcc: null,
+    reminderMarker: null,
+    opIncome: null,
+    opIncomeInstrument: null,
+    opOutcome: null,
+    opOutcomeInstrument: null,
+    latitude: null,
+    longitude: null,
+    ...more,
+  };
+}
+const spend = (date: string, amount: number, category: string, more: Partial<Transaction> = {}) =>
+  tx(date, "card", amount, "card", 0, { tag: [category], ...more });
+const earn = (date: string, amount: number, category: string, more: Partial<Transaction> = {}) =>
+  tx(date, "card", 0, "card", amount, { tag: [category], ...more });
+
+const transactions = [
+  // February
+  spend("2026-02-02", 10000, "groceries", { merchant: "m1" }), // t01
+  spend("2026-02-03", 3000, "cafe", { payee: " green  market" }), // t02, the same payee
+  spend("2026-02-04", 2000, "food"), // t03 on the parent itself
+  spend("2026-02-05", 8000, "clothes", { payee: "Shop" }), // t04
+  earn("2026-02-09", 1500, "clothes", { payee: "Shop" }), // t05 refund: nets against Clothes
+  tx("2026-02-10", "usd", 10, "usd", 0, { tag: ["groceries"] }), // t06 10 $ at 500 ₸
+  earn("2026-02-06", 200000, "salary"), // t07
+  earn("2026-02-07", 700, "misc"), // t08 a category on both sides keeps income as income
+  tx("2026-02-12", "card", 50000, "dep", 50000), // t09 to savings: not an expense
+  tx("2026-02-05", "card", 5000, "debt", 5000), // t10 lent: not an expense
+  spend("2026-02-11", 99999, "groceries", { deleted: true }), // t11
+  // January
+  spend("2026-01-10", 12000, "groceries"), // t12
+  spend("2026-01-11", 2000, "clothes"), // t13
+  spend("2026-01-12", 4000, "taxi"), // t14
+  earn("2026-01-06", 180000, "salary"), // t15
+];
+
+const ctx: AnalyticsContext = {
+  accountsById: new Map(accounts.map((a) => [a.id, a])),
+  tagsById: new Map(tags.map((t) => [t.id, t])),
+  merchantsById: new Map(merchants.map((m) => [m.id, m])),
+  rates,
+};
+const kzt = (units: number) => ({ units: units * 10_000, instrument: KZT });
+
+describe("month breakdown by category", () => {
+  const b = monthBreakdown(transactions, FEB, "expense", "category", ctx);
+
+  it("sums expenses by top-level category with subcategories, refunds netted, transfers left out", () => {
+    expect(b.total).toEqual(kzt(26500));
+    expect(b.groups.map((g) => [g.key, g.total.units / 10_000])).toEqual([
+      ["food", 20000],
+      ["clothes", 6500],
+    ]);
+    expect(b.groups[0]?.children.map((c) => [c.key, c.total.units / 10_000])).toEqual([
+      ["groceries", 15000],
+      ["cafe", 3000],
+      ["food", 2000],
+    ]);
+    expect(b.groups[0]?.children[0]?.share).toBe(15000 / 26500);
+    expect(b.groups[1]?.transactionIds).toEqual(["t04", "t05"]);
+  });
+
+  it("compares with the month before, including a group that dropped to nothing", () => {
+    expect(b.previous).toEqual(kzt(18000));
+    expect(b.change).toBe(8500 / 18000);
+    expect(b.groups[0]).toMatchObject({
+      previous: kzt(12000),
+      delta: kzt(8000),
+      change: 8000 / 12000,
+    });
+    expect(b.grew.map((g) => g.key)).toEqual(["food", "clothes"]);
+    expect(b.fell.map((g) => [g.key, g.total.units, g.delta.units])).toEqual([
+      ["taxi", 0, -4000 * 10_000],
+    ]);
+  });
+
+  it("lists the largest transactions without refunds, converted on their date", () => {
+    expect(b.largest.map((l) => [l.id, l.value.units / 10_000])).toEqual([
+      ["t01", 10000],
+      ["t04", 8000],
+      ["t06", 5000],
+      ["t02", 3000],
+      ["t03", 2000],
+    ]);
+    expect(b.largest[2]).toMatchObject({
+      native: { units: 10 * 10_000, instrument: USD },
+      rates: { rateDate: "2026-01-31", currentRate: false },
+    });
+  });
+
+  it("keeps refunds out of income and income in a two-sided category in it", () => {
+    const income = monthBreakdown(transactions, FEB, "income", "category", ctx);
+    expect(income.total).toEqual(kzt(200700));
+    expect(income.groups.map((g) => g.key)).toEqual(["salary", "misc"]);
+  });
+
+  it("is empty for a month with nothing", () => {
+    const empty = monthBreakdown(
+      transactions,
+      monthSchema.parse("2025-06"),
+      "expense",
+      "category",
+      ctx,
+    );
+    expect(empty).toMatchObject({
+      total: kzt(0),
+      change: null,
+      groups: [],
+      grew: [],
+      fell: [],
+      largest: [],
+    });
+  });
+});
+
+describe("month breakdown by payee and the month strip", () => {
+  it("groups by merchant title or payee text, case and spacing ignored", () => {
+    const b = monthBreakdown(transactions, FEB, "expense", "payee", ctx);
+    expect(b.groups.map((g) => [g.key, g.payee, g.total.units / 10_000])).toEqual([
+      ["green market", "Green Market", 13000],
+      ["", null, 7000],
+      ["shop", "Shop", 6500],
+    ]);
+    expect(b.groups.every((g) => g.children.length === 0)).toBe(true);
+  });
+
+  it("totals the months up to the chosen one", () => {
+    expect(
+      monthStrip(transactions, FEB, "expense", ctx, 3).map((m) => [
+        m.month,
+        m.total.units / 10_000,
+      ]),
+    ).toEqual([
+      ["2025-12", 0],
+      ["2026-01", 18000],
+      ["2026-02", 26500],
+    ]);
+  });
+});
+
+describe("trends", () => {
+  const months = monthsBetween(JAN, FEB);
+
+  it("reads month ends, today for the current month, and samples the span", () => {
+    expect(months).toEqual(["2026-01", "2026-02"]);
+    expect(monthEnd(JAN, TODAY)).toBe("2026-01-31");
+    expect(monthEnd(FEB, TODAY)).toBe(TODAY);
+    const sampling = analyticsSampling(JAN, FEB, TODAY);
+    expect(sampling.dates[0]).toBe("2025-12-31");
+    expect(sampling.dates.at(-1)).toBe(TODAY);
+    expect(sampling.step).toBe(1);
+  });
+
+  it("stacks net worth by account group at each month's rate", () => {
+    const worth = netWorthByMonth(accounts, transactions, months, rates, TODAY);
+    // January: card 300 000 minus February's +124 200; 100 $ at 500
+    expect([...(worth[0]?.byGroup ?? [])]).toEqual([
+      ["accounts", kzt(175800 + 50000)],
+      ["savings", kzt(0)],
+      ["debts", kzt(0)],
+      ["loans", kzt(-100000)],
+    ]);
+    expect(worth[0]?.total).toEqual(kzt(125800));
+    // February 20: 90 $ at 510
+    expect([...(worth[1]?.byGroup ?? [])]).toEqual([
+      ["accounts", kzt(300000 + 45900)],
+      ["savings", kzt(50000)],
+      ["debts", kzt(5000)],
+      ["loans", kzt(-100000)],
+    ]);
+    expect(worth[1]).toMatchObject({ date: TODAY, total: kzt(300900) });
+  });
+
+  it("sets income against expenses with the amount kept", () => {
+    expect(
+      cashflowByMonth(transactions, months, ctx).map((m) => [
+        m.month,
+        m.income.units / 10_000,
+        m.expenses.units / 10_000,
+        m.kept.units / 10_000,
+      ]),
+    ).toEqual([
+      ["2026-01", 180000, 18000, 162000],
+      ["2026-02", 200700, 26500, 174200],
+    ]);
+  });
+
+  it("marks months converted at the current rate when no historical one was fetched", () => {
+    const offline = buildRateTable({ base: KZT, instruments, days: [], maxAgeDays: 8 });
+    const feb = cashflowByMonth(transactions, [FEB], { ...ctx, rates: offline })[0];
+    // 10 $ at today's 100 / 0.2 = 500
+    expect(feb).toMatchObject({ expenses: kzt(26500), rates: { currentRate: true } });
+  });
+
+  it("draws daily balance rows: two overall rows, then accounts without the debt ledger", () => {
+    const { dates, rows } = balanceHistoryRows(
+      accounts,
+      transactions,
+      { from: "2026-02-01", to: "2026-02-21" },
+      rates,
+    );
+    expect(dates).toHaveLength(20);
+    expect(rows.map((r) => r.key)).toEqual(["accounts", "savings", "card", "usd", "dep", "loan"]);
+    expect(rows[0]?.values.at(-1)).toEqual(kzt(345900));
+    expect(rows[1]?.values[10]).toEqual(kzt(0)); // Feb 11, before the transfer
+    expect(rows[1]?.values[11]).toEqual(kzt(50000));
+    expect(rows[3]?.native?.[0]).toEqual({ units: 100 * 10_000, instrument: USD });
+  });
+});
+
+describe("analytics over the demo data", () => {
+  it("runs on every month without throwing and keeps income apart from transfers", () => {
+    const d = demoDiff(new Date(2026, 10, 18));
+    const all = d.account ?? [];
+    const list = d.transaction ?? [];
+    const demoCtx: AnalyticsContext = {
+      accountsById: new Map(all.map((a) => [a.id, a])),
+      tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
+      merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
+      rates: buildRateTable({
+        base: KZT,
+        instruments: d.instrument ?? [],
+        days: [],
+        maxAgeDays: 8,
+      }),
+    };
+    const last = monthSchema.parse("2026-11");
+    const months = monthsBetween(monthSchema.parse("2025-12"), last);
+    const flows = cashflowByMonth(list, months, demoCtx);
+    for (const [i, month] of months.entries()) {
+      for (const kind of ["income", "expense"] as const) {
+        const b = monthBreakdown(list, month, kind, "category", demoCtx);
+        expect(
+          sumMoney(
+            KZT,
+            b.groups.map((g) => g.total),
+          ),
+        ).toEqual(b.total);
+        expect(b.total).toEqual(kind === "income" ? flows[i]?.income : flows[i]?.expenses);
+        for (const g of b.groups)
+          expect(
+            sumMoney(
+              KZT,
+              g.children.map((c) => c.total),
+            ),
+          ).toEqual(g.total);
+        expect(monthBreakdown(list, month, kind, "payee", demoCtx).total).toEqual(b.total);
+      }
+    }
+    const worth = netWorthByMonth(all, list, months, demoCtx.rates, "2026-11-18");
+    expect(worth).toHaveLength(12);
+    const rows = balanceHistoryRows(
+      all,
+      list,
+      { from: "2025-11-19", to: "2026-11-19" },
+      demoCtx.rates,
+    );
+    expect(rows.dates).toHaveLength(365);
+    expect(monthStrip(list, last, "expense", demoCtx)).toHaveLength(12);
+  });
+});

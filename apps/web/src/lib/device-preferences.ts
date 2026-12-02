@@ -2,6 +2,7 @@ import { createAtom } from "@tanstack/react-store";
 import { z } from "zod";
 
 import { CURRENCY_FORMATS } from "#/lib/money.ts";
+import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 
 // Choices that belong to this device, not to the ZenMoney account: kept in localStorage, read once at start, and
 // published as atoms React subscribes to. Storage can be blocked (private modes, site settings); the choice then
@@ -32,8 +33,30 @@ function persistedAtom<T>(key: string, schema: z.ZodType<T>, fallback: T) {
   return { atom, set };
 }
 
-/** Savings balances drawn as dots everywhere (DESIGN.md, Hiding savings). */
-export const hideSavings = persistedAtom("hide-savings", z.boolean(), false);
+// Once only savings could be hidden, under "hide-savings": carry that choice into "hidden-groups" before it is read.
+if (typeof window !== "undefined") {
+  try {
+    const legacy = localStorage.getItem(PREFIX + "hide-savings");
+    if (legacy !== null) {
+      if (localStorage.getItem(PREFIX + "hidden-groups") === null)
+        localStorage.setItem(PREFIX + "hidden-groups", legacy === "true" ? '["savings"]' : "[]");
+      localStorage.removeItem(PREFIX + "hide-savings");
+    }
+  } catch {
+    // blocked: nothing stored to carry over
+  }
+}
+
+/**
+ * Account groups whose balances are drawn as dots (DESIGN.md, Hiding balances): in the accounts panel, its strip
+ * and wherever an account's balance is stated. Savings hides its figures everywhere in the app.
+ */
+export const hiddenGroups = persistedAtom("hidden-groups", z.array(z.string()), []);
+
+export function setGroupHidden(group: AccountGroup, hidden: boolean) {
+  const rest = hiddenGroups.atom.get().filter((g) => g !== group);
+  hiddenGroups.set(hidden ? [...rest, group] : rest);
+}
 
 /**
  * The accounts the Savings screen counts, by id; null for the default set (`defaultSavingsIds`:

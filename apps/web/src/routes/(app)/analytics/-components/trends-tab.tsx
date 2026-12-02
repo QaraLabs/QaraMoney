@@ -6,7 +6,7 @@ import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { hideSavings } from "#/lib/device-preferences.ts";
+import { hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -49,7 +49,7 @@ export function TrendsTab({
   range: TrendRange;
 }) {
   const locale = useSelector(localeAtom);
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
   const today = isoDate(new Date());
   const now = currentMonth();
   const all = useMemo(() => [...ledger.accountsById.values()], [ledger]);

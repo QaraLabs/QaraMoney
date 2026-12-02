@@ -163,7 +163,7 @@ Three zones, left to right:
   totals; savings chips take the savings tint with a gold glyph, the selected account sits on the
   `selected` square, and Debts show a chip per person. A chip does what its row does. Hover or
   focus opens a card to the right: the name and native balance, and for another currency a muted
-  line with the converted amount and its rate date; hidden savings show dots. The strip scrolls
+  line with the converted amount and its rate date; a hidden group shows dots. The strip scrolls
   when the accounts do not fit. "Balance" on top is the total of in-balance accounts. Groups, always all four: Cards and
   accounts; Savings (accounts marked savings, and deposits); Debts; Loans. Archived accounts stay in their group
   behind a "More accounts" / "Collapse" expander, each marked Archived, and count in neither the group total nor
@@ -173,9 +173,13 @@ Three zones, left to right:
   shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
   the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
   URL; selecting it again clears it. The converted totals name their rate date on hover.
-- **Hiding savings.** The Savings header has an eye toggle right after the group name. When off, the group total and every
-  savings balance are replaced with dots everywhere in the app, including the Savings screen and
-  chart tooltips. The choice is remembered on the device. Shortcut shown in the tooltip.
+- **Hiding balances.** Every group header has an eye toggle right after the group name, remembered
+  on the device per group. A hidden group's total and every balance in it, archived ones included,
+  are replaced with dots in the panel, the strip's cards and the sheet, and wherever an account's
+  balance is stated outright (the editor's "After this"); transaction amounts stay. Hiding Cards
+  and accounts also hides Balance. Savings goes further: hidden, every savings figure is dots
+  everywhere in the app, including the Savings screen and chart tooltips, and its tooltip shows the
+  shortcut.
 - **Main zone.** One purpose per screen. The shell is exactly the viewport: the rail and the
   panel never move, the document never scrolls, and only the screen's page scrolls, ending on its
   last card. Everything in it shares one left and one right edge:

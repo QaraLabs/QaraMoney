@@ -13,7 +13,7 @@ import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import { Separator } from "#/components/ui/separator.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { hideSavings } from "#/lib/device-preferences.ts";
+import { hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { convert, formatMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
@@ -81,18 +81,19 @@ export function AccountsStrip({ onExpand }: { onExpand: () => void }) {
 
 function StripGroups({ ledger }: { ledger: Ledger }) {
   const { account: selected } = useSearch({ strict: false });
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom);
   const locale = useSelector(localeAtom);
   const { groups, debts } = useAccountsPanel(ledger);
   const main = ledger.currencyOf(ledger.currency);
 
+  const debtsHidden = hidden.includes("debts");
   const debtChips = (direction: string, people: readonly Debt[]) =>
     people.map((debt) => {
       const name = debt.name || m.accounts_someone();
       return (
         <StripItem
           key={debt.key}
-          label={`${name}, ${direction}, ${formatMoney(debt.amount, main, locale)}`}
+          label={`${name}, ${direction}, ${debtsHidden ? m.amount_hidden() : formatMoney(debt.amount, main, locale)}`}
           // not an action: focusable only so a keyboard reader reaches the card
           render={
             <span tabIndex={0} className="flex size-12 items-center justify-center rounded-xl" />
@@ -104,10 +105,11 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
           }
         >
           <StripCardLine title={name}>
-            <Amount value={debt.amount} currency={main} />
+            <Amount value={debt.amount} currency={main} hidden={debtsHidden} />
           </StripCardLine>
           <StripCardLine muted title={direction}>
-            {debt.native.some((value) => value.instrument !== ledger.currency) &&
+            {!debtsHidden &&
+              debt.native.some((value) => value.instrument !== ledger.currency) &&
               debt.native.map((value, i) => (
                 <Fragment key={value.instrument}>
                   {i > 0 && ", "}
@@ -141,7 +143,7 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                 ? null
                 : convert(value, ledger.currency, ledger.instruments);
             const isSelected = selected === account.id;
-            const secret = hidden && savings;
+            const secret = hidden.includes(group.group);
             return (
               <StripItem
                 key={account.id}
@@ -222,7 +224,8 @@ function BalanceAmount({
     <Amount
       value={value}
       currency={currency}
-      tone={value.units < 0 ? "negative" : "plain"}
+      // dots keep no sign, so no red either
+      tone={value.units < 0 && !hidden ? "negative" : "plain"}
       hidden={hidden}
     />
   );

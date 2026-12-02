@@ -58,13 +58,13 @@ import { Textarea } from "#/components/ui/textarea.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { hideSavings } from "#/lib/device-preferences.ts";
-import { isSavingsAccount, topCategoryOf } from "#/lib/ledger.ts";
+import { hiddenGroups } from "#/lib/device-preferences.ts";
+import { topCategoryOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { amountInputText, evaluateAmount } from "#/lib/money.ts";
 import { dateOf, isoDate } from "#/lib/month.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
-import type { Account } from "#/shared/api/zenmoney/accounts.ts";
+import { accountGroup, type Account } from "#/shared/api/zenmoney/accounts.ts";
 import {
   useDeleteTransaction,
   useSaveTransaction,
@@ -178,7 +178,7 @@ function EditorForm({
   const { account: filtered } = route.useSearch();
   const navigate = route.useNavigate();
   const locale = useSelector(localeAtom);
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom);
   const caps = useShortcutCaps();
   const save = useSaveTransaction();
   const remove = useDeleteTransaction();
@@ -288,9 +288,10 @@ function EditorForm({
         <Amount
           value={after}
           currency={ledger.currencyOf(account.instrument)}
-          tone={after.units < 0 ? "negative" : "muted"}
+          tone={after.units < 0 && !hidden.includes(accountGroup(account)) ? "negative" : "muted"}
           size="label"
-          hidden={hidden && isSavingsAccount(account)}
+          // an account balance, stated outright: dots when its panel group is hidden
+          hidden={hidden.includes(accountGroup(account))}
         />
       </FieldDescription>
     );

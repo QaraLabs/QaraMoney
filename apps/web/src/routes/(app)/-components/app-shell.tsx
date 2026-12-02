@@ -9,7 +9,7 @@ import { AppRail } from "#/components/blocks/app-rail/index.ts";
 import { CommandPalette } from "#/components/blocks/command-palette/index.ts";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
-import { hideSavings, panelCollapsed } from "#/lib/device-preferences.ts";
+import { hiddenGroups, setGroupHidden, panelCollapsed } from "#/lib/device-preferences.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSession } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -27,7 +27,7 @@ export function AppShell() {
   const session = useSession();
   const wide = useMediaQuery("(min-width: 1024px)");
   const collapsed = useSelector(panelCollapsed.atom);
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
   const [sheetOpen, setSheetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   // The sheet takes focus itself, so no row or figure inside it lights up as focused on open.
@@ -52,7 +52,7 @@ export function AppShell() {
 
   useHotkey(shortcuts.palette, () => setPaletteOpen((open) => !open));
   useHotkey(shortcuts.togglePanel, togglePanel);
-  useHotkey(shortcuts.hideSavings, () => hideSavings.set(!hidden));
+  useHotkey(shortcuts.hideSavings, () => setGroupHidden("savings", !hidden));
   useHotkey(shortcuts.overview, () => void navigate({ to: "/overview", search: { account } }));
   useHotkey(
     shortcuts.transactions,

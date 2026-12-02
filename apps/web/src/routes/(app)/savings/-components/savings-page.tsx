@@ -44,7 +44,7 @@ import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { hideSavings, savingsSet } from "#/lib/device-preferences.ts";
+import { hiddenGroups, savingsSet } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -301,7 +301,7 @@ function SavingsBody({
   set: (patch: SavingsSearch) => void;
 }) {
   const locale = useSelector(localeAtom);
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
   const queryClient = useQueryClient();
   const transactions = useTransactions().data;
   const interestTags = useMemo(() => interestTagIds(ledger.tags), [ledger]);

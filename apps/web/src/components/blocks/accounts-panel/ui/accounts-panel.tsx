@@ -20,7 +20,12 @@ import { Toggle } from "#/components/ui/toggle.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
-import { archivedShown, collapsedGroups, hideSavings } from "#/lib/device-preferences.ts";
+import {
+  archivedShown,
+  collapsedGroups,
+  hiddenGroups,
+  setGroupHidden,
+} from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
@@ -36,6 +41,14 @@ import { useAccountsPanel } from "./use-accounts-panel.ts";
 // The accounts panel (DESIGN.md, Layout): "Balance" on top, then the groups as ZenMoney names
 // them. Selecting an account filters the screen through the `account` search param; selecting
 // it again clears it. Shown inline on wide screens and in a sheet on narrow ones.
+
+/** The eye toggle's label in each group header. */
+const hideLabel: Record<AccountGroup, { hide: () => string; show: () => string }> = {
+  accounts: { hide: m.accounts_hide_accounts, show: m.accounts_show_accounts },
+  savings: { hide: m.accounts_hide_savings, show: m.accounts_show_savings },
+  debts: { hide: m.accounts_hide_debts, show: m.accounts_show_debts },
+  loans: { hide: m.accounts_hide_loans, show: m.accounts_show_loans },
+};
 
 const groupTitle: Record<AccountGroup, () => string> = {
   accounts: m.accounts_group_accounts,
@@ -105,7 +118,7 @@ function PanelContent({
   onSelect?: () => void;
   onCollapse?: () => void;
 }) {
-  const hidden = useSelector(hideSavings.atom);
+  const hidden = useSelector(hiddenGroups.atom);
   const collapsed = useSelector(collapsedGroups.atom);
   const shown = useSelector(archivedShown.atom);
   const { balance, groups, debts } = useAccountsPanel(ledger);
@@ -124,7 +137,10 @@ function PanelContent({
           total={balance}
           currency={main}
           size="headline"
-          tone={balance.money.units < 0 ? "negative" : "plain"}
+          // dots keep no sign, so no red either
+          tone={balance.money.units < 0 && !hidden.includes("accounts") ? "negative" : "plain"}
+          // Balance is mostly cards and accounts: hiding them hides it too
+          hidden={hidden.includes("accounts")}
           className="w-fit"
         />
         {onCollapse && (
@@ -132,7 +148,7 @@ function PanelContent({
         )}
       </div>
       {groups.map((group) => {
-        const secret = hidden && group.group === "savings";
+        const secret = hidden.includes(group.group);
         return (
           <Collapsible
             key={group.group}
@@ -143,12 +159,12 @@ function PanelContent({
             <GroupHeader
               group={group}
               ledger={ledger}
-              hidden={hidden}
+              hidden={secret}
               debts={group.group === "debts" ? debts : null}
             />
             <CollapsibleContent className="flex flex-col px-2">
               {group.group === "debts" ? (
-                <DebtRows ledger={ledger} debts={debts} />
+                <DebtRows ledger={ledger} debts={debts} hidden={secret} />
               ) : (
                 <>
                   {group.accounts.map((account) => (
@@ -234,7 +250,7 @@ function AccountRow({
         <Amount
           value={value}
           currency={ledger.currencyOf(account.instrument)}
-          tone={value.units < 0 ? "negative" : "plain"}
+          tone={value.units < 0 && !hidden ? "negative" : "plain"}
           hidden={hidden}
         />
       </RowTrailing>
@@ -278,32 +294,36 @@ function GroupHeader({
     <div className="flex h-11 items-center gap-1 pr-3 pl-5">
       {/* a quiet label over its rows, as the "Balance" label is, not a title */}
       <span className="truncate type-label text-muted-foreground">{title}</span>
-      {group.group === "savings" && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Toggle
-                size="sm"
-                pressed={hidden}
-                onPressedChange={(pressed) => hideSavings.set(pressed)}
-                aria-label={m.accounts_hide_savings()}
-              />
-            }
-          >
-            {hidden ? <EyeSlashIcon /> : <EyeIcon />}
-          </TooltipTrigger>
-          <TooltipContent>
-            {hidden ? m.accounts_show_savings() : m.accounts_hide_savings()}
-            <ShortcutKeys keys={caps(shortcuts.hideSavings)} />
-          </TooltipContent>
-        </Tooltip>
-      )}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Toggle
+              size="sm"
+              pressed={hidden}
+              onPressedChange={(pressed) => setGroupHidden(group.group, pressed)}
+              aria-label={hideLabel[group.group].hide()}
+            />
+          }
+        >
+          {hidden ? <EyeSlashIcon /> : <EyeIcon />}
+        </TooltipTrigger>
+        <TooltipContent>
+          {hidden ? hideLabel[group.group].show() : hideLabel[group.group].hide()}
+          {group.group === "savings" && <ShortcutKeys keys={caps(shortcuts.hideSavings)} />}
+        </TooltipContent>
+      </Tooltip>
       <span className="min-w-2 flex-1" />
       {debts ? (
         <span className="shrink-0 type-label text-muted-foreground tabular-nums">
-          <Amount value={debts.owedToMe} currency={main} tone="muted" size="label" />
+          <Amount
+            value={debts.owedToMe}
+            currency={main}
+            tone="muted"
+            size="label"
+            hidden={hidden}
+          />
           {" / "}
-          <Amount value={debts.iOwe} currency={main} tone="muted" size="label" />
+          <Amount value={debts.iOwe} currency={main} tone="muted" size="label" hidden={hidden} />
         </span>
       ) : (
         <ConvertedAmount
@@ -312,13 +332,13 @@ function GroupHeader({
           size="label"
           // a negative balance is red wherever it shows (DESIGN.md, Amounts)
           tone={
-            group.total.money.units < 0
+            group.total.money.units < 0 && !hidden
               ? "negative"
               : group.group === "savings"
                 ? "savings"
                 : "muted"
           }
-          hidden={hidden && group.group === "savings"}
+          hidden={hidden}
         />
       )}
       <CollapsibleTrigger
@@ -336,7 +356,15 @@ function GroupHeader({
   );
 }
 
-function DebtRows({ ledger, debts }: { ledger: Ledger; debts: Debts | null }) {
+function DebtRows({
+  ledger,
+  debts,
+  hidden,
+}: {
+  ledger: Ledger;
+  debts: Debts | null;
+  hidden: boolean;
+}) {
   if (!debts) return null;
   if (debts.owedToMePeople.length === 0 && debts.iOwePeople.length === 0) {
     return <p className="px-3 py-2 type-body text-muted-foreground">{m.accounts_no_debts()}</p>;
@@ -358,7 +386,7 @@ function DebtRows({ ledger, debts }: { ledger: Ledger; debts: Debts | null }) {
             <RowTitle>{debt.name || m.accounts_someone()}</RowTitle>
           </RowContent>
           <RowTrailing>
-            <DebtAmount debt={debt} ledger={ledger} />
+            <DebtAmount debt={debt} ledger={ledger} hidden={hidden} />
           </RowTrailing>
         </Row>
       ))}
@@ -370,11 +398,11 @@ function DebtRows({ ledger, debts }: { ledger: Ledger; debts: Debts | null }) {
  * What a person owes, in the currency it was lent or borrowed in; when that is not the main currency, the amount
  * converted into it and the rate date on hover or focus.
  */
-function DebtAmount({ debt, ledger }: { debt: Debt; ledger: Ledger }) {
+function DebtAmount({ debt, ledger, hidden }: { debt: Debt; ledger: Ledger; hidden: boolean }) {
   const locale = useSelector(localeAtom);
   const main = ledger.currencyOf(ledger.currency);
-  if (debt.native.every((value) => value.instrument === ledger.currency)) {
-    return <Amount value={debt.amount} currency={main} />;
+  if (hidden || debt.native.every((value) => value.instrument === ledger.currency)) {
+    return <Amount value={debt.amount} currency={main} hidden={hidden} />;
   }
   return (
     <Tooltip>

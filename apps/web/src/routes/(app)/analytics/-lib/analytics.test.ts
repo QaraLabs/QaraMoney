@@ -372,19 +372,34 @@ describe("trends", () => {
     expect(feb).toMatchObject({ expenses: kzt(26500), rates: { currentRate: true } });
   });
 
-  it("draws daily balance rows: two overall rows, then accounts without the debt ledger", () => {
-    const { dates, rows } = balanceHistoryRows(
+  it("draws one block per group, overall first, then accounts by their last value", () => {
+    const { dates, blocks } = balanceHistoryRows(
       accounts,
       transactions,
       { from: "2026-02-01", to: "2026-02-21" },
       rates,
     );
     expect(dates).toHaveLength(20);
-    expect(rows.map((r) => r.key)).toEqual(["accounts", "savings", "card", "usd", "dep", "loan"]);
-    expect(rows[0]?.values.at(-1)).toEqual(kzt(345900));
-    expect(rows[1]?.values[10]).toEqual(kzt(0)); // Feb 11, before the transfer
-    expect(rows[1]?.values[11]).toEqual(kzt(50000));
-    expect(rows[3]?.native?.[0]).toEqual({ units: 100 * 10_000, instrument: USD });
+    expect(blocks.map((b) => [b.group, b.overall.key, ...b.accounts.map((r) => r.key)])).toEqual([
+      ["accounts", "accounts", "card", "usd"],
+      ["savings", "savings", "dep"],
+      ["loans", "loans", "loan"],
+    ]);
+    expect(blocks[0]?.overall.values.at(-1)).toEqual(kzt(345900));
+    expect(blocks[1]?.overall.values[10]).toEqual(kzt(0)); // Feb 11, before the transfer
+    expect(blocks[1]?.overall.values[11]).toEqual(kzt(50000));
+    expect(blocks[0]?.accounts[1]?.native?.[0]).toEqual({ units: 100 * 10_000, instrument: USD });
+  });
+
+  it("leaves out accounts that held nothing all period, and a group left empty", () => {
+    const paidOff = account({ id: "old-loan", type: "loan", instrument: KZT, archive: true });
+    const { blocks } = balanceHistoryRows(
+      [...accounts.filter((a) => a.type !== "loan"), paidOff],
+      transactions.filter((t) => t.incomeAccount !== "loan" && t.outcomeAccount !== "loan"),
+      { from: "2026-02-01", to: "2026-02-21" },
+      rates,
+    );
+    expect(blocks.map((b) => b.group)).toEqual(["accounts", "savings"]);
   });
 });
 

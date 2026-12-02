@@ -491,7 +491,7 @@ Top to bottom: month stats, the spending chart, transactions next to planned ope
 "Where it came from" (income, left) and "Where it went" (expenses, right).
 
 Built so far: the month stats against the month before ("−86% vs November"), the spending line
-against the month before, the latest transactions (or a picked day's), and "Where it came from"
+against the month before, the month's transactions (or a picked day's), and "Where it came from"
 and "Where it went" as donut and ranked list blocks. Planned operations and the forecast come
 next; until then they are left out rather than drawn as empty boxes. The Overview values
 everything at ZenMoney's current rates, as its stats do.
@@ -502,8 +502,8 @@ savings": the positive amount in transfer blue, "Added to what is left" under it
 saving that is a share of income. Every negative figure, percentages included, uses the U+2212
 minus.
 
-The spending chart drives the transaction list. With nothing selected the list shows the
-latest transactions of the month. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
+The spending chart drives the transaction list. With nothing selected the list shows every
+transaction of the month, newest first. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
 the list shows that day's transactions, with a control to clear the day. The selected day stays
 marked after the pointer leaves: a solid 1.5px rule in `on-surface-variant` (the hover crosshair
 is a lighter 1px), a filled ink dot on the month's line, its tick in bold, added when it is not a
@@ -512,6 +512,13 @@ regular tick, and a pinned read-out on `surface-raised` at the top of the plot b
 crosshair and tooltip on top. Clicking the selected day again, Esc in the chart, the × or "Clear
 day" clear it. While a day is selected, the arrow keys, Home and End move it, and keyboard focus
 entering the chart starts on it.
+
+The list sits in a box of a fixed height, so picking a day never changes the card's height or
+moves what is under it. From `sm` the box is seven 56px rows and scrolls inside the card,
+virtualised, the header staying put and an edge with more beyond it fading; one row is in the tab
+order and the arrow keys move through the rest. On a phone an inner scroller would fight the
+page's, so the box is six rows that do not scroll, with "All transactions · N" under them. An
+empty day says so in the same box.
 
 A finished month shows the whole month: the spending line runs to the last day against the
 previous month, the fourth stat is "Left over", and planned operations show what was paid.
@@ -527,8 +534,11 @@ Three tabs. Breakdown: one month of expenses or income, by category or payee, as
 tiles or bubbles, with a month strip, the change against the previous month, what grew and fell,
 and the largest transactions. Trends: net worth by month stacked by account group, income and
 expenses as diverging monthly bars (income up, expenses down) with a line for the amount kept, and
-balance history: one overall row for cards and accounts, one for savings, then a row per account.
-Hovering any row moves one shared crosshair, and every row reads out that day. Year in review: not designed yet.
+balance history: one card per account group as the accounts panel groups them (cards and accounts,
+savings, and loans when one was open), each with its overall row, then a row per account, largest
+first. An account that held nothing all period is left out; an archived one that held something is
+marked Archived. Savings rows are in the savings colour, loans in the negative one. Each card has its
+own crosshair: hovering a row moves it across that card's rows only, and they read out that day. Year in review: not designed yet.
 
 On a phone the header is four rows before any data, each with one job: the title; the
 Breakdown and Trends switch across the full width; the three breakdown switches (expenses or

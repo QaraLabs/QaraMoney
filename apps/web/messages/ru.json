@@ -344,6 +344,7 @@
   "analytics_all_savings": "Все сбережения",
   "overview_spending": "Расходы",
   "overview_spending_label": "Расходы за {month} нарастающим итогом по дням; для сравнения — {previous}",
+  "analytics_all_loans": "Все кредиты",
   "overview_spent_that_day": "За день",
   "overview_spent_so_far": "С начала месяца",
   "overview_clear_day": "Сбросить день",

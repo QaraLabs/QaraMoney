@@ -17,24 +17,39 @@ import {
 } from "#/components/charts/chart-theme.ts";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { Amount } from "#/components/money/amount.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { BalanceHistoryRows, BalanceRow } from "../-lib/trends.ts";
+import type { BalanceBlock, BalanceGroup, BalanceHistoryRows, BalanceRow } from "../-lib/trends.ts";
 
-// Balance history (DESIGN.md, Analytics): one overall row for cards and accounts, then a row per
-// account, one overall row for savings, then a row per savings account (and loans last). One
-// crosshair is shared by every row: hovering or arrowing through any of them moves it in all, and
-// every row reads out its balance on that day (the last day when nothing is hovered). The rows share
-// the controller by date, not by pixels, so each keeps its own scale.
+// Balance history (DESIGN.md, Analytics): one card per account group, as the accounts panel groups
+// them: cards and accounts, savings, and loans when one was open. Each card has its overall row,
+// then a row per account, largest first, and its own crosshair: hovering or arrowing through any
+// of its rows moves it in all of them, and every row reads out its balance on that day (the last
+// day when nothing is hovered); the other cards are left alone. Rows share the controller by date,
+// not by pixels, so each keeps its own scale.
 
 const chartDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 type Cursor = ReturnType<typeof createChartCursor<Date, number>>;
+
+const title = (group: BalanceGroup): string =>
+  ({
+    accounts: m.accounts_group_accounts(),
+    savings: m.accounts_group_savings(),
+    loans: m.accounts_group_loans(),
+  })[group];
+
+const overallLabel = (group: BalanceGroup): string =>
+  ({
+    accounts: m.analytics_all_accounts(),
+    savings: m.analytics_all_savings(),
+    loans: m.analytics_all_loans(),
+  })[group];
 
 export function BalanceHistory({
   history,
@@ -47,6 +62,31 @@ export function BalanceHistory({
   currency: CurrencyInfo;
   hidden: boolean;
 }) {
+  return history.blocks.map((block) => (
+    <BalanceBlockCard
+      key={block.group}
+      block={block}
+      dates={history.dates}
+      ledger={ledger}
+      currency={currency}
+      hidden={hidden && block.group === "savings"}
+    />
+  ));
+}
+
+function BalanceBlockCard({
+  block,
+  dates,
+  ledger,
+  currency,
+  hidden,
+}: {
+  block: BalanceBlock;
+  dates: readonly string[];
+  ledger: Ledger;
+  currency: CurrencyInfo;
+  hidden: boolean;
+}) {
   const locale = useSelector(localeAtom);
   const cursor = useMemo(() => createChartCursor<Date, number>(), []);
   const state = useSyncExternalStore(cursor.subscribe, cursor.getState, () => null);
@@ -54,43 +94,33 @@ export function BalanceHistory({
     state?.anchor === "value" && state.value.x instanceof Date
       ? state.value.x.toISOString().slice(0, 10)
       : null;
-  const index = hovered === null ? history.dates.length - 1 : history.dates.indexOf(hovered);
-  const day = history.dates[index] ?? history.dates.at(-1) ?? "";
-  const order = [
-    ...history.rows.filter((r) => r.group === "accounts"),
-    ...history.rows.filter((r) => r.group === "savings"),
-    ...history.rows.filter((r) => r.group === "loans"),
-  ];
+  const index = hovered === null ? dates.length - 1 : dates.indexOf(hovered);
+  const day = dates[index] ?? dates.at(-1) ?? "";
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{m.analytics_balance_history()}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <div
+        <CardTitle>{title(block.group)}</CardTitle>
+        <CardAction
           className="type-label font-normal text-muted-foreground tabular-nums"
           aria-live="polite"
         >
           {m.analytics_reading({ date: formatDate(day, locale) })}
-        </div>
-        {order.map((row) => (
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-1">
+        {[block.overall, ...block.accounts].map((row) => (
           <HistoryRow
             key={row.key}
             row={row}
-            dates={history.dates}
+            dates={dates}
             index={index}
             cursor={cursor}
-            label={
-              row.kind === "group"
-                ? row.group === "savings"
-                  ? m.analytics_all_savings()
-                  : m.analytics_all_accounts()
-                : (row.account?.title ?? "")
-            }
+            label={row.kind === "group" ? overallLabel(block.group) : (row.account?.title ?? "")}
+            archived={row.account?.archive === true}
             currency={row.native ? ledger.currencyOf(row.native[0]?.instrument ?? 0) : currency}
             displayCurrency={currency}
-            hidden={hidden && row.group === "savings"}
+            hidden={hidden}
           />
         ))}
       </CardContent>
@@ -104,6 +134,7 @@ function HistoryRow({
   index,
   cursor,
   label,
+  archived,
   currency,
   displayCurrency,
   hidden,
@@ -113,13 +144,17 @@ function HistoryRow({
   index: number;
   cursor: Cursor;
   label: string;
+  /** An archived account that held something during the period says so after its name. */
+  archived: boolean;
   currency: CurrencyInfo;
   displayCurrency: CurrencyInfo;
   hidden: boolean;
 }) {
   const locale = useSelector(localeAtom);
   const overall = row.kind === "group";
-  const color = row.group === "savings" ? money.savings : money.ink;
+  // savings in the savings colour, loans in the negative one, cards and accounts in plain ink
+  const color =
+    row.group === "savings" ? money.savings : row.group === "loans" ? money.negative : money.ink;
   const definition = useMemo(() => {
     const points = row.values.map((v, i) => ({
       key: dates[i] ?? "",
@@ -165,7 +200,7 @@ function HistoryRow({
     <div
       className={cn(
         "grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)] items-center gap-4 max-sm:grid-cols-1 max-sm:gap-1",
-        overall && "mt-3 first:mt-0",
+        overall && "mb-2",
       )}
     >
       <div className="flex min-w-0 flex-col">
@@ -176,6 +211,7 @@ function HistoryRow({
           )}
         >
           {label}
+          {archived && <span className="text-faint"> · {m.accounts_archived()}</span>}
         </span>
         {value && (
           <Amount

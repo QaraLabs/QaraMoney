@@ -340,6 +340,7 @@
   "analytics_all_savings": "All savings",
   "overview_spending": "Spending",
   "overview_spending_label": "Running total of expenses in {month} by day, against {previous}",
+  "analytics_all_loans": "All loans",
   "overview_spent_that_day": "That day",
   "overview_spent_so_far": "So far",
   "overview_clear_day": "Clear day",

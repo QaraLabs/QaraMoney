@@ -170,16 +170,30 @@ export interface BalanceRow {
   readonly rates: RateNote;
 }
 
+/** One block of balance history: a group's overall row, then its accounts. */
+export interface BalanceBlock {
+  readonly group: BalanceGroup;
+  readonly overall: BalanceRow;
+  /** Accounts that held something during the period, by their last value, largest first. */
+  readonly accounts: readonly BalanceRow[];
+}
+
+/** The groups balance history draws, in this order; debts are a ledger of people, not a balance. */
+export const BALANCE_GROUPS = ["accounts", "savings", "loans"] as const;
+export type BalanceGroup = (typeof BALANCE_GROUPS)[number];
+
 export interface BalanceHistoryRows {
   /** Every day of the period. */
   readonly dates: readonly string[];
-  /** Cards and accounts overall, savings overall, then one row per account of those groups and loans. */
-  readonly rows: readonly BalanceRow[];
+  /** Cards and accounts, savings, loans: each a block of its own, left out when no account in it held anything. */
+  readonly blocks: readonly BalanceBlock[];
 }
 
 /**
- * Daily balances for `from`..`to` (exclusive `to`) for the shared-crosshair rows. Debts are left out: the debt
- * account is a ledger of people, not a balance to watch. Accounts that held nothing all period are left out.
+ * Daily balances for `from`..`to` (exclusive `to`), one block per group as the accounts panel
+ * groups them (`accountGroup`). An account whose balance is zero all period (typically archived) is
+ * left out; an archived one that held something stays, and its row carries the account, so the
+ * label can say so. A group with no account left has no block: loans show only when a loan was open.
  */
 export function balanceHistoryRows(
   accounts: readonly Account[],
@@ -188,19 +202,22 @@ export function balanceHistoryRows(
   rates: RateTable,
 ): BalanceHistoryRows {
   const dates = eachDay(period.from, shiftDate(period.to, -1));
-  const tracked = accounts.filter((a) => accountGroup(a) !== "debts");
+  const isTracked = (group: AccountGroup): group is BalanceGroup =>
+    (BALANCE_GROUPS as readonly string[]).includes(group);
+  const tracked = accounts.filter((a) => isTracked(accountGroup(a)));
   const history = balanceHistory(tracked, transactions, dates);
   const zero: Money = { units: 0, instrument: rates.base };
 
-  const accountRows: BalanceRow[] = tracked.flatMap((account) => {
+  const rows = tracked.flatMap((account): (BalanceRow & { group: BalanceGroup })[] => {
+    const group = accountGroup(account);
     const native = history.get(account.id) ?? [];
-    if (native.every((m) => m.units === 0)) return [];
+    if (!isTracked(group) || native.every((m) => m.units === 0)) return [];
     const valued = native.map((m, i) => convertAt(m, dates[i] ?? "", rates));
     return [
       {
         key: account.id,
         kind: "account",
-        group: accountGroup(account),
+        group,
         account,
         native,
         values: valued.map((v) => v.money),
@@ -208,15 +225,17 @@ export function balanceHistoryRows(
       },
     ];
   });
-  accountRows.sort(
-    (a, b) =>
-      ACCOUNT_GROUPS.indexOf(a.group) - ACCOUNT_GROUPS.indexOf(b.group) ||
-      (a.account?.title ?? "").localeCompare(b.account?.title ?? ""),
-  );
+  const last = (r: BalanceRow) => r.values.at(-1)?.units ?? 0;
 
-  const overall = (group: AccountGroup): BalanceRow => {
-    const members = accountRows.filter((r) => r.group === group);
-    return {
+  const blocks = BALANCE_GROUPS.flatMap((group): BalanceBlock[] => {
+    const members = rows
+      .filter((r) => r.group === group)
+      .sort(
+        (a, b) =>
+          last(b) - last(a) || (a.account?.title ?? "").localeCompare(b.account?.title ?? ""),
+      );
+    if (members.length === 0) return [];
+    const overall: BalanceRow = {
       key: group,
       kind: "group",
       group,
@@ -230,8 +249,9 @@ export function balanceHistoryRows(
       ),
       rates: noteOf(members.map((r) => r.rates)),
     };
-  };
-  return { dates, rows: [overall("accounts"), overall("savings"), ...accountRows] };
+    return [{ group, overall, accounts: members }];
+  });
+  return { dates, blocks };
 }
 
 /** The spans the Trends tab offers. */

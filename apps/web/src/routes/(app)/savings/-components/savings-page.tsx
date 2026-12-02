@@ -9,7 +9,7 @@ import { money as paint } from "#/components/charts/chart-theme.ts";
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
-import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Stat, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
@@ -90,7 +90,7 @@ export function SavingsPage() {
   const state = useLedger();
   const syncNow = useSyncNow();
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
+    <Page>
       {state.status === "ready" ? (
         <Savings ledger={state.ledger} />
       ) : (
@@ -118,7 +118,7 @@ export function SavingsPage() {
           )}
         </>
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -169,9 +169,11 @@ function Savings({ ledger }: { ledger: Ledger }) {
   const header = (
     <PageHeader>
       <PageHeaderTitle>{m.nav_savings()}</PageHeaderTitle>
-      <PageHeaderActions>
+      {/* on a phone one row under the title: the periods share what the currency leaves */}
+      <PageHeaderControls className="max-sm:flex-nowrap">
         <SegmentedControl
           aria-label={m.savings_period()}
+          className="max-sm:min-w-0 max-sm:flex-1"
           values={SAVINGS_PERIODS}
           value={periodKey}
           onValueChange={(period) => set({ period: period === "1Y" ? undefined : period })}
@@ -196,7 +198,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
               })
             }
           >
-            <SelectTrigger size="sm" aria-label={m.savings_currency()} className="w-28">
+            <SelectTrigger size="sm" aria-label={m.savings_currency()} className="w-28 max-sm:w-24">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
@@ -210,7 +212,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
             </SelectContent>
           </Select>
         )}
-      </PageHeaderActions>
+      </PageHeaderControls>
     </PageHeader>
   );
 
@@ -433,7 +435,7 @@ function SavingsBody({
                 </DeltaPill>
               </div>
             </div>
-            <StatGroup className="min-w-0 sm:grid-cols-3 @4xl:ml-auto @4xl:max-w-2xl">
+            <StatGroup layout="rows" className="min-w-0 sm:grid-cols-3 @4xl:ml-auto @4xl:max-w-2xl">
               <Stat>
                 <StatLabel>{m.savings_net_contributions()}</StatLabel>
                 <StatValue>
@@ -475,8 +477,9 @@ function SavingsBody({
             </StatGroup>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <ChartLegend aria-label={m.chart_legend()} className="-ml-3.5">
+          {/* on a phone the split takes a full row and the legend scrolls sideways under it */}
+          <div className="flex flex-wrap items-center justify-between gap-3 max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:gap-2">
+            <ChartLegend aria-label={m.chart_legend()}>
               <ChartLegendItem
                 color={paint.savings}
                 pressed={shown.has("value")}
@@ -515,7 +518,7 @@ function SavingsBody({
                 ))
               )}
             </ChartLegend>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 max-sm:order-first">
               {rates.pending && (
                 <span className="flex items-center gap-2 type-label font-normal text-muted-foreground">
                   <Spinner className="size-3.5" />
@@ -524,6 +527,7 @@ function SavingsBody({
               )}
               <SegmentedControl
                 aria-label={m.savings_split()}
+                className="max-sm:min-w-0 max-sm:flex-1"
                 values={GROWTH_VIEWS}
                 value={view}
                 onValueChange={(next) => set({ view: next === "total" ? undefined : next })}

@@ -12,13 +12,20 @@ import { cn } from "cn";
 //     </Stat>
 //   </StatGroup>
 
-function StatGroup({ className, ...props }: React.ComponentProps<"div">) {
+// On a phone the stats sit two to a row (`grid`), where one column would stack four stats into a
+// tall strip; a group of three would leave the third alone on its row, so it takes `rows`: one
+// line per stat, the label on the left and the figure on the right.
+function StatGroup({
+  className,
+  layout = "grid",
+  ...props
+}: React.ComponentProps<"div"> & { layout?: "grid" | "rows" }) {
   return (
     <div
       data-slot="stat-group"
-      // Two to a row on a phone, where one column would stack four stats into a tall strip.
+      data-layout={layout}
       className={cn(
-        "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-8",
+        "group/stat-group grid grid-cols-2 gap-x-4 gap-y-6 data-[layout=rows]:max-sm:grid-cols-1 data-[layout=rows]:max-sm:gap-y-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-8",
         className,
       )}
       {...props}
@@ -28,7 +35,14 @@ function StatGroup({ className, ...props }: React.ComponentProps<"div">) {
 
 function Stat({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="stat" className={cn("flex min-w-0 flex-col gap-1.5", className)} {...props} />
+    <div
+      data-slot="stat"
+      className={cn(
+        "flex min-w-0 flex-col gap-1.5 group-data-[layout=rows]/stat-group:max-sm:flex-row group-data-[layout=rows]/stat-group:max-sm:items-baseline group-data-[layout=rows]/stat-group:max-sm:justify-between group-data-[layout=rows]/stat-group:max-sm:gap-4",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

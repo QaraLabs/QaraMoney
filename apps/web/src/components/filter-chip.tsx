@@ -17,7 +17,7 @@ function FilterChip({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="filter-chip"
       className={cn(
-        "inline-flex h-9 max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1",
+        "inline-flex h-control-sm max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1",
         className,
       )}
       {...props}

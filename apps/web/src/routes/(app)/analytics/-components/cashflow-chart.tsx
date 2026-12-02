@@ -147,7 +147,7 @@ export function CashflowChart({
 
   return (
     <div className="flex flex-col gap-4">
-      <ChartLegend aria-label={m.chart_legend()} className="-ml-3.5">
+      <ChartLegend aria-label={m.chart_legend()}>
         <ChartLegendItem
           color={money.income}
           shape="block"

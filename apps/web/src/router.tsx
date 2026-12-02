@@ -12,6 +12,10 @@ export function getRouter() {
     routeTree,
     context,
     scrollRestoration: true,
+    // Each screen scrolls in its own Page, not the window. Keyed by path, a screen keeps its place
+    // while its filters (search params) change and starts where it was left on the way back.
+    getScrollRestorationKey: (location) => location.pathname,
+    scrollToTopSelectors: ["[data-slot=page]"],
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });

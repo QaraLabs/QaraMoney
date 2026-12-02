@@ -7,7 +7,14 @@ import { useMemo, useRef } from "react";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
-import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import {
+  Page,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderControls,
+  PageHeaderTitle,
+  PageToolbar,
+} from "#/components/page.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -44,7 +51,8 @@ export function TransactionsPage() {
   const state = useLedger();
   const syncNow = useSyncNow();
   return (
-    <div className="flex min-h-0 flex-1 gap-3 max-sm:gap-2">
+    // the list scrolls inside its card, so the header and filters stay in place
+    <Page scroll={false} className="flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
         <Header />
         {state.status === "ready" ? (
@@ -69,7 +77,7 @@ export function TransactionsPage() {
         )}
       </div>
       {state.status === "ready" && <EditorPane ledger={state.ledger} />}
-    </div>
+    </Page>
   );
 }
 
@@ -86,39 +94,41 @@ function Header() {
     <PageHeader>
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
       {/* On a phone the search takes a row of its own under the title and New. */}
-      <search className="max-sm:order-last max-sm:w-full sm:ml-auto sm:max-w-80 sm:min-w-48 sm:flex-1">
-        <InputGroup className="w-full">
-          <InputGroupAddon>
-            <MagnifyingGlassIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            ref={searchRef}
-            type="search"
-            aria-label={m.tx_search_label()}
-            placeholder={m.tx_search_placeholder()}
-            value={q ?? ""}
-            onChange={(event) =>
-              void navigate({
-                search: (prev) => ({ ...prev, q: event.target.value || undefined }),
-                replace: true,
-              })
-            }
-            onKeyDown={(event) => {
-              // Escape in the search clears it first, then leaves it
-              if (event.key === "Escape" && q) {
-                event.preventDefault();
-                void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
-              } else if (event.key === "Escape") event.currentTarget.blur();
-            }}
-          />
-          {searchCaps && (
-            <InputGroupAddon align="inline-end">
-              <ShortcutKeys keys={searchCaps} />
+      <PageHeaderControls className="sm:flex-1">
+        <search className="w-full sm:max-w-80 sm:min-w-48">
+          <InputGroup className="w-full">
+            <InputGroupAddon>
+              <MagnifyingGlassIcon />
             </InputGroupAddon>
-          )}
-        </InputGroup>
-      </search>
-      <PageHeaderActions className="flex-nowrap sm:ml-0">
+            <InputGroupInput
+              ref={searchRef}
+              type="search"
+              aria-label={m.tx_search_label()}
+              placeholder={m.tx_search_placeholder()}
+              value={q ?? ""}
+              onChange={(event) =>
+                void navigate({
+                  search: (prev) => ({ ...prev, q: event.target.value || undefined }),
+                  replace: true,
+                })
+              }
+              onKeyDown={(event) => {
+                // Escape in the search clears it first, then leaves it
+                if (event.key === "Escape" && q) {
+                  event.preventDefault();
+                  void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
+                } else if (event.key === "Escape") event.currentTarget.blur();
+              }}
+            />
+            {searchCaps && (
+              <InputGroupAddon align="inline-end">
+                <ShortcutKeys keys={searchCaps} />
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+        </search>
+      </PageHeaderControls>
+      <PageHeaderActions>
         <Button
           onClick={() =>
             void navigate({ search: (prev) => ({ ...prev, open: "new", copy: undefined }) })
@@ -167,12 +177,15 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {/* The filters, then the month's totals: beside them from `sm`, a row of three under them
+          on a phone. The month picker fills its row on a phone, beside a filter chip if one fits. */}
+      <PageToolbar className="gap-x-4">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           {month === "all" ? (
             <Button
               variant="outline"
               size="sm"
+              className="max-sm:flex-1"
               onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
             >
               <PlusIcon data-icon="inline-start" />
@@ -182,6 +195,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             <MonthPicker
               month={month}
               onMonthChange={show}
+              className="max-sm:flex-1"
               clearLabel={m.tx_filter_remove_month()}
               onClear={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
             />
@@ -199,7 +213,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
           )}
         </div>
         {/* three equal columns, label over figure, on a phone; one line beside the filters above */}
-        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:px-2 sm:pr-1">
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3 sm:pr-1">
           <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
             <dt>{m.tx_total_income()}</dt>
             <dd>
@@ -224,7 +238,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             </dd>
           </div>
         </dl>
-      </div>
+      </PageToolbar>
       <Card className="min-h-0 flex-1 gap-0 py-0">
         {all === undefined ? (
           <div className="p-3">

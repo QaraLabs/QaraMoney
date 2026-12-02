@@ -229,19 +229,36 @@
 
 /* Floating layers (menus, popovers, dialogs, toasts) take one shadow; surfaces take none. In dark
    the shadow barely shows, so a floating layer also steps up to `surface-high`. */
-/* List rows (DESIGN.md, Shape and size): 56px and 48px, one step tighter on a phone (below). Set
-   here rather than inline so the phone step can change them. */
+/* List rows and controls (DESIGN.md, Shape and size): rows 56px and 48px, controls 40px and 36px
+   small, all one step tighter on a phone (below). Set here rather than inline so the phone step
+   can change them. `--control-text` is the label size of buttons, toggles and select triggers. */
 @theme {
   --spacing-row: 56px;
   --spacing-row-compact: 48px;
+  --spacing-control: 40px;
+  --spacing-control-sm: 36px;
+}
+:root {
+  --control-text: 15px;
+  --control-leading: 22px;
 }
 
-/* The phone step of the scale (DESIGN.md, Layout): cards 16px inside (Card), rows 52 and 44px. */
+/* The phone step of the scale (DESIGN.md, Layout): cards 16px inside (Card), rows 52 and 44px,
+   controls 36 and 32px with 14px labels. Fields keep 16px text, which stops iOS zooming in. */
 @media (width < 40rem) {
   :root {
     --spacing-row: 52px;
     --spacing-row-compact: 44px;
+    --spacing-control: 36px;
+    --spacing-control-sm: 32px;
+    --control-text: 14px;
+    --control-leading: 20px;
   }
+}
+
+@utility type-control {
+  font-size: var(--control-text);
+  line-height: var(--control-leading);
 }
 
 @theme {

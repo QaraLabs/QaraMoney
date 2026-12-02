@@ -96,7 +96,7 @@ export function Charts() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Example title="Line with crosshair" className="lg:col-span-2" stage="page">
           <div className="flex w-full flex-col gap-4">
-            <ChartLegend aria-label="Series" className="-ml-3.5">
+            <ChartLegend aria-label="Series">
               <ChartLegendItem
                 color={paint.savings}
                 pressed={shown.value}

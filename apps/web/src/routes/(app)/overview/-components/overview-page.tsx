@@ -8,7 +8,7 @@ import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
-import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -62,12 +62,12 @@ export function OverviewPage() {
   useHotkey(shortcuts.nextMonth, () => go(1));
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
+    <Page>
       <PageHeader>
         <PageHeaderTitle>{m.nav_overview()}</PageHeaderTitle>
-        <PageHeaderActions>
-          <MonthPicker month={month} onMonthChange={show} />
-        </PageHeaderActions>
+        <PageHeaderControls>
+          <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+        </PageHeaderControls>
       </PageHeader>
       {state.status === "ready" ? (
         <Month ledger={state.ledger} month={month} />
@@ -89,7 +89,7 @@ export function OverviewPage() {
       ) : (
         <OverviewSkeleton />
       )}
-    </div>
+    </Page>
   );
 }
 

@@ -2,7 +2,7 @@ import { ArrowSquareOutIcon, LockIcon, SignOutIcon } from "@phosphor-icons/react
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 
-import { PageHeader, PageHeaderTitle } from "#/components/page-header.tsx";
+import { Page, PageHeader, PageHeaderTitle } from "#/components/page.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Field, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
@@ -31,7 +31,7 @@ export function SettingsPage() {
   // One column of sections at a width a row reads at; every row puts its label on the card's
   // content edge and its control on the right.
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
+    <Page>
       <PageHeader>
         <PageHeaderTitle>{m.nav_settings()}</PageHeaderTitle>
       </PageHeader>
@@ -129,6 +129,6 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </Page>
   );
 }

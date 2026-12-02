@@ -17,7 +17,7 @@ export function ShellSkeleton() {
         <Skeleton className="size-12 rounded-4xl" />
         <Skeleton className="size-12 rounded-4xl" />
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-2 max-sm:pb-0">
+      <div className="flex min-h-0 min-w-0 flex-1 gap-3 py-3 pr-3 max-sm:gap-2 max-sm:px-2 max-sm:pt-2 max-sm:pb-2">
         <div className="hidden w-panel shrink-0 rounded-2xl bg-surface lg:block" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Skeleton className="mx-6 mt-5 h-8 w-44" />

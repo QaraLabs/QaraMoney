@@ -184,14 +184,28 @@ Three zones, left to right:
   the page clears the notch and keeps an 8px gap above the bar; the shell is `100dvh`, so it
   survives the browser's collapsing toolbar. The mark, the command menu and sync stay off it: the
   screen title names the place, a phone has no keyboard to drive the menu, and sync is in
-  Settings. The main zone takes the full width with an 8px gutter, the month stats sit two to a
-  row, and key caps are not shown on a touch-first device. A page header wraps: the title keeps its
-  row, controls that do not fit take the next one (Transactions puts its search on a row of its
-  own under the title and New). The demo note is one line: "Demo data" and "Leave".
+  Settings. Key caps are not shown on a touch-first device. The demo note is one line: "Demo
+  data" and "Leave".
+- **The phone page.** Each screen is a `Page` (`components/page.tsx`) that runs to the screen's
+  sides and keeps the 8px gutter as its own padding, so the native scroll indicator draws in the
+  gutter, never over a card, and the content scrolls up to the bar. Everything sits on the
+  gutter's two edges: the title, every row of controls, every card; no row adds a padding of its
+  own. The rhythm is the same on every screen: the demo note, 16px, the title row (one control
+  tall, with an action such as New at its end), then each row of controls and each card 8px
+  apart. Controls never sit beside the title on a phone (`PageHeaderControls`): they take
+  full-width rows under it, so a header has the same shape in every language. A row's main
+  control fills it: the month picker, the search, a tab switch whose segments share the width;
+  the Savings periods share their row with the currency select, which keeps its width. A row of
+  switches that does not fit scrolls sideways instead of wrapping (`ScrollRow`): it starts on the
+  edge, bleeds to the screen's or the card's edge so the next switch peeks in, fades over that
+  bleed, snaps to a switch and draws no scrollbar. Chart legends do the same inside their card.
+  Three stats sit one per line, label left and figure right; four sit two to a row. A screen
+  starts at its top, and comes back where it was left.
 - **The phone step of the scale.** One step tighter, set in tokens, not per screen: cards 16px
-  inside (24px from `sm`), rows 52px and compact rows 44px (`--spacing-row`), the headline 20px,
-  the display 28px, body and label unchanged. Totals that sit in a line on wide screens become
-  equal columns, label over figure.
+  inside (24px from `sm`), rows 52px and compact rows 44px (`--spacing-row`), controls 36px and
+  small controls 32px with 14px labels (`--spacing-control`, `type-control`), the headline 20px,
+  the display 28px, body and label unchanged; fields keep 16px text so iOS does not zoom.
+  Totals that sit in a line on wide screens become equal columns, label over figure.
 - **Demo.** The demo shows a slim note above the main zone, on every screen, with a way to leave
   it. The demo data is made up and kept in memory only.
 
@@ -284,7 +298,9 @@ spacing, not from roundness.
 | `rounded-full` | 999px | Icon chips, the switch, the focus outline follows the shape. |
 
 Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px chip,
-`size-chip-sm`), controls `h-10` 40px and `h-9` 36px small, rail buttons 48px, `w-rail` 72px,
+`size-chip-sm`), controls `h-control` 40px and `h-control-sm` 36px small (36 and 32px on a phone;
+buttons, toggles, segmented controls, selects, fields, chips; the month picker is one `h-control`
+tall), rail buttons 48px, `w-rail` 72px,
 `w-panel` 340px, `w-strip` 64px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
 toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
 
@@ -474,6 +490,13 @@ and the largest transactions. Trends: net worth by month stacked by account grou
 expenses as diverging monthly bars (income up, expenses down) with a line for the amount kept, and
 balance history: one overall row for cards and accounts, one for savings, then a row per account.
 Hovering any row moves one shared crosshair, and every row reads out that day. Year in review: not designed yet.
+
+On a phone the header is four rows before any data, each with one job: the title; the
+Breakdown and Trends switch across the full width; the three breakdown switches (expenses or
+income, categories or payees, the chart type) in one row that scrolls sideways, the next switch
+peeking in at the screen's edge; and the month picker across the full width. Trends puts its range
+(1Y 3Y All) where the breakdown switches were. Collapsing the switches into a "View" menu was
+weighed and left out: it hides the current choice behind a tap, and the row shows it.
 
 ### Savings
 

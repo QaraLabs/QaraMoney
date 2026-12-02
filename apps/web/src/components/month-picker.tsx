@@ -15,7 +15,8 @@ import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The month a screen shows (DESIGN.md, Month picker): an outlined pill with the previous and next
-// month on its ends and the month's name between them. The name opens a picker to jump straight
+// month on its ends and the month's name between them. It is one control tall (`h-control`), and
+// given a wider box (`w-full` on a phone) the name takes the room between the arrows. The name opens a picker to jump straight
 // to any month: a year stepper over the twelve months, the current month ringed, the chosen one
 // filled, and "This month" at the foot. Every month can be picked, with data or without. The
 // screen owns the month (a URL search param) and the `[` `]` shortcuts. Where the month is a
@@ -49,7 +50,10 @@ function MonthPicker({
       data-slot="month-picker"
       role="group"
       aria-label={m.month_picker_label()}
-      className={cn("flex shrink-0 items-center rounded-4xl border border-input p-0.5", className)}
+      className={cn(
+        "flex h-control shrink-0 items-center rounded-4xl border border-input p-px",
+        className,
+      )}
     >
       <Tooltip>
         <TooltipTrigger
@@ -78,7 +82,7 @@ function MonthPicker({
               aria-label={m.month_picker_open({ month: formatMonth(month, locale) })}
             />
           }
-          className="min-w-36 max-sm:min-w-0 max-sm:px-2"
+          className="min-w-36 grow max-sm:min-w-0 max-sm:px-2"
         >
           <span aria-live="polite">{formatMonth(month, locale)}</span>
           <CaretDownIcon data-icon="inline-end" className="text-muted-foreground" />

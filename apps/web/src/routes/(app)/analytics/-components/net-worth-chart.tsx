@@ -137,7 +137,7 @@ export function NetWorthChart({
 
   return (
     <div className="flex flex-col gap-4">
-      <ChartLegend aria-label={m.chart_legend()} className="-ml-3.5">
+      <ChartLegend aria-label={m.chart_legend()}>
         {present.map((g) => (
           <ChartLegendItem
             key={g}

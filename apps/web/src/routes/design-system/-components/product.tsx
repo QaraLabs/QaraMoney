@@ -29,7 +29,7 @@ import { Logo } from "#/components/logo.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
-import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
@@ -288,11 +288,11 @@ function Controls() {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <Example title="Page header" className="lg:col-span-2" stage="page">
-          <PageHeader className="w-full sm:px-0">
+          <PageHeader className="w-full">
             <PageHeaderTitle>Overview</PageHeaderTitle>
-            <PageHeaderActions>
-              <MonthPicker month={month} onMonthChange={setMonth} />
-            </PageHeaderActions>
+            <PageHeaderControls>
+              <MonthPicker month={month} onMonthChange={setMonth} className="max-sm:w-full" />
+            </PageHeaderControls>
           </PageHeader>
         </Example>
         <Example
@@ -448,9 +448,9 @@ function Screen() {
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <PageHeader>
             <PageHeaderTitle>Overview</PageHeaderTitle>
-            <PageHeaderActions>
-              <MonthPicker month={month} onMonthChange={setMonth} />
-            </PageHeaderActions>
+            <PageHeaderControls>
+              <MonthPicker month={month} onMonthChange={setMonth} className="max-sm:w-full" />
+            </PageHeaderControls>
           </PageHeader>
           <Card>
             <CardContent>

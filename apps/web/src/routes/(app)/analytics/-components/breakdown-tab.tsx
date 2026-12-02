@@ -8,6 +8,8 @@ import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { PageToolbar } from "#/components/page.tsx";
+import { ScrollRow } from "#/components/scroll-row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Separator } from "#/components/ui/separator.tsx";
@@ -68,39 +70,44 @@ export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrumen
     };
   }, [transactions, month, kind, by, ctx, last, first]);
 
+  // What to break down and how to draw it, then the month. On a phone the three switches share
+  // one row that scrolls sideways and the month picker takes the row under it, full width.
   const controls = (
-    <div className="flex flex-wrap items-center gap-2 px-2 sm:px-0">
-      <SegmentedControl
-        aria-label={m.analytics_kind()}
-        values={["expense", "income"] as const}
-        value={kind}
-        onValueChange={(next) => set({ kind: next === "expense" ? undefined : next })}
-      >
-        <ToggleGroupItem value="expense">{m.overview_expenses()}</ToggleGroupItem>
-        <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
-      </SegmentedControl>
-      <SegmentedControl
-        aria-label={m.analytics_by()}
-        values={["category", "payee"] as const}
-        value={by}
-        onValueChange={(next) => set({ by: next === "category" ? undefined : next })}
-      >
-        <ToggleGroupItem value="category">{m.analytics_by_category()}</ToggleGroupItem>
-        <ToggleGroupItem value="payee">{m.analytics_by_payee()}</ToggleGroupItem>
-      </SegmentedControl>
-      <SegmentedControl
-        aria-label={m.analytics_chart()}
-        values={BREAKDOWN_CHARTS}
-        value={chart}
-        onValueChange={(next) => set({ chart: next === "donut" ? undefined : next })}
-      >
-        <ToggleGroupItem value="donut">{m.analytics_chart_donut()}</ToggleGroupItem>
-        <ToggleGroupItem value="trend">{m.analytics_chart_trend()}</ToggleGroupItem>
-        <ToggleGroupItem value="tiles">{m.analytics_chart_tiles()}</ToggleGroupItem>
-        <ToggleGroupItem value="bubbles">{m.analytics_chart_bubbles()}</ToggleGroupItem>
-      </SegmentedControl>
-      <MonthPicker month={month} onMonthChange={show} className="ml-auto" />
-    </div>
+    <PageToolbar className="max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch">
+      {/* from `sm` the switches are the toolbar's own items, so the month wraps only when they do */}
+      <ScrollRow className="sm:contents">
+        <SegmentedControl
+          aria-label={m.analytics_kind()}
+          values={["expense", "income"] as const}
+          value={kind}
+          onValueChange={(next) => set({ kind: next === "expense" ? undefined : next })}
+        >
+          <ToggleGroupItem value="expense">{m.overview_expenses()}</ToggleGroupItem>
+          <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
+        </SegmentedControl>
+        <SegmentedControl
+          aria-label={m.analytics_by()}
+          values={["category", "payee"] as const}
+          value={by}
+          onValueChange={(next) => set({ by: next === "category" ? undefined : next })}
+        >
+          <ToggleGroupItem value="category">{m.analytics_by_category()}</ToggleGroupItem>
+          <ToggleGroupItem value="payee">{m.analytics_by_payee()}</ToggleGroupItem>
+        </SegmentedControl>
+        <SegmentedControl
+          aria-label={m.analytics_chart()}
+          values={BREAKDOWN_CHARTS}
+          value={chart}
+          onValueChange={(next) => set({ chart: next === "donut" ? undefined : next })}
+        >
+          <ToggleGroupItem value="donut">{m.analytics_chart_donut()}</ToggleGroupItem>
+          <ToggleGroupItem value="trend">{m.analytics_chart_trend()}</ToggleGroupItem>
+          <ToggleGroupItem value="tiles">{m.analytics_chart_tiles()}</ToggleGroupItem>
+          <ToggleGroupItem value="bubbles">{m.analytics_chart_bubbles()}</ToggleGroupItem>
+        </SegmentedControl>
+      </ScrollRow>
+      <MonthPicker month={month} onMonthChange={show} className="sm:ml-auto" />
+    </PageToolbar>
   );
 
   if (!data)

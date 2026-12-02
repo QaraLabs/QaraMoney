@@ -1,7 +1,7 @@
 import { WarningIcon } from "@phosphor-icons/react";
 import { getRouteApi } from "@tanstack/react-router";
 
-import { PageHeader, PageHeaderActions, PageHeaderTitle } from "#/components/page-header.tsx";
+import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -37,13 +37,16 @@ export function AnalyticsPage() {
   const base = state.ledger?.instruments.get(state.ledger.currency);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
+    <Page>
+      {/* On a phone the tab switch is a full-width row under the title, and Trends' range one
+          more under it (DESIGN.md, Analytics). */}
       <PageHeader>
         <PageHeaderTitle>{m.nav_analytics()}</PageHeaderTitle>
-        <PageHeaderActions>
+        <PageHeaderControls>
           {tab === "trends" && (
             <SegmentedControl
               aria-label={m.analytics_range()}
+              className="max-sm:order-last max-sm:w-full"
               values={TREND_RANGES}
               value={range}
               onValueChange={(next) =>
@@ -60,6 +63,7 @@ export function AnalyticsPage() {
           )}
           <SegmentedControl
             aria-label={m.analytics_tab()}
+            className="max-sm:w-full"
             values={ANALYTICS_TABS}
             value={tab}
             onValueChange={(next) =>
@@ -71,7 +75,7 @@ export function AnalyticsPage() {
             <ToggleGroupItem value="breakdown">{m.analytics_breakdown()}</ToggleGroupItem>
             <ToggleGroupItem value="trends">{m.analytics_trends()}</ToggleGroupItem>
           </SegmentedControl>
-        </PageHeaderActions>
+        </PageHeaderControls>
       </PageHeader>
       {base && state.status === "ready" ? (
         tab === "breakdown" ? (
@@ -97,7 +101,7 @@ export function AnalyticsPage() {
       ) : (
         <AnalyticsSkeleton />
       )}
-    </div>
+    </Page>
   );
 }
 

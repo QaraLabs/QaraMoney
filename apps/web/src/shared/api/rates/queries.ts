@@ -69,7 +69,7 @@ export function combineRateDays(
 /**
  * Rates in `base` (the display currency) for the sampled `dates` of one screen. `step` is the sampling step those
  * dates were made with (`sampleStep`); it bounds how far back a date between samples may look for a rate. Dates
- * before the source's coverage or after `today` are not requested.
+ * before the source's coverage or not published yet (`requestableDates`) are not requested.
  */
 export function useRateTable({
   base,

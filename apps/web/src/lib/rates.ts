@@ -243,6 +243,15 @@ export function sampleDates(first: string, last: string): string[] {
   return [...days].sort((a, b) => a - b).map(dateOfDay);
 }
 
-/** The sampled dates worth requesting: inside the source's coverage and not after `today`. */
-export const requestableDates = (dates: Iterable<string>, today: string): string[] =>
-  [...new Set(dates)].filter((d) => d >= RATES_COVERAGE_START && d <= today).sort();
+/**
+ * The source publishes a day's set one or two days later; until then the date answers 404 (and the
+ * fallback host fails the browser's CORS check), so the newest days are not asked for. A date
+ * after the last published one takes the nearest earlier sample, which names its own date.
+ */
+export const PUBLISH_LAG_DAYS = 2;
+
+/** The sampled dates worth requesting: inside the source's coverage and already published. */
+export const requestableDates = (dates: Iterable<string>, today: string): string[] => {
+  const newest = shiftDate(today, -PUBLISH_LAG_DAYS);
+  return [...new Set(dates)].filter((d) => d >= RATES_COVERAGE_START && d <= newest).sort();
+};

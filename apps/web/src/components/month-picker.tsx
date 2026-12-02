@@ -15,8 +15,9 @@ import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The month a screen shows (DESIGN.md, Month picker): an outlined pill with the previous and next
-// month on its ends and the month's name between them. It is one control tall (`h-control`), and
-// given a wider box (`w-full` on a phone) the name takes the room between the arrows. The name opens a picker to jump straight
+// month on its ends and the month's name between them. It is one control tall (`h-control`) and as
+// wide as the locale's longest month name, so stepping through months never moves the arrows;
+// given a wider box (`w-full` on a phone) the name takes the room between them. The name opens a picker to jump straight
 // to any month: a year stepper over the twelve months, the current month ringed, the chosen one
 // filled, and "This month" at the foot. Every month can be picked, with data or without. The
 // screen owns the month (a URL search param) and the `[` `]` shortcuts. Where the month is a
@@ -25,6 +26,12 @@ import { m } from "#/shared/i18n/messages.js";
 //   <MonthPicker month={month} onMonthChange={(month) => navigate({ search: … })} />
 
 const COLUMNS = 3;
+
+/** The twelve months of `month`'s year, `month` among them. */
+const sameYear = (month: Month): Month[] =>
+  Array.from({ length: 12 }, (_, index) =>
+    monthSchema.parse(`${month.slice(0, 4)}-${String(index + 1).padStart(2, "0")}`),
+  );
 
 function MonthPicker({
   month,
@@ -82,9 +89,22 @@ function MonthPicker({
               aria-label={m.month_picker_open({ month: formatMonth(month, locale) })}
             />
           }
-          className="min-w-36 grow max-sm:min-w-0 max-sm:px-2"
+          className="grow max-sm:px-2"
         >
-          <span aria-live="polite">{formatMonth(month, locale)}</span>
+          {/* Every month of the year sits in the same cell, all but the shown one invisible, so
+              the label is as wide as the locale's longest month and the arrows never move. */}
+          <span className="grid justify-items-center">
+            {sameYear(month).map((other) => (
+              <span
+                key={other}
+                aria-hidden={other !== month || undefined}
+                aria-live={other === month ? "polite" : undefined}
+                className={cn("[grid-area:1/1]", other !== month && "invisible")}
+              >
+                {formatMonth(other, locale)}
+              </span>
+            ))}
+          </span>
           <CaretDownIcon data-icon="inline-end" className="text-muted-foreground" />
         </PopoverTrigger>
         <PopoverContent align="center" initialFocus={chosen} className="w-80 gap-3 p-3">

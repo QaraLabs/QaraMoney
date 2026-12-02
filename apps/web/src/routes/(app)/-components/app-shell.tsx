@@ -67,7 +67,10 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex h-dvh bg-background max-sm:flex-col">
+    <div
+      data-slot="app-shell"
+      className="relative flex h-dvh overflow-hidden bg-background max-sm:flex-col"
+    >
       <AppRail
         panelOpen={panelOpen}
         panelLabel={panelLabel}

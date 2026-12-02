@@ -19,7 +19,10 @@ import { cn } from "cn";
 //     <Card>…</Card>
 //   </Page>
 //
-// A page whose list scrolls inside a card (Transactions) passes `scroll={false}`.
+// A page whose list scrolls inside a card (Transactions) passes `scroll={false}`. The page is the
+// containing block of anything positioned inside it, so an absolutely placed element without a
+// positioned ancestor (a screen-reader-only label) scrolls and clips with the page instead of
+// stretching the document.
 
 function Page({
   className,
@@ -30,7 +33,7 @@ function Page({
     <div
       data-slot="page"
       className={cn(
-        "flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-sm:gap-2 max-sm:px-(--page-gutter) max-sm:pb-(--page-gutter) max-sm:[--page-gutter:--spacing(2)]",
+        "relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-sm:gap-2 max-sm:px-(--page-gutter) max-sm:pb-(--page-gutter) max-sm:[--page-gutter:--spacing(2)]",
         scroll ? "overflow-y-auto *:shrink-0" : "overflow-hidden",
         className,
       )}

@@ -8,6 +8,7 @@ import { m } from "#/shared/i18n/messages.js";
 export function ShellSkeleton() {
   return (
     <div
+      data-slot="app-shell"
       className="flex h-dvh bg-background max-sm:flex-col"
       aria-busy
       aria-label={m.status_loading()}

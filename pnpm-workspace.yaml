@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalogMode: prefer
+
+catalog:
+  "@base-ui/react": ^1.9.0
+  "@fontsource-variable/geist": ^5.3.0
+  "@tanstack/intent": ^0.5.6
+  "@types/node": ^26.6.5
+  class-variance-authority: ^0.7.1
+  cn: ^0.5.2
+  lucide-react: ^1.85.0
+  shadcn: ^4.23.1
+  typescript: ^7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+
+overrides:
+  vite@*: "catalog:"
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true

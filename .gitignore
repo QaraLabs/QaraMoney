@@ -2,14 +2,23 @@ node_modules/
 dist/
 coverage/
 .DS_Store
+*.local
 .env
 .env.*
 !.env.example
+# build and framework output
+.output/
+.nitro/
+.tanstack/
 # local-only notes, research and references: never committed
 docs/
 # local agent tooling
 .agents/
+.claude/skills/
+.claude/worktrees/
 skills-lock.json
 # personal ZenMoney data: never commit
 /data/
 *.snapshot.json
+# ZenMoney bank artwork: used with ZenMoney permission by Zerro, not ours to redistribute
+/design/icons/banks/

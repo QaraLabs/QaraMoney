@@ -1,4 +1,4 @@
-import { balanceHistory } from "#/lib/ledger.ts";
+import { balanceHistory, isSavingsAccount } from "#/lib/ledger.ts";
 import {
   change,
   negate,
@@ -62,11 +62,13 @@ export interface SavingsInput {
   readonly rates: RateTable;
 }
 
-/** Accounts marked as savings, and deposits; never the debt account. */
+/**
+ * The accounts panel's Savings group (`accountGroup`): accounts marked as savings, and deposits; never the debt
+ * account. One rule, so the panel and this screen always count the same accounts.
+ */
 export function defaultSavingsIds(accounts: Iterable<Account>): Set<string> {
   const ids = new Set<string>();
-  for (const a of accounts)
-    if (a.type !== "debt" && (a.savings === true || a.type === "deposit")) ids.add(a.id);
+  for (const a of accounts) if (isSavingsAccount(a)) ids.add(a.id);
   return ids;
 }
 

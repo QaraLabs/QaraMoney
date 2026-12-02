@@ -27,6 +27,8 @@ interface RowProps extends useRender.ComponentProps<"div"> {
   /** Lit from outside, as a chart's hovered mark lights its row in a ranked list. */
   highlighted?: boolean;
   density?: "default" | "compact";
+  /** Kept for its history, not in use: an archived account. Its content is faded; hover and selection are not. */
+  dimmed?: boolean;
 }
 
 // Keeps a pointer press on the row from focusing it; a press on a control inside it is left alone.
@@ -40,6 +42,7 @@ function Row({
   selected = false,
   highlighted = false,
   density = "default",
+  dimmed = false,
   render,
   className,
   ...props
@@ -49,6 +52,7 @@ function Row({
     "data-density": density,
     "data-selected": selected || undefined,
     "data-highlighted": highlighted || undefined,
+    "data-dimmed": dimmed || undefined,
   };
   return useRender({
     defaultTagName: "div",
@@ -62,6 +66,7 @@ function Row({
           // selected fill, so hover never reads as more selected than the selection.
           "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-100 [&:is(a,button)]:hover:bg-accent",
           "data-highlighted:bg-accent data-selected:bg-selected data-selected:hover:bg-selected",
+          "data-dimmed:*:opacity-60",
           className,
         ),
         onMouseDown: keepFocus,

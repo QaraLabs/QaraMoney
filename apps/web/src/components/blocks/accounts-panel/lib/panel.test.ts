@@ -47,7 +47,14 @@ function debt(
   });
 }
 
-const debts = (rows: Transaction[]) => debtsOf(rows, debtAccounts, merchants, KZT, rates);
+const debts = (rows: Transaction[]) => {
+  const result = debtsOf(rows, debtAccounts, merchants, KZT, rates);
+  // both lists, by name: the cases below are about who is listed, not under which heading
+  const people = [...result.owedToMePeople, ...result.iOwePeople].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  return { ...result, people };
+};
 const amounts = (people: readonly { name: string; amount: { units: number } }[]) =>
   people.map((p) => [p.name, p.amount.units / 10_000]);
 
@@ -106,7 +113,6 @@ describe("accounts panel", () => {
     expect(amounts(demo.iOwePeople)).toEqual([["Dana", 25000]]);
     expect(demo.owedToMe).toEqual(money(5000, KZT));
     expect(demo.iOwe).toEqual(money(25000, KZT));
-    expect(demo.people.map((p) => p.name)).toEqual(["Alex", "Dana"]);
   });
 });
 
@@ -162,7 +168,7 @@ describe("debts per person", () => {
       KZT,
       rates,
     );
-    expect(amounts(result.people)).toEqual([["Alex K.", 1200]]);
+    expect(amounts(result.owedToMePeople)).toEqual([["Alex K.", 1200]]);
   });
 
   it("falls back to the payee text for a deleted merchant, and keeps rows naming nobody together", () => {
@@ -236,7 +242,7 @@ describe("debts per person", () => {
       currency: KZT,
       rates,
     });
-    expect(amounts(result.people)).toEqual([["Sam", 1000]]);
+    expect(amounts(result.owedToMePeople)).toEqual([["Sam", 1000]]);
   });
 });
 

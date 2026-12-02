@@ -73,8 +73,6 @@ export interface Debt {
 }
 
 export interface Debts {
-  /** Everyone, by name. Prefer the two lists below. */
-  readonly people: readonly Debt[];
   /** "Owe me": each person once, by name. */
   readonly owedToMePeople: readonly Debt[];
   /** "I owe": each person once, by name. */
@@ -183,7 +181,6 @@ export function debtsOf(
   const owedToMePeople = people.filter((p) => p.direction === "owed-to-me");
   const iOwePeople = people.filter((p) => p.direction === "i-owe");
   return {
-    people,
     owedToMePeople,
     iOwePeople,
     owedToMe: sumMoney(

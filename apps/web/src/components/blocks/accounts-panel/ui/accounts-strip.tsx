@@ -2,7 +2,7 @@ import { SidebarSimpleIcon, UserIcon } from "@phosphor-icons/react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
-import { Fragment, useMemo } from "react";
+import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
@@ -18,17 +18,17 @@ import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { convert, formatMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
-import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { balanceOf, debtsOf, panelGroups } from "../lib/panel.ts";
+import { balanceOf, type Debt } from "../lib/panel.ts";
+import { useAccountsPanel } from "./use-accounts-panel.ts";
 
 // The accounts panel collapsed to a strip (DESIGN.md, Layout): the toggle on top, then one 48px
 // button per account holding its 32px glyph chip, in the panel's groups and order with a short
 // divider between groups and no titles or totals. A chip does what the panel's row does (it
 // toggles the account filter in the URL), and its hover card gives the name and balance, and for
 // another currency the converted amount and its rate date. Debts show one chip per person, as
-// the panel shows a row per person.
+// the panel shows a row per person, owed to me first. Archived accounts are left to the panel.
 
 /** The toggle between the panel and the strip, with its shortcut in the tooltip. */
 export function PanelToggle({
@@ -83,59 +83,55 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
   const { account: selected } = useSearch({ strict: false });
   const hidden = useSelector(hideSavings.atom);
   const locale = useSelector(localeAtom);
-  const transactions = useTransactions().data;
-  const { groups } = useMemo(
-    () => panelGroups(ledger.accounts, ledger.currency, ledger.instruments),
-    [ledger],
-  );
+  const { groups, debts } = useAccountsPanel(ledger);
   const main = ledger.currencyOf(ledger.currency);
-  const debtGroup = groups.find((g) => g.group === "debts");
-  const debts = useMemo(
-    () =>
-      debtGroup && transactions
-        ? debtsOf(
-            transactions,
-            new Set(debtGroup.accounts.map((a) => a.id)),
-            ledger.merchantsById,
-            ledger.currency,
-            ledger.instruments,
-          )
-        : null,
-    [debtGroup, transactions, ledger],
-  );
 
-  return groups.map((group) => (
-    <Fragment key={group.group}>
-      <StripDivider />
-      {group.group === "debts"
-        ? debts?.people.map((debt) => {
-            const name =
-              debt.direction === "owed-to-me"
-                ? m.accounts_owes_me({ name: debt.name || m.accounts_someone() })
-                : m.accounts_i_owe({ name: debt.name || m.accounts_someone() });
-            return (
-              <StripItem
-                key={debt.key}
-                label={`${name}, ${formatMoney(debt.amount, main, locale)}`}
-                // not an action: focusable only so a keyboard reader reaches the card
-                render={
-                  <span
-                    tabIndex={0}
-                    className="flex size-12 items-center justify-center rounded-xl"
+  const debtChips = (direction: string, people: readonly Debt[]) =>
+    people.map((debt) => {
+      const name = debt.name || m.accounts_someone();
+      return (
+        <StripItem
+          key={debt.key}
+          label={`${name}, ${direction}, ${formatMoney(debt.amount, main, locale)}`}
+          // not an action: focusable only so a keyboard reader reaches the card
+          render={
+            <span tabIndex={0} className="flex size-12 items-center justify-center rounded-xl" />
+          }
+          chip={
+            <IconChip size="sm">
+              <UserIcon />
+            </IconChip>
+          }
+        >
+          <StripCardLine title={name}>
+            <Amount value={debt.amount} currency={main} />
+          </StripCardLine>
+          <StripCardLine muted title={direction}>
+            {debt.native.some((value) => value.instrument !== ledger.currency) &&
+              debt.native.map((value, i) => (
+                <Fragment key={value.instrument}>
+                  {i > 0 && ", "}
+                  <Amount
+                    value={value}
+                    currency={ledger.currencyOf(value.instrument)}
+                    tone="muted"
+                    size="label"
                   />
-                }
-                chip={
-                  <IconChip size="sm">
-                    <UserIcon />
-                  </IconChip>
-                }
-              >
-                <StripCardLine title={name}>
-                  <Amount value={debt.amount} currency={main} />
-                </StripCardLine>
-              </StripItem>
-            );
-          })
+                </Fragment>
+              ))}
+          </StripCardLine>
+        </StripItem>
+      );
+    });
+
+  // archived accounts stay in the panel only; a group with nothing to show takes no rule
+  return groups.map((group) => {
+    const chips =
+      group.group === "debts"
+        ? [
+            ...debtChips(m.accounts_debts_owed_to_me(), debts?.owedToMePeople ?? []),
+            ...debtChips(m.accounts_debts_i_owe(), debts?.iOwePeople ?? []),
+          ]
         : group.accounts.map((account) => {
             const savings = group.group === "savings";
             const value = balanceOf(account);
@@ -202,9 +198,15 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                 )}
               </StripItem>
             );
-          })}
-    </Fragment>
-  ));
+          });
+    if (chips.length === 0) return null;
+    return (
+      <Fragment key={group.group}>
+        <StripDivider />
+        {chips}
+      </Fragment>
+    );
+  });
 }
 
 function BalanceAmount({

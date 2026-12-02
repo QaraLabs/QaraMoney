@@ -208,6 +208,17 @@ function Rows() {
                 </RowTrailing>
               </Row>
             ))}
+            {/* an archived account, under its group's "More accounts" expander */}
+            <Row density="compact" dimmed render={<button type="button" />}>
+              <AccountGlyph type="ccard" />
+              <RowContent>
+                <RowTitle>Old card</RowTitle>
+                <RowDescription>Archived</RowDescription>
+              </RowContent>
+              <RowTrailing>
+                <Amount value={money(0, KZT)} currency={currencyOf(money(0, KZT))} />
+              </RowTrailing>
+            </Row>
           </Card>
         </Example>
         <Example

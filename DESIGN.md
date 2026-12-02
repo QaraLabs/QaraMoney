@@ -164,9 +164,12 @@ Three zones, left to right:
   `selected` square, and Debts show a chip per person. A chip does what its row does. Hover or
   focus opens a card to the right: the name and native balance, and for another currency a muted
   line with the converted amount and its rate date; hidden savings show dots. The strip scrolls
-  when the accounts do not fit. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
-  Savings, Debts, Loans. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
-  it, remembered on the device; Debts shows owed to me / I owe, with one row per person. Each row
+  when the accounts do not fit. "Balance" on top is the total of in-balance accounts. Groups, always all four: Cards and
+  accounts; Savings (accounts marked savings, and deposits); Debts; Loans. Archived accounts stay in their group
+  behind a "More accounts" / "Collapse" expander, each marked Archived, and count in neither the group total nor
+  Balance. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
+  it, remembered on the device. Debts shows owed to me / I owe in its header, and under "Owe me" and "I owe"
+  sub-headings one row per person with the plain name and the amount. Each row
   shows a 32px glyph chip by account type (bank logos are ZenMoney's artwork and not ours to ship),
   the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
   URL; selecting it again clears it. The converted totals name their rate date on hover.

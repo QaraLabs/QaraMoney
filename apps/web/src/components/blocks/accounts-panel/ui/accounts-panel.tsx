@@ -1,13 +1,13 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { CaretDownIcon, EyeIcon, EyeSlashIcon, WarningIcon, UserIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
-import { Row, RowContent, RowTitle, RowTrailing } from "#/components/row.tsx";
+import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -20,16 +20,18 @@ import { Toggle } from "#/components/ui/toggle.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
-import { collapsedGroups, hideSavings } from "#/lib/device-preferences.ts";
+import { archivedShown, collapsedGroups, hideSavings } from "#/lib/device-preferences.ts";
+import { formatDate } from "#/lib/format-date.ts";
+import { localeAtom } from "#/lib/locale.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
+import type { Account, AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
-import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { balanceOf, debtsOf, panelGroups, type Debts, type PanelGroup } from "../lib/panel.ts";
+import { balanceOf, type Debt, type Debts, type PanelGroup } from "../lib/panel.ts";
 import { PanelToggle } from "./accounts-strip.tsx";
+import { useAccountsPanel } from "./use-accounts-panel.ts";
 
 // The accounts panel (DESIGN.md, Layout): "Balance" on top, then the groups as ZenMoney names
 // them. Selecting an account filters the screen through the `account` search param; selecting
@@ -103,33 +105,16 @@ function PanelContent({
   onSelect?: () => void;
   onCollapse?: () => void;
 }) {
-  const { account: selected } = useSearch({ strict: false });
   const hidden = useSelector(hideSavings.atom);
   const collapsed = useSelector(collapsedGroups.atom);
-  const transactions = useTransactions().data;
-  const { balance, groups } = useMemo(
-    () => panelGroups(ledger.accounts, ledger.currency, ledger.instruments),
-    [ledger],
-  );
+  const shown = useSelector(archivedShown.atom);
+  const { balance, groups, debts } = useAccountsPanel(ledger);
   const main = ledger.currencyOf(ledger.currency);
-
-  const debtGroup = groups.find((g) => g.group === "debts");
-  const debts = useMemo(
-    () =>
-      debtGroup && transactions
-        ? debtsOf(
-            transactions,
-            new Set(debtGroup.accounts.map((a) => a.id)),
-            ledger.merchantsById,
-            ledger.currency,
-            ledger.instruments,
-          )
-        : null,
-    [debtGroup, transactions, ledger],
-  );
 
   const toggleGroup = (group: AccountGroup, open: boolean) =>
     collapsedGroups.set(open ? collapsed.filter((g) => g !== group) : [...collapsed, group]);
+  const toggleArchived = (group: AccountGroup, open: boolean) =>
+    archivedShown.set(open ? [...shown, group] : shown.filter((g) => g !== group));
 
   return (
     <div className="flex flex-col gap-6">
@@ -146,63 +131,131 @@ function PanelContent({
           <PanelToggle expanded onToggle={onCollapse} className="absolute -top-1 right-3" />
         )}
       </div>
-      {groups.map((group) => (
-        <Collapsible
-          key={group.group}
-          open={!collapsed.includes(group.group)}
-          onOpenChange={(open) => toggleGroup(group.group, open)}
-          className="flex flex-col"
-        >
-          <GroupHeader
-            group={group}
-            ledger={ledger}
-            hidden={hidden}
-            debts={group.group === "debts" ? debts : null}
-          />
-          <CollapsibleContent className="flex flex-col px-2">
-            {group.group === "debts" ? (
-              <DebtRows ledger={ledger} debts={debts} />
-            ) : (
-              group.accounts.map((account) => {
-                const value = balanceOf(account);
-                const isSelected = selected === account.id;
-                return (
-                  <Row
-                    key={account.id}
-                    density="compact"
-                    selected={isSelected}
-                    aria-current={isSelected ? "true" : undefined}
-                    render={
-                      <Link
-                        to="."
-                        search={(prev) => ({
-                          ...prev,
-                          account: isSelected ? undefined : account.id,
-                        })}
-                        onClick={onSelect}
-                      />
-                    }
-                  >
-                    <AccountGlyph type={account.type} savings={group.group === "savings"} />
-                    <RowContent>
-                      <RowTitle>{account.title}</RowTitle>
-                    </RowContent>
-                    <RowTrailing>
-                      <Amount
-                        value={value}
-                        currency={ledger.currencyOf(account.instrument)}
-                        tone={value.units < 0 ? "negative" : "plain"}
-                        hidden={hidden && group.group === "savings"}
-                      />
-                    </RowTrailing>
-                  </Row>
-                );
-              })
-            )}
-          </CollapsibleContent>
-        </Collapsible>
-      ))}
+      {groups.map((group) => {
+        const secret = hidden && group.group === "savings";
+        return (
+          <Collapsible
+            key={group.group}
+            open={!collapsed.includes(group.group)}
+            onOpenChange={(open) => toggleGroup(group.group, open)}
+            className="flex flex-col"
+          >
+            <GroupHeader
+              group={group}
+              ledger={ledger}
+              hidden={hidden}
+              debts={group.group === "debts" ? debts : null}
+            />
+            <CollapsibleContent className="flex flex-col px-2">
+              {group.group === "debts" ? (
+                <DebtRows ledger={ledger} debts={debts} />
+              ) : (
+                <>
+                  {group.accounts.map((account) => (
+                    <AccountRow
+                      key={account.id}
+                      account={account}
+                      ledger={ledger}
+                      savings={group.group === "savings"}
+                      hidden={secret}
+                      onSelect={onSelect}
+                    />
+                  ))}
+                  {group.archived.length > 0 && (
+                    <Collapsible
+                      open={shown.includes(group.group)}
+                      onOpenChange={(open) => toggleArchived(group.group, open)}
+                      className="flex flex-col"
+                    >
+                      <CollapsibleContent className="flex flex-col">
+                        {group.archived.map((account) => (
+                          <AccountRow
+                            key={account.id}
+                            account={account}
+                            ledger={ledger}
+                            savings={group.group === "savings"}
+                            hidden={secret}
+                            archived
+                            onSelect={onSelect}
+                          />
+                        ))}
+                      </CollapsibleContent>
+                      <ArchivedToggle open={shown.includes(group.group)} />
+                    </Collapsible>
+                  )}
+                </>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
+        );
+      })}
     </div>
+  );
+}
+
+function AccountRow({
+  account,
+  ledger,
+  savings,
+  hidden,
+  archived = false,
+  onSelect,
+}: {
+  account: Account;
+  ledger: Ledger;
+  savings: boolean;
+  hidden: boolean;
+  archived?: boolean;
+  onSelect?: () => void;
+}) {
+  const { account: selected } = useSearch({ strict: false });
+  const value = balanceOf(account);
+  const isSelected = selected === account.id;
+  return (
+    <Row
+      density="compact"
+      dimmed={archived}
+      selected={isSelected}
+      aria-current={isSelected ? "true" : undefined}
+      render={
+        <Link
+          to="."
+          search={(prev) => ({ ...prev, account: isSelected ? undefined : account.id })}
+          onClick={onSelect}
+        />
+      }
+    >
+      <AccountGlyph type={account.type} savings={savings} />
+      <RowContent>
+        <RowTitle>{account.title}</RowTitle>
+        {archived && <RowDescription>{m.accounts_archived()}</RowDescription>}
+      </RowContent>
+      <RowTrailing>
+        <Amount
+          value={value}
+          currency={ledger.currencyOf(account.instrument)}
+          tone={value.units < 0 ? "negative" : "plain"}
+          hidden={hidden}
+        />
+      </RowTrailing>
+    </Row>
+  );
+}
+
+/** The quiet row under a group's open accounts that shows or folds its archived ones. */
+function ArchivedToggle({ open }: { open: boolean }) {
+  return (
+    <CollapsibleTrigger render={<Row density="compact" render={<button type="button" />} />}>
+      {/* in the chip's place, so the label lines up with the account names */}
+      <span className="flex size-chip-sm shrink-0 items-center justify-center text-muted-foreground">
+        <CaretDownIcon className="transition-transform duration-150 group-aria-expanded/row:rotate-180 motion-reduce:transition-none" />
+      </span>
+      <RowContent>
+        <RowDescription>
+          {open ? m.accounts_archived_less() : m.accounts_archived_more()}
+        </RowDescription>
+      </RowContent>
+    </CollapsibleTrigger>
   );
 }
 
@@ -284,26 +337,64 @@ function GroupHeader({
 }
 
 function DebtRows({ ledger, debts }: { ledger: Ledger; debts: Debts | null }) {
-  const main = ledger.currencyOf(ledger.currency);
   if (!debts) return null;
-  if (debts.people.length === 0) {
+  if (debts.owedToMePeople.length === 0 && debts.iOwePeople.length === 0) {
     return <p className="px-3 py-2 type-body text-muted-foreground">{m.accounts_no_debts()}</p>;
   }
-  return debts.people.map((debt) => (
-    <Row key={debt.key} density="compact">
-      <IconChip size="sm">
-        <UserIcon />
-      </IconChip>
-      <RowContent>
-        <RowTitle>
-          {debt.direction === "owed-to-me"
-            ? m.accounts_owes_me({ name: debt.name || m.accounts_someone() })
-            : m.accounts_i_owe({ name: debt.name || m.accounts_someone() })}
-        </RowTitle>
-      </RowContent>
-      <RowTrailing>
-        <Amount value={debt.amount} currency={main} />
-      </RowTrailing>
-    </Row>
+  const lists = [
+    { heading: m.accounts_debts_owed_to_me(), people: debts.owedToMePeople },
+    { heading: m.accounts_debts_i_owe(), people: debts.iOwePeople },
+  ].filter((list) => list.people.length > 0);
+  return lists.map(({ heading, people }) => (
+    <div key={heading} role="group" aria-label={heading} className="flex flex-col">
+      {/* a quiet label over its people, as the group header names its group */}
+      <span className="px-3 pt-2 pb-1 type-label text-muted-foreground">{heading}</span>
+      {people.map((debt) => (
+        <Row key={debt.key} density="compact">
+          <IconChip size="sm">
+            <UserIcon />
+          </IconChip>
+          <RowContent>
+            <RowTitle>{debt.name || m.accounts_someone()}</RowTitle>
+          </RowContent>
+          <RowTrailing>
+            <DebtAmount debt={debt} ledger={ledger} />
+          </RowTrailing>
+        </Row>
+      ))}
+    </div>
   ));
+}
+
+/**
+ * What a person owes, in the currency it was lent or borrowed in; when that is not the main currency, the amount
+ * converted into it and the rate date on hover or focus.
+ */
+function DebtAmount({ debt, ledger }: { debt: Debt; ledger: Ledger }) {
+  const locale = useSelector(localeAtom);
+  const main = ledger.currencyOf(ledger.currency);
+  if (debt.native.every((value) => value.instrument === ledger.currency)) {
+    return <Amount value={debt.amount} currency={main} />;
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span tabIndex={0} className="whitespace-nowrap" />}>
+        {debt.native.map((value, i) => (
+          <Fragment key={value.instrument}>
+            {i > 0 && ", "}
+            <Amount value={value} currency={ledger.currencyOf(value.instrument)} />
+          </Fragment>
+        ))}
+      </TooltipTrigger>
+      <TooltipContent>
+        {debt.rateDate === null
+          ? m.accounts_strip_in({ currency: main.shortTitle })
+          : m.accounts_strip_rate({
+              currency: main.shortTitle,
+              date: formatDate(debt.rateDate, locale),
+            })}{" "}
+        <Amount value={debt.amount} currency={main} />
+      </TooltipContent>
+    </Tooltip>
+  );
 }

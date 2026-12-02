@@ -163,7 +163,9 @@ Three zones, left to right:
 - **Hiding savings.** The Savings header has an eye toggle right after the group name. When off, the group total and every
   savings balance are replaced with dots everywhere in the app, including the Savings screen and
   chart tooltips. The choice is remembered on the device. Shortcut shown in the tooltip.
-- **Main zone.** One purpose per screen. A detail (a transaction, an account) opens as a right
+- **Main zone.** One purpose per screen. Everything in it shares one left and one right edge:
+  the page title and the header controls, rows of filters and segmented controls, and the cards'
+  outer edges; only text inside a card is inset, by the card's padding. A detail (a transaction, an account) opens as a right
   pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach:

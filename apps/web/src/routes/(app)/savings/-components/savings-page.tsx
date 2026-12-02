@@ -95,7 +95,7 @@ export function SavingsPage() {
         <Savings ledger={state.ledger} />
       ) : (
         <>
-          <PageHeader className="sm:pr-0">
+          <PageHeader>
             <PageHeaderTitle>{m.nav_savings()}</PageHeaderTitle>
           </PageHeader>
           {state.status === "error" ? (
@@ -167,7 +167,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
     void navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
 
   const header = (
-    <PageHeader className="sm:pr-0">
+    <PageHeader>
       <PageHeaderTitle>{m.nav_savings()}</PageHeaderTitle>
       <PageHeaderActions>
         <SegmentedControl

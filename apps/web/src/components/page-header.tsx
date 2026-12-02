@@ -1,7 +1,8 @@
 import { cn } from "cn";
 
 // The top of a screen: its title in the headline style on the left, the screen's controls (period,
-// search, New) on the right. It sits on the page background above the screen's surfaces.
+// search, New) on the right. It sits on the page background above the screen's surfaces, on their
+// edges: the title starts where the cards start and the controls end where they end.
 //
 //   <PageHeader>
 //     <PageHeaderTitle>Transactions</PageHeaderTitle>
@@ -12,7 +13,7 @@ function PageHeader({ className, ...props }: React.ComponentProps<"header">) {
   return (
     <header
       data-slot="page-header"
-      className={cn("flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-2 sm:px-6", className)}
+      className={cn("flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2", className)}
       {...props}
     />
   );

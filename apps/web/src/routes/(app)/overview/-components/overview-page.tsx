@@ -63,7 +63,7 @@ export function OverviewPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0 max-sm:gap-2">
-      <PageHeader className="sm:pr-0">
+      <PageHeader>
         <PageHeaderTitle>{m.nav_overview()}</PageHeaderTitle>
         <PageHeaderActions>
           <MonthPicker month={month} onMonthChange={show} />

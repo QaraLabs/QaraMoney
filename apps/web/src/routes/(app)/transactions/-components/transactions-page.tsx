@@ -83,7 +83,7 @@ function Header() {
   useHotkey(shortcuts.search, () => searchRef.current?.focus());
 
   return (
-    <PageHeader className="sm:pr-0">
+    <PageHeader>
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
       {/* On a phone the search takes a row of its own under the title and New. */}
       <search className="max-sm:order-last max-sm:w-full sm:ml-auto sm:max-w-80 sm:min-w-48 sm:flex-1">

@@ -6,6 +6,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useSelector } from "@tanstack/react-store";
@@ -15,6 +16,7 @@ import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
 import { Toaster } from "#/components/ui/toast.tsx";
 import { TooltipProvider } from "#/components/ui/tooltip.tsx";
+import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
 import { FluidProvider } from "#/lib/fluid-provider.tsx";
 import { localeAtom } from "#/lib/locale.ts";
 import { themeScript } from "#/lib/theme.ts";
@@ -68,6 +70,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 // empty shell, so React hydrates without a mismatch and no route content is ever prerendered.
 function RootComponent() {
   const locale = useSelector(localeAtom);
+  const characterKeys = useSelector(characterKeyShortcuts.atom);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -76,10 +79,13 @@ function RootComponent() {
   // Message functions read the locale when they run, so a component shows a new language only
   // when it renders again, and memoized ones may not. Keying the outlet on the locale remounts
   // every route on a switch. Local UI state resets, which is acceptable for a rare action.
+  // Single-key shortcuts (N, /, G then O) can be turned off in Settings (WCAG 2.1.4).
   return (
-    <ClientOnly>
-      <Outlet key={locale} />
-    </ClientOnly>
+    <HotkeysProvider suspendCharacterKeys={!characterKeys}>
+      <ClientOnly>
+        <Outlet key={locale} />
+      </ClientOnly>
+    </HotkeysProvider>
   );
 }
 

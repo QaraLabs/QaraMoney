@@ -1,0 +1,88 @@
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { Outlet, useNavigate, useSearch } from "@tanstack/react-router";
+import { useSelector } from "@tanstack/react-store";
+import { useState } from "react";
+
+import { AccountsPanel } from "#/components/blocks/accounts-panel/index.ts";
+import { AppRail } from "#/components/blocks/app-rail/index.ts";
+import { CommandPalette } from "#/components/blocks/command-palette/index.ts";
+import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
+import { useMediaQuery } from "#/hooks/use-media-query.ts";
+import { hideSavings, panelCollapsed } from "#/lib/device-preferences.ts";
+import { shortcuts } from "#/lib/shortcuts.ts";
+import { useSession } from "#/shared/api/zenmoney/session.ts";
+import { m } from "#/shared/i18n/messages.js";
+
+import { DemoBanner } from "./demo-banner.tsx";
+
+// The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
+// the `lg` breakpoint and folds away when the reader collapses it; below that it is a sheet. The
+// app-wide shortcuts live here, next to the actions they run.
+export function AppShell() {
+  const navigate = useNavigate();
+  const { account, month } = useSearch({ strict: false });
+  const session = useSession();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const collapsed = useSelector(panelCollapsed.atom);
+  const hidden = useSelector(hideSavings.atom);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const panelOpen = wide ? !collapsed : sheetOpen;
+  const togglePanel = () => (wide ? panelCollapsed.set(!collapsed) : setSheetOpen((o) => !o));
+
+  useHotkey(shortcuts.palette, () => setPaletteOpen((open) => !open));
+  useHotkey(shortcuts.togglePanel, togglePanel);
+  useHotkey(shortcuts.hideSavings, () => hideSavings.set(!hidden));
+  useHotkey(shortcuts.overview, () => void navigate({ to: "/overview", search: { account } }));
+  useHotkey(
+    shortcuts.transactions,
+    () => void navigate({ to: "/transactions", search: { account } }),
+  );
+  useHotkey(shortcuts.settings, () => void navigate({ to: "/settings", search: { account } }));
+  useHotkey(
+    shortcuts.newTransaction,
+    () => void navigate({ to: "/transactions", search: { account, month, open: "new" } }),
+  );
+
+  return (
+    <div className="flex h-dvh bg-background">
+      <AppRail
+        panelOpen={panelOpen}
+        onTogglePanel={togglePanel}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+      <div className="flex min-w-0 flex-1 gap-2 py-2 pr-2">
+        {wide && !collapsed && (
+          <aside
+            aria-label={m.accounts_title()}
+            className="w-panel shrink-0 overflow-y-auto rounded-xl bg-surface py-4"
+          >
+            <AccountsPanel />
+          </aside>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {session === "demo" && <DemoBanner />}
+          <Outlet />
+        </div>
+      </div>
+      {!wide && (
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent
+            side="left"
+            className="w-panel max-w-[calc(100vw-2rem)] overflow-y-auto py-4"
+          >
+            <SheetTitle className="sr-only">{m.accounts_title()}</SheetTitle>
+            <AccountsPanel onSelect={() => setSheetOpen(false)} />
+          </SheetContent>
+        </Sheet>
+      )}
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        panelOpen={panelOpen}
+        onTogglePanel={togglePanel}
+      />
+    </div>
+  );
+}

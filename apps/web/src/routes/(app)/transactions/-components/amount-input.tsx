@@ -1,0 +1,28 @@
+import { cn } from "cn";
+
+// The editor's first field (DESIGN.md, Editor): a large amount that accepts math. Its own look,
+// set like the display number of a screen, with the currency after it as amounts are written.
+export function AmountInput({
+  currency,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"input">, "type" | "size"> & { currency: string }) {
+  return (
+    <div
+      className={cn(
+        "flex items-baseline gap-2 rounded-lg px-1 ring-1 ring-transparent transition-colors duration-80 focus-within:ring-border has-aria-invalid:ring-destructive",
+        className,
+      )}
+    >
+      <input
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        spellCheck={false}
+        className="max-w-full min-w-[1ch] bg-transparent type-display tabular-nums text-foreground outline-none [field-sizing:content] placeholder:text-faint"
+        {...props}
+      />
+      <span className="shrink-0 type-title text-muted-foreground">{currency}</span>
+    </div>
+  );
+}

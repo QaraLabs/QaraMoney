@@ -10,11 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as appRouteRouteImport } from './routes/(app)/route'
+import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
+import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/index'
+import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
+import { Route as appTransactionsIndexRouteImport } from './routes/(app)/transactions/index'
+import { Route as authConnectIndexRouteImport } from './routes/(auth)/connect/index'
+import { Route as authUnlockIndexRouteImport } from './routes/(auth)/unlock/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const appRouteRoute = appRouteRouteImport.update({
+  id: '/(app)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authRouteRoute = authRouteRouteImport.update({
+  id: '/(auth)',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
@@ -22,30 +37,98 @@ const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
   path: '/design-system/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const appOverviewIndexRoute = appOverviewIndexRouteImport.update({
+  id: '/overview/',
+  path: '/overview/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appTransactionsIndexRoute = appTransactionsIndexRouteImport.update({
+  id: '/transactions/',
+  path: '/transactions/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const authConnectIndexRoute = authConnectIndexRouteImport.update({
+  id: '/connect/',
+  path: '/connect/',
+  getParentRoute: () => authRouteRoute,
+} as any)
+const authUnlockIndexRoute = authUnlockIndexRouteImport.update({
+  id: '/unlock/',
+  path: '/unlock/',
+  getParentRoute: () => authRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
+  '/overview/': typeof appOverviewIndexRoute
+  '/settings/': typeof appSettingsIndexRoute
+  '/transactions/': typeof appTransactionsIndexRoute
+  '/connect/': typeof authConnectIndexRoute
+  '/unlock/': typeof authUnlockIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemIndexRoute
+  '/overview': typeof appOverviewIndexRoute
+  '/settings': typeof appSettingsIndexRoute
+  '/transactions': typeof appTransactionsIndexRoute
+  '/connect': typeof authConnectIndexRoute
+  '/unlock': typeof authUnlockIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/(app)': typeof appRouteRouteWithChildren
+  '/(auth)': typeof authRouteRouteWithChildren
   '/design-system/': typeof DesignSystemIndexRoute
+  '/(app)/overview/': typeof appOverviewIndexRoute
+  '/(app)/settings/': typeof appSettingsIndexRoute
+  '/(app)/transactions/': typeof appTransactionsIndexRoute
+  '/(auth)/connect/': typeof authConnectIndexRoute
+  '/(auth)/unlock/': typeof authUnlockIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/design-system/'
+  fullPaths:
+    | '/'
+    | '/design-system/'
+    | '/overview/'
+    | '/settings/'
+    | '/transactions/'
+    | '/connect/'
+    | '/unlock/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/design-system'
-  id: '__root__' | '/' | '/design-system/'
+  to:
+    | '/'
+    | '/design-system'
+    | '/overview'
+    | '/settings'
+    | '/transactions'
+    | '/connect'
+    | '/unlock'
+  id:
+    | '__root__'
+    | '/'
+    | '/(app)'
+    | '/(auth)'
+    | '/design-system/'
+    | '/(app)/overview/'
+    | '/(app)/settings/'
+    | '/(app)/transactions/'
+    | '/(auth)/connect/'
+    | '/(auth)/unlock/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  appRouteRoute: typeof appRouteRouteWithChildren
+  authRouteRoute: typeof authRouteRouteWithChildren
   DesignSystemIndexRoute: typeof DesignSystemIndexRoute
 }
 
@@ -58,6 +141,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)': {
+      id: '/(app)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof appRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)': {
+      id: '/(auth)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof authRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/design-system/': {
       id: '/design-system/'
       path: '/design-system'
@@ -65,11 +162,78 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignSystemIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)/overview/': {
+      id: '/(app)/overview/'
+      path: '/overview'
+      fullPath: '/overview/'
+      preLoaderRoute: typeof appOverviewIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/settings/': {
+      id: '/(app)/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof appSettingsIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/transactions/': {
+      id: '/(app)/transactions/'
+      path: '/transactions'
+      fullPath: '/transactions/'
+      preLoaderRoute: typeof appTransactionsIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(auth)/connect/': {
+      id: '/(auth)/connect/'
+      path: '/connect'
+      fullPath: '/connect/'
+      preLoaderRoute: typeof authConnectIndexRouteImport
+      parentRoute: typeof authRouteRoute
+    }
+    '/(auth)/unlock/': {
+      id: '/(auth)/unlock/'
+      path: '/unlock'
+      fullPath: '/unlock/'
+      preLoaderRoute: typeof authUnlockIndexRouteImport
+      parentRoute: typeof authRouteRoute
+    }
   }
 }
 
+interface appRouteRouteChildren {
+  appOverviewIndexRoute: typeof appOverviewIndexRoute
+  appSettingsIndexRoute: typeof appSettingsIndexRoute
+  appTransactionsIndexRoute: typeof appTransactionsIndexRoute
+}
+
+const appRouteRouteChildren: appRouteRouteChildren = {
+  appOverviewIndexRoute: appOverviewIndexRoute,
+  appSettingsIndexRoute: appSettingsIndexRoute,
+  appTransactionsIndexRoute: appTransactionsIndexRoute,
+}
+
+const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
+  appRouteRouteChildren,
+)
+
+interface authRouteRouteChildren {
+  authConnectIndexRoute: typeof authConnectIndexRoute
+  authUnlockIndexRoute: typeof authUnlockIndexRoute
+}
+
+const authRouteRouteChildren: authRouteRouteChildren = {
+  authConnectIndexRoute: authConnectIndexRoute,
+  authUnlockIndexRoute: authUnlockIndexRoute,
+}
+
+const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
+  authRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  appRouteRoute: appRouteRouteWithChildren,
+  authRouteRoute: authRouteRouteWithChildren,
   DesignSystemIndexRoute: DesignSystemIndexRoute,
 }
 export const routeTree = rootRouteImport

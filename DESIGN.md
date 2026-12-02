@@ -119,19 +119,26 @@ single-colour version is for places where gold cannot be used.
 
 Three zones, left to right:
 
-- **Rail, 56px.** Logo, then Overview, Transactions, Savings, Analytics, Budgets. Settings and sync
-  state at the bottom. Icons with tooltips; the active item sits on a raised surface.
+- **Rail, 56px.** Logo, then the screens that exist: Overview and Transactions today; Savings,
+  Analytics and Budgets join when they are built, never as placeholders. At the bottom: show or
+  hide the accounts panel, the command menu, sync state (sync now on press, the last sync or the
+  error in the tooltip) and Settings. Icons with tooltips that name the shortcut; the active item
+  sits on a raised surface.
 - **Accounts panel, 300px, collapsible.** Named and grouped as in ZenMoney, so nothing needs
   relearning. "Balance" on top is the total of in-balance accounts. Groups: Cards and accounts,
   Savings, Debts, Loans. Each group header shows its converted total and a chevron that collapses
-  it; Debts shows owed to me / I owe. Each row shows the bank logo or a glyph, the name, and the
-  native balance. Selecting an account filters the main zone and is stored in the URL.
+  it, remembered on the device; Debts shows owed to me / I owe, with one row per person. Each row
+  shows a glyph by account type (bank logos are ZenMoney's artwork and not ours to ship), the
+  name, and the native balance. Selecting an account filters the main zone and is stored in the
+  URL; selecting it again clears it. The converted totals name their rate date on hover.
 - **Hiding savings.** The Savings header has an eye toggle right after the group name. When off, the group total and every
   savings balance are replaced with dots everywhere in the app, including the Savings screen and
   chart tooltips. The choice is remembered on the device. Shortcut shown in the tooltip.
 - **Main zone.** One purpose per screen. A detail (a transaction, an account) opens as a right
   pane, 400px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
+- **Demo.** The demo shows a slim note above the main zone, on every screen, with a way to leave
+  it. The demo data is made up and kept in memory only.
 
 In both themes the cards stand out from the page: near-black cards on black in dark, white cards
 on a light gray page in light. The page background is `background`. The accounts panel and each main region sit on `surface` with
@@ -163,7 +170,9 @@ Rules:
 - A money color is used for text, a 2px line, or a fill at 12 to 16% opacity. Never as a solid
   panel background.
 - Category colors come from the user's ZenMoney categories. Show them as a 28px round icon chip at
-  16% fill with the icon in full color. Do not color the row.
+  16% fill with the icon in full color. Do not color the row. ZenMoney's category icons are its
+  artwork, so the chip shows the category's initial in its color; transfers, savings moves and
+  debts show their own icon in their money color.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.
 - Fields (input, select, combobox, date picker, textarea) are a 1px `outline` border on the
@@ -248,9 +257,15 @@ Key caps are `KeyCaps` from `lib/key-cap`, not shadcn `kbd`.
 - **Segmented control.** Periods (`1M 3M YTD 1Y All`) and view switches. `SegmentedControl`, on
   the `segmented` ToggleGroup: an outlined group, the chosen item on `surface-raised`.
 - **Chip filter.** Removable chips above a list; each maps to a URL search param.
-- **Editor.** Tabs for Expense, Income, Transfer, Debt. The amount field is first, large, and
-  accepts math (`1200+350*2`). `Field` primitives for layout.
-- **Command palette.** `⌘K` for navigation, search and actions.
+- **Editor.** Tabs for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
+  edited as the transfer it is). The amount field is first, large, and accepts math
+  (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
+  Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
+- **Command palette.** `⌘K` for navigation, actions (new transaction, sync, hide savings, the
+  panel, lock), theme and language.
+- **Shortcuts.** `⌘K` menu, `G O` / `G T` / `G S` screens, `N` new transaction, `/` search,
+  `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
+  savings, `⌘B` accounts panel, `⌘↵` save. Single-key shortcuts can be turned off in Settings.
 - **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,
   inside its Card: skeleton rows the size of the real ones, an Empty with a way forward, an Alert
   with a retry.
@@ -291,6 +306,10 @@ TanStack Charts. Load its Intent skills before building one.
 
 Top to bottom: month stats, the spending chart, transactions next to planned operations, then
 "Where it came from" (income, left) and "Where it went" (expenses, right).
+
+Built so far: the month stats against the month before, the month's latest transactions, and the
+two ranked lists by top-level category. The spending chart, planned operations, the forecast and
+the donuts come next; until then they are left out rather than drawn as empty boxes.
 
 The spending chart drives the transaction list. With nothing selected the list shows the latest
 transactions of the month. Hovering or clicking a day puts a crosshair on the chart and the list

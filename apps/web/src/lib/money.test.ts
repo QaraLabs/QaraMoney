@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  amountInputText,
+  change,
   convert,
   CurrencyMismatchError,
+  evaluateAmount,
   formatMoney,
   formatMoneyParts,
   fromUnits,
   money,
   parseAmount,
+  ratio,
   sumConverted,
   sumMoney,
   toDecimalString,
   toUnits,
+  totalConverted,
   transactionKind,
   transactionLegs,
   UnknownInstrumentError,
@@ -85,6 +90,69 @@ describe("sums and conversion", () => {
   it("sums converted amounts as integers in the target instrument", () => {
     const total = sumConverted(KZT, [money(18.99, USD), money(1000, KZT)], rates);
     expect(total).toEqual({ units: 94832196 + toUnits(1000), instrument: KZT });
+  });
+});
+
+describe("totals and ratios", () => {
+  it("names the oldest rate a converted total used, and none when nothing was converted", () => {
+    const total = totalConverted(KZT, [money(18.99, USD), money(1, USDT), money(1000, KZT)], rates);
+    expect(total.money).toEqual(
+      sumConverted(KZT, [money(18.99, USD), money(1, USDT), money(1000, KZT)], rates),
+    );
+    // KZT's own rate (1000) is older than USD's (2000) and USDT's (3000)
+    expect(total.rateDate).toBe(1000);
+    expect(totalConverted(KZT, [money(5, KZT)], rates).rateDate).toBeNull();
+    expect(totalConverted(KZT, [], rates)).toEqual({
+      money: { units: 0, instrument: KZT },
+      rateDate: null,
+    });
+  });
+
+  it("computes shares and changes in one instrument only", () => {
+    expect(ratio(money(25, KZT), money(100, KZT))).toBe(0.25);
+    expect(ratio(money(25, KZT), money(0, KZT))).toBeNull();
+    expect(change(money(104, KZT), money(100, KZT))).toBeCloseTo(0.04);
+    expect(change(money(-50, KZT), money(-100, KZT))).toBeCloseTo(0.5);
+    expect(change(money(1, KZT), money(0, KZT))).toBeNull();
+    expect(() => ratio(money(1, USD), money(1, KZT))).toThrow(CurrencyMismatchError);
+  });
+});
+
+describe("amount input", () => {
+  it("writes an amount for a field the way parseAmount reads it", () => {
+    expect(amountInputText(toUnits(31240.5), "ru")).toBe("31 240,5");
+    expect(amountInputText(toUnits(1000000), "en")).toBe("1 000 000");
+    expect(amountInputText(toUnits(-12.25), "en")).toBe("-12.25");
+    for (const locale of ["en", "ru"]) {
+      expect(parseAmount(amountInputText(toUnits(31240.5), locale))).toBe(toUnits(31240.5));
+    }
+  });
+
+  it("reads a plain number like parseAmount", () => {
+    expect(evaluateAmount("1 234,56")).toBe(parseAmount("1 234,56"));
+    expect(evaluateAmount("31240")).toBe(toUnits(31240));
+  });
+
+  it("evaluates arithmetic with precedence and parentheses", () => {
+    expect(evaluateAmount("1200+350*2")).toBe(toUnits(1900));
+    expect(evaluateAmount("25 000 + 6 240")).toBe(toUnits(31240));
+    expect(evaluateAmount("(120+80)/2")).toBe(toUnits(100));
+    expect(evaluateAmount("100 − 30 × 2")).toBe(toUnits(40));
+    expect(evaluateAmount("10,5*2")).toBe(toUnits(21));
+    expect(evaluateAmount("50-80")).toBe(toUnits(-30));
+  });
+
+  it("rounds a quotient once, half away from zero, to 1/10000", () => {
+    expect(evaluateAmount("100/3")).toBe(333333);
+    expect(evaluateAmount("2/3")).toBe(6667);
+    expect(evaluateAmount("0.1+0.2")).toBe(3000);
+  });
+
+  it("refuses anything that is not arithmetic on amounts", () => {
+    for (const input of ["", "  ", "1+", "*2", "(1+2", "1+2)", "2/0", "alert(1)", "1e5", "1++2"]) {
+      expect(evaluateAmount(input)).toBeNull();
+    }
+    expect(evaluateAmount("999999999999*999999999999")).toBeNull();
   });
 });
 

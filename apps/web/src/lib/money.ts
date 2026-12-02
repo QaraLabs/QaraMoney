@@ -95,6 +95,19 @@ export function parseAmount(input: string): Units | null {
   return Number(match[1] || 0) * SCALE + Number((match[2] ?? "").padEnd(4, "0"));
 }
 
+/**
+ * An amount as an editable field shows it: grouped with spaces, the locale's decimal mark, no trailing zeros
+ * (`31 240,5`). `parseAmount` reads it back to the same units.
+ */
+export function amountInputText(units: Units, locale: string): string {
+  const [integer = "0", fraction] = toDecimalString(units).split(".");
+  const decimal =
+    new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value ??
+    ".";
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return fraction ? `${grouped}${decimal}${fraction}` : grouped;
+}
+
 // ---- money ----
 
 /** A ZenMoney JSON amount with its instrument. */
@@ -171,6 +184,127 @@ export function sumConverted(
   return { units, instrument: to };
 }
 
+/** A converted sum and the date of the oldest rate it used, for the tooltip next to it. */
+export interface ConvertedTotal {
+  readonly money: Money;
+  /** Unix seconds of the oldest rate used, or null when every item was already in `to`. */
+  readonly rateDate: number | null;
+}
+
+/** `sumConverted` that also reports the oldest rate date, so a converted total can name it (DESIGN.md, Principles). */
+export function totalConverted(
+  to: InstrumentId,
+  items: Iterable<Money>,
+  rates: ReadonlyMap<InstrumentId, Rate>,
+): ConvertedTotal {
+  let units = 0;
+  let rateDate: number | null = null;
+  for (const item of items) {
+    const conversion = convert(item, to, rates);
+    units += conversion.money.units;
+    if (conversion.rateDate !== null)
+      rateDate = rateDate === null ? conversion.rateDate : Math.min(rateDate, conversion.rateDate);
+  }
+  return { money: { units, instrument: to }, rateDate };
+}
+
+/** `part / whole` (0.25 for a quarter), or null when `whole` is zero. Both must be in one instrument. */
+export function ratio(part: Money, whole: Money): number | null {
+  if (part.instrument !== whole.instrument)
+    throw new CurrencyMismatchError(whole.instrument, part.instrument);
+  return whole.units === 0 ? null : part.units / whole.units;
+}
+
+/** Relative change from `previous` to `current` (0.04 for 4% more), or null when `previous` is zero. */
+export function change(current: Money, previous: Money): number | null {
+  if (current.instrument !== previous.instrument)
+    throw new CurrencyMismatchError(previous.instrument, current.instrument);
+  return previous.units === 0 ? null : (current.units - previous.units) / Math.abs(previous.units);
+}
+
+// ---- amount input ----
+
+const BIG_SCALE = BigInt(SCALE);
+
+/** a / b rounded half away from zero, in integers. */
+function divideRounded(a: bigint, b: bigint): bigint {
+  const negative = a < 0n !== b < 0n;
+  const absA = a < 0n ? -a : a;
+  const absB = b < 0n ? -b : b;
+  const q = (absA * 2n + absB) / (absB * 2n);
+  return negative ? -q : q;
+}
+
+/**
+ * The editor's amount field: a number as `parseAmount` reads it, or arithmetic on such numbers with + − × ÷ and
+ * parentheses (`1200+350*2`, `25 000 + 6 240`, `(120+80)/2`). Products and quotients are exact integer arithmetic,
+ * rounded once to 1/10000. No `eval`. Null for anything else: an empty input, a stray character, a division by zero,
+ * or a result too large to keep exactly. The result may be zero or negative; the caller decides what is valid.
+ */
+export function evaluateAmount(input: string): Units | null {
+  const tokens: (string | Units)[] = [];
+  const source = input.replace(/[×xX]/g, "*").replace(/[÷:]/g, "/").replace(/[−–]/g, "-");
+  for (let i = 0; i < source.length;) {
+    const char = source[i] ?? "";
+    if (/\s/.test(char)) {
+      i++;
+      continue;
+    }
+    if ("+-*/()".includes(char)) {
+      tokens.push(char);
+      i++;
+      continue;
+    }
+    // a number, with the grouping spaces and separators parseAmount understands
+    const match = /^[\d.,][\d.,\s\u00a0\u202f'’]*/.exec(source.slice(i));
+    if (!match) return null;
+    const units = parseAmount(match[0]);
+    if (units === null) return null;
+    tokens.push(units);
+    i += match[0].length;
+  }
+  if (tokens.length === 0) return null;
+
+  let position = 0;
+  const peek = () => tokens[position];
+  // expression := term (('+' | '-') term)*; term := factor (('*' | '/') factor)*; factor := number | '(' expression ')'
+  function expression(): bigint | null {
+    let value = term();
+    while (value !== null && (peek() === "+" || peek() === "-")) {
+      const op = tokens[position++];
+      const right = term();
+      if (right === null) return null;
+      value = op === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+  function term(): bigint | null {
+    let value = factor();
+    while (value !== null && (peek() === "*" || peek() === "/")) {
+      const op = tokens[position++];
+      const right = factor();
+      if (right === null) return null;
+      if (op === "*") value = divideRounded(value * right, BIG_SCALE);
+      else if (right === 0n) return null;
+      else value = divideRounded(value * BIG_SCALE, right);
+    }
+    return value;
+  }
+  function factor(): bigint | null {
+    const token = tokens[position++];
+    if (typeof token === "number") return BigInt(token);
+    if (token !== "(") return null;
+    const value = expression();
+    if (tokens[position++] !== ")") return null;
+    return value;
+  }
+
+  const result = expression();
+  if (result === null || position !== tokens.length) return null;
+  const units = Number(result);
+  return Number.isSafeInteger(units) ? units : null;
+}
+
 // ---- formatting ----
 
 export interface FormatOptions {
@@ -221,7 +355,7 @@ function formatterFor(locale: string, code: string): Intl.NumberFormat {
 }
 
 /** Rounds half away from zero to `digits` decimals in integer arithmetic. */
-function roundUnits(units: Units, digits: number): Units {
+export function roundUnits(units: Units, digits: number): Units {
   const step = 10 ** Math.max(0, 4 - digits);
   return Math.sign(units) * Math.round(Math.abs(units) / step) * step;
 }

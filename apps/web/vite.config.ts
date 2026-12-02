@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +9,7 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
+import { z } from "zod";
 import tailwindcss from "@tailwindcss/vite";
 
 // The app is served from a sub-path on GitHub Pages (`/QaraMoney/`), so CI sets BASE_PATH.
@@ -16,8 +18,14 @@ const base = process.env.BASE_PATH ?? "/";
 
 const clientOutDir = fileURLToPath(new URL("dist/client/", import.meta.url));
 
+// Settings shows the version of the build.
+const { version } = z
+  .object({ version: z.string() })
+  .parse(JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8")));
+
 const config = defineConfig({
   base,
+  define: { "import.meta.env.APP_VERSION": JSON.stringify(version) },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     devtools(),

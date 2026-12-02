@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { currentMonth, isMonth, monthRange, monthSchema, shiftMonth } from "./month";
+
+const month = (value: string) => monthSchema.parse(value);
+
+describe("months", () => {
+  it("shifts across years in both directions", () => {
+    expect(shiftMonth(month("2026-12"), 1)).toBe("2027-01");
+    expect(shiftMonth(month("2026-01"), -1)).toBe("2025-12");
+    expect(shiftMonth(month("2026-05"), -17)).toBe("2024-12");
+  });
+
+  it("covers a month with an inclusive start and an exclusive end", () => {
+    expect(monthRange(month("2026-12"))).toEqual({ from: "2026-12-01", to: "2027-01-01" });
+    expect(monthRange(month("2026-02"))).toEqual({ from: "2026-02-01", to: "2026-03-01" });
+  });
+
+  it("reads the local calendar month", () => {
+    expect(currentMonth(new Date(2026, 11, 31, 23, 59))).toBe("2026-12");
+  });
+
+  it("accepts only real months", () => {
+    expect(isMonth("2026-12")).toBe(true);
+    expect(isMonth("2026-13")).toBe(false);
+    expect(isMonth("2026-1")).toBe(false);
+    expect(monthSchema.safeParse("2026-00").success).toBe(false);
+  });
+});

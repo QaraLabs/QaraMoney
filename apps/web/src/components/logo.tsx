@@ -1,26 +1,24 @@
 import { cn } from "cn";
 
-// The `qm` mark (DESIGN.md, Logo): the `q` in the logo gold, which does not change with the theme,
-// and the `m` in the text colour, with no tile behind it. The counter of the `q` is drawn in the
-// page colour, so the mark sits on `bg-background`.
+// The `qm` mark (DESIGN.md, Logo), from `design/logo/`: the `q` in the logo gold, which does not
+// change with the theme, and the `m` in the text colour, with no tile behind it. The view box is
+// the mark's own bounds (x 66 to 446, y 166 to 346, the `q`'s tail the lowest point), so a height
+// class sizes the whole mark and nothing is cut. The counter of the `q` is a hole in its path
+// (even-odd), so the mark reads on any surface.
 function Logo({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <svg
       data-slot="logo"
-      viewBox="94 178 324 156"
+      viewBox="66 166 380 180"
       role="img"
-      className={cn("h-5 w-auto", className)}
+      className={cn("h-5 w-auto shrink-0", className)}
       {...props}
     >
       <path
         transform="translate(66 166.4618)"
+        fillRule="evenodd"
         className="fill-fluid-accent"
-        d="M85.372 0c23.284 .016 44.124 7.905 61.157 23.844 15.646 14.716 24.8 35.048 25.446 56.518 .811 21.547-6.935 42.54-21.547 58.394 10.033 12.628 15.402 25.326 19.893 40.609l-40.16 .016c-1.179-4.198-6.298-16.996-9.684-19.595-9.713 4.083-20.082 6.383-30.61 6.788-75.265 2.88-119.001-82.372-67.53-139.427 16.218-17.976 39.116-26.277 63.035-27.147z"
-      />
-      <path
-        transform="translate(103.1804 200.9)"
-        className="fill-background"
-        d="M43.039 .358c26.83-3.24 51.2 15.902 54.409 42.738 3.21 26.836-15.958 51.187-42.796 54.367-26.795 3.175-51.096-15.958-54.301-42.752-3.205-26.794 15.9-51.119 42.688-54.353z"
+        d="M85.372 0c23.284 .016 44.124 7.905 61.157 23.844 15.646 14.716 24.8 35.048 25.446 56.518 .811 21.547-6.935 42.54-21.547 58.394 10.033 12.628 15.402 25.326 19.893 40.609l-40.16 .016c-1.179-4.198-6.298-16.996-9.684-19.595-9.713 4.083-20.082 6.383-30.61 6.788-75.265 2.88-119.001-82.372-67.53-139.427 16.218-17.976 39.116-26.277 63.035-27.147zM80.2194 34.7962c26.83-3.24 51.2 15.902 54.409 42.738 3.21 26.836-15.958 51.187-42.796 54.367-26.795 3.175-51.096-15.958-54.301-42.752-3.205-26.794 15.9-51.119 42.688-54.353z"
       />
       <path
         transform="translate(235.948 166.1575)"

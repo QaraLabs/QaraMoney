@@ -72,16 +72,17 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Radius (DESIGN.md, Shape). The maia style rounds controls to pills: buttons, fields, chips
-     and badges use `rounded-4xl`, which at 20px is a full pill up to a 40px control. Surfaces
-     (cards, popovers, the panel) are 16px, menu and list rows 12px. */
+  /* Radius (DESIGN.md, Shape). The maia components name their control radius `rounded-4xl`
+     (buttons, fields, chips, badges, tabs). Stock maia makes that a pill; here it is 10px, so
+     controls read as rounded rectangles. Surfaces (cards, popovers, the panel) are 12px, menu
+     and list rows 8px. */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 18px;
-  --radius-4xl: 20px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 10px;
 
   /* Fixed sizes from DESIGN.md: list rows, icon chips, the rail, the panel and the detail pane. */
   --spacing-chip: 40px;

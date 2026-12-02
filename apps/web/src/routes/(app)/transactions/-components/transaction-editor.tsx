@@ -324,7 +324,6 @@ function EditorForm({
           )}
         </form.Field>
         <span className="flex-1" />
-        <ShortcutKeys keys={caps(shortcuts.close)} className="max-sm:hidden" />
         <Tooltip>
           <TooltipTrigger
             render={

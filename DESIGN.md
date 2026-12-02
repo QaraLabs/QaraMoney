@@ -72,9 +72,9 @@ typography:
     fontFeatureSettings: "tnum"
 rounded:
   sm: 6px
-  md: 12px
-  lg: 16px
-  pill: 20px
+  md: 8px
+  lg: 12px
+  control: 10px
   full: 999px
 spacing:
   unit: 4px
@@ -234,7 +234,7 @@ Rules:
   their money color.
 - Charts with several series use `on-surface` at stepped opacity (80, 55, 35, 20%) before reaching
   for more hues. The series that the screen is about takes its money color.
-- Fields (input, select, combobox, date picker, textarea) are a 1px `outline-strong` pill border on
+- Fields (input, select, combobox, date picker, textarea) are a 1px `outline-strong` border on
   the surface with no fill, so no field is a border and a fill at once. Hover adds the wash; focus
   turns the border gold with a soft gold ring.
 
@@ -259,16 +259,17 @@ use classes, never raw colours:
 ## Shape and size
 
 The kit is shadcn/ui's maia style with the preset's small radius (`bbWTBFw`): soft, round
-controls, generous spacing. The pen file's 8px controls and 12px cards were reconciled to it:
-controls became pills and surfaces 16px, which is what gives the roomy, tonal feel.
+controls, generous spacing. Its stock pill controls were too round for a ledger, so the radii stay
+close to the pen file: 10px controls, 12px surfaces, 8px rows. The roomy feel comes from size and
+spacing, not from roundness.
 
-| Class          | Value | Use                                                           |
-| -------------- | ----- | ------------------------------------------------------------- |
-| `rounded-md`   | 6px   | Key caps, the checkbox.                                       |
-| `rounded-xl`   | 12px  | List rows, menu and select items.                             |
-| `rounded-2xl`  | 16px  | Cards, the panel, popovers, menus, toasts, the editor pane.   |
-| `rounded-4xl`  | 20px  | Buttons, fields, chips, badges, tabs, dialogs: a pill to 40px |
-| `rounded-full` | 999px | Icon chips, the switch, the focus outline follows the shape.  |
+| Class          | Value | Use                                                          |
+| -------------- | ----- | ------------------------------------------------------------ |
+| `rounded-md`   | 6px   | Key caps, the checkbox.                                      |
+| `rounded-xl`   | 8px   | List rows, menu and select items.                            |
+| `rounded-2xl`  | 12px  | Cards, the panel, popovers, menus, toasts, the editor pane.  |
+| `rounded-4xl`  | 10px  | Buttons, fields, chips, badges, tabs, dialogs, rail buttons. |
+| `rounded-full` | 999px | Icon chips, the switch, the focus outline follows the shape. |
 
 Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px chip,
 `size-chip-sm`), controls `h-10` 40px and `h-9` 36px small, rail buttons 48px, `w-rail` 72px,
@@ -348,17 +349,17 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
   they share one surface and are separated by spacing.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
 - **Segmented control.** Periods (`1M 3M YTD 1Y All`), view switches, theme and language.
-  `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined pill of joined
+  `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
   segments, the chosen one on `selected`.
-- **Chip filter.** Removable 36px pill chips on `surface-raised` above a list; each maps to a URL
+- **Chip filter.** Removable 36px chips on `surface-raised` above a list; each maps to a URL
   search param.
-- **Month picker.** The month a screen shows, as an outlined pill: previous and next month on its
+- **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
   month can be picked, with data or without, and arrows move through the grid. It writes the same
   `month` search param as the arrows and `[` `]`. On Transactions it is a filter and ends with a
   remove button that shows every month.
-- **Editor.** A pill tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
+- **Editor.** A tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
   edited as the transfer it is). The amount field is first, large, and accepts math
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.

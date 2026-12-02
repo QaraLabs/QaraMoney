@@ -208,7 +208,8 @@ Three zones, left to right:
   the Savings periods share their row with the currency select, which keeps its width. A row of
   switches that does not fit scrolls sideways instead of wrapping (`ScrollRow`): it starts on the
   edge, bleeds to the screen's or the card's edge so the next switch peeks in, fades over that
-  bleed, snaps to a switch and draws no scrollbar. Chart legends do the same inside their card.
+  bleed, snaps to a switch and draws no scrollbar. Chart legends scroll the same way inside their
+  card, at every width.
   Three stats sit one per line, label left and figure right; four sit two to a row. A screen
   starts at its top, and comes back where it was left.
 - **The phone step of the scale.** One step tighter, set in tokens, not per screen: cards 16px
@@ -441,7 +442,13 @@ TanStack Charts. Load its Intent skills before building one.
 - Every chart has a text equivalent beside it (the ranked list, the accounts table, the waterfall
   list) or a name that says what it compares, and is reachable by keyboard: arrows move through
   points, Enter selects.
-- Legends are chips that toggle series.
+- Legends are chips that toggle series, on one line at every width: when the chips do not fit,
+  the line scrolls sideways (trackpad, a mouse wheel, a mouse drag, Tab), and an end with more
+  beyond it fades. So a legend is always one control tall, and neither its chips nor a hidden
+  series moves the plot. A chart's own controls (a split, a range) never share a wrapping line
+  with the legend: they keep one place at the end of the legend's row, or a row of their own on a
+  phone. Plots have a fixed height, and a loading note floats over the plot instead of taking a
+  row.
 - Sankey for cash flow: income sources on the left, spending groups and savings on the right.
   Links take the color of their destination at 30% and highlight their whole path on hover.
 - Category breakdowns show a donut and a ranked list, never behind a toggle: side by side when
@@ -532,7 +539,7 @@ Everything is shown in one display currency with daily historical rates.
    controls.
 2. **Growth chart.** The value line in `savings` over a dashed net-contributions line. The gap
    between them is growth that the user did not deposit: interest and exchange-rate change. Hover
-   shows the date, the total, each account, and contributions to date. A toggle stacks the area by
+   shows the date, the total, each account, and contributions to date. A switch at the end of the legend's row stacks the area by
    account or by currency.
 3. **What changed.** A waterfall from opening to closing balance: contributions, withdrawals,
    interest, direct expenses, exchange-rate change. Each bar opens the transactions behind it.

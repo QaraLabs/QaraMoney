@@ -477,9 +477,11 @@ function SavingsBody({
             </StatGroup>
           </div>
 
-          {/* on a phone the split takes a full row and the legend scrolls sideways under it */}
-          <div className="flex flex-wrap items-center justify-between gap-3 max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:gap-2">
-            <ChartLegend aria-label={m.chart_legend()}>
+          {/* The split keeps one place and size whatever the legend holds: at the row's end from
+              `sm`, a full row above it on a phone. The legend is one line that scrolls, so neither
+              a view nor a chip moves the plot. */}
+          <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
+            <ChartLegend aria-label={m.chart_legend()} className="flex-1">
               <ChartLegendItem
                 color={paint.savings}
                 pressed={shown.has("value")}
@@ -518,35 +520,36 @@ function SavingsBody({
                 ))
               )}
             </ChartLegend>
-            <div className="flex items-center gap-3 max-sm:order-first">
-              {rates.pending && (
-                <span className="flex items-center gap-2 type-label font-normal text-muted-foreground">
-                  <Spinner className="size-3.5" />
-                  {m.rates_loading()}
-                </span>
-              )}
-              <SegmentedControl
-                aria-label={m.savings_split()}
-                className="max-sm:min-w-0 max-sm:flex-1"
-                values={GROWTH_VIEWS}
-                value={view}
-                onValueChange={(next) => set({ view: next === "total" ? undefined : next })}
-              >
-                <ToggleGroupItem value="total">{m.savings_view_total()}</ToggleGroupItem>
-                <ToggleGroupItem value="account">{m.savings_view_account()}</ToggleGroupItem>
-                <ToggleGroupItem value="currency">{m.savings_view_currency()}</ToggleGroupItem>
-              </SegmentedControl>
-            </div>
+            <SegmentedControl
+              aria-label={m.savings_split()}
+              className="shrink-0 max-sm:order-first max-sm:w-full"
+              values={GROWTH_VIEWS}
+              value={view}
+              onValueChange={(next) => set({ view: next === "total" ? undefined : next })}
+            >
+              <ToggleGroupItem value="total">{m.savings_view_total()}</ToggleGroupItem>
+              <ToggleGroupItem value="account">{m.savings_view_account()}</ToggleGroupItem>
+              <ToggleGroupItem value="currency">{m.savings_view_currency()}</ToggleGroupItem>
+            </SegmentedControl>
           </div>
 
-          <GrowthChart
-            series={data.series}
-            view={view}
-            parts={parts}
-            shown={shown}
-            currency={currency}
-            hidden={hidden}
-          />
+          {/* while rates load, a note floats over the top of the plot instead of taking a row */}
+          <div className="relative">
+            <GrowthChart
+              series={data.series}
+              view={view}
+              parts={parts}
+              shown={shown}
+              currency={currency}
+              hidden={hidden}
+            />
+            {rates.pending && (
+              <span className="absolute top-0 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-surface-raised px-3 py-1 type-label font-normal text-muted-foreground">
+                <Spinner className="size-3.5" />
+                {m.rates_loading()}
+              </span>
+            )}
+          </div>
         </CardContent>
       </Card>
 

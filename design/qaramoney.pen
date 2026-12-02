@@ -33353,6 +33353,4168 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "E2ZQ0",
+          "x": 0,
+          "y": 6732,
+          "name": "Track · Accounts panel",
+          "gap": 120,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cz2tq",
+              "name": "Panel, expanded",
+              "theme": {
+                "mode": "dark"
+              },
+              "clip": true,
+              "width": 1120,
+              "height": 760,
+              "fill": "$background",
+              "gap": 8,
+              "padding": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "K6K20",
+                  "name": "Rail",
+                  "width": 72,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    12,
+                    0
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QhRld",
+                      "name": "Rail nav",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "zqkY1",
+                          "name": "Logo",
+                          "width": 48,
+                          "height": 40,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DDLtZ",
+                              "name": "Logo mark",
+                              "width": 38,
+                              "height": 17.96849758466433,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "Jy0Wj",
+                                  "x": 0,
+                                  "y": 0.03043264049872941,
+                                  "name": "Logo q",
+                                  "geometry": "M22.89097 0c6.24316 0.0042 11.83106 2.11961 16.39835 6.3933 4.19511 3.94583 6.64961 9.39764 6.82274 15.15445 0.21748 5.77743-1.85947 11.4062-5.77743 15.65743 2.69033 3.38583 4.12978 6.7906 5.33408 10.88858l-10.76826 0.0041c-0.31602-1.12558-1.68867-4.55711-2.59668-5.25394-2.6043 1.09482-5.38448 1.71137-8.20733 1.82017-20.18114 0.77223-31.9081-22.08675-18.10703-37.38498 4.34834-4.82012 10.48819-7.04589 16.90156-7.27911z",
+                                  "fill": "#E9B949",
+                                  "width": 17.203243478789993,
+                                  "height": 17.938064944165607
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "cm1WD",
+                                  "x": 3.7180407221078307,
+                                  "y": 3.4742439439948356,
+                                  "name": "Logo q counter",
+                                  "geometry": "M11.54008 0.09586c7.19405-0.86873 13.72842 4.26402 14.58906 11.45962 0.86055 7.19561-4.27901 13.72485-11.475 14.57746-7.18467 0.85134-13.70078-4.27876-14.56006-11.46314-0.85928-7.18427 4.26328-13.70668 11.446-14.57394z",
+                                  "fill": "$background",
+                                  "width": 9.779916891253952,
+                                  "height": 9.780700084207965
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "KDcuo",
+                                  "x": 16.994802268315233,
+                                  "y": 0,
+                                  "name": "Logo m",
+                                  "geometry": "M29.1984 5.11156c0.25976-0.29134 0.52539-0.57799 0.79591-0.85964 2.78906-2.86108 6.42577-4.17525 10.36425-4.24869 7.63477-0.1423 13.88086 4.42507 15.3418 12.04815 0.86816 4.52811 0.57422 9.14059 0.57129 13.7642l0.03515 17.91523-9.75488 0.00615 0.01758-17.75408c0-3.43368 0.17383-7.13808-0.2793-10.53885-0.45898-3.43964-2.90918-5.91542-6.49707-5.89784-7.92285 0.03877-6.80371 9.03726-6.80176 14.48546l0.00586 14.04557-0.00391 5.65252-9.67481 0.00644-0.00878-17.89287c0.00293-0.97878 0.01465-1.93492 0.00488-2.94349-0.0498-5.172 0.88087-12.78962-6.32128-13.32765-1.49512-0.11172-3.17189 0.26477-4.3877 1.18183-3.05078 2.30116-2.8457 6.67984-2.83984 10.09761 0.00292 1.6844 0.00196 3.21168 0.00292 4.81727l0.00293 18.06701-9.7624 0.004-0.00038-6.69839c-0.00157-1.08593-0.04981-2.65461 0.09638-3.69709 0.09092-0.64878 0.79424-1.98424 1.05917-2.73215 0.94961-2.63293 1.42559-5.41323 1.40606-8.21219 0.01758-2.87543-0.46015-5.7325-1.4124-8.44571-0.21474-0.62613-0.93945-2.02165-1.00986-2.513-0.15371-1.07186-0.09687-2.7011-0.09326-3.8093 0.01787-2.1531 0.01729-4.3063-0.00186-6.45941 2.94903-0.02168 5.89825-0.01533 8.84747 0.01895 0.01366 1.1958 0.03711 2.3915 0.07226 3.58692l0.29101-0.37991c2.10448-2.72327 4.28613-3.89114 7.68555-4.32634 0.41895-0.05879 1.50293-0.08652 1.92871-0.05674 4.69434 0.32806 7.24902 1.82436 10.32031 5.09603z",
+                                  "fill": "$on-surface",
+                                  "width": 21.005197731684767,
+                                  "height": 16.312753090078967
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "g1RtYY",
+                          "name": "Nav squares-four",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "R5gX6g",
+                              "name": "squares-four icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "squares-four",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sVl1K",
+                          "name": "Nav arrows-left-right",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "w8Kl0i",
+                              "name": "arrows-left-right icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-left-right",
+                              "library": "phosphor",
+                              "weight": 700,
+                              "fill": "$on-surface"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QF25b",
+                          "name": "Nav piggy-bank",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ggqmC",
+                              "name": "piggy-bank icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hQjUf",
+                          "name": "Nav chart-bar",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "b3kHyd",
+                              "name": "chart-bar icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "chart-bar",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zNm5U",
+                      "name": "Rail footer",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "i7lPK",
+                          "name": "Rail command",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "O5Qcg",
+                              "name": "command icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "command",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZThlV",
+                          "name": "Rail arrows-clockwise",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "sFqTs",
+                              "name": "arrows-clockwise icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-clockwise",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QAU5F",
+                          "name": "Rail gear",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "SwQ4e",
+                              "name": "gear icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "gear",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dMJCt",
+                  "name": "Accounts panel",
+                  "width": 340,
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "padding": [
+                    20,
+                    12,
+                    16,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ncY99",
+                      "name": "Panel header",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        4,
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dYC5G",
+                          "name": "Balance",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "y1hqQ0",
+                              "name": "Balance label",
+                              "fill": "$on-surface-variant",
+                              "content": "Balance",
+                              "fontFamily": "Inter",
+                              "fontSize": 13
+                            },
+                            {
+                              "type": "text",
+                              "id": "F8RFG0",
+                              "name": "Balance amount",
+                              "fill": "$on-surface",
+                              "content": "412 930 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 26,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A1PENw",
+                          "name": "Collapse button",
+                          "width": 36,
+                          "height": 36,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "TsniE",
+                              "name": "sidebar-simple icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "sidebar-simple",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BxOc9",
+                      "name": "Group Cards and accounts",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SLEZf",
+                          "name": "Cards and accounts header",
+                          "width": "fill_container",
+                          "height": 36,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "U70Uyp",
+                              "name": "Cards and accounts left",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WYYAX",
+                                  "name": "Cards and accounts title",
+                                  "fill": "$on-surface-variant",
+                                  "content": "Cards and accounts",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xYnci",
+                              "name": "Cards and accounts right",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "QVSPK",
+                                  "name": "Cards and accounts total",
+                                  "fill": "$on-surface-variant",
+                                  "content": "412 930 ₸",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "pQhGO",
+                                  "name": "caret-down icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "caret-down",
+                                  "library": "phosphor",
+                                  "weight": 400,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D1KrPp",
+                          "name": "Account Kaspi Gold",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "oxEJm",
+                              "name": "Kaspi Gold left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "q7jdm",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$control-active",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "y2q3uV",
+                                      "name": "credit-card icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "credit-card",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mghCL",
+                                  "name": "Kaspi Gold name",
+                                  "fill": "$on-surface",
+                                  "content": "Kaspi Gold",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "wvdZL",
+                              "name": "Kaspi Gold balance",
+                              "fill": "$on-surface",
+                              "content": "184 250 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Y8XLf",
+                          "name": "Account Halyk",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VV8BQ",
+                              "name": "Halyk left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ejtq9",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "p8Lu3",
+                                      "name": "credit-card icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "credit-card",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "muoHQ",
+                                  "name": "Halyk name",
+                                  "fill": "$on-surface",
+                                  "content": "Halyk",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "kCWb4",
+                              "name": "Halyk balance",
+                              "fill": "$on-surface",
+                              "content": "96 480.50 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QuM5G",
+                          "name": "Account Cash",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kkpa9",
+                              "name": "Cash left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "vjkmU",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "a8eMHN",
+                                      "name": "money icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "money",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Fy4eM",
+                                  "name": "Cash name",
+                                  "fill": "$on-surface",
+                                  "content": "Cash",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "WOiLN",
+                              "name": "Cash balance",
+                              "fill": "$on-surface",
+                              "content": "38 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b3neo",
+                          "name": "Account Binance Funding",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "n1h2e",
+                              "name": "Binance Funding left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "iM2zs",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "zokhE",
+                                      "name": "wallet icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "wallet",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lvqs4",
+                                  "name": "Binance Funding name",
+                                  "fill": "$on-surface",
+                                  "content": "Binance Funding",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "y7FDW",
+                              "name": "Binance Funding balance",
+                              "fill": "$on-surface",
+                              "content": "212.40 USDT",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pzXkP",
+                      "name": "Group Savings",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ATDSC",
+                          "name": "Savings header",
+                          "width": "fill_container",
+                          "height": 36,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "p1YCkk",
+                              "name": "Savings left",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cnghe",
+                                  "name": "Savings title",
+                                  "fill": "$on-surface-variant",
+                                  "content": "Savings",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "qU5ha",
+                                  "name": "eye icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "eye",
+                                  "library": "phosphor",
+                                  "weight": 400,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SvMml",
+                              "name": "Savings right",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "yKxzM",
+                                  "name": "Savings total",
+                                  "fill": "$savings",
+                                  "content": "6 284 100 ₸",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "lpiD7",
+                                  "name": "caret-down icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "caret-down",
+                                  "library": "phosphor",
+                                  "weight": 400,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nzWon",
+                          "name": "Account Halyk deposit",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "H8vcAq",
+                              "name": "Halyk deposit left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "o7wrv4",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "gXa2c",
+                                      "name": "piggy-bank icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lMg6O",
+                                  "name": "Halyk deposit name",
+                                  "fill": "$on-surface",
+                                  "content": "Halyk deposit",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Ra03i",
+                              "name": "Halyk deposit balance",
+                              "fill": "$on-surface",
+                              "content": "3 150 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RVEg3",
+                          "name": "Account Binance Earn",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WWP2P",
+                              "name": "Binance Earn left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "S2MMO5",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "dqLzR",
+                                      "name": "piggy-bank icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yQU8l",
+                                  "name": "Binance Earn name",
+                                  "fill": "$on-surface",
+                                  "content": "Binance Earn",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "p2kOh",
+                              "name": "Binance Earn balance",
+                              "fill": "$on-surface",
+                              "content": "4 120 USDT",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "q9QnAf",
+                          "name": "Account Safe USD",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sBTUc",
+                              "name": "Safe USD left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "u8b3VW",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "fXCZn",
+                                      "name": "piggy-bank icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "grIJh",
+                                  "name": "Safe USD name",
+                                  "fill": "$on-surface",
+                                  "content": "Safe USD",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "THODI",
+                              "name": "Safe USD balance",
+                              "fill": "$on-surface",
+                              "content": "2 300 $",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XfVhl",
+                      "name": "Group Debts",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Sh6Qu",
+                          "name": "Debts header",
+                          "width": "fill_container",
+                          "height": 36,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ExajH",
+                              "name": "Debts left",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "eKirB",
+                                  "name": "Debts title",
+                                  "fill": "$on-surface-variant",
+                                  "content": "Debts",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jPQz3",
+                              "name": "Debts right",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "EJPnR",
+                                  "name": "Debts total",
+                                  "fill": "$on-surface-variant",
+                                  "content": "15 000 ₸ / 0 ₸",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "I9oW6",
+                                  "name": "caret-down icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "caret-down",
+                                  "library": "phosphor",
+                                  "weight": 400,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lRDDm",
+                          "name": "Account Arman owes me",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bvmV2",
+                              "name": "Arman owes me left",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "aVO3n",
+                                  "name": "Glyph chip",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 16,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "e1ERpS",
+                                      "name": "user icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "user",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$on-surface-variant"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Setha",
+                                  "name": "Arman owes me name",
+                                  "fill": "$on-surface",
+                                  "content": "Arman owes me",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "syZQU",
+                              "name": "Arman owes me balance",
+                              "fill": "$on-surface",
+                              "content": "15 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F7TLYF",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NpqDU",
+                      "name": "Page header",
+                      "width": "fill_container",
+                      "height": 64,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LpwWh",
+                          "name": "Page title",
+                          "fill": "$on-surface",
+                          "content": "Transactions",
+                          "fontFamily": "Inter",
+                          "fontSize": 26,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Xp3DJ",
+                          "name": "New button",
+                          "height": 40,
+                          "fill": "$primary",
+                          "cornerRadius": 10,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "L4SSf",
+                              "name": "plus icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "b5FgW",
+                              "name": "New label",
+                              "fill": "$on-primary",
+                              "content": "New",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IFzlL",
+                      "name": "Transactions card",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        16,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nG5mH",
+                          "name": "Day header",
+                          "width": "fill_container",
+                          "padding": [
+                            4,
+                            12,
+                            8,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "G9W11",
+                              "name": "Day label",
+                              "fill": "$on-surface-variant",
+                              "content": "Today, 3 December",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jCnvq",
+                          "name": "Row Groceries",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "I0dRTv",
+                              "name": "Groceries left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "aGYkT",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "b1wIvB",
+                                      "name": "shopping-cart icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "shopping-cart",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HIVV9",
+                                  "name": "Groceries text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "fmFiN",
+                                      "name": "Groceries title",
+                                      "fill": "$on-surface",
+                                      "content": "Groceries",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LEQwx",
+                                      "name": "Groceries sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · Magnum",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "D1x3o",
+                              "name": "Groceries amount",
+                              "fill": "$on-surface",
+                              "content": "8 640 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mlYvo",
+                          "name": "Row Salary",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "P1dwy",
+                              "name": "Salary left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "eBpJc",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$income-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Tv7v8",
+                                      "name": "briefcase icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "briefcase",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$income"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X9jbW",
+                                  "name": "Salary text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WU9LN",
+                                      "name": "Salary title",
+                                      "fill": "$on-surface",
+                                      "content": "Salary",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "BPf98",
+                                      "name": "Salary sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Northwind",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "MhtX1",
+                              "name": "Salary amount",
+                              "fill": "$income",
+                              "content": "+480 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hId8A",
+                          "name": "Row Kaspi Gold → Halyk deposit",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "F6DYRO",
+                              "name": "Kaspi Gold → Halyk deposit left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "D25YV",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "j588U",
+                                      "name": "piggy-bank icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yRfgl",
+                                  "name": "Kaspi Gold → Halyk deposit text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "t6frQ",
+                                      "name": "Kaspi Gold → Halyk deposit title",
+                                      "fill": "$on-surface",
+                                      "content": "Kaspi Gold → Halyk deposit",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "id0k3",
+                                      "name": "Kaspi Gold → Halyk deposit sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Transfer to savings",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "bYP0o",
+                              "name": "Kaspi Gold → Halyk deposit amount",
+                              "fill": "$savings",
+                              "content": "120 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R2UKF2",
+                          "name": "Row Taxi",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "wxd7o",
+                              "name": "Taxi left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "W8Aj0H",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$transfer-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "h9D15",
+                                      "name": "car icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "car",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$transfer"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "w60CDd",
+                                  "name": "Taxi text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "i7m1O",
+                                      "name": "Taxi title",
+                                      "fill": "$on-surface",
+                                      "content": "Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SDuuL",
+                                      "name": "Taxi sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · City Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Yh6IT",
+                              "name": "Taxi amount",
+                              "fill": "$on-surface",
+                              "content": "2 150 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RHNlA",
+                          "name": "Row Restaurants",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uNMMR",
+                              "name": "Restaurants left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "AjD1G",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$negative-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "xUTOp",
+                                      "name": "fork-knife icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "fork-knife",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$negative"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "oUpyP",
+                                  "name": "Restaurants text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cfvS9",
+                                      "name": "Restaurants title",
+                                      "fill": "$on-surface",
+                                      "content": "Restaurants",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jZAuP",
+                                      "name": "Restaurants sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Del Papa",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "HgA1p",
+                              "name": "Restaurants amount",
+                              "fill": "$on-surface",
+                              "content": "11 900 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "y1B77",
+              "name": "Panel, collapsed",
+              "theme": {
+                "mode": "dark"
+              },
+              "clip": true,
+              "width": 1120,
+              "height": 760,
+              "fill": "$background",
+              "gap": 8,
+              "padding": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "V3FRoG",
+                  "name": "Rail",
+                  "width": 72,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    12,
+                    0
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PndwW",
+                      "name": "Rail nav",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "zdR5a",
+                          "name": "Logo",
+                          "width": 48,
+                          "height": 40,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DjNKa",
+                              "name": "Logo mark",
+                              "width": 38,
+                              "height": 17.96849758466433,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "ZNaH0",
+                                  "x": 0,
+                                  "y": 0.03043264049872941,
+                                  "name": "Logo q",
+                                  "geometry": "M22.89097 0c6.24316 0.0042 11.83106 2.11961 16.39835 6.3933 4.19511 3.94583 6.64961 9.39764 6.82274 15.15445 0.21748 5.77743-1.85947 11.4062-5.77743 15.65743 2.69033 3.38583 4.12978 6.7906 5.33408 10.88858l-10.76826 0.0041c-0.31602-1.12558-1.68867-4.55711-2.59668-5.25394-2.6043 1.09482-5.38448 1.71137-8.20733 1.82017-20.18114 0.77223-31.9081-22.08675-18.10703-37.38498 4.34834-4.82012 10.48819-7.04589 16.90156-7.27911z",
+                                  "fill": "#E9B949",
+                                  "width": 17.203243478789993,
+                                  "height": 17.938064944165607
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "zHp3C",
+                                  "x": 3.7180407221078307,
+                                  "y": 3.4742439439948356,
+                                  "name": "Logo q counter",
+                                  "geometry": "M11.54008 0.09586c7.19405-0.86873 13.72842 4.26402 14.58906 11.45962 0.86055 7.19561-4.27901 13.72485-11.475 14.57746-7.18467 0.85134-13.70078-4.27876-14.56006-11.46314-0.85928-7.18427 4.26328-13.70668 11.446-14.57394z",
+                                  "fill": "$background",
+                                  "width": 9.779916891253952,
+                                  "height": 9.780700084207965
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "g4o4yR",
+                                  "x": 16.994802268315233,
+                                  "y": 0,
+                                  "name": "Logo m",
+                                  "geometry": "M29.1984 5.11156c0.25976-0.29134 0.52539-0.57799 0.79591-0.85964 2.78906-2.86108 6.42577-4.17525 10.36425-4.24869 7.63477-0.1423 13.88086 4.42507 15.3418 12.04815 0.86816 4.52811 0.57422 9.14059 0.57129 13.7642l0.03515 17.91523-9.75488 0.00615 0.01758-17.75408c0-3.43368 0.17383-7.13808-0.2793-10.53885-0.45898-3.43964-2.90918-5.91542-6.49707-5.89784-7.92285 0.03877-6.80371 9.03726-6.80176 14.48546l0.00586 14.04557-0.00391 5.65252-9.67481 0.00644-0.00878-17.89287c0.00293-0.97878 0.01465-1.93492 0.00488-2.94349-0.0498-5.172 0.88087-12.78962-6.32128-13.32765-1.49512-0.11172-3.17189 0.26477-4.3877 1.18183-3.05078 2.30116-2.8457 6.67984-2.83984 10.09761 0.00292 1.6844 0.00196 3.21168 0.00292 4.81727l0.00293 18.06701-9.7624 0.004-0.00038-6.69839c-0.00157-1.08593-0.04981-2.65461 0.09638-3.69709 0.09092-0.64878 0.79424-1.98424 1.05917-2.73215 0.94961-2.63293 1.42559-5.41323 1.40606-8.21219 0.01758-2.87543-0.46015-5.7325-1.4124-8.44571-0.21474-0.62613-0.93945-2.02165-1.00986-2.513-0.15371-1.07186-0.09687-2.7011-0.09326-3.8093 0.01787-2.1531 0.01729-4.3063-0.00186-6.45941 2.94903-0.02168 5.89825-0.01533 8.84747 0.01895 0.01366 1.1958 0.03711 2.3915 0.07226 3.58692l0.29101-0.37991c2.10448-2.72327 4.28613-3.89114 7.68555-4.32634 0.41895-0.05879 1.50293-0.08652 1.92871-0.05674 4.69434 0.32806 7.24902 1.82436 10.32031 5.09603z",
+                                  "fill": "$on-surface",
+                                  "width": 21.005197731684767,
+                                  "height": 16.312753090078967
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IIW02",
+                          "name": "Nav squares-four",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "nlDBD",
+                              "name": "squares-four icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "squares-four",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Vwndk",
+                          "name": "Nav arrows-left-right",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "hh6Bh",
+                              "name": "arrows-left-right icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-left-right",
+                              "library": "phosphor",
+                              "weight": 700,
+                              "fill": "$on-surface"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BqZoK",
+                          "name": "Nav piggy-bank",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RPUKk",
+                              "name": "piggy-bank icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fYtR9",
+                          "name": "Nav chart-bar",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "nOOjr",
+                              "name": "chart-bar icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "chart-bar",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u5rHH",
+                      "name": "Rail footer",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Ufu9L",
+                          "name": "Rail command",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "i4nm59",
+                              "name": "command icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "command",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q7zxp",
+                          "name": "Rail arrows-clockwise",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "egoo1",
+                              "name": "arrows-clockwise icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-clockwise",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LdZPV",
+                          "name": "Rail gear",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "V59B1",
+                              "name": "gear icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "gear",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gW2DV",
+                  "name": "Accounts strip",
+                  "width": 64,
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "U4xGg",
+                      "name": "Expand button",
+                      "width": 40,
+                      "height": 40,
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "VMh63",
+                          "name": "sidebar-simple icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "sidebar-simple",
+                          "library": "phosphor",
+                          "weight": 400,
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "lA7TV",
+                      "name": "Cards and accounts divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V599r",
+                      "name": "Group Cards and accounts",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kXXjc",
+                          "name": "Account Kaspi Gold",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "n6oavk",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$control-active",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "uoeVJ",
+                                  "name": "credit-card icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "credit-card",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eFWXL",
+                          "name": "Account Halyk",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VKtXz",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "DE3HZ",
+                                  "name": "credit-card icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "credit-card",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V1jySm",
+                          "name": "Account Cash",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dSKz5",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "aotP6",
+                                  "name": "money icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "money",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZT55D",
+                          "name": "Account Binance Funding",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "nxJyz",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Ez8LS",
+                                  "name": "wallet icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "wallet",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "yCUnd",
+                      "name": "Savings divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T4kAS",
+                      "name": "Group Savings",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Ekm7M",
+                          "name": "Account Halyk deposit",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Obr9E",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "UsaMF",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GtQ2V",
+                          "name": "Account Binance Earn",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vrpOa",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "QsTh7",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y3vbUU",
+                          "name": "Account Safe USD",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FfN7w",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "rkjDp",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "A6F71R",
+                      "name": "Debts divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hmzi4",
+                      "name": "Group Debts",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "J6VWv5",
+                          "name": "Account Arman owes me",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "flFCK",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "BYtes",
+                                  "name": "user icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "user",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EXds9",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qMsy9",
+                      "name": "Page header",
+                      "width": "fill_container",
+                      "height": 64,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uhHAp",
+                          "name": "Page title",
+                          "fill": "$on-surface",
+                          "content": "Transactions",
+                          "fontFamily": "Inter",
+                          "fontSize": 26,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b7kpj",
+                          "name": "New button",
+                          "height": 40,
+                          "fill": "$primary",
+                          "cornerRadius": 10,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "s8UseZ",
+                              "name": "plus icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "izKLM",
+                              "name": "New label",
+                              "fill": "$on-primary",
+                              "content": "New",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h7ja6",
+                      "name": "Transactions card",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        16,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Fhy4M",
+                          "name": "Day header",
+                          "width": "fill_container",
+                          "padding": [
+                            4,
+                            12,
+                            8,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "j01hZt",
+                              "name": "Day label",
+                              "fill": "$on-surface-variant",
+                              "content": "Today, 3 December",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y5B0oR",
+                          "name": "Row Groceries",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Rj3p0",
+                              "name": "Groceries left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UG48e",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "p6GLTr",
+                                      "name": "shopping-cart icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "shopping-cart",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h24f7P",
+                                  "name": "Groceries text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "KSNXE",
+                                      "name": "Groceries title",
+                                      "fill": "$on-surface",
+                                      "content": "Groceries",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "yDhmG",
+                                      "name": "Groceries sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · Magnum",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "RqUAi",
+                              "name": "Groceries amount",
+                              "fill": "$on-surface",
+                              "content": "8 640 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ifVkq",
+                          "name": "Row Salary",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sE1MC",
+                              "name": "Salary left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "cu1gR",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$income-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "J4lURJ",
+                                      "name": "briefcase icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "briefcase",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$income"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "K4W7qf",
+                                  "name": "Salary text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "KeP6m",
+                                      "name": "Salary title",
+                                      "fill": "$on-surface",
+                                      "content": "Salary",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "H1xH8",
+                                      "name": "Salary sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Northwind",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "BxbOw",
+                              "name": "Salary amount",
+                              "fill": "$income",
+                              "content": "+480 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SvPPb",
+                          "name": "Row Kaspi Gold → Halyk deposit",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J4ZGWT",
+                              "name": "Kaspi Gold → Halyk deposit left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "YIgeb",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "OX4hn",
+                                      "name": "piggy-bank icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "v0PSsX",
+                                  "name": "Kaspi Gold → Halyk deposit text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "fL5Kq",
+                                      "name": "Kaspi Gold → Halyk deposit title",
+                                      "fill": "$on-surface",
+                                      "content": "Kaspi Gold → Halyk deposit",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YWp5E",
+                                      "name": "Kaspi Gold → Halyk deposit sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Transfer to savings",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "AnVka",
+                              "name": "Kaspi Gold → Halyk deposit amount",
+                              "fill": "$savings",
+                              "content": "120 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l6vrO",
+                          "name": "Row Taxi",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uLEDc",
+                              "name": "Taxi left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "T8eqS",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$transfer-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "hKrxN",
+                                      "name": "car icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "car",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$transfer"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zZqz0",
+                                  "name": "Taxi text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "GmiRQ",
+                                      "name": "Taxi title",
+                                      "fill": "$on-surface",
+                                      "content": "Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "WSv7x",
+                                      "name": "Taxi sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · City Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "DxNzr",
+                              "name": "Taxi amount",
+                              "fill": "$on-surface",
+                              "content": "2 150 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FpLMf",
+                          "name": "Row Restaurants",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "xHxcT",
+                              "name": "Restaurants left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "FiCkY",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$negative-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "CRmRL",
+                                      "name": "fork-knife icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "fork-knife",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$negative"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RWLf6",
+                                  "name": "Restaurants text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cQ4w4",
+                                      "name": "Restaurants title",
+                                      "fill": "$on-surface",
+                                      "content": "Restaurants",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "QFa5n",
+                                      "name": "Restaurants sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Del Papa",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Qbkqq",
+                              "name": "Restaurants amount",
+                              "fill": "$on-surface",
+                              "content": "11 900 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nighT",
+              "name": "Panel, collapsed, hover",
+              "theme": {
+                "mode": "dark"
+              },
+              "clip": true,
+              "width": 1120,
+              "height": 760,
+              "fill": "$background",
+              "gap": 8,
+              "padding": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qqcwh",
+                  "name": "Rail",
+                  "width": 72,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    12,
+                    0
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "F3PzCm",
+                      "name": "Rail nav",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xiXqI",
+                          "name": "Logo",
+                          "width": 48,
+                          "height": 40,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "b5At9Y",
+                              "name": "Logo mark",
+                              "width": 38,
+                              "height": 17.96849758466433,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "n6WlCv",
+                                  "x": 0,
+                                  "y": 0.03043264049872941,
+                                  "name": "Logo q",
+                                  "geometry": "M22.89097 0c6.24316 0.0042 11.83106 2.11961 16.39835 6.3933 4.19511 3.94583 6.64961 9.39764 6.82274 15.15445 0.21748 5.77743-1.85947 11.4062-5.77743 15.65743 2.69033 3.38583 4.12978 6.7906 5.33408 10.88858l-10.76826 0.0041c-0.31602-1.12558-1.68867-4.55711-2.59668-5.25394-2.6043 1.09482-5.38448 1.71137-8.20733 1.82017-20.18114 0.77223-31.9081-22.08675-18.10703-37.38498 4.34834-4.82012 10.48819-7.04589 16.90156-7.27911z",
+                                  "fill": "#E9B949",
+                                  "width": 17.203243478789993,
+                                  "height": 17.938064944165607
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "GRNTE",
+                                  "x": 3.7180407221078307,
+                                  "y": 3.4742439439948356,
+                                  "name": "Logo q counter",
+                                  "geometry": "M11.54008 0.09586c7.19405-0.86873 13.72842 4.26402 14.58906 11.45962 0.86055 7.19561-4.27901 13.72485-11.475 14.57746-7.18467 0.85134-13.70078-4.27876-14.56006-11.46314-0.85928-7.18427 4.26328-13.70668 11.446-14.57394z",
+                                  "fill": "$background",
+                                  "width": 9.779916891253952,
+                                  "height": 9.780700084207965
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "uZdtC",
+                                  "x": 16.994802268315233,
+                                  "y": 0,
+                                  "name": "Logo m",
+                                  "geometry": "M29.1984 5.11156c0.25976-0.29134 0.52539-0.57799 0.79591-0.85964 2.78906-2.86108 6.42577-4.17525 10.36425-4.24869 7.63477-0.1423 13.88086 4.42507 15.3418 12.04815 0.86816 4.52811 0.57422 9.14059 0.57129 13.7642l0.03515 17.91523-9.75488 0.00615 0.01758-17.75408c0-3.43368 0.17383-7.13808-0.2793-10.53885-0.45898-3.43964-2.90918-5.91542-6.49707-5.89784-7.92285 0.03877-6.80371 9.03726-6.80176 14.48546l0.00586 14.04557-0.00391 5.65252-9.67481 0.00644-0.00878-17.89287c0.00293-0.97878 0.01465-1.93492 0.00488-2.94349-0.0498-5.172 0.88087-12.78962-6.32128-13.32765-1.49512-0.11172-3.17189 0.26477-4.3877 1.18183-3.05078 2.30116-2.8457 6.67984-2.83984 10.09761 0.00292 1.6844 0.00196 3.21168 0.00292 4.81727l0.00293 18.06701-9.7624 0.004-0.00038-6.69839c-0.00157-1.08593-0.04981-2.65461 0.09638-3.69709 0.09092-0.64878 0.79424-1.98424 1.05917-2.73215 0.94961-2.63293 1.42559-5.41323 1.40606-8.21219 0.01758-2.87543-0.46015-5.7325-1.4124-8.44571-0.21474-0.62613-0.93945-2.02165-1.00986-2.513-0.15371-1.07186-0.09687-2.7011-0.09326-3.8093 0.01787-2.1531 0.01729-4.3063-0.00186-6.45941 2.94903-0.02168 5.89825-0.01533 8.84747 0.01895 0.01366 1.1958 0.03711 2.3915 0.07226 3.58692l0.29101-0.37991c2.10448-2.72327 4.28613-3.89114 7.68555-4.32634 0.41895-0.05879 1.50293-0.08652 1.92871-0.05674 4.69434 0.32806 7.24902 1.82436 10.32031 5.09603z",
+                                  "fill": "$on-surface",
+                                  "width": 21.005197731684767,
+                                  "height": 16.312753090078967
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XRbQm",
+                          "name": "Nav squares-four",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ejPae",
+                              "name": "squares-four icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "squares-four",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E91i0",
+                          "name": "Nav arrows-left-right",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "gapTu",
+                              "name": "arrows-left-right icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-left-right",
+                              "library": "phosphor",
+                              "weight": 700,
+                              "fill": "$on-surface"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ratpv",
+                          "name": "Nav piggy-bank",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "nDkjT",
+                              "name": "piggy-bank icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N9Lys6",
+                          "name": "Nav chart-bar",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "gunil",
+                              "name": "chart-bar icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "chart-bar",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fOS4J",
+                      "name": "Rail footer",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Ix214",
+                          "name": "Rail command",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "fkmQQ",
+                              "name": "command icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "command",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KTi6W",
+                          "name": "Rail arrows-clockwise",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "uM4Fr",
+                              "name": "arrows-clockwise icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "arrows-clockwise",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FH5Yr",
+                          "name": "Rail gear",
+                          "width": 48,
+                          "height": 48,
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "XsHpR",
+                              "name": "gear icon",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "gear",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-surface-variant"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Y8zuRs",
+                  "name": "Accounts strip",
+                  "width": 64,
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iUAjv",
+                      "name": "Expand button",
+                      "width": 40,
+                      "height": 40,
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "xwspM",
+                          "name": "sidebar-simple icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "sidebar-simple",
+                          "library": "phosphor",
+                          "weight": 400,
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "k3WoA",
+                      "name": "Cards and accounts divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZmQnd",
+                      "name": "Group Cards and accounts",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E2U6mv",
+                          "name": "Account Kaspi Gold",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "l2iyG2",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$control-active",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "lVxVW",
+                                  "name": "credit-card icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "credit-card",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "flVDY",
+                          "name": "Account Halyk",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ynsEC",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Waj1A",
+                                  "name": "credit-card icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "credit-card",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KhV4F",
+                          "name": "Account Cash",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rYYeL",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "pd9jj",
+                                  "name": "money icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "money",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BJS89",
+                          "name": "Account Binance Funding",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "z73KFr",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "YO4ln",
+                                  "name": "wallet icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "wallet",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "q17Yqr",
+                      "name": "Savings divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LTg1D",
+                      "name": "Group Savings",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "G4Pgo7",
+                          "name": "Account Halyk deposit",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qRMbL",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Zzciq",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "W87RHc",
+                          "name": "Account Binance Earn",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tQ1J5",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "sN6bq",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Tqhqu",
+                          "name": "Account Safe USD",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "l3Usr",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$savings-tint",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "p0svv",
+                                  "name": "piggy-bank icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "piggy-bank",
+                                  "library": "lucide",
+                                  "weight": 700,
+                                  "fill": "$savings"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "P7bNmx",
+                      "name": "Debts divider",
+                      "fill": "$outline",
+                      "width": 24,
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B0h8X",
+                      "name": "Group Debts",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KUfb4",
+                          "name": "Account Arman owes me",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "#00000000",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YEFrP",
+                              "name": "Glyph chip",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "DE5dn",
+                                  "name": "user icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "user",
+                                  "library": "phosphor",
+                                  "weight": 700,
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KD4yx",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y8EKS",
+                      "name": "Page header",
+                      "width": "fill_container",
+                      "height": 64,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "AjFJd",
+                          "name": "Page title",
+                          "fill": "$on-surface",
+                          "content": "Transactions",
+                          "fontFamily": "Inter",
+                          "fontSize": 26,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qiRd5",
+                          "name": "New button",
+                          "height": 40,
+                          "fill": "$primary",
+                          "cornerRadius": 10,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "GSlu1",
+                              "name": "plus icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "phosphor",
+                              "weight": 400,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Gw0ka",
+                              "name": "New label",
+                              "fill": "$on-primary",
+                              "content": "New",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dx4BI",
+                      "name": "Transactions card",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        16,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "w2aLA",
+                          "name": "Day header",
+                          "width": "fill_container",
+                          "padding": [
+                            4,
+                            12,
+                            8,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u8dIte",
+                              "name": "Day label",
+                              "fill": "$on-surface-variant",
+                              "content": "Today, 3 December",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fzVnU",
+                          "name": "Row Groceries",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Wsy8y",
+                              "name": "Groceries left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "rV4PN",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "PqRnd",
+                                      "name": "shopping-cart icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "shopping-cart",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SbtDF",
+                                  "name": "Groceries text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "DBdzM",
+                                      "name": "Groceries title",
+                                      "fill": "$on-surface",
+                                      "content": "Groceries",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "QXOS0",
+                                      "name": "Groceries sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · Magnum",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "yFjfk",
+                              "name": "Groceries amount",
+                              "fill": "$on-surface",
+                              "content": "8 640 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i1szyq",
+                          "name": "Row Salary",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "M0uwv9",
+                              "name": "Salary left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "rFjWU",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$income-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "hEVHM",
+                                      "name": "briefcase icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "briefcase",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$income"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XITSB",
+                                  "name": "Salary text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "P9JUP",
+                                      "name": "Salary title",
+                                      "fill": "$on-surface",
+                                      "content": "Salary",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kJdSy",
+                                      "name": "Salary sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Northwind",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "wJJur",
+                              "name": "Salary amount",
+                              "fill": "$income",
+                              "content": "+480 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dLGW9",
+                          "name": "Row Kaspi Gold → Halyk deposit",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "L4sadD",
+                              "name": "Kaspi Gold → Halyk deposit left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "V3POJ",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$savings-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Ld0Op",
+                                      "name": "piggy-bank icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "piggy-bank",
+                                      "library": "lucide",
+                                      "weight": 700,
+                                      "fill": "$savings"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SpKCj",
+                                  "name": "Kaspi Gold → Halyk deposit text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "W2kyD",
+                                      "name": "Kaspi Gold → Halyk deposit title",
+                                      "fill": "$on-surface",
+                                      "content": "Kaspi Gold → Halyk deposit",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZnhTW",
+                                      "name": "Kaspi Gold → Halyk deposit sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Transfer to savings",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "wiis8",
+                              "name": "Kaspi Gold → Halyk deposit amount",
+                              "fill": "$savings",
+                              "content": "120 000 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LxjUt",
+                          "name": "Row Taxi",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "osdID",
+                              "name": "Taxi left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "h19lra",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$transfer-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "a1z2RZ",
+                                      "name": "car icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "car",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$transfer"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GXqhx",
+                                  "name": "Taxi text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "F7m56V",
+                                      "name": "Taxi title",
+                                      "fill": "$on-surface",
+                                      "content": "Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Aw0OT",
+                                      "name": "Taxi sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Kaspi Gold · City Taxi",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "TzwTR",
+                              "name": "Taxi amount",
+                              "fill": "$on-surface",
+                              "content": "2 150 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s755fF",
+                          "name": "Row Restaurants",
+                          "width": "fill_container",
+                          "height": 56,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZsBfZ",
+                              "name": "Restaurants left",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ce5rZ",
+                                  "name": "Icon chip",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$negative-tint",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "XoQde",
+                                      "name": "fork-knife icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "fork-knife",
+                                      "library": "phosphor",
+                                      "weight": 700,
+                                      "fill": "$negative"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OloOT",
+                                  "name": "Restaurants text",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "uRN0q",
+                                      "name": "Restaurants title",
+                                      "fill": "$on-surface",
+                                      "content": "Restaurants",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "x2Y2L8",
+                                      "name": "Restaurants sub",
+                                      "fill": "$on-surface-variant",
+                                      "content": "Halyk · Del Papa",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "MIboO",
+                              "name": "Restaurants amount",
+                              "fill": "$on-surface",
+                              "content": "11 900 ₸",
+                              "fontFamily": "Inter",
+                              "fontSize": 15
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "S1npw",
+                  "layoutPosition": "absolute",
+                  "x": 162,
+                  "y": 228,
+                  "name": "Account hover card",
+                  "width": 290,
+                  "fill": "$popover",
+                  "cornerRadius": 10,
+                  "stroke": "$outline",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "r3lLf",
+                      "name": "Hover card top",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Y2cQQd",
+                          "name": "Hover name",
+                          "fill": "$on-surface",
+                          "content": "Binance Funding",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Hl2j3",
+                          "name": "Hover balance",
+                          "fill": "$on-surface",
+                          "content": "212.40 USDT",
+                          "fontFamily": "Inter",
+                          "fontSize": 15
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "blS6V",
+                      "name": "Hover card converted",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FRpDS",
+                          "name": "Hover converted label",
+                          "fill": "$on-surface-variant",
+                          "content": "In ₸ · rate of 1 Dec",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        },
+                        {
+                          "type": "text",
+                          "id": "k26RU",
+                          "name": "Hover converted",
+                          "fill": "$on-surface-variant",
+                          "content": "108 750 ₸",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

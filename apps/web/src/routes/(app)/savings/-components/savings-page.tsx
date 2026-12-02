@@ -546,7 +546,8 @@ function SavingsBody({
         </CardContent>
       </Card>
 
-      <div className="grid items-start gap-3 max-sm:gap-2 xl:grid-cols-2">
+      {/* one row, one height: Movements fits What changed and scrolls inside it */}
+      <div className="grid gap-3 max-sm:gap-2 xl:grid-cols-2">
         <WhatChanged
           waterfall={waterfall}
           currency={currency}

@@ -52,14 +52,16 @@ export function Movements({
     (id === null ? undefined : ledger.accountsById.get(id)?.title) ?? m.tx_unknown_account();
 
   return (
-    <Card className="min-h-0">
+    // Beside What changed (xl), the card takes that card's height rather than setting the row's: its
+    // own size is contained, and the list scrolls inside it.
+    <Card className="min-h-0 xl:contain-size">
       <CardHeader>
         <CardTitle>{m.savings_movements()}</CardTitle>
         <CardAction className="type-label font-normal text-muted-foreground">
           {m.savings_movements_count({ count: movements.length })}
         </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-col px-3">
+      <CardContent className="flex min-h-0 flex-1 flex-col px-3">
         {movements.length === 0 ? (
           <Empty className="py-8">
             <EmptyHeader>
@@ -70,7 +72,10 @@ export function Movements({
             </EmptyHeader>
           </Empty>
         ) : (
-          <div ref={scrollRef} className="max-h-[35rem] overflow-y-auto">
+          <div
+            ref={scrollRef}
+            className="max-h-[35rem] min-h-0 flex-1 overflow-y-auto xl:max-h-none"
+          >
             <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
               {virtualizer.getVirtualItems().map((item) => {
                 const mv = movements[item.index];

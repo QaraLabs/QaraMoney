@@ -39,6 +39,7 @@ import {
 import { useKeyboardNavGate } from "#/hooks/use-keyboard-nav-gate.ts";
 import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import { FluidHoverHighlight } from "#/components/fluid-hover-highlight.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // Select context
@@ -255,7 +256,18 @@ interface SelectTriggerProps
 }
 
 const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  ({ className, variant, icon: Icon, placeholder = "Select…", error, size, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      icon: Icon,
+      placeholder = m.ui_select_placeholder(),
+      error,
+      size,
+      ...props
+    },
+    ref,
+  ) => {
     const shape = useShape();
     const sizeClasses = useSize(size);
     const compact = sizeClasses.variant === "compact";

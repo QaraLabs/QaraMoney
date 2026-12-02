@@ -45,6 +45,7 @@ import {
 } from "#/lib/popup.ts";
 import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import { FluidHoverHighlight } from "#/components/fluid-hover-highlight.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // Combobox
@@ -85,7 +86,7 @@ function isCreateItem(item: ComboboxItemData): boolean {
 }
 
 function defaultCreateLabel(query: string): ReactNode {
-  return `Create “${query}”`;
+  return m.ui_create({ query });
 }
 
 type ComboboxValue<Multiple extends boolean> = Multiple extends true ? string[] : string;
@@ -475,7 +476,7 @@ function FieldControls({
           className={cn("flex shrink-0 items-center justify-center", compact ? "size-5" : "size-6")}
         >
           <ComboboxPrimitive.Clear
-            aria-label="Clear"
+            aria-label={m.ui_clear()}
             className={cn(
               clearButtonClass,
               fieldButtonRadius[shape.variant],
@@ -489,7 +490,7 @@ function FieldControls({
       )}
       {/* Not a tab stop: the field itself opens on ArrowDown or typing. */}
       <ComboboxPrimitive.Trigger
-        aria-label="Open"
+        aria-label={m.ui_open()}
         tabIndex={-1}
         className={cn(fieldButtonClass, compact ? "size-5" : "size-6")}
       >
@@ -517,7 +518,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
       className,
       variant,
       icon: Icon,
-      placeholder = "Search…",
+      placeholder = m.ui_search(),
       error,
       clearable = false,
       size,
@@ -638,7 +639,7 @@ const ComboboxChips = forwardRef<HTMLInputElement, ComboboxChipsProps>(
       className,
       variant,
       icon: Icon,
-      placeholder = "Search…",
+      placeholder = m.ui_search(),
       error,
       clearable = false,
       size,

@@ -6,6 +6,7 @@ import { fontWeights } from "#/lib/font-weight.ts";
 import { useIcons } from "#/lib/icon-context.tsx";
 import { nestedRadius, useShape } from "#/lib/shape-context.tsx";
 import { useSize, type SizeVariant } from "#/lib/size-context.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // A single-line text field drawn like the Select trigger: a fixed --border
@@ -148,7 +149,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             // Arrow keys already step the focused input, so the buttons stay
             // out of the tab order and keep focus where it is.
             tabIndex={-1}
-            aria-label={direction === 1 ? "Increase" : "Decrease"}
+            aria-label={direction === 1 ? m.ui_increase() : m.ui_decrease()}
             disabled={props.disabled || props.readOnly}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => step(direction)}

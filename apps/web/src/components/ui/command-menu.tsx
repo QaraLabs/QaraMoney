@@ -44,6 +44,7 @@ import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import { FluidHoverHighlight, type FluidHoverSource } from "#/components/fluid-hover-highlight.tsx";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "#/components/ui/dialog.tsx";
 import { Tabs, TabsItem } from "#/components/ui/tabs.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // Command menu
@@ -246,6 +247,9 @@ const PREFORMATTED = /^[⌘⌃⌥⇧↵⌫⌦⇥↑↓←→]+[A-Za-z0-9]?$/;
 /** The caps a shortcut displays, in order: modifiers as symbols on a Mac and
  *  words elsewhere, letters upper-cased, named keys spelled out. */
 export function formatShortcut(shortcut: string, mac: boolean): string[] {
+  // QaraMoney: a sequence ("g o") is its steps, pressed one after another.
+  const steps = shortcut.trim().split(/\s+/);
+  if (steps.length > 1) return steps.flatMap((step) => formatShortcut(step, mac));
   const caps: string[] = [];
   for (const token of shortcutTokens(shortcut)) {
     if (PREFORMATTED.test(token)) {
@@ -473,7 +477,7 @@ const CommandMenu = forwardRef<HTMLDivElement, CommandMenuProps>(
       defaultQuery = "",
       onQueryChange,
       suggestions,
-      suggestionsLabel = "Suggestions",
+      suggestionsLabel = m.ui_suggestions(),
       closeOnSelect = true,
       size,
       className,
@@ -957,7 +961,7 @@ const CommandMenuTabs = forwardRef<HTMLDivElement, CommandMenuTabsProps>(
               const tab = tabs[index];
               if (tab) onValueChange(tab.value);
             }}
-            aria-label="Filter results"
+            aria-label={m.ui_filter_results()}
           >
             {tabs.map((tab, index) => (
               <TabsItem key={tab.value} index={index} label={tab.label} icon={tab.icon} />
@@ -1377,9 +1381,9 @@ const CommandMenuFooter = forwardRef<HTMLDivElement, CommandMenuFooterProps>(
     const row = activeIndex === null ? undefined : rows[activeIndex];
     const action = hints ? null : row ? (row.action ?? row.label) : null;
     const resolved: readonly CommandMenuHint[] = hints ?? [
-      { label: "Select", keys: ["up", "down"] },
-      ...(tabsMounted ? [{ label: "Tabs", keys: ["left", "right"] }] : []),
-      ...(dialog ? [{ label: "Close", keys: "esc" }] : []),
+      { label: m.ui_select(), keys: ["up", "down"] },
+      ...(tabsMounted ? [{ label: m.ui_tabs(), keys: ["left", "right"] }] : []),
+      ...(dialog ? [{ label: m.close(), keys: "esc" }] : []),
     ];
     return (
       <div
@@ -1479,8 +1483,8 @@ function CommandMenuDialog({
   onOpenChange,
   shortcut = "mod+k",
   shortcutScope,
-  title = "Command menu",
-  description = "Search for a command to run.",
+  title = m.palette_title(),
+  description = m.ui_command_menu_description(),
   modal,
   container,
   className,

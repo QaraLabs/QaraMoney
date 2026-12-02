@@ -20,6 +20,7 @@ import { useSize } from "#/lib/size-context.tsx";
 import { useSurface } from "#/lib/surface-context.tsx";
 import { SURFACE_BG } from "#/lib/surface-classes.ts";
 import { usePopupShape } from "#/lib/shape-context.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // Search inside a dropdown menu.
@@ -210,7 +211,7 @@ const DropdownSearch = forwardRef<HTMLInputElement, DropdownSearchProps>(
     {
       value,
       onValueChange,
-      placeholder = "Search…",
+      placeholder = m.ui_search(),
       clearOnClose = true,
       autoFocus = true,
       className,

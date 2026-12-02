@@ -38,6 +38,7 @@ import {
   type CalendarProps,
   type DateRange,
 } from "#/components/ui/calendar.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -937,7 +938,7 @@ function PresetList({
     <div
       ref={ref}
       role="group"
-      aria-label="Presets"
+      aria-label={m.ui_presets()}
       data-slot="date-picker-presets"
       className="relative flex flex-col gap-0.5 p-1"
       {...hover.handlers}
@@ -1285,10 +1286,10 @@ function DatePickerCore(
     mode === "range"
       ? range?.from
         ? formatRangeLabel(range, locale)
-        : (placeholder ?? "Pick dates")
+        : (placeholder ?? m.ui_pick_dates())
       : single
         ? formatDateLabel(single, locale)
-        : (placeholder ?? "Pick a date");
+        : (placeholder ?? m.ui_pick_date());
 
   // The date keeps the width of its widest possible label (and of the
   // placeholder), so picking Oct 1 or Oct 31 never moves what follows.
@@ -1320,7 +1321,7 @@ function DatePickerCore(
     const options = singleLabelOptions(date.getFullYear() !== year);
     return widestLabelParts(labelParts(date, locale, options), locale, options);
   }, [mode, fromTime, toTime, singleTime, year, locale]);
-  const labelPlaceholder = placeholder ?? (mode === "range" ? "Pick dates" : "Pick a date");
+  const labelPlaceholder = placeholder ?? (mode === "range" ? m.ui_pick_dates() : m.ui_pick_date());
 
   // Segment hover scope: date, time(s), clear.
   const segmentsRef = useRef<HTMLDivElement>(null);
@@ -1845,7 +1846,7 @@ function DatePickerCore(
             ref={clearRef}
             key="clear"
             type="button"
-            aria-label="Clear"
+            aria-label={m.ui_clear()}
             data-slot="date-picker-clear"
             className={cn(
               "relative z-[1] ml-auto inline-flex h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none hover:text-foreground",

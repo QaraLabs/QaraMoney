@@ -65,6 +65,7 @@ import {
 import { FluidHoverHighlight } from "#/components/fluid-hover-highlight.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Tooltip, TooltipGroup } from "#/components/ui/tooltip.tsx";
+import { m } from "#/shared/i18n/messages.js";
 
 // ---------------------------------------------------------------------------
 // Calendar
@@ -860,7 +861,7 @@ function NavButton({ direction }: { direction: "previous" | "next" }) {
   const target = direction === "previous" ? previousMonth : nextMonth;
   const label =
     direction === "previous" ? labels.labelPrevious(previousMonth) : labels.labelNext(nextMonth);
-  const tooltip = direction === "previous" ? "Previous month" : "Next month";
+  const tooltip = direction === "previous" ? m.ui_previous_month() : m.ui_next_month();
   const flip = (direction === "previous") !== (dayPickerProps.dir === "rtl");
   // Stacked months page up and down, so the chevrons point that way.
   const stacked = cal.numberOfMonths > 1 && cal.orientation === "vertical";

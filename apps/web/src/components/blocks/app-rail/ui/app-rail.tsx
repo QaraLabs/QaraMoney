@@ -1,7 +1,8 @@
 import {
   IconContext,
   ArrowsLeftRightIcon,
-  ChartBarIcon,
+  ChartLineUpIcon,
+  ChartPieSliceIcon,
   CommandIcon,
   GearSixIcon,
   PiggyBankIcon,
@@ -97,8 +98,8 @@ export function AppRail({
         </Button>
       </RailItem>
       <RailItem
-        label={m.nav_analytics()}
-        shortcut={shortcuts.analytics}
+        label={m.nav_breakdown()}
+        shortcut={shortcuts.breakdown}
         side={side}
         active={Boolean(matchRoute({ to: "/analytics" }))}
       >
@@ -108,7 +109,17 @@ export function AppRail({
           render={<Link to="/analytics" search={keep} />}
           nativeButton={false}
         >
-          <ChartBarIcon />
+          <ChartPieSliceIcon />
+        </Button>
+      </RailItem>
+      <RailItem label={m.nav_trends()} side={side} active={Boolean(matchRoute({ to: "/trends" }))}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/trends" search={{ account }} />}
+          nativeButton={false}
+        >
+          <ChartLineUpIcon />
         </Button>
       </RailItem>
       <span className="flex-1 max-sm:hidden" />
@@ -165,7 +176,7 @@ export function RailItem({
   children,
 }: {
   label: string;
-  shortcut: Shortcut;
+  shortcut?: Shortcut;
   side: "right" | "top";
   active?: boolean;
   children: React.ReactElement<React.ComponentProps<typeof Button>>;
@@ -184,7 +195,7 @@ export function RailItem({
       </IconContext.Provider>
       <TooltipContent side={side}>
         {label}
-        <ShortcutKeys keys={caps(shortcut)} />
+        {shortcut && <ShortcutKeys keys={caps(shortcut)} />}
       </TooltipContent>
     </Tooltip>
   );

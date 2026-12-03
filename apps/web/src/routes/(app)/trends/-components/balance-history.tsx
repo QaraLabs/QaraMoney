@@ -26,7 +26,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import type { BalanceBlock, BalanceGroup, BalanceHistoryRows, BalanceRow } from "../-lib/trends.ts";
 
-// Balance history (DESIGN.md, Analytics): one card per account group, as the accounts panel groups
+// Balance history (DESIGN.md, Trends): one card per account group, as the accounts panel groups
 // them: cards and accounts, savings, and loans when one was open. Each card has its overall row,
 // then a row per account, largest first, and its own crosshair: hovering or arrowing through any
 // of its rows moves it in all of them, and every row reads out its balance on that day (the last

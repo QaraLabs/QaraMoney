@@ -1,13 +1,22 @@
 import { categoryOf, flowOf, topCategoryOf } from "#/lib/ledger.ts";
 import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
 import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
-import { convertAt, noteOf, type RateNote, type RateTable, type Valued } from "#/lib/rates.ts";
+import {
+  convertAt,
+  noteOf,
+  sampleDates,
+  sampleStep,
+  shiftDate,
+  type RateNote,
+  type RateTable,
+  type Valued,
+} from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Merchant } from "#/shared/api/zenmoney/merchants.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-// Analytics, Breakdown tab (DESIGN.md, Analytics): one month of expenses or income by category or by payee, against
+// Breakdown (DESIGN.md, Breakdown): one month of expenses or income by category or by payee, against
 // the month before, with what grew and fell, the largest transactions and the months around it.
 //
 // Amounts come from `flowOf`: transfers, savings moves and debts are never income or expenses, and a refund (income in
@@ -22,6 +31,27 @@ export interface AnalyticsContext {
   readonly merchantsById: ReadonlyMap<string, Merchant>;
   /** Rates in the display currency, which is `rates.base`. */
   readonly rates: RateTable;
+}
+
+/** The day a month's balance is read on: its last day, or `today` for the current month. */
+export const monthEnd = (month: Month, today: string): string => {
+  const last = shiftDate(monthRange(month).to, -1);
+  return last < today ? last : today;
+};
+
+/**
+ * Rate dates for Breakdown and Trends over `first`..`last`: the period sampled as Savings does (weekly for a year),
+ * from the day before the first month to the last month's end (or today). Month-end balances and every flow use the
+ * nearest sample on or before their date, which names its date.
+ */
+export function analyticsSampling(
+  first: Month,
+  last: Month,
+  today: string,
+): { dates: string[]; step: number } {
+  const start = shiftDate(monthRange(first).from, -1);
+  const end = monthEnd(last, today);
+  return { dates: sampleDates(start, end), step: sampleStep(start, end) };
 }
 
 export type BreakdownKind = "income" | "expense";

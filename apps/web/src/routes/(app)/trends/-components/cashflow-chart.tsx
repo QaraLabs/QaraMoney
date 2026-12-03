@@ -35,7 +35,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import type { CashflowMonth } from "../-lib/trends.ts";
 
-// Income against expenses (DESIGN.md, Analytics): diverging monthly bars, income up in green and
+// Income against expenses (DESIGN.md, Trends): diverging monthly bars, income up in green and
 // expenses down in ink, with a line for what was kept. Transfers and savings moves are neither.
 
 type Series = "income" | "expenses" | "kept";

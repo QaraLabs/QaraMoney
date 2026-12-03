@@ -27,9 +27,9 @@ import { ACCOUNT_GROUPS, type AccountGroup } from "#/shared/api/zenmoney/account
 import { m } from "#/shared/i18n/messages.js";
 
 import type { NetWorthMonth } from "../-lib/trends.ts";
-import { groupLabel } from "./trends-tab.tsx";
+import { groupLabel } from "./trends-page.tsx";
 
-// Net worth by month (DESIGN.md, Analytics): one bar per month's end, stacked by account group:
+// Net worth by month (DESIGN.md, Trends): one bar per month's end, stacked by account group:
 // savings in their colour, cards and accounts and what others owe in neutral steps, loans below
 // zero in red. The legend chips show or hide a group. Hover lists every group, then the total.
 

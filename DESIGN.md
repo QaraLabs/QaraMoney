@@ -147,8 +147,8 @@ single-colour version is for places where gold cannot be used.
 
 Three zones, left to right:
 
-- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Savings and
-  Analytics; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
+- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Savings, Breakdown
+  and Trends; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
   sheet (only below `lg`, where the panel is a sheet), the command menu, sync state (sync now on press, the last sync or the
   error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
   shortcut; the active item sits on `selected` in full ink with its icon filled, the rest are
@@ -420,7 +420,7 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide savings, the
   panel, lock), theme and language.
-- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` Overview, `G T` Transactions, `G V` Savings, `G A` Analytics, `G S` Settings, `N` new transaction, `/` search,
+- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` Overview, `G T` Transactions, `G V` Savings, `G A` Breakdown, `G S` Settings, `N` new transaction, `/` search,
   `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
   savings, `⌘B` accounts panel, `⌘↵` save. Single-key shortcuts can be turned off in Settings.
 - **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,
@@ -469,7 +469,7 @@ TanStack Charts. Load its Intent skills before building one.
   subcategory row; hovering or focusing a row lights its marks. The rest dims. The donut's centre
   shows the hovered item's name, amount and share of the month, or the total when nothing is
   hovered. Income gets the same block as expenses.
-- Analytics adds three alternative chart types for the same breakdown, each 300px tall, the donut
+- Breakdown adds three alternative chart types for the same breakdown, each 300px tall, the donut
   included, so switching between them moves nothing: Trend (bars stacked by
   category across months, with an average line), Tiles (treemap, a split category's tile divided
   into its subcategories in the donut's tints) and Bubbles (circles whose area is the amount,
@@ -484,7 +484,8 @@ TanStack Charts. Load its Intent skills before building one.
 | Overview     | How is this month going?                                            |
 | Transactions | What happened, and is it recorded right?                            |
 | Savings      | How much have I saved, where did it come from, and where did it go? |
-| Analytics    | Where does my money go over time, and how is my net worth moving?   |
+| Breakdown    | Where did the money go this month, by category or payee?            |
+| Trends       | How are my net worth, income and expenses moving over months?       |
 | Budgets      | Am I within plan?                                                   |
 | Account      | What happened on this account?                                      |
 
@@ -531,24 +532,24 @@ end of the month with a shaded range around it. The forecast is planned operatio
 plus the average daily spend of recent months. The Expenses stat states the forecast total, and the
 fourth stat becomes "Left to spend" with a per-day figure.
 
-### Analytics
+### Breakdown
 
-Three tabs. Breakdown: one month of expenses or income, by category or payee, as a donut, trend,
-tiles or bubbles, with a month strip, the change against the previous month, what grew and fell,
-and the largest transactions. Trends: net worth by month stacked by account group, income and
-expenses as diverging monthly bars (income up, expenses down) with a line for the amount kept, and
-balance history: one card per account group as the accounts panel groups them (cards and accounts,
-savings, and loans when one was open), each with its overall row, then a row per account, largest
-first. An account that held nothing all period is left out; an archived one that held something is
-marked Archived. Savings rows are in the savings colour, loans in the negative one. Each card has its
-own crosshair: hovering a row moves it across that card's rows only, and they read out that day. Year in review: not designed yet.
+One month of expenses or income, by category or payee, as a donut, trend, tiles or bubbles, with
+a month strip, the change against the previous month, what grew and fell, and the largest
+transactions. Its URL is `/analytics`, so old links keep working; `?tab=trends`, from when
+Breakdown and Trends were tabs of one Analytics page, opens Trends with its range.
 
-On a phone the header is four rows before any data, each with one job: the title; the
-Breakdown and Trends switch across the full width; the three breakdown switches (expenses or
-income, categories or payees, the chart type) in one row that scrolls sideways, the next switch
-peeking in at the screen's edge; and the month picker across the full width. Trends puts its range
-(1Y 3Y All) where the breakdown switches were. Collapsing the switches into a "View" menu was
-weighed and left out: it hides the current choice behind a tap, and the row shows it.
+### Trends
+
+Net worth by month stacked by account group, income and expenses as diverging monthly bars
+(income up, expenses down) with a line for the amount kept, and balance history: one card per
+account group as the accounts panel groups them (cards and accounts, savings, and loans when one
+was open), each with its overall row, then a row per account, largest first. An account that held
+nothing all period is left out; an archived one that held something is marked Archived. Savings
+rows are in the savings colour, loans in the negative one. Each card has its own crosshair:
+hovering a row moves it across that card's rows only, and they read out that day. The range (1Y
+3Y All) is the page's one switch, at the end of the title row, and on a phone the row under the
+title. Year in review is not designed yet.
 
 ### Savings
 

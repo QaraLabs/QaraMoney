@@ -24,7 +24,7 @@ import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
 import type { Month } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-// The months around the one on show as small bars (DESIGN.md, Analytics): the chosen month in full
+// The months around the one on show as small bars (DESIGN.md, Breakdown): the chosen month in full
 // ink, the rest quieter. A bar is a way to that month: click it, or move to it with the arrow keys
 // and press Enter.
 

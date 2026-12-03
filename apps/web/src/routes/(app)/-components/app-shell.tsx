@@ -59,7 +59,7 @@ export function AppShell() {
     () => void navigate({ to: "/transactions", search: { account } }),
   );
   useHotkey(shortcuts.savings, () => void navigate({ to: "/savings", search: { account } }));
-  useHotkey(shortcuts.analytics, () => void navigate({ to: "/analytics", search: { account } }));
+  useHotkey(shortcuts.breakdown, () => void navigate({ to: "/analytics", search: { account } }));
   useHotkey(shortcuts.settings, () => void navigate({ to: "/settings", search: { account } }));
   useHotkey(
     shortcuts.newTransaction,

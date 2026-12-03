@@ -1,7 +1,8 @@
 import {
   ArrowsClockwiseIcon,
   ArrowsLeftRightIcon,
-  ChartBarIcon,
+  ChartLineUpIcon,
+  ChartPieSliceIcon,
   EyeIcon,
   EyeSlashIcon,
   GearSixIcon,
@@ -100,11 +101,17 @@ export function CommandPalette({
           onSelect: () => void navigate({ to: "/savings", search: { account } }),
         },
         {
-          id: "analytics",
-          label: m.nav_analytics(),
-          icon: ChartBarIcon,
-          shortcut: shortcuts.analytics,
+          id: "breakdown",
+          label: m.nav_breakdown(),
+          icon: ChartPieSliceIcon,
+          shortcut: shortcuts.breakdown,
           onSelect: () => void navigate({ to: "/analytics", search: { account } }),
+        },
+        {
+          id: "trends",
+          label: m.nav_trends(),
+          icon: ChartLineUpIcon,
+          onSelect: () => void navigate({ to: "/trends", search: { account } }),
         },
         {
           id: "settings",

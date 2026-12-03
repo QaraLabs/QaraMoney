@@ -15,6 +15,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/componen
 import { Separator } from "#/components/ui/separator.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
+import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, monthStrip, type BreakdownGroup } from "#/lib/breakdown.ts";
 import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
@@ -25,20 +26,14 @@ import { shortcuts } from "#/lib/shortcuts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { AnalyticsSkeleton, BREAKDOWN_CHARTS } from "./analytics-page.tsx";
+import { BREAKDOWN_CHARTS, BREAKDOWN_GROUPINGS, BREAKDOWN_KINDS, stripEnd } from "../-lib/view.ts";
+import { BreakdownSkeleton } from "./breakdown-page.tsx";
 import { CategoryTrend } from "./category-trend.tsx";
 import { MonthStrip } from "./month-strip.tsx";
-import { useAnalyticsData } from "./use-analytics.ts";
 
 const route = getRouteApi("/(app)/analytics/");
 
-/** The strip shows twelve months with the chosen one in it: up to six after it, never the future. */
-function stripEnd(month: Month, now: Month): Month {
-  const later = shiftMonth(month, 6);
-  return later < now ? later : month > now ? month : now;
-}
-
-export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrument }) {
+export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instrument }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const locale = useSelector(localeAtom);
@@ -78,7 +73,7 @@ export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrumen
       <ScrollRow className="sm:contents">
         <SegmentedControl
           aria-label={m.analytics_kind()}
-          values={["expense", "income"] as const}
+          values={BREAKDOWN_KINDS}
           value={kind}
           onValueChange={(next) => set({ kind: next === "expense" ? undefined : next })}
         >
@@ -87,7 +82,7 @@ export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrumen
         </SegmentedControl>
         <SegmentedControl
           aria-label={m.analytics_by()}
-          values={["category", "payee"] as const}
+          values={BREAKDOWN_GROUPINGS}
           value={by}
           onValueChange={(next) => set({ by: next === "category" ? undefined : next })}
         >
@@ -114,7 +109,7 @@ export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrumen
     return (
       <>
         {controls}
-        <AnalyticsSkeleton />
+        <BreakdownSkeleton />
       </>
     );
 

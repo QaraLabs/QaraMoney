@@ -9,12 +9,17 @@ import type { Merchant } from "#/shared/api/zenmoney/merchants.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { foldGroups, monthBreakdown, monthStrip, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
   analyticsSampling,
+  foldGroups,
+  monthBreakdown,
+  monthEnd,
+  monthStrip,
+  type AnalyticsContext,
+} from "#/lib/breakdown.ts";
+import {
   balanceHistoryRows,
   cashflowByMonth,
-  monthEnd,
   monthsBetween,
   netWorthByMonth,
   trendMonths,

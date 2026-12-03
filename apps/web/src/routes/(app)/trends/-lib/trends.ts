@@ -1,12 +1,10 @@
 import { balanceHistory, flowOf } from "#/lib/ledger.ts";
 import { subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
-import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
   eachDay,
   noteOf,
-  sampleDates,
-  sampleStep,
   shiftDate,
   type RateNote,
   type RateTable,
@@ -20,9 +18,9 @@ import {
 } from "#/shared/api/zenmoney/accounts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import type { AnalyticsContext } from "#/lib/breakdown.ts";
+import { monthEnd, type AnalyticsContext } from "#/lib/breakdown.ts";
 
-// Analytics, Trends tab (DESIGN.md, Analytics): net worth by month stacked by account group, income against
+// Trends (DESIGN.md, Trends): net worth by month stacked by account group, income against
 // expenses per month with the amount kept, and balance history by day. Balances are rebuilt backwards from today's
 // (`balanceHistory`, which documents the limits) and converted at the rate of their own date.
 
@@ -31,27 +29,6 @@ export function monthsBetween(first: Month, last: Month): Month[] {
   const out: Month[] = [];
   for (let m = first; m <= last; m = shiftMonth(m, 1)) out.push(m);
   return out;
-}
-
-/** The day a month's balance is read on: its last day, or `today` for the current month. */
-export const monthEnd = (month: Month, today: string): string => {
-  const last = shiftDate(monthRange(month).to, -1);
-  return last < today ? last : today;
-};
-
-/**
- * Rate dates for the Analytics screen over `first`..`last`: the period sampled as Savings does (weekly for a year),
- * from the day before the first month to the last month's end (or today). Month-end balances and every flow use the
- * nearest sample on or before their date, which names its date.
- */
-export function analyticsSampling(
-  first: Month,
-  last: Month,
-  today: string,
-): { dates: string[]; step: number } {
-  const start = shiftDate(monthRange(first).from, -1);
-  const end = monthEnd(last, today);
-  return { dates: sampleDates(start, end), step: sampleStep(start, end) };
 }
 
 // ---- net worth ----

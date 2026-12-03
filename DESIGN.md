@@ -868,6 +868,9 @@ Everything is shown in one display currency with daily historical rates.
    whose conversion left a spread against the market rate, opening its transaction; then any
    rounding. A currency valued at today's rate for want of a historical one says it is
    approximate. The rows add up to the bar exactly.
+   A transaction row here or in Movements opens it in Transactions, on its month, with the
+   search narrowed to the list it came from: the type, the categories when every row has one,
+   and the savings accounts involved (`type:income category:Interest account:Deposit`).
 4. **Movements.** Every transfer into or out of the savings set, newest first, with both sides of
    a cross-currency transfer and the value in the display currency. A contribution is blue, a
    withdrawal gold, chip and amount alike, as in Transactions. A contribution naming the

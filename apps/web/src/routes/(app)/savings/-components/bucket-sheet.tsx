@@ -24,7 +24,12 @@ import {
   type FxCurrency,
   type FxTransfer,
 } from "../-lib/exchange.ts";
-import type { SavingsInput, WaterfallBucket } from "../-lib/savings.ts";
+import {
+  BUCKET_TYPE,
+  savingsQuery,
+  type SavingsInput,
+  type WaterfallBucket,
+} from "../-lib/savings.ts";
 import { FxChart } from "./fx-chart.tsx";
 import { bucketLabel } from "./what-changed.tsx";
 
@@ -59,6 +64,14 @@ export function BucketSheetBody({
     [bucket.kind, input],
   );
   const count = fx ? fx.transfers.length : bucket.transactionIds.length;
+  // the search a row opens the transaction list with, so the list shows this sheet's kind of row
+  const query = useMemo(() => {
+    const byId = new Map(input.transactions.map((t) => [t.id, t]));
+    const listed = fx
+      ? fx.transfers.map((t) => t.transaction)
+      : bucket.transactionIds.flatMap((id) => byId.get(id) ?? []);
+    return savingsQuery(BUCKET_TYPE[bucket.kind], listed, input.savingsIds, ledger);
+  }, [fx, bucket, input, ledger]);
   return (
     <>
       <SheetHeader>
@@ -76,13 +89,14 @@ export function BucketSheetBody({
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4">
         {fx ? (
-          <Exchange fx={fx} ledger={ledger} currency={currency} hidden={hidden} />
+          <Exchange fx={fx} query={query} ledger={ledger} currency={currency} hidden={hidden} />
         ) : months.length === 0 ? (
           <p className="px-3 py-2 text-muted-foreground">{m.savings_bucket_none()}</p>
         ) : (
           <MonthList
             months={months}
             transactions={input.transactions}
+            query={query}
             ledger={ledger}
             currency={currency}
             hidden={hidden}
@@ -96,12 +110,14 @@ export function BucketSheetBody({
 function MonthList({
   months,
   transactions,
+  query,
   ledger,
   currency,
   hidden,
 }: {
   months: readonly BucketMonth[];
   transactions: SavingsInput["transactions"];
+  query: string;
   ledger: Ledger;
   currency: CurrencyInfo;
   hidden: boolean;
@@ -129,7 +145,12 @@ function MonthList({
               key={id}
               transaction={t}
               ledger={ledger}
-              render={<Link to="/transactions" search={{ month: monthOf(t.date), open: t.id }} />}
+              render={
+                <Link
+                  to="/transactions"
+                  search={{ month: monthOf(t.date), open: t.id, q: query }}
+                />
+              }
             />
           )
         );
@@ -149,11 +170,13 @@ function Heading({ children }: { children: React.ReactNode }) {
 
 function Exchange({
   fx,
+  query,
   ledger,
   currency,
   hidden,
 }: {
   fx: ExchangeExplanation;
+  query: string;
   ledger: Ledger;
   currency: CurrencyInfo;
   hidden: boolean;
@@ -199,6 +222,7 @@ function Exchange({
             <TransferLine
               key={t.transaction.id}
               transfer={t}
+              query={query}
               ledger={ledger}
               currency={currency}
               hidden={hidden}
@@ -357,11 +381,13 @@ function Part({
 
 function TransferLine({
   transfer: t,
+  query,
   ledger,
   currency,
   hidden,
 }: {
   transfer: FxTransfer;
+  query: string;
   ledger: Ledger;
   currency: CurrencyInfo;
   hidden: boolean;
@@ -374,7 +400,9 @@ function TransferLine({
     <Row
       density="compact"
       className="items-start"
-      render={<Link to="/transactions" search={{ month: monthOf(tx.date), open: tx.id }} />}
+      render={
+        <Link to="/transactions" search={{ month: monthOf(tx.date), open: tx.id, q: query }} />
+      }
     >
       <RowContent>
         <RowTitle>

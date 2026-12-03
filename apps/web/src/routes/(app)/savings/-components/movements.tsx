@@ -31,11 +31,14 @@ const ROW_HEIGHT = 56;
 
 export function Movements({
   movements,
+  query,
   ledger,
   currency,
   hidden,
 }: {
   movements: readonly SavingsMovement[];
+  /** The search a row opens the transaction list with (`savingsQuery`). */
+  query: string;
   ledger: Ledger;
   currency: number;
   hidden: boolean;
@@ -96,7 +99,10 @@ export function Movements({
                     className="absolute top-0 left-0"
                     style={{ transform: `translateY(${item.start}px)` }}
                     render={
-                      <Link to="/transactions" search={{ month: monthOf(mv.date), open: mv.id }} />
+                      <Link
+                        to="/transactions"
+                        search={{ month: monthOf(mv.date), open: mv.id, q: query }}
+                      />
                     }
                   >
                     <IconChip tone={movementTone[into ? "to-savings" : "from-savings"]}>

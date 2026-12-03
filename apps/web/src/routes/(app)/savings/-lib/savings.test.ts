@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { sumMoney } from "#/lib/money.ts";
+import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { buildRateTable, type RateTable } from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
@@ -16,6 +17,7 @@ import {
   savingsHeadline,
   savingsMovements,
   savingsDates,
+  savingsQuery,
   savingsSeries,
   savingsWaterfall,
   type SavingsInput,
@@ -410,6 +412,38 @@ describe("savings movements", () => {
       rate: 530,
       rateDate: "2026-01-16",
     });
+  });
+});
+
+describe("savings query", () => {
+  const lookups = {
+    accountsById: new Map(accounts.map((a) => [a.id, a])),
+    tagsById: new Map([[interestTag.id, interestTag]]),
+    merchantsById: new Map(),
+  };
+  const ids = (...i: number[]) => i.map(nth);
+  const query = (type: Parameters<typeof savingsQuery>[0], listed: Transaction[]) =>
+    savingsQuery(type, listed, input().savingsIds, lookups);
+
+  it("narrows to the type and the savings accounts the rows move money on", () => {
+    expect(query("transfer", ids(2, 3, 5))).toBe("type:transfer account:dep account:usd");
+  });
+
+  it("names the categories only when every row has one", () => {
+    expect(query("income", ids(12))).toBe("type:income category:Проценты account:usd");
+    expect(query("income", ids(4, 12))).toBe("type:income account:dep account:usd");
+  });
+
+  it("matches every row it was made from", () => {
+    for (const [type, listed] of [
+      ["transfer", ids(2, 3, 5, 6)],
+      ["income", ids(4, 12)],
+      ["income", ids(12)],
+      ["expense", ids(7)],
+    ] as const) {
+      const parsed = parseQuery(query(type, [...listed]));
+      expect(listed.every((t) => matchesQuery(t, parsed, lookups))).toBe(true);
+    }
   });
 });
 

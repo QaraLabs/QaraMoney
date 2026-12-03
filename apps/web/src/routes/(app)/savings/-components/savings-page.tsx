@@ -60,6 +60,7 @@ import {
   savingsAccounts,
   savingsHeadline,
   savingsMovements,
+  savingsQuery,
   savingsSeries,
   savingsWaterfall,
 } from "../-lib/savings.ts";
@@ -330,6 +331,12 @@ function SavingsBody({
       accounts: savingsAccounts(series, rates.table),
     };
   }, [transactions, accounts, savingsIds, interestTags, from, to, rates.table]);
+  const movementsQuery = useMemo(() => {
+    if (!data) return "";
+    const ids = new Set(data.movements.map((mv) => mv.id));
+    const moved = data.input.transactions.filter((t) => ids.has(t.id));
+    return savingsQuery("transfer", moved, savingsIds, ledger);
+  }, [data, savingsIds, ledger]);
 
   const parts = useMemo(
     () => (data ? growthParts(data.series, view, ledger.currencyOf) : []),
@@ -549,6 +556,7 @@ function SavingsBody({
         />
         <Movements
           movements={data.movements}
+          query={movementsQuery}
           ledger={ledger}
           currency={currencyId}
           hidden={hidden}

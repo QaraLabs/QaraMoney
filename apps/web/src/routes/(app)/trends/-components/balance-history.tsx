@@ -16,6 +16,7 @@ import {
   focusRing,
   money,
 } from "#/components/charts/chart-theme.ts";
+import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
@@ -33,7 +34,8 @@ import type { BalanceBlock, BalanceGroup, BalanceHistoryRows, BalanceRow } from 
 // then a row per account, largest first, and its own crosshair: hovering or arrowing through any
 // of its rows moves it in all of them, and every row reads out its balance on that day (the last
 // day when nothing is hovered); the other cards are left alone. Rows share the controller by date,
-// not by pixels, so each keeps its own scale.
+// not by pixels, so each keeps its own scale. An account row starts with the account's glyph, as in
+// the accounts panel; an overall row has none.
 //
 // A group whose balances are hidden (DESIGN.md, Hiding balances) keeps its card and rows, so the
 // page does not jump, but its figures are dots and its lines are not drawn: a line's shape shows
@@ -213,29 +215,38 @@ function HistoryRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)] items-center gap-4 max-sm:grid-cols-1 max-sm:gap-1",
+        "grid grid-cols-[minmax(0,15rem)_minmax(0,1fr)] items-center gap-4 max-sm:grid-cols-1 max-sm:gap-1",
         overall && "mb-2",
       )}
     >
-      <div className="flex min-w-0 flex-col">
-        <span
-          className={cn(
-            "truncate",
-            overall ? "type-body" : "type-label font-normal text-muted-foreground",
-          )}
-        >
-          {label}
-          {archived && <span className="text-faint"> · {m.accounts_archived()}</span>}
-        </span>
-        {value && (
-          <Amount
-            value={value}
-            currency={native ? currency : displayCurrency}
-            tone={value.units < 0 ? "negative" : "plain"}
-            size={overall ? "title" : "body"}
-            hidden={hidden}
+      <div className="flex min-w-0 items-center gap-3">
+        {row.account && (
+          <AccountGlyph
+            type={row.account.type}
+            company={row.account.company}
+            savings={row.group === "savings"}
           />
         )}
+        <div className="flex min-w-0 flex-col">
+          <span
+            className={cn(
+              "truncate",
+              overall ? "type-body" : "type-label font-normal text-muted-foreground",
+            )}
+          >
+            {label}
+            {archived && <span className="text-faint"> · {m.accounts_archived()}</span>}
+          </span>
+          {value && (
+            <Amount
+              value={value}
+              currency={native ? currency : displayCurrency}
+              tone={value.units < 0 ? "negative" : "plain"}
+              size={overall ? "title" : "body"}
+              hidden={hidden}
+            />
+          )}
+        </div>
       </div>
       {hidden ? (
         // the plot's box, empty: the row keeps its height and the card its layout

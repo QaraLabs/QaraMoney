@@ -605,7 +605,8 @@ under the title, the menu's label truncating, and the month picker takes the nex
 Net worth by month stacked by account group, income and expenses as diverging monthly bars
 (income up, expenses down) with a line for the amount kept, and balance history: one card per
 account group as the accounts panel groups them (cards and accounts, savings, and loans when one
-was open), each with its overall row, then a row per account, largest first. An account that held
+was open), each with its overall row, then a row per account, largest first, each account row
+starting with its glyph or bank logo as in the accounts panel. An account that held
 nothing all period is left out; an archived one that held something is marked Archived. Savings
 rows are in the savings colour, loans in the negative one. Each card has its own crosshair:
 hovering a row moves it across that card's rows only, and they read out that day. The range (1Y

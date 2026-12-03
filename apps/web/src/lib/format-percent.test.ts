@@ -16,4 +16,10 @@ describe("formatChange", () => {
     expect(formatChange(-0.86, "en")).toBe("−86%");
     expect(formatChange(0.001, "en")).toBe("0%");
   });
+
+  it("keeps fractions of a percent when asked", () => {
+    expect(formatChange(0.0254, "en", 1)).toBe("+2.5%");
+    expect(formatChange(-0.0254, "ru", 1)).toBe("−2,5\u00a0%");
+    expect(formatChange(0.0004, "en", 1)).toBe("0%");
+  });
 });

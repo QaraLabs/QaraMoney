@@ -1,6 +1,6 @@
 import { PiggyBankIcon, WarningIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { useMemo, useState } from "react";
 
@@ -31,25 +31,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "#/components/ui/select.tsx";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "#/components/ui/sheet.tsx";
+import { Sheet, SheetContent } from "#/components/ui/sheet.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
-import { TransactionRow } from "#/features/transaction-row/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { hiddenGroups, savingsSet } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { sumMoney } from "#/lib/money.ts";
-import { isoDate, monthOf } from "#/lib/month.ts";
+import { isoDate } from "#/lib/month.ts";
 import { ratesKeys, useRateTable } from "#/shared/api/rates/queries.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
@@ -76,10 +69,11 @@ import {
   type SavingsPeriod,
   type WaterfallKind,
 } from "../-lib/view.ts";
+import { BucketSheetBody } from "./bucket-sheet.tsx";
 import { GrowthChart, growthParts, type GrowthSeries } from "./growth-chart.tsx";
 import { Movements } from "./movements.tsx";
 import { SavingsAccounts, SavingsSetDialog } from "./savings-accounts.tsx";
-import { bucketLabel, WhatChanged } from "./what-changed.tsx";
+import { WhatChanged } from "./what-changed.tsx";
 
 const route = getRouteApi("/(app)/savings/");
 type SavingsSearch = Partial<ReturnType<typeof route.useSearch>>;
@@ -332,6 +326,7 @@ function SavingsBody({
     };
     const series = savingsSeries(input);
     return {
+      input,
       series,
       headline: savingsHeadline(series),
       waterfall: savingsWaterfall(input),
@@ -378,7 +373,6 @@ function SavingsBody({
   const interest = bucket("interest");
   const exchange = bucket("exchange-rate");
   const opened = openBucket ? waterfall.buckets.find((b) => b.kind === openBucket) : undefined;
-  const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
 
   return (
     <>
@@ -583,48 +577,13 @@ function SavingsBody({
       >
         <SheetContent className="flex flex-col gap-0 data-[side=right]:w-pane data-[side=right]:max-w-full">
           {opened && (
-            <>
-              <SheetHeader>
-                <SheetTitle>{bucketLabel(opened.kind)}</SheetTitle>
-                <SheetDescription render={<div />}>
-                  <ValuedAmount
-                    value={opened.value}
-                    rates={opened.rates}
-                    currency={currency}
-                    signed
-                    hidden={hidden}
-                  />
-                </SheetDescription>
-              </SheetHeader>
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4">
-                {opened.transactionIds.length === 0 ? (
-                  <p className="px-3 py-2 text-muted-foreground">
-                    {opened.kind === "exchange-rate"
-                      ? m.savings_bucket_market()
-                      : m.savings_bucket_none()}
-                  </p>
-                ) : (
-                  opened.transactionIds.map((id) => {
-                    const t = byId.get(id);
-                    return (
-                      t && (
-                        <TransactionRow
-                          key={id}
-                          transaction={t}
-                          ledger={ledger}
-                          render={
-                            <Link
-                              to="/transactions"
-                              search={{ month: monthOf(t.date), open: t.id }}
-                            />
-                          }
-                        />
-                      )
-                    );
-                  })
-                )}
-              </div>
-            </>
+            <BucketSheetBody
+              bucket={opened}
+              input={data.input}
+              ledger={ledger}
+              currency={currency}
+              hidden={hidden}
+            />
           )}
         </SheetContent>
       </Sheet>

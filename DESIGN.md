@@ -673,7 +673,17 @@ Everything is shown in one display currency with daily historical rates.
    shows the date, the total, each account, and contributions to date. A switch at the end of the legend's row stacks the area by
    account or by currency.
 3. **What changed.** A waterfall from opening to closing balance: contributions, withdrawals,
-   interest, direct expenses, exchange-rate change. Each bar opens the transactions behind it.
+   interest, direct expenses, exchange-rate change. Each bar opens a sheet with its total. A bar
+   made of transactions lists them by month, newest first, each month with its subtotal.
+   Exchange-rate change has no transactions of its own, so its sheet explains it: one line on how
+   it is calculated (value at the end minus value at the start, minus money moved in or out) and
+   the rates' source and dates; one row per currency held, with its balance and rate at both
+   ends, the rate's change and its effect, which opens in place to the effect on what was held
+   all period and on money moved during it, the effect week by week (up to a quarter) or month
+   by month as small bars, and the accounts; then each transfer between two savings accounts
+   whose conversion left a spread against the market rate, opening its transaction; then any
+   rounding. A currency valued at today's rate for want of a historical one says it is
+   approximate. The rows add up to the bar exactly.
 4. **Movements.** Every transfer into or out of the savings set, newest first, with both sides of
    a cross-currency transfer and the value in the display currency. A contribution naming the
    income it came from, a withdrawal naming the expenses it paid for, and repayment chains need

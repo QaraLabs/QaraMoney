@@ -2,7 +2,14 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { buildTag, type Tag } from "#/shared/api/zenmoney/tags.ts";
 
-import { CATEGORY_PALETTE_SIZE, categoryColor, paletteIndex, tagColor } from "./category";
+import {
+  CATEGORY_PALETTE_SIZE,
+  categoryColor,
+  packTagColor,
+  paletteIndex,
+  tagColor,
+  tagRgb,
+} from "./category";
 
 describe("tagColor", () => {
   it("reads the RGB of a packed ZenMoney colour and ignores the top byte", () => {
@@ -16,6 +23,17 @@ describe("tagColor", () => {
   it("has no colour for a tag without one", () => {
     expect(tagColor(null)).toBeUndefined();
     expect(tagColor(1.5)).toBeUndefined();
+  });
+});
+
+describe("packTagColor", () => {
+  it("writes an opaque ARGB as ZenMoney does and reads back the same RGB", () => {
+    expect(packTagColor(0xe0a13a)).toBe(0xffe0a13a);
+    expect(tagRgb(packTagColor(0x4cc38a))).toBe(0x4cc38a);
+    // a colour another client wrote as a signed int, or without alpha, is the same colour
+    expect(tagRgb(0xffe0a13a | 0)).toBe(0xe0a13a);
+    expect(tagRgb(0xe0a13a)).toBe(0xe0a13a);
+    expect(tagRgb(null)).toBeNull();
   });
 });
 

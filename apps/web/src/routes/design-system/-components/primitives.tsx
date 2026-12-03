@@ -212,6 +212,18 @@ export function Primitives() {
               <ToggleGroupItem value="month">Month</ToggleGroupItem>
               <ToggleGroupItem value="year">Year</ToggleGroupItem>
             </ToggleGroup>
+            {/* size="icon": one control square, for grids of icons or colours */}
+            <ToggleGroup defaultValue={["b"]} spacing={1} size="icon">
+              <ToggleGroupItem value="a" aria-label="A">
+                A
+              </ToggleGroupItem>
+              <ToggleGroupItem value="b" aria-label="B">
+                B
+              </ToggleGroupItem>
+              <ToggleGroupItem value="c" aria-label="C">
+                C
+              </ToggleGroupItem>
+            </ToggleGroup>
           </Example>
           <Example title="Badge and key caps">
             <Badge>Default</Badge>

@@ -22,6 +22,7 @@ const sections = [
   ["amounts", "Amounts"],
   ["rows", "Rows"],
   ["product-controls", "Product controls"],
+  ["editing", "Editing a list"],
   ["charts", "Charts"],
   ["rules", "Do and don't"],
   ["screen", "Screen"],

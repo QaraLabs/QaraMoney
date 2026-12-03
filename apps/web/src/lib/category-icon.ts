@@ -21,6 +21,11 @@ const ASSETS = new Map(
   ]),
 );
 
+/** Every icon id with ZenMoney artwork, in ZenMoney's order (its ids group icons by theme): the icons to pick from. */
+export const CATEGORY_ICON_IDS: readonly string[] = [...ASSETS.keys()].sort(
+  (a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b),
+);
+
 /** The URL of ZenMoney's own artwork for a category icon id, or undefined when there is none. */
 export function categoryIconAsset(iconId: string | null): string | undefined {
   return iconId === null ? undefined : ASSETS.get(iconId);

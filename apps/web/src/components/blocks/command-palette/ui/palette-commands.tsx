@@ -15,7 +15,9 @@ import {
   SidebarSimpleIcon,
   SignOutIcon,
   SquaresFourIcon,
+  StorefrontIcon,
   SunIcon,
+  TagIcon,
   TranslateIcon,
   type Icon,
 } from "@phosphor-icons/react";
@@ -123,6 +125,18 @@ export function PaletteCommands({
           label: m.nav_settings(),
           icon: GearSixIcon,
           onSelect: () => void navigate({ to: "/settings", search: { account } }),
+        },
+        {
+          id: "categories",
+          label: m.categories_title(),
+          icon: TagIcon,
+          onSelect: () => void navigate({ to: "/settings/categories", search: { account } }),
+        },
+        {
+          id: "payees",
+          label: m.payees_title(),
+          icon: StorefrontIcon,
+          onSelect: () => void navigate({ to: "/settings/payees", search: { account } }),
         },
       ],
     },

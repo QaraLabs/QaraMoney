@@ -499,5 +499,87 @@
   "title_search": "“{query}”",
   "not_found_title": "Page not found",
   "not_found_description": "Nothing lives at this address. The link may be mistyped, or the page has moved.",
-  "not_found_home": "Go to Overview"
+  "not_found_home": "Go to Overview",
+  "settings_lists": "Categories and payees",
+  "settings_back": "Back to Settings",
+  "categories_title": "Categories",
+  "categories_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} category",
+        "countPlural=*": "{count} categories"
+      }
+    }
+  ],
+  "categories_new": "New category",
+  "categories_new_short": "New",
+  "categories_empty_title": "No categories yet",
+  "categories_empty_description": "Add one to sort what you spend and earn.",
+  "categories_offered_expense": "Expenses",
+  "categories_offered_income": "Income",
+  "categories_offered_none": "Not offered",
+  "payees_title": "Payees",
+  "payees_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} payee",
+        "countPlural=*": "{count} payees"
+      }
+    }
+  ],
+  "payees_search_label": "Search payees",
+  "payees_search_placeholder": "Search by name",
+  "payees_empty_title": "No payees yet",
+  "payees_empty_description": "The payees ZenMoney keeps by name show up here.",
+  "payees_empty_search_description": "Try another word.",
+  "usage_transactions": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} transaction",
+        "countPlural=*": "{count} transactions"
+      }
+    }
+  ],
+  "name_label": "Name",
+  "name_required": "Enter a name.",
+  "confirm_delete_title": "Delete “{name}”?",
+  "merge_into": "Merge into…",
+  "merge_target": "Merge into",
+  "merge_confirm": "Merge",
+  "merge_failed": "Could not merge",
+  "category_edit": "Edit category",
+  "category_parent": "Parent category",
+  "category_parent_none": "None, top level",
+  "category_parent_locked": "It has subcategories, so it stays at the top level.",
+  "category_icon": "Icon",
+  "category_icon_choose": "Choose an icon",
+  "category_icon_none": "No icon",
+  "category_icon_option": "Icon {number}",
+  "category_color": "Colour",
+  "category_color_auto": "Automatic: the parent’s colour or one of the app’s",
+  "category_color_option": "Colour {number}",
+  "category_offer": "Offer it for",
+  "category_offer_expense": "Expenses",
+  "category_offer_income": "Income",
+  "category_budget": "Count in the budget",
+  "category_budget_expense": "Expense budget",
+  "category_budget_income": "Income budget",
+  "category_delete_description": "Transactions using it: {count}. They stay, with the same amounts, but lose this category; any left with none become uncategorised. Its budgets are deleted too. This can’t be undone.",
+  "category_delete_children": "Its subcategories are deleted with it: {names}.",
+  "category_merge_title": "Merge “{name}” into another category",
+  "category_merge_placeholder": "Choose a category",
+  "category_merge_description": "Transactions using it: {count}. They move to the category you choose, with the same amounts. Then “{name}” is deleted, with its budgets. This can’t be undone.",
+  "category_merge_children": "Its subcategories move under the category you choose.",
+  "payee_edit": "Edit payee",
+  "payee_delete_description": "Transactions using it: {count}. They stay as they are and keep “{name}” as plain payee text, no longer linked to a payee. This can’t be undone.",
+  "payee_merge_title": "Merge “{name}” into another payee",
+  "payee_merge_placeholder": "Choose a payee",
+  "payee_merge_empty": "No such payee",
+  "payee_merge_description": "Transactions using it: {count}. They move to the payee you choose, with the same amounts; where the payee text read “{name}”, it takes the new name. Then “{name}” is deleted. This can’t be undone."
 }

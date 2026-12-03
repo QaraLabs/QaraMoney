@@ -55,7 +55,8 @@ export function AppRail({
   const side = phone ? "top" : "right";
   const trendsActive = Boolean(matchRoute({ to: "/trends" }));
   const planActive = Boolean(matchRoute({ to: "/plan" }));
-  const settingsActive = Boolean(matchRoute({ to: "/settings" }));
+  // Categories and Payees are reached from Settings, so Settings stays lit on them
+  const settingsActive = Boolean(matchRoute({ to: "/settings", fuzzy: true }));
 
   return (
     <nav

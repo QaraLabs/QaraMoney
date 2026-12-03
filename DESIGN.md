@@ -270,7 +270,8 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
 - **Screens push.** The rail, the phone bar, More, the palette, Option and a digit, the logo:
   each move is an entry, and Back returns to the screen before.
 - **A detail pushes when it opens.** An open transaction (`open`, new or a copy), the day picked
-  on the Overview chart (`day`), a Savings waterfall bar's sheet (`bucket`). Switching to
+  on the Overview chart (`day`), a Savings waterfall bar's sheet (`bucket`), a category or payee
+  open in its editor (`open` on Categories and Payees). Switching to
   another one replaces it, so Back closes the detail rather than stepping through each one.
   Closing it with its × or Esc steps back when the entry before is this screen without it (so
   Forward reopens it and nothing repeats); otherwise, as after opening a shared link, it replaces.
@@ -637,6 +638,8 @@ TanStack Charts. Load its Intent skills before building one.
 | Trends       | How are my net worth, income and expenses moving over months?       |
 | Plans        | What is coming up, and am I within this month's plan?               |
 | Account      | What happened on this account?                                      |
+| Categories   | Which categories do I sort by, and how do they look?                |
+| Payees       | Which payees does ZenMoney know, and which are duplicates?          |
 
 ### Overview
 
@@ -788,6 +791,44 @@ in More.
   at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's
   unlocked plan: the month's planned operations in that category, shown as the placeholder. Over
   the plan, the figure turns negative.
+
+### Categories and payees
+
+ZenMoney's category and payee lists, edited in place, so its apps see the same. They are kept
+rarely, so they are not in the rail: two screens under Settings, `/settings/categories` and
+`/settings/payees`, linked from a "Categories and payees" card on Settings (one row each, with how
+many there are) and from the command menu. Settings stays lit in the rail on both. Each title has a
+back link to Settings before it, and the column is Settings' width.
+
+- **Categories.** One card listing every category as ZenMoney nests them, one level deep: top-level
+  categories by name, each with its subcategories by name indented under its chip. A row is the
+  category's chip, its name, and a second line with where it is offered (Expenses, Income, or Not
+  offered), how many transactions use it, and Archived (the row faded) when it is. New sits at the
+  end of the title row.
+- **Payees.** ZenMoney's payee records only: a payee typed into one transaction without a record
+  is not one and is not listed. A search at the end of the title row (`q`, `/` focuses it), then a
+  card with the payees by name, case aside, so duplicates sit next to each other; each row is an
+  initial chip, the name and how many transactions use it. The list can run to thousands, so it is
+  virtualised and scrolls inside its card, one row in the tab order and the arrows moving it.
+- **The editor** is a sheet from the right (`EditorSheet`, the pane's width, the whole screen on a
+  phone), open while `open` holds the record's id (or `new`): a link opens it, Back, Esc, × or a
+  click outside close it. A category has its name beside its live chip, its parent (top level, or
+  locked there while it has subcategories), its icon (a grid of ZenMoney's icons in its colour,
+  No icon first), its colour (Automatic, the parent's or a palette one, then ZenMoney colours; a
+  colour another client set stays a choice), and switches for offering it on expenses and income
+  and counting it in those budgets. A payee has its name and how many transactions use it. Save
+  (`⌘↵`) and Delete are the footer; Merge into… sits at the end of the fields, apart, since it
+  cannot be undone.
+- **Delete** asks first and says what happens: the transactions that use it stay with their
+  amounts. A deleted category is taken off them (one left with no category is uncategorised) and
+  off planned operations, its subcategories go with it, named in the question, and ZenMoney drops
+  its budgets. A deleted payee is unlinked and its name stays on them as plain payee text.
+- **Merge into…** picks the other category or payee in a dialog that states the count first. A
+  category's transactions and planned operations take the target in its place, its subcategories
+  move under the target (so only a top-level target is offered then), and its budgets add to the
+  target's month by month. A payee's transactions link to the target, and a payee text that was
+  its name takes the target's. The merged record is then deleted. Every delete and merge is one
+  save: ZenMoney takes all of it, or it is undone here and a toast says so.
 
 ## Motion
 

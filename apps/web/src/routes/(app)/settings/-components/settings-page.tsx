@@ -1,8 +1,17 @@
-import { ArrowSquareOutIcon, LockIcon, SignOutIcon } from "@phosphor-icons/react";
-import { useNavigate } from "@tanstack/react-router";
+import {
+  ArrowSquareOutIcon,
+  CaretRightIcon,
+  LockIcon,
+  SignOutIcon,
+  StorefrontIcon,
+  TagIcon,
+} from "@phosphor-icons/react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 
+import { IconChip } from "#/components/icon-chip.tsx";
 import { Page, PageHeader, PageHeaderTitle } from "#/components/page.tsx";
+import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
@@ -20,6 +29,7 @@ import { ForgetDataDialog } from "#/features/forget-data/index.ts";
 import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
 import { SyncSummary } from "#/features/sync-status/index.ts";
 import { ThemeSwitcher } from "#/features/theme-switcher/index.ts";
+import { useLedger } from "#/hooks/use-ledger.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
 import { hideGroupShortcut, shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLock, useSession, useStayUnlocked } from "#/shared/api/zenmoney/session.ts";
@@ -77,6 +87,8 @@ export function SettingsPage() {
             </FieldGroup>
           </CardContent>
         </Card>
+
+        <Lists />
 
         <Card>
           <CardHeader>
@@ -195,6 +207,51 @@ export function SettingsPage() {
         </Card>
       </div>
     </Page>
+  );
+}
+
+/** The ZenMoney lists this app edits: categories and payees, each a screen of its own. */
+function Lists() {
+  const { account } = useSearch({ strict: false });
+  const state = useLedger();
+  const ledger = state.ledger;
+  const lists = [
+    {
+      to: "/settings/categories",
+      icon: TagIcon,
+      title: m.categories_title(),
+      count: ledger && m.categories_count({ count: ledger.tags.length }),
+    },
+    {
+      to: "/settings/payees",
+      icon: StorefrontIcon,
+      title: m.payees_title(),
+      count: ledger && m.payees_count({ count: ledger.merchants.length }),
+    },
+  ] as const;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{m.settings_lists()}</CardTitle>
+      </CardHeader>
+      {/* rows run the card's width less 12px, their content on the card's edge */}
+      <div className="flex flex-col px-3 max-sm:px-1">
+        {lists.map(({ to, icon: Icon, title, count }) => (
+          <Row key={to} render={<Link to={to} search={{ account }} />}>
+            <IconChip>
+              <Icon />
+            </IconChip>
+            <RowContent>
+              <RowTitle>{title}</RowTitle>
+              {count && <RowDescription>{count}</RowDescription>}
+            </RowContent>
+            <RowTrailing>
+              <CaretRightIcon className="size-[18px] text-muted-foreground" />
+            </RowTrailing>
+          </Row>
+        ))}
+      </div>
+    </Card>
   );
 }
 

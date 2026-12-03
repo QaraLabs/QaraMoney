@@ -17,6 +17,13 @@ import { useSelector } from "@tanstack/react-store";
 import { useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
+import { CategoryColorPicker, CategoryIconPicker } from "#/components/category-pickers.tsx";
+import {
+  EditorSheet,
+  EditorSheetBody,
+  EditorSheetFooter,
+  EditorSheetHeader,
+} from "#/components/editor-sheet.tsx";
 import {
   PanelToggle,
   Strip,
@@ -55,6 +62,7 @@ import {
   SelectValue,
 } from "#/components/ui/select.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
+import { tagColor } from "#/lib/category.ts";
 import { categoryIconAsset } from "#/lib/category-icon.ts";
 import { currencyFormat } from "#/lib/device-preferences.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -508,6 +516,70 @@ function PeriodPickers() {
   );
 }
 
+function Editing() {
+  const [icon, setIcon] = useState<string | null>("1016_coffee_cup");
+  const [color, setColor] = useState<number | null>(0x4db6ac);
+  const [sheet, setSheet] = useState(false);
+  const paint = color === null ? categories[1].color : tagColor(color);
+  return (
+    <Section
+      id="editing"
+      title="Editing a list"
+      description="Categories and payees: a record opens in an editor sheet, and a category picks ZenMoney's icon and colour."
+    >
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Example
+          title="Category icon"
+          caption="A button showing the chosen icon opens the grid of ZenMoney's icons, No icon first; arrows move, Enter picks."
+        >
+          <CategoryIconPicker value={icon} onValueChange={setIcon} color={paint ?? ""} />
+          <CategoryIconPicker value={null} onValueChange={() => {}} color={categories[3].color} />
+        </Example>
+        <Example
+          title="Category colour"
+          caption="Automatic (the parent's, else one of the app's), then ZenMoney colours; a colour another client set is kept as the first choice."
+        >
+          <CategoryColorPicker
+            aria-label="Colour"
+            value={color}
+            onValueChange={setColor}
+            auto={categories[1].color}
+          />
+          <CategoryColorPicker
+            aria-label="Colour, not one of ours"
+            value={0x123456}
+            onValueChange={() => {}}
+            auto={categories[1].color}
+          />
+        </Example>
+        <Example
+          title="Editor sheet"
+          caption="From the right, the pane's width; the whole screen on a phone. Its open state lives in the URL on a screen."
+        >
+          <Button variant="secondary" onClick={() => setSheet(true)}>
+            Open an editor sheet
+          </Button>
+          {sheet && (
+            <EditorSheet onClose={() => setSheet(false)}>
+              <EditorSheetHeader onClose={() => setSheet(false)}>Edit category</EditorSheetHeader>
+              <EditorSheetBody>
+                <p className="text-muted-foreground">Fields go here.</p>
+              </EditorSheetBody>
+              <EditorSheetFooter>
+                <Button variant="destructive">Delete</Button>
+                <Button variant="ghost">Merge into…</Button>
+                <Button className="ml-auto" onClick={() => setSheet(false)}>
+                  Save
+                </Button>
+              </EditorSheetFooter>
+            </EditorSheet>
+          )}
+        </Example>
+      </div>
+    </Section>
+  );
+}
+
 function Rules() {
   const caption = "text-muted-foreground";
   return (
@@ -700,6 +772,7 @@ export function Product() {
       <Amounts />
       <Rows />
       <Controls />
+      <Editing />
       <Charts />
       <Rules />
       <Screen />

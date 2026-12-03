@@ -15,6 +15,22 @@ export function tagColor(packed: number | null): string | undefined {
   return `rgb(${(rgb >> 16) & 0xff} ${(rgb >> 8) & 0xff} ${rgb & 0xff})`;
 }
 
+/**
+ * The colours a category can be given here, as RGB. They are data written to ZenMoney, not the app's own paint: a
+ * mid tone of each hue, so the icon reads on its 16% chip in both themes, as the palette tokens do.
+ */
+export const CATEGORY_COLORS: readonly number[] = [
+  0xe57373, 0xf06292, 0xba68c8, 0x9b7fe6, 0x7986cb, 0x4f9ee8, 0x26a8c9, 0x4db6ac, 0x4cc38a,
+  0x8bb04a, 0xe0a13a, 0xf0884f, 0xa1887f, 0x90a4ae,
+];
+
+/** An RGB colour packed as ZenMoney stores it: opaque ARGB in an unsigned 32-bit integer. */
+export const packTagColor = (rgb: number): number => (0xff000000 | (rgb & 0xffffff)) >>> 0;
+
+/** The RGB of a packed tag colour, or null for none (the top byte is ignored, as in `tagColor`). */
+export const tagRgb = (packed: number | null): number | null =>
+  packed === null || !Number.isInteger(packed) ? null : packed & 0xffffff;
+
 /** How many `--category-N` colours styles.css defines for categories without their own. */
 export const CATEGORY_PALETTE_SIZE = 8;
 

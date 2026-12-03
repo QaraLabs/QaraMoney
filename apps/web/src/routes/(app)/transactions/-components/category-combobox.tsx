@@ -19,25 +19,30 @@ import { localeAtom } from "#/lib/locale.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-/** A searchable category for an expense or income: the ones shown for that direction, `Parent › Child` named. */
+/**
+ * A searchable category, `Parent › Child` named: for an expense or income, the ones shown for that direction; or,
+ * given `offered`, the ones it accepts (the targets of a merge).
+ */
 export function CategoryCombobox({
   ledger,
-  income,
+  income = false,
+  offered,
   value,
   onValueChange,
   ...props
 }: {
   ledger: Ledger;
-  income: boolean;
+  income?: boolean;
+  /** Which categories to list, in place of the ones shown for `income`'s direction. */
+  offered?: (tag: Tag) => boolean;
   /** Tag id, or '' for none. */
   value: string;
   onValueChange: (value: string) => void;
 } & Omit<React.ComponentProps<typeof ComboboxInput>, "value" | "onChange">) {
   const locale = useSelector(localeAtom);
   const categories = useMemo(() => {
-    const visible = ledger.tags.filter(
-      (t) => t.id === value || (!t.archive && (income ? t.showIncome : t.showOutcome)),
-    );
+    const offers = offered ?? ((t: Tag) => !t.archive && (income ? t.showIncome : t.showOutcome));
+    const visible = ledger.tags.filter((t) => t.id === value || offers(t));
     const label = (t: (typeof visible)[number]) => {
       const top = topCategoryOf(t, ledger.tagsById);
       return top.id === t.id ? t.title : `${top.title} › ${t.title}`;
@@ -47,7 +52,7 @@ export function CategoryCombobox({
         .map((t) => [t.id, label(t)] as const)
         .sort((a, b) => a[1].localeCompare(b[1], locale)),
     );
-  }, [ledger, income, value, locale]);
+  }, [ledger, income, offered, value, locale]);
 
   return (
     <Combobox

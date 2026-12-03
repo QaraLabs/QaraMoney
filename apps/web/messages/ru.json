@@ -503,5 +503,93 @@
   "title_search": "«{query}»",
   "not_found_title": "Страница не найдена",
   "not_found_description": "По этому адресу ничего нет. Возможно, в ссылке опечатка или страница переехала.",
-  "not_found_home": "Перейти к обзору"
+  "not_found_home": "Перейти к обзору",
+  "settings_lists": "Категории и получатели",
+  "settings_back": "Назад к настройкам",
+  "categories_title": "Категории",
+  "categories_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} категория",
+        "countPlural=few": "{count} категории",
+        "countPlural=many": "{count} категорий",
+        "countPlural=*": "{count} категории"
+      }
+    }
+  ],
+  "categories_new": "Новая категория",
+  "categories_new_short": "Новая",
+  "categories_empty_title": "Категорий пока нет",
+  "categories_empty_description": "Добавьте первую, чтобы раскладывать расходы и доходы.",
+  "categories_offered_expense": "Расходы",
+  "categories_offered_income": "Доходы",
+  "categories_offered_none": "Нигде не предлагается",
+  "payees_title": "Получатели",
+  "payees_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} получатель",
+        "countPlural=few": "{count} получателя",
+        "countPlural=many": "{count} получателей",
+        "countPlural=*": "{count} получателя"
+      }
+    }
+  ],
+  "payees_search_label": "Поиск получателей",
+  "payees_search_placeholder": "Найти по названию",
+  "payees_empty_title": "Получателей пока нет",
+  "payees_empty_description": "Здесь появятся получатели, которых ZenMoney хранит по названию.",
+  "payees_empty_search_description": "Попробуйте другое слово.",
+  "usage_transactions": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} операция",
+        "countPlural=few": "{count} операции",
+        "countPlural=many": "{count} операций",
+        "countPlural=*": "{count} операции"
+      }
+    }
+  ],
+  "name_label": "Название",
+  "name_required": "Введите название.",
+  "confirm_delete_title": "Удалить «{name}»?",
+  "merge_into": "Объединить с…",
+  "merge_target": "Объединить с",
+  "merge_confirm": "Объединить",
+  "merge_failed": "Не удалось объединить",
+  "category_edit": "Изменить категорию",
+  "category_parent": "Родительская категория",
+  "category_parent_none": "Нет, верхний уровень",
+  "category_parent_locked": "У неё есть подкатегории, поэтому она остаётся на верхнем уровне.",
+  "category_icon": "Значок",
+  "category_icon_choose": "Выбрать значок",
+  "category_icon_none": "Без значка",
+  "category_icon_option": "Значок {number}",
+  "category_color": "Цвет",
+  "category_color_auto": "Автоматически: цвет родителя или один из цветов приложения",
+  "category_color_option": "Цвет {number}",
+  "category_offer": "Предлагать для",
+  "category_offer_expense": "Расходов",
+  "category_offer_income": "Доходов",
+  "category_budget": "Учитывать в бюджете",
+  "category_budget_expense": "Бюджет расходов",
+  "category_budget_income": "Бюджет доходов",
+  "category_delete_description": "Операций с этой категорией: {count}. Они останутся с теми же суммами, но без неё, а те, где других категорий нет, станут «Без категории». Бюджеты категории тоже удалятся. Отменить это нельзя.",
+  "category_delete_children": "Вместе с ней удалятся подкатегории: {names}.",
+  "category_merge_title": "Объединить «{name}» с другой категорией",
+  "category_merge_placeholder": "Выберите категорию",
+  "category_merge_description": "Операций с этой категорией: {count}. Они перейдут в выбранную категорию, суммы не изменятся. Затем «{name}» удалится вместе с бюджетами. Отменить это нельзя.",
+  "category_merge_children": "Её подкатегории перейдут в выбранную категорию.",
+  "payee_edit": "Изменить получателя",
+  "payee_delete_description": "Операций с этим получателем: {count}. Они останутся как есть, а «{name}» сохранится в них простым текстом, уже без связи с получателем. Отменить это нельзя.",
+  "payee_merge_title": "Объединить «{name}» с другим получателем",
+  "payee_merge_placeholder": "Выберите получателя",
+  "payee_merge_empty": "Нет такого получателя",
+  "payee_merge_description": "Операций с этим получателем: {count}. Они перейдут к выбранному получателю, суммы не изменятся; где в тексте было «{name}», появится новое название. Затем «{name}» удалится. Отменить это нельзя."
 }

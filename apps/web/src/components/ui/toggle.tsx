@@ -15,6 +15,8 @@ const toggleVariants = cva(
           "h-control min-w-control px-4 type-control has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         sm: "h-control-sm min-w-control-sm px-3.5 type-control has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-sm:px-3",
         lg: "h-12 min-w-12 px-5 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        // an icon alone, one control square: a choice in a grid of icons or colours
+        icon: "size-control",
         // an icon alone beside a label, as Button's `icon-xs`: a group header's eye
         "icon-xs": "size-7",
       },

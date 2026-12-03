@@ -18,7 +18,7 @@ import {
 
 // The period (a preset, or the first and last day: `lib/period.ts`), the display currency (its
 // code), the growth chart's split and the opened waterfall bar are in the URL, so a view can be
-// shared and comes back on reload. Without them: the past 12 months, in the main currency, as one
+// shared and comes back on reload. Without them: the year to date, in the main currency, as one
 // total.
 export const Route = createFileRoute("/(app)/savings/")({
   validateSearch: z.object({

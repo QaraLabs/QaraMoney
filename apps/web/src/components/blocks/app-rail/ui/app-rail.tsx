@@ -13,6 +13,7 @@ import {
 import { Link, useMatchRoute, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { preloadCommandPalette } from "#/components/blocks/command-palette/index.ts";
 import { Logo } from "#/components/logo.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -149,7 +150,15 @@ export function AppRail({
         </Button>
       </RailItem>
       <RailItem label={m.palette_title()} shortcut={shortcuts.palette} side={side}>
-        <Button variant="quiet" size="icon-lg" className="max-sm:hidden" onClick={onOpenPalette}>
+        {/* about to be opened: fetch the palette's commands now if the idle preload has not */}
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          className="max-sm:hidden"
+          onClick={onOpenPalette}
+          onPointerEnter={preloadCommandPalette}
+          onFocus={preloadCommandPalette}
+        >
           <CommandIcon />
         </Button>
       </RailItem>

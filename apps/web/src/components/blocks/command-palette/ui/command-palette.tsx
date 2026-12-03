@@ -1,57 +1,28 @@
-import {
-  ArrowsClockwiseIcon,
-  ArrowsLeftRightIcon,
-  ChartLineUpIcon,
-  ChartPieSliceIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  GearSixIcon,
-  LockIcon,
-  MonitorIcon,
-  MoonIcon,
-  PiggyBankIcon,
-  PlusIcon,
-  SidebarSimpleIcon,
-  SignOutIcon,
-  SquaresFourIcon,
-  SunIcon,
-  TranslateIcon,
-  type Icon,
-} from "@phosphor-icons/react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useSelector } from "@tanstack/react-store";
+import { lazy, Suspense } from "react";
 
-import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandShortcut,
-  Command,
-} from "#/components/ui/command.tsx";
-import { hiddenGroups, setGroupHidden } from "#/lib/device-preferences.ts";
-import { changeLocale } from "#/lib/locale.ts";
-import { hideGroupShortcut, shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
-import { changeTheme } from "#/lib/theme.ts";
-import { useLock, useSession } from "#/shared/api/zenmoney/session.ts";
-import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "#/components/ui/dialog.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { m } from "#/shared/i18n/messages.js";
-import { locales } from "#/shared/i18n/runtime.js";
 
-// ⌘K (DESIGN.md, Components): go to a screen, run an action, switch theme or language. Each
-// action with a shortcut shows it. The shell opens it with TanStack Hotkeys; picking an item
-// closes it.
+// ⌘K (DESIGN.md, Components). The dialog is light and ships with the app, so it opens at once;
+// its commands (cmdk and every action) are a chunk of their own, fetched when the browser is idle
+// after the screen is up or when the pointer or focus reaches the palette's button. Opened before
+// the chunk arrives, the dialog shows its frame and a spinner until the commands replace them.
 
-interface PaletteItem {
-  id: string;
-  label: string;
-  icon: Icon;
-  shortcut?: Shortcut;
-  keywords?: string[];
-  onSelect: () => void;
+const loadCommands = () => import("./palette-commands.tsx");
+const PaletteCommands = lazy(() =>
+  loadCommands().then(({ PaletteCommands }) => ({ default: PaletteCommands })),
+);
+
+/** Start fetching the palette's commands; safe to call any number of times. */
+export function preloadCommandPalette() {
+  void loadCommands();
 }
 
 export function CommandPalette({
@@ -66,186 +37,33 @@ export function CommandPalette({
   panelLabel: string;
   onTogglePanel: () => void;
 }) {
-  const navigate = useNavigate();
-  const { account } = useSearch({ strict: false });
-  const session = useSession();
-  const lock = useLock();
-  const syncNow = useSyncNow();
-  const hiddenAll = useSelector(hiddenGroups.atom);
-  const caps = useShortcutCaps();
-
-  const groups: { heading: string; items: PaletteItem[] }[] = [
-    {
-      heading: m.palette_group_go(),
-      items: [
-        {
-          id: "overview",
-          label: m.nav_overview(),
-          icon: SquaresFourIcon,
-          shortcut: shortcuts.overview,
-          onSelect: () => void navigate({ to: "/overview", search: { account } }),
-        },
-        {
-          id: "transactions",
-          label: m.nav_transactions(),
-          icon: ArrowsLeftRightIcon,
-          shortcut: shortcuts.transactions,
-          onSelect: () => void navigate({ to: "/transactions", search: { account } }),
-        },
-        {
-          id: "savings",
-          label: m.nav_savings(),
-          icon: PiggyBankIcon,
-          shortcut: shortcuts.savings,
-          onSelect: () => void navigate({ to: "/savings", search: { account } }),
-        },
-        {
-          id: "breakdown",
-          label: m.nav_breakdown(),
-          icon: ChartPieSliceIcon,
-          shortcut: shortcuts.breakdown,
-          onSelect: () => void navigate({ to: "/analytics", search: { account } }),
-        },
-        {
-          id: "trends",
-          label: m.nav_trends(),
-          icon: ChartLineUpIcon,
-          shortcut: shortcuts.trends,
-          onSelect: () => void navigate({ to: "/trends", search: { account } }),
-        },
-        {
-          id: "settings",
-          label: m.nav_settings(),
-          icon: GearSixIcon,
-          onSelect: () => void navigate({ to: "/settings", search: { account } }),
-        },
-      ],
-    },
-    {
-      heading: m.palette_group_actions(),
-      items: [
-        {
-          id: "new",
-          label: m.transactions_new(),
-          icon: PlusIcon,
-          shortcut: shortcuts.newTransaction,
-          onSelect: () => void navigate({ to: "/transactions", search: { account, open: "new" } }),
-        },
-        {
-          id: "sync",
-          label: m.sync_now(),
-          icon: ArrowsClockwiseIcon,
-          onSelect: () => syncNow.mutate(),
-        },
-        ...(
-          [
-            ["accounts", m.accounts_hide_accounts, m.accounts_show_accounts],
-            ["savings", m.accounts_hide_savings, m.accounts_show_savings],
-            ["debts", m.accounts_hide_debts, m.accounts_show_debts],
-            ["loans", m.accounts_hide_loans, m.accounts_show_loans],
-          ] as const
-        ).map(([group, hide, show]) => {
-          const off = hiddenAll.includes(group);
-          return {
-            id: `hide-${group}`,
-            label: off ? show() : hide(),
-            icon: off ? EyeIcon : EyeSlashIcon,
-            shortcut: hideGroupShortcut[group],
-            onSelect: () => setGroupHidden(group, !off),
-          };
-        }),
-        {
-          id: "panel",
-          label: panelLabel,
-          icon: SidebarSimpleIcon,
-          shortcut: shortcuts.togglePanel,
-          onSelect: onTogglePanel,
-        },
-        session === "demo"
-          ? {
-              id: "leave-demo",
-              label: m.demo_leave(),
-              icon: SignOutIcon,
-              onSelect: () => lock.mutate(),
-            }
-          : { id: "lock", label: m.lock_now(), icon: LockIcon, onSelect: () => lock.mutate() },
-      ],
-    },
-    {
-      heading: m.palette_group_preferences(),
-      items: [
-        {
-          id: "theme-system",
-          label: m.palette_theme({ theme: m.theme_system() }),
-          icon: MonitorIcon,
-          onSelect: () => changeTheme("system"),
-        },
-        {
-          id: "theme-dark",
-          label: m.palette_theme({ theme: m.theme_dark() }),
-          icon: MoonIcon,
-          onSelect: () => changeTheme("dark"),
-        },
-        {
-          id: "theme-light",
-          label: m.palette_theme({ theme: m.theme_light() }),
-          icon: SunIcon,
-          onSelect: () => changeTheme("light"),
-        },
-        ...locales.map((locale): PaletteItem => ({
-          id: `language-${locale}`,
-          // named in itself, so a reader finds theirs in any language
-          label: `${m.language_label()}: ${m.language_name({}, { locale })}`,
-          // found by its English name ("Russian") and by the word for language in either
-          keywords: [
-            "language",
-            "язык",
-            new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale,
-          ],
-          icon: TranslateIcon,
-          onSelect: () => changeLocale(locale),
-        })),
-      ],
-    },
-  ];
-
+  // The frame of `CommandDialog` (components/ui/command.tsx), which this cannot import without
+  // pulling cmdk into the app's first load.
   return (
-    <CommandDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={m.palette_title()}
-      description={m.palette_description()}
-    >
-      <Command>
-        <CommandInput placeholder={m.palette_placeholder()} />
-        <CommandList>
-          <CommandEmpty>{m.palette_empty()}</CommandEmpty>
-          {groups.map((group) => (
-            <CommandGroup key={group.heading} heading={group.heading}>
-              {group.items.map((item) => (
-                <CommandItem
-                  key={item.id}
-                  // cmdk matches the query against the value; the label is what the reader types
-                  value={`${item.label} ${item.id}`}
-                  keywords={item.keywords}
-                  onSelect={() => {
-                    onOpenChange(false);
-                    item.onSelect();
-                  }}
-                >
-                  <item.icon />
-                  {item.label}
-                  {item.shortcut && caps(item.shortcut) && (
-                    <CommandShortcut>
-                      <ShortcutKeys keys={caps(item.shortcut)} />
-                    </CommandShortcut>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
-        </CommandList>
-      </Command>
-    </CommandDialog>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="top-[20%] translate-y-0 overflow-hidden rounded-3xl p-0 sm:max-w-xl"
+      >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{m.palette_title()}</DialogTitle>
+          <DialogDescription>{m.palette_description()}</DialogDescription>
+        </DialogHeader>
+        <Suspense
+          fallback={
+            // the height of the commands' search row
+            <div className="flex h-16 items-center justify-center text-muted-foreground">
+              <Spinner />
+            </div>
+          }
+        >
+          <PaletteCommands
+            onOpenChange={onOpenChange}
+            panelLabel={panelLabel}
+            onTogglePanel={onTogglePanel}
+          />
+        </Suspense>
+      </DialogContent>
+    </Dialog>
   );
 }

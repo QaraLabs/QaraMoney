@@ -466,7 +466,9 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide a group's balances, the
-  panel, lock), theme and language.
+  panel, lock), theme and language. The dialog ships with the app and opens at once; its commands
+  load on their own once the browser is idle or the pointer or focus reaches the rail's button, and
+  a spinner holds their place if they have not arrived.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
   menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Savings, `⌥4` Breakdown, `⌥5` Trends (Alt and the
   digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and

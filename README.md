@@ -10,7 +10,7 @@ big screen. Try the demo from the landing page or connect your ZenMoney account.
 - Add and edit transactions, plans and budgets. Changes sync back to ZenMoney, so your phone sees
   them too.
 
-[Open QaraMoney](https://qaramoney.romanv.dev) · [Deploy your own](CONTRIBUTING.md#deploying-your-own) ·
+[Open QaraMoney](https://qaramoney.romanv.dev) · [Deploy your own](DEPLOYMENT.md) ·
 [Report a bug](https://github.com/QaraLabs/QaraMoney/issues)
 
 ![QaraMoney's month overview on a laptop and a phone, showing the demo data](.github/assets/qaramoney.png)

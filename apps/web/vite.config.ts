@@ -19,7 +19,7 @@ const clientOutDir = fileURLToPath(new URL("dist/client/", import.meta.url));
 // every screen needs; a screen's own code would load only once that code has run and matched the
 // route, a full round trip later. The client build records, per screen, the chunks its route
 // components need beyond the entry, and the shell gets a head script that preloads those of the
-// screen this reader will get: the URL's for the app, else connect or unlock (`data-boot`, set by
+// screen this reader will get: the URL's for the app, else connect (`data-boot`, set by
 // `bootScript` in src/lib/boot.ts just before).
 const screenChunks = new Map<string, string[]>();
 
@@ -57,7 +57,7 @@ function screenPreloads(): Plugin {
         const leaf = route.match(/^\((app|auth)\)\/([^/]+)\/index$/);
         if (!leaf) continue;
         const layout = byRoute.get(`(${leaf[1]})/route`) ?? [];
-        // the app's screens by their path, the sign-in screens by their `data-boot` name
+        // the app's screens by their path, the connect screen by its `data-boot` name
         const key = leaf[1] === "app" ? `/${leaf[2]}` : leaf[2];
         screenChunks.set(key, [...new Set([...layout, ...files])]);
       }

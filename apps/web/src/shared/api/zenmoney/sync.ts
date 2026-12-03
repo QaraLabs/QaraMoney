@@ -7,7 +7,7 @@ import { sessionFor } from "./session";
 
 export type { SyncError, SyncErrorCode, SyncStatus };
 
-/** Syncing flag, last success, and the last error with a `code` the UI translates. Idle while locked. */
+/** Syncing flag, last success, and the last error with a `code` the UI translates. Idle while no session is open. */
 export function useSyncStatus(): SyncStatus {
   return useQuery(syncStatusQuery()).data ?? IDLE_STATUS;
 }

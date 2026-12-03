@@ -1,7 +1,7 @@
 import {
   ArrowSquareOutIcon,
   CaretRightIcon,
-  LockIcon,
+  KeyIcon,
   SignOutIcon,
   StorefrontIcon,
   TagIcon,
@@ -25,27 +25,25 @@ import {
 } from "#/components/ui/field.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
-import { ForgetDataDialog } from "#/features/forget-data/index.ts";
 import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
+import { SignOutDialog } from "#/features/sign-out/index.ts";
 import { SyncSummary } from "#/features/sync-status/index.ts";
 import { ThemeSwitcher } from "#/features/theme-switcher/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
 import { hideGroupShortcut, shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
-import { useLock, useSession, useStayUnlocked } from "#/shared/api/zenmoney/session.ts";
+import { useSession, useSignOut } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { ChangePassphraseDialog } from "./change-passphrase-dialog.tsx";
 import { CurrencyFormatField } from "./currency-format-field.tsx";
 import { ExchangeRates } from "./exchange-rates.tsx";
-import { RevealTokenDialog } from "./reveal-token-dialog.tsx";
 
 const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 
 export function SettingsPage() {
   const session = useSession();
-  const lock = useLock();
-  const stayUnlocked = useStayUnlocked();
+  const { account } = useSearch({ strict: false });
+  const signOut = useSignOut();
   const navigate = useNavigate();
   const characterKeys = useSelector(characterKeyShortcuts.atom);
   const caps = useShortcutCaps();
@@ -135,56 +133,49 @@ export function SettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{m.settings_security()}</CardTitle>
+            <CardTitle>{m.settings_account()}</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            {!demo && (
-              <Field orientation="horizontal" className="justify-between">
-                <FieldContent>
-                  <FieldLabel htmlFor="stay-unlocked">{m.stay_unlocked_label()}</FieldLabel>
-                  <FieldDescription>{m.stay_unlocked_hint()}</FieldDescription>
-                </FieldContent>
-                <Switch
-                  id="stay-unlocked"
-                  checked={stayUnlocked.value}
-                  onCheckedChange={(checked) => stayUnlocked.set(checked)}
+          {demo ? (
+            <CardContent>
+              <Button
+                variant="secondary"
+                className="max-sm:w-full"
+                disabled={signOut.isPending}
+                onClick={() => signOut.mutate()}
+              >
+                {signOut.isPending ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <SignOutIcon data-icon="inline-start" />
+                )}
+                {m.demo_leave()}
+              </Button>
+            </CardContent>
+          ) : (
+            <>
+              {/* the row runs the card's width less 12px, its content on the card's edge */}
+              <div className="flex flex-col px-3 max-sm:px-1">
+                <Row render={<Link to="/token" search={{ account }} />}>
+                  <IconChip>
+                    <KeyIcon />
+                  </IconChip>
+                  <RowContent>
+                    <RowTitle>{m.token_title()}</RowTitle>
+                    <RowDescription>{m.token_settings_description()}</RowDescription>
+                  </RowContent>
+                  <RowTrailing>
+                    <CaretRightIcon className="size-[18px] text-muted-foreground" />
+                  </RowTrailing>
+                </Row>
+              </div>
+              <CardContent>
+                <SignOutDialog
+                  className="max-sm:w-full"
+                  onSignedOut={() => void navigate({ to: "/connect", replace: true })}
                 />
-              </Field>
-            )}
-            {/* on a phone the actions stack, each across the card, so none runs past its edge */}
-            <div className="flex flex-wrap gap-2 max-sm:flex-col max-sm:*:w-full">
-              {demo ? (
-                <Button variant="secondary" disabled={lock.isPending} onClick={() => lock.mutate()}>
-                  {lock.isPending ? (
-                    <Spinner data-icon="inline-start" />
-                  ) : (
-                    <SignOutIcon data-icon="inline-start" />
-                  )}
-                  {m.demo_leave()}
-                </Button>
-              ) : (
-                <>
-                  <ChangePassphraseDialog />
-                  <RevealTokenDialog />
-                  <Button
-                    variant="secondary"
-                    disabled={lock.isPending}
-                    onClick={() => lock.mutate()}
-                  >
-                    {lock.isPending ? (
-                      <Spinner data-icon="inline-start" />
-                    ) : (
-                      <LockIcon data-icon="inline-start" />
-                    )}
-                    {m.lock_now()}
-                  </Button>
-                  <ForgetDataDialog
-                    onForgotten={() => void navigate({ to: "/connect", replace: true })}
-                  />
-                </>
-              )}
-            </div>
-          </CardContent>
+              </CardContent>
+            </>
+          )}
         </Card>
 
         <Card>

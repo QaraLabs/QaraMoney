@@ -20,7 +20,7 @@ import { m } from "#/shared/i18n/messages.js";
 const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 
 // The first screen for a reader with nothing on this device: what the app is, then connecting or
-// the demo. A reader with a vault or the demo on never sees it (the `/` route sends them on).
+// the demo. A reader with a stored token or the demo on never sees it (the `/` route sends them on).
 export function LandingPage() {
   const demo = useStartDemo();
   const navigate = useNavigate();

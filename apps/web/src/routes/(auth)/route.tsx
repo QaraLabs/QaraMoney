@@ -9,18 +9,17 @@ import { ensureSessionState, useSession } from "#/shared/api/zenmoney/session.ts
 import { AuthLayout } from "./-components/auth-layout.tsx";
 import { returnToSchema } from "./-lib/return-to.ts";
 
-// Connect and unlock: the screens for a reader without an open session. The session lives in
-// IndexedDB, so these render in the browser only.
+// Connect: the screen for a reader without an open session. The session lives in IndexedDB, so it
+// renders in the browser only.
 export const Route = createFileRoute("/(auth)")({
   ssr: false,
   validateSearch: z.object({ redirect: returnToSchema }),
   beforeLoad: async ({ context, search }) => {
     const state = await ensureSessionState(context.queryClient).catch(() => "empty" as const);
-    if (state === "unlocked" || state === "demo") {
+    if (state === "ready" || state === "demo") {
       throw redirect({ href: search.redirect ?? "/overview", replace: true });
     }
-    rememberBootScreen(state === "locked" ? "unlock" : "connect");
-    return { sessionState: state };
+    rememberBootScreen("connect");
   },
   // As for the app's skeleton: the page booted with it, so it is not held once the screen is ready.
   pendingComponent: AuthSkeleton,
@@ -33,9 +32,9 @@ function AuthRoute() {
   const { redirect: returnTo } = Route.useSearch();
   const navigate = useNavigate();
 
-  // Connecting, unlocking or starting the demo opens the session: go where the reader was headed.
+  // Connecting or starting the demo opens the session: go where the reader was headed.
   useEffect(() => {
-    if (state === "unlocked" || state === "demo") {
+    if (state === "ready" || state === "demo") {
       void navigate({ href: returnTo ?? "/overview", replace: true });
     }
   }, [state, returnTo, navigate]);

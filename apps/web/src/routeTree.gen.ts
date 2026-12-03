@@ -19,10 +19,10 @@ import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/in
 import { Route as appPlanIndexRouteImport } from './routes/(app)/plan/index'
 import { Route as appSavingsIndexRouteImport } from './routes/(app)/savings/index'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
+import { Route as appTokenIndexRouteImport } from './routes/(app)/token/index'
 import { Route as appTransactionsIndexRouteImport } from './routes/(app)/transactions/index'
 import { Route as appTrendsIndexRouteImport } from './routes/(app)/trends/index'
 import { Route as authConnectIndexRouteImport } from './routes/(auth)/connect/index'
-import { Route as authUnlockIndexRouteImport } from './routes/(auth)/unlock/index'
 import { Route as ApiReceiptIndexRouteImport } from './routes/api/receipt/index'
 import { Route as appSettingsCategoriesIndexRouteImport } from './routes/(app)/settings/categories/index'
 import { Route as appSettingsPayeesIndexRouteImport } from './routes/(app)/settings/payees/index'
@@ -75,6 +75,11 @@ const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appTokenIndexRoute = appTokenIndexRouteImport.update({
+  id: '/token/',
+  path: '/token/',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const appTransactionsIndexRoute = appTransactionsIndexRouteImport.update({
   id: '/transactions/',
   path: '/transactions/',
@@ -88,11 +93,6 @@ const appTrendsIndexRoute = appTrendsIndexRouteImport.update({
 const authConnectIndexRoute = authConnectIndexRouteImport.update({
   id: '/connect/',
   path: '/connect/',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authUnlockIndexRoute = authUnlockIndexRouteImport.update({
-  id: '/unlock/',
-  path: '/unlock/',
   getParentRoute: () => authRouteRoute,
 } as any)
 const ApiReceiptIndexRoute = ApiReceiptIndexRouteImport.update({
@@ -121,10 +121,10 @@ export interface FileRoutesByFullPath {
   '/plan/': typeof appPlanIndexRoute
   '/savings/': typeof appSavingsIndexRoute
   '/settings/': typeof appSettingsIndexRoute
+  '/token/': typeof appTokenIndexRoute
   '/transactions/': typeof appTransactionsIndexRoute
   '/trends/': typeof appTrendsIndexRoute
   '/connect/': typeof authConnectIndexRoute
-  '/unlock/': typeof authUnlockIndexRoute
   '/api/receipt/': typeof ApiReceiptIndexRoute
   '/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/settings/payees/': typeof appSettingsPayeesIndexRoute
@@ -138,10 +138,10 @@ export interface FileRoutesByTo {
   '/plan': typeof appPlanIndexRoute
   '/savings': typeof appSavingsIndexRoute
   '/settings': typeof appSettingsIndexRoute
+  '/token': typeof appTokenIndexRoute
   '/transactions': typeof appTransactionsIndexRoute
   '/trends': typeof appTrendsIndexRoute
   '/connect': typeof authConnectIndexRoute
-  '/unlock': typeof authUnlockIndexRoute
   '/api/receipt': typeof ApiReceiptIndexRoute
   '/settings/categories': typeof appSettingsCategoriesIndexRoute
   '/settings/payees': typeof appSettingsPayeesIndexRoute
@@ -158,10 +158,10 @@ export interface FileRoutesById {
   '/(app)/plan/': typeof appPlanIndexRoute
   '/(app)/savings/': typeof appSavingsIndexRoute
   '/(app)/settings/': typeof appSettingsIndexRoute
+  '/(app)/token/': typeof appTokenIndexRoute
   '/(app)/transactions/': typeof appTransactionsIndexRoute
   '/(app)/trends/': typeof appTrendsIndexRoute
   '/(auth)/connect/': typeof authConnectIndexRoute
-  '/(auth)/unlock/': typeof authUnlockIndexRoute
   '/api/receipt/': typeof ApiReceiptIndexRoute
   '/(app)/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/(app)/settings/payees/': typeof appSettingsPayeesIndexRoute
@@ -177,10 +177,10 @@ export interface FileRouteTypes {
     | '/plan/'
     | '/savings/'
     | '/settings/'
+    | '/token/'
     | '/transactions/'
     | '/trends/'
     | '/connect/'
-    | '/unlock/'
     | '/api/receipt/'
     | '/settings/categories/'
     | '/settings/payees/'
@@ -194,10 +194,10 @@ export interface FileRouteTypes {
     | '/plan'
     | '/savings'
     | '/settings'
+    | '/token'
     | '/transactions'
     | '/trends'
     | '/connect'
-    | '/unlock'
     | '/api/receipt'
     | '/settings/categories'
     | '/settings/payees'
@@ -213,10 +213,10 @@ export interface FileRouteTypes {
     | '/(app)/plan/'
     | '/(app)/savings/'
     | '/(app)/settings/'
+    | '/(app)/token/'
     | '/(app)/transactions/'
     | '/(app)/trends/'
     | '/(auth)/connect/'
-    | '/(auth)/unlock/'
     | '/api/receipt/'
     | '/(app)/settings/categories/'
     | '/(app)/settings/payees/'
@@ -302,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appSettingsIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/token/': {
+      id: '/(app)/token/'
+      path: '/token'
+      fullPath: '/token/'
+      preLoaderRoute: typeof appTokenIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(app)/transactions/': {
       id: '/(app)/transactions/'
       path: '/transactions'
@@ -321,13 +328,6 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect/'
       preLoaderRoute: typeof authConnectIndexRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/unlock/': {
-      id: '/(auth)/unlock/'
-      path: '/unlock'
-      fullPath: '/unlock/'
-      preLoaderRoute: typeof authUnlockIndexRouteImport
       parentRoute: typeof authRouteRoute
     }
     '/api/receipt/': {
@@ -361,6 +361,7 @@ interface appRouteRouteChildren {
   appPlanIndexRoute: typeof appPlanIndexRoute
   appSavingsIndexRoute: typeof appSavingsIndexRoute
   appSettingsIndexRoute: typeof appSettingsIndexRoute
+  appTokenIndexRoute: typeof appTokenIndexRoute
   appTransactionsIndexRoute: typeof appTransactionsIndexRoute
   appTrendsIndexRoute: typeof appTrendsIndexRoute
   appSettingsCategoriesIndexRoute: typeof appSettingsCategoriesIndexRoute
@@ -374,6 +375,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appPlanIndexRoute: appPlanIndexRoute,
   appSavingsIndexRoute: appSavingsIndexRoute,
   appSettingsIndexRoute: appSettingsIndexRoute,
+  appTokenIndexRoute: appTokenIndexRoute,
   appTransactionsIndexRoute: appTransactionsIndexRoute,
   appTrendsIndexRoute: appTrendsIndexRoute,
   appSettingsCategoriesIndexRoute: appSettingsCategoriesIndexRoute,
@@ -386,12 +388,10 @@ const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
 
 interface authRouteRouteChildren {
   authConnectIndexRoute: typeof authConnectIndexRoute
-  authUnlockIndexRoute: typeof authUnlockIndexRoute
 }
 
 const authRouteRouteChildren: authRouteRouteChildren = {
   authConnectIndexRoute: authConnectIndexRoute,
-  authUnlockIndexRoute: authUnlockIndexRoute,
 }
 
 const authRouteRouteWithChildren = authRouteRoute._addFileChildren(

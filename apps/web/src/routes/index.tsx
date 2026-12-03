@@ -4,8 +4,8 @@ import { ensureSessionState } from "#/shared/api/zenmoney/session.ts";
 
 import { LandingPage } from "./-components/landing-page.tsx";
 
-// A reader with nothing on this device gets the landing page. One with a vault or the demo on
-// goes to the month overview, whose session gate asks to unlock first when needed.
+// A reader with nothing on this device gets the landing page. One with a stored token or the demo
+// on goes to the month overview.
 export const Route = createFileRoute("/")({
   ssr: false,
   beforeLoad: async ({ context }) => {

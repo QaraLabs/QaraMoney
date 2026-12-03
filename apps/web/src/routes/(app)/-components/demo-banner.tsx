@@ -2,7 +2,7 @@ import { FlaskIcon } from "@phosphor-icons/react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
-import { useLock } from "#/shared/api/zenmoney/session.ts";
+import { useSignOut } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // Always visible in demo mode: the data is made up and changes are not kept. Leaving ends the
@@ -10,7 +10,7 @@ import { m } from "#/shared/i18n/messages.js";
 // and the button say it in a word each, so the row stays one line, and the note keeps the page's
 // 8px gutter itself, since the main zone runs to the screen's sides there (Page).
 export function DemoBanner() {
-  const lock = useLock();
+  const leave = useSignOut();
   return (
     <div
       role="note"
@@ -21,8 +21,8 @@ export function DemoBanner() {
         <span className="max-sm:hidden">{m.demo_banner()}</span>
         <span className="sm:hidden">{m.demo_banner_short()}</span>
       </span>
-      <Button variant="ghost" size="sm" disabled={lock.isPending} onClick={() => lock.mutate()}>
-        {lock.isPending && <Spinner data-icon="inline-start" />}
+      <Button variant="ghost" size="sm" disabled={leave.isPending} onClick={() => leave.mutate()}>
+        {leave.isPending && <Spinner data-icon="inline-start" />}
         <span className="max-sm:hidden">{m.demo_leave()}</span>
         <span className="sm:hidden">{m.demo_leave_short()}</span>
       </Button>

@@ -1,5 +1,5 @@
 // Query keys and options for what the session keeps beside the collections: the sync status and receipts. Everything
-// under `zenmoneyKeys.all` is dropped on lock with one filter. The sync status is only ever set by the engine
+// under `zenmoneyKeys.all` is dropped with one filter when the session closes. The sync status is only ever set by the engine
 // (`setQueryData`), so it never fetches.
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
@@ -12,7 +12,6 @@ export const zenmoneyKeys = {
 
 export const sessionKeys = {
   state: () => ["session", "state"] as const,
-  stayUnlocked: () => ["session", "stay-unlocked"] as const,
 };
 
 export const syncStatusQuery = () =>

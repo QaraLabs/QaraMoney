@@ -268,7 +268,7 @@ class Table<T extends Row> {
   }
 
   /**
-   * Drops every row from memory. The screens that still read the collection at this moment (a lock runs before React
+   * Drops every row from memory. The screens that still read the collection at this moment (signing out runs before React
    * lets go of them) are cleaned up with it, and a sync started later stays empty.
    */
   close(): void {

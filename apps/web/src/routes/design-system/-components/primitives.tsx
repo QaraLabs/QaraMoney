@@ -353,9 +353,9 @@ export function Primitives() {
                 <FieldDescription>Get a token at zerro.app/token</FieldDescription>
               </Field>
               <Field data-invalid>
-                <FieldLabel htmlFor="ds-pass">Passphrase</FieldLabel>
-                <Input id="ds-pass" type="password" defaultValue="short" aria-invalid />
-                <FieldError>Use at least 8 characters.</FieldError>
+                <FieldLabel htmlFor="ds-amount">Amount</FieldLabel>
+                <Input id="ds-amount" inputMode="decimal" defaultValue="0" aria-invalid />
+                <FieldError>Enter an amount above zero.</FieldError>
               </Field>
               <Field data-disabled>
                 <FieldLabel htmlFor="ds-disabled">Disabled</FieldLabel>
@@ -590,7 +590,7 @@ export function Primitives() {
           <Example title="Toast">
             <Button
               variant="outline"
-              onClick={() => toast.add({ title: "Passphrase changed", type: "success" })}
+              onClick={() => toast.add({ title: "Copied", type: "success" })}
             >
               Show a toast
             </Button>
@@ -616,15 +616,15 @@ export function Primitives() {
             <DialogTrigger render={<Button variant="outline" />}>Dialog</DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Change passphrase</DialogTitle>
+                <DialogTitle>Rename account</DialogTitle>
               </DialogHeader>
               <Field>
-                <FieldLabel htmlFor="ds-new">New passphrase</FieldLabel>
-                <Input id="ds-new" type="password" />
+                <FieldLabel htmlFor="ds-new">Name</FieldLabel>
+                <Input id="ds-new" defaultValue="Wallet" />
               </Field>
               <DialogFooter>
                 <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-                <Button>Change</Button>
+                <Button>Save</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

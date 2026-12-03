@@ -1,7 +1,7 @@
 # QaraMoney
 
 Open-source personal finance web app for [ZenMoney](https://zenmoney.ru) users: accounts, transactions with receipt items, planned operations, budgets and analytics.
-Everything runs in your browser: the app syncs with the ZenMoney API directly and keeps its copy of your data encrypted on your device. One thing a browser cannot do is read a receipt's items, because ZenMoney's receipt endpoint does not allow calls from websites; the app's own server makes that one call and keeps nothing.
+Everything runs in your browser: the app syncs with the ZenMoney API directly and keeps your token and its copy of your data in this browser's storage, unencrypted, where they stay until you sign out. One thing a browser cannot do is read a receipt's items, because ZenMoney's receipt endpoint does not allow calls from websites; the app's own server makes that one call and keeps nothing.
 
 Live at [qaramoney.romanv.dev](https://qaramoney.romanv.dev).
 

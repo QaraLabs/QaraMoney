@@ -7,7 +7,7 @@ import {
   EyeIcon,
   EyeSlashIcon,
   GearSixIcon,
-  LockIcon,
+  KeyIcon,
   MonitorIcon,
   MoonIcon,
   PiggyBankIcon,
@@ -38,7 +38,7 @@ import { hiddenGroups, setGroupHidden } from "#/lib/device-preferences.ts";
 import { changeLocale } from "#/lib/locale.ts";
 import { hideGroupShortcut, shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { changeTheme } from "#/lib/theme.ts";
-import { useLock, useSession } from "#/shared/api/zenmoney/session.ts";
+import { useSession, useSignOut } from "#/shared/api/zenmoney/session.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 import { locales } from "#/shared/i18n/runtime.js";
@@ -69,7 +69,7 @@ export function PaletteCommands({
   const navigate = useNavigate();
   const { account } = useSearch({ strict: false });
   const session = useSession();
-  const lock = useLock();
+  const signOut = useSignOut();
   const syncNow = useSyncNow();
   const hiddenAll = useSelector(hiddenGroups.atom);
   const caps = useShortcutCaps();
@@ -138,6 +138,12 @@ export function PaletteCommands({
           icon: StorefrontIcon,
           onSelect: () => void navigate({ to: "/settings/payees", search: { account } }),
         },
+        {
+          id: "token",
+          label: m.token_title(),
+          icon: KeyIcon,
+          onSelect: () => void navigate({ to: "/token", search: { account } }),
+        },
       ],
     },
     {
@@ -180,14 +186,18 @@ export function PaletteCommands({
           shortcut: shortcuts.togglePanel,
           onSelect: onTogglePanel,
         },
-        session === "demo"
-          ? {
-              id: "leave-demo",
-              label: m.demo_leave(),
-              icon: SignOutIcon,
-              onSelect: () => lock.mutate(),
-            }
-          : { id: "lock", label: m.lock_now(), icon: LockIcon, onSelect: () => lock.mutate() },
+        // Signing out deletes this device's data, so it stays in Settings behind a confirmation;
+        // leaving the demo loses nothing.
+        ...(session === "demo"
+          ? [
+              {
+                id: "leave-demo",
+                label: m.demo_leave(),
+                icon: SignOutIcon,
+                onSelect: () => signOut.mutate(),
+              },
+            ]
+          : []),
       ],
     },
     {

@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
 import { z } from "zod";
 
 import { ZenMoneyError } from "./client";
@@ -15,7 +16,7 @@ import {
   type SessionDeps,
 } from "./session";
 import type { DataSource } from "./source";
-import { memoryStorage, WrongPassphraseError } from "./vault";
+import { memoryStorage } from "./storage";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const T0 = d.serverTimestamp;
@@ -97,7 +98,6 @@ function setup(shared?: {
     }),
     channel: () => new BroadcastChannel(channelName),
     autoSync: null,
-    iterations: 1000,
     demoFlag,
   };
   const session = sessionFor(queryClient, deps);
@@ -129,7 +129,7 @@ const freshChannel = () => {
 };
 
 describe("session", () => {
-  it("probes the device: empty without a vault", async () => {
+  it("probes the device: empty without a token", async () => {
     freshChannel();
     const { queryClient, session } = setup();
     expect(await queryClient.fetchQuery(session.stateQuery)).toBe("empty");
@@ -139,19 +139,17 @@ describe("session", () => {
   it("a refused token is a typed error and stores nothing", async () => {
     freshChannel();
     const { session, storage, queryClient } = setup();
-    await expect(session.connect({ token: "bad", passphrase: "p" })).rejects.toBeInstanceOf(
-      InvalidTokenError,
-    );
+    await expect(session.connect({ token: "bad" })).rejects.toBeInstanceOf(InvalidTokenError);
     expect(storage.records.size).toBe(0);
     expect(queryClient.getQueryCache().findAll({ queryKey: zenmoneyKeys.all })).toHaveLength(0);
     expect(() => session.replica()).toThrow(NoSessionError);
   });
 
-  it("connect syncs, seals the token and the replica, and shows the visible rows", async () => {
+  it("connect syncs, stores the token and the replica, and shows the visible rows", async () => {
     freshChannel();
     const { session, storage, state, collection, queryClient } = setup();
-    await session.connect({ token: "good-token", passphrase: "p" });
-    expect(state()).toBe("unlocked");
+    await session.connect({ token: "good-token" });
+    expect(state()).toBe("ready");
     expect(collection("transaction")?.size).toBe(d.transaction?.length ?? 0);
     const accounts = collection("account");
     expect(accounts?.has(demoIds.account.wallet)).toBe(true);
@@ -163,14 +161,15 @@ describe("session", () => {
       error: null,
     });
     expect([...storage.records.keys()]).toEqual(
-      expect.arrayContaining(["meta", "cursor", "collection:transaction", "collection:account"]),
+      expect.arrayContaining(["sign-in", "cursor", "collection:transaction", "collection:account"]),
     );
+    expect(await session.token()).toBe("good-token");
   });
 
   it("a save shows at once and stays once confirmed", async () => {
     freshChannel();
     const { session, collection } = setup();
-    await session.connect({ token: "good-token", passphrase: "p" });
+    await session.connect({ token: "good-token" });
     const t = collection("transaction")?.toArray[0];
     if (!t) throw new Error("shown transactions");
     const saving = session.replica().save({ transaction: [{ ...t, comment: "now" }] });
@@ -179,76 +178,42 @@ describe("session", () => {
     expect(collection("transaction")?.get(t.id)?.comment).toBe("now");
   });
 
-  it("lock drops the replica from memory; unlock opens at once, shows the cache before any network, then syncs", async () => {
-    freshChannel();
-    const { session, state, collection, queryClient, server } = setup();
-    await session.connect({ token: "good-token", passphrase: "p" });
-    await session.lock();
-    expect(state()).toBe("locked");
-    expect(queryClient.getQueryCache().findAll({ queryKey: zenmoneyKeys.all })).toHaveLength(0);
-    expect(collection("transaction")).toBeUndefined();
-    expect(() => session.replica()).toThrow(NoSessionError);
-
-    await expect(session.unlock({ passphrase: "wrong" })).rejects.toBeInstanceOf(
-      WrongPassphraseError,
-    );
-    expect(state()).toBe("locked");
-    const pullsBefore = server.pulls();
-    const pullsAtShow = pullsWhenShown(session, server.pulls);
-    await session.unlock({ passphrase: "p" });
-    expect(state()).toBe("unlocked");
-    await vi.waitFor(() =>
-      expect(collection("transaction")?.size).toBe(d.transaction?.length ?? 0),
-    );
-    expect(pullsAtShow()).toBe(pullsBefore);
-    // the background sync is incremental, from the cached cursor
-    await vi.waitFor(() => expect(server.pulls()).toBe(pullsBefore + 1));
-  });
-
-  it("the demo stores nothing and ends on lock", async () => {
+  it("the demo stores nothing, has no token, and signing out only ends it", async () => {
     freshChannel();
     const { session, storage, state, collection } = setup();
     await session.startDemo();
     expect(state()).toBe("demo");
     expect(collection("account")?.has(demoIds.account.service)).toBe(false);
+    expect(await session.token()).toBeNull();
     expect(storage.records.size).toBe(0);
-    await session.lock();
+    await session.signOut();
     expect(state()).toBe("empty");
     expect(collection("account")).toBeUndefined();
   });
 
-  it("changes the passphrase and forgets everything", async () => {
+  it("signing out drops the replica from memory and deletes everything stored", async () => {
     freshChannel();
-    const { session, storage, state } = setup();
-    await session.connect({ token: "good-token", passphrase: "old" });
-    await expect(session.changePassphrase({ current: "bad", next: "new" })).rejects.toBeInstanceOf(
-      WrongPassphraseError,
-    );
-    await expect(session.revealToken("bad")).rejects.toBeInstanceOf(WrongPassphraseError);
-    expect(await session.revealToken("old")).toBe("good-token");
-    await session.changePassphrase({ current: "old", next: "new" });
-    await session.lock();
-    await expect(session.unlock({ passphrase: "old" })).rejects.toBeInstanceOf(
-      WrongPassphraseError,
-    );
-    await session.unlock({ passphrase: "new" });
-    expect(state()).toBe("unlocked");
-    await session.forget();
+    const { session, storage, state, collection, queryClient } = setup();
+    await session.connect({ token: "good-token" });
+    await session.signOut();
     expect(state()).toBe("empty");
     expect(storage.records.size).toBe(0);
+    expect(queryClient.getQueryCache().findAll({ queryKey: zenmoneyKeys.all })).toHaveLength(0);
+    expect(collection("transaction")).toBeUndefined();
+    expect(() => session.replica()).toThrow(NoSessionError);
+    await expect(session.token()).rejects.toBeInstanceOf(NoSessionError);
   });
 });
 
 describe("session across tabs", () => {
-  it("another tab's connect, sync, passphrase change and forget reach this tab", async () => {
+  it("another tab's connect, sync and sign-out reach this tab", async () => {
     freshChannel();
     const a = setup();
     const b = setup({ storage: a.storage, server: a.server });
     expect(await b.queryClient.fetchQuery(b.session.stateQuery)).toBe("empty");
 
-    // A remembers the new vault's key before telling B, so B opens it too
-    await a.session.connect({ token: "good-token", passphrase: "p" });
-    await vi.waitFor(() => expect(b.state()).toBe("unlocked"));
+    await a.session.connect({ token: "good-token" });
+    await vi.waitFor(() => expect(b.state()).toBe("ready"));
 
     const t = a.collection("transaction")?.toArray[0];
     if (!t) throw new Error("shown transactions");
@@ -258,39 +223,29 @@ describe("session across tabs", () => {
       expect(b.collection("transaction")?.get(t.id)?.comment).toBe("from tab A"),
     );
 
-    // B's key is stale; it reopens with the new remembered one
-    const before = b.session.replica();
-    await a.session.changePassphrase({ current: "p", next: "q" });
-    await vi.waitFor(() => expect(b.session.replica()).not.toBe(before));
-    await vi.waitFor(() => expect(b.state()).toBe("unlocked"));
-
-    await a.session.forget();
+    await a.session.signOut();
     await vi.waitFor(() => expect(b.state()).toBe("empty"));
-  });
-
-  it("locking one tab locks the others, and without a remembered key they stay locked", async () => {
-    freshChannel();
-    const a = setup();
-    const b = setup({ storage: a.storage, server: a.server });
-    await a.session.connect({ token: "good-token", passphrase: "p" });
-    await vi.waitFor(() => expect(b.state()).toBe("unlocked"));
-    await a.session.lock();
-    await vi.waitFor(() => expect(b.state()).toBe("locked"));
     expect(b.collection("transaction")).toBeUndefined();
-    // a reload of B would not reopen it either
-    const reloaded = setup({ storage: a.storage, server: a.server });
-    expect(await reloaded.queryClient.fetchQuery(reloaded.session.stateQuery)).toBe("locked");
   });
 
-  it("with stay unlocked off, another tab's passphrase change locks this one", async () => {
+  it("a tab still open on a replaced sign-in writes nothing over the new one", async () => {
     freshChannel();
     const a = setup();
+    await a.session.connect({ token: "good-token" });
+    const stale = a.session.replica();
+    // another tab signs in again without this one hearing of it (no channel between them)
+    freshChannel();
     const b = setup({ storage: a.storage, server: a.server });
-    await a.session.connect({ token: "good-token", passphrase: "p", stayUnlocked: false });
-    await vi.waitFor(() => expect(b.state()).toBe("locked"));
-    await b.session.unlock({ passphrase: "p" });
-    await a.session.changePassphrase({ current: "p", next: "q" });
-    await vi.waitFor(() => expect(b.state()).toBe("locked"));
+    await b.session.connect({ token: "good-token" });
+    const signIn = a.storage.records.get("sign-in");
+    const t = b.collection("transaction")?.toArray[0];
+    if (!t) throw new Error("shown transactions");
+    await stale.save({ transaction: [{ ...t, comment: "stale tab" }] }).catch(() => {});
+    expect(a.storage.records.get("sign-in")).toEqual(signIn);
+    const cached = z
+      .array(z.object({ id: z.string(), comment: z.string().nullable() }))
+      .parse(a.storage.records.get("collection:transaction"));
+    expect(cached.find((row) => row.id === t.id)?.comment).not.toBe("stale tab");
   });
 });
 
@@ -309,115 +264,48 @@ describe("session across reloads", () => {
     return seen;
   }
 
-  it("an unlocked vault reopens after a reload without the passphrase, straight to unlocked", async () => {
+  it("a stored token reopens after a reload, showing the cache before any network, then syncs", async () => {
     freshChannel();
     const tab = setup();
-    await tab.session.lock();
-    await tab.session.connect({ token: "good-token", passphrase: "p" });
-    const remembered = tab.storage.deviceRecords.get("remembered-key");
-    // the key object itself, cloned as IndexedDB clones it: non-extractable, never bytes or the passphrase
-    expect(remembered).toMatchObject({ vault: expect.any(String) });
-    const key = z.object({ key: z.instanceof(CryptoKey) }).parse(remembered).key;
-    expect(key.extractable).toBe(false);
-    expect(Object.keys(remembered ?? {}).sort()).toEqual(["key", "vault"]);
-
+    await tab.session.connect({ token: "good-token" });
     const next = reload(tab);
     const seen = states(next);
     const pullsBefore = tab.server.pulls();
     const pullsAtShow = pullsWhenShown(next.session, tab.server.pulls);
-    // the session opens with the key, before the cache is read; the cache follows, before any network
-    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("unlocked");
-    expect(seen).toEqual(["unlocked"]);
+    // the session opens with the token, before the cache is read; the cache follows, before any network
+    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("ready");
+    expect(seen).toEqual(["ready"]);
     expect(() => next.session.replica()).not.toThrow();
     await vi.waitFor(() =>
       expect(next.collection("transaction")?.size).toBe(d.transaction?.length ?? 0),
     );
     expect(pullsAtShow()).toBe(pullsBefore);
+    // the background sync is incremental, from the cached cursor
     await vi.waitFor(() => expect(tab.server.pulls()).toBe(pullsBefore + 1));
   });
 
-  it("after a lock a reload asks for the passphrase", async () => {
+  it("a cache that cannot be read whole is dropped for a full sync", async () => {
     freshChannel();
     const tab = setup();
-    await tab.session.connect({ token: "good-token", passphrase: "p" });
-    await tab.session.lock();
-    expect(tab.storage.deviceRecords.has("remembered-key")).toBe(false);
+    await tab.session.connect({ token: "good-token" });
+    tab.storage.records.set("collection:tag", [{ id: 5 }]);
     const next = reload(tab);
-    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("locked");
-  });
-
-  it("with stay unlocked off nothing is remembered, and turning it off forgets the key at once", async () => {
-    freshChannel();
-    const tab = setup();
-    await tab.session.connect({ token: "good-token", passphrase: "p", stayUnlocked: false });
-    expect(tab.storage.deviceRecords.has("remembered-key")).toBe(false);
-    expect(await tab.queryClient.fetchQuery(tab.session.stayUnlockedQuery)).toBe(false);
-    const next = reload(tab);
-    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("locked");
-    expect(await next.queryClient.fetchQuery(next.session.stayUnlockedQuery)).toBe(false);
-
-    // on again while unlocked remembers the open vault's key; off forgets it
-    await next.session.unlock({ passphrase: "p" });
-    expect(next.storage.deviceRecords.has("remembered-key")).toBe(false);
-    await next.session.setStayUnlocked(true);
-    expect(next.storage.deviceRecords.has("remembered-key")).toBe(true);
-    await next.session.setStayUnlocked(false);
-    expect(next.storage.deviceRecords.has("remembered-key")).toBe(false);
-    const off = reload(next);
-    expect(await off.queryClient.fetchQuery(off.session.stateQuery)).toBe("locked");
-
-    // the unlock screen can turn it back on with the same submit
-    await next.session.lock();
-    await next.session.unlock({ passphrase: "p", stayUnlocked: true });
-    const last = reload(next);
-    expect(await last.queryClient.fetchQuery(last.session.stateQuery)).toBe("unlocked");
-  });
-
-  it("a passphrase change remembers the new key in place of the old one", async () => {
-    freshChannel();
-    const tab = setup();
-    await tab.session.connect({ token: "good-token", passphrase: "old" });
-    const before = z
-      .object({ vault: z.string() })
-      .parse(tab.storage.deviceRecords.get("remembered-key"));
-    await tab.session.changePassphrase({ current: "old", next: "new" });
-    const after = z
-      .object({ vault: z.string() })
-      .parse(tab.storage.deviceRecords.get("remembered-key"));
-    const meta = z.object({ id: z.string() }).parse(tab.storage.records.get("meta"));
-    expect(after.vault).not.toBe(before.vault);
-    expect(after.vault).toBe(meta.id);
-
-    const next = reload(tab);
-    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("unlocked");
-    await next.session.lock();
-    await expect(next.session.unlock({ passphrase: "old" })).rejects.toBeInstanceOf(
-      WrongPassphraseError,
+    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("ready");
+    // the full sync brings every tag back, and the cache is whole again
+    await vi.waitFor(() => expect(next.collection("tag")?.size).toBe(d.tag?.length ?? 0));
+    await vi.waitFor(() =>
+      expect(tab.storage.records.get("collection:tag")).toHaveLength(d.tag?.length ?? 0),
     );
   });
 
-  it("forget leaves nothing on the device", async () => {
+  it("signing out leaves nothing on the device", async () => {
     freshChannel();
     const tab = setup();
-    await tab.session.connect({ token: "good-token", passphrase: "p", stayUnlocked: true });
-    await tab.session.forget();
+    await tab.session.connect({ token: "good-token" });
+    await tab.session.signOut();
     expect(tab.storage.records.size).toBe(0);
-    expect(tab.storage.deviceRecords.size).toBe(0);
     const next = reload(tab);
     expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("empty");
-  });
-
-  it("a remembered key for another vault is rejected and removed", async () => {
-    freshChannel();
-    const tab = setup();
-    await tab.session.connect({ token: "good-token", passphrase: "p" });
-    const remembered = z
-      .object({ vault: z.string(), key: z.instanceof(CryptoKey) })
-      .parse(tab.storage.deviceRecords.get("remembered-key"));
-    tab.storage.deviceRecords.set("remembered-key", { ...remembered, vault: "another-vault" });
-    const next = reload(tab);
-    expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("locked");
-    expect(tab.storage.deviceRecords.has("remembered-key")).toBe(false);
   });
 
   it("the demo survives a reload of its tab with a fresh dataset, and leaving it ends that", async () => {
@@ -433,12 +321,11 @@ describe("session across reloads", () => {
     );
     // nothing of the demo is stored on the device
     expect(next.storage.records.size).toBe(0);
-    expect(next.storage.deviceRecords.size).toBe(0);
     // another tab does not inherit it
     const other = setup({ storage: tab.storage, server: tab.server });
     expect(await other.queryClient.fetchQuery(other.session.stateQuery)).toBe("empty");
 
-    await next.session.lock();
+    await next.session.signOut();
     expect(next.state()).toBe("empty");
     const last = reload(next);
     expect(await last.queryClient.fetchQuery(last.session.stateQuery)).toBe("empty");

@@ -24,7 +24,7 @@ export function ShellSkeleton({ className, ...props }: React.ComponentProps<"div
     >
       <div className="flex shrink-0 items-center gap-2 max-sm:order-last max-sm:h-16 max-sm:justify-around sm:w-rail sm:flex-col sm:pb-4">
         {/* The rail's mark (RailMark) in its place, without the rail's code: the prerendered
-            page and the sign-in screens never need that. */}
+            page and the connect screen never need that. */}
         <div className="flex h-20 items-center max-sm:hidden">
           <Logo className="mx-2 h-5" aria-hidden />
         </div>
@@ -42,7 +42,7 @@ export function ShellSkeleton({ className, ...props }: React.ComponentProps<"div
   );
 }
 
-/** The sign-in screens' mark, alone in the middle of the page. */
+/** The connect screen's mark, alone in the middle of the page. */
 export function AuthSkeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -65,7 +65,7 @@ export function BootSkeleton() {
   return (
     <>
       <ShellSkeleton className="hidden in-data-[boot=app]:flex" />
-      <AuthSkeleton className="hidden in-data-[boot=connect]:flex in-data-[boot=unlock]:flex" />
+      <AuthSkeleton className="hidden in-data-[boot=connect]:flex" />
     </>
   );
 }

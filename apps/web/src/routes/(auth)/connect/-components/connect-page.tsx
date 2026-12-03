@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardTitle } from "#/components/ui/card.tsx";
-import { Checkbox } from "#/components/ui/checkbox.tsx";
 import {
   Field,
   FieldDescription,
@@ -19,10 +18,8 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "#/components/ui/input-group.tsx";
-import { Input } from "#/components/ui/input.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { shownError } from "#/lib/field-error.ts";
-import { MIN_PASSPHRASE, passphraseProblem } from "#/lib/passphrase.ts";
 import { useConnect, useStartDemo } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -36,17 +33,10 @@ export function ConnectPage() {
   const [showToken, setShowToken] = useState(false);
 
   const form = useForm({
-    // Staying unlocked is on by default: a reload opens the app without the passphrase.
-    defaultValues: { token: "", passphrase: "", confirm: "", stayUnlocked: true },
+    defaultValues: { token: "" },
     onSubmit: async ({ value }) => {
       // the session opens on success and the layout moves on; a failure shows below the form
-      await connect
-        .mutateAsync({
-          token: value.token.trim(),
-          passphrase: value.passphrase,
-          stayUnlocked: value.stayUnlocked,
-        })
-        .catch(() => {});
+      await connect.mutateAsync({ token: value.token.trim() }).catch(() => {});
     },
   });
 
@@ -120,82 +110,6 @@ export function ConnectPage() {
                     </Field>
                   );
                 }}
-              </form.Field>
-              <form.Field
-                name="passphrase"
-                validators={{ onChange: ({ value }) => passphraseProblem(value) }}
-              >
-                {(field) => {
-                  const error = shownError(field.state.meta, form.state.submissionAttempts);
-                  return (
-                    <Field data-invalid={error ? true : undefined}>
-                      <FieldLabel htmlFor={field.name}>{m.passphrase_label()}</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type="password"
-                        autoComplete="new-password"
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        onBlur={field.handleBlur}
-                        aria-invalid={error ? true : undefined}
-                        disabled={busy}
-                      />
-                      {error ? (
-                        <FieldError>{error}</FieldError>
-                      ) : (
-                        <FieldDescription>
-                          {m.connect_passphrase_help({ count: MIN_PASSPHRASE })}
-                        </FieldDescription>
-                      )}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field
-                name="confirm"
-                validators={{
-                  onChangeListenTo: ["passphrase"],
-                  onChange: ({ value, fieldApi }) =>
-                    value !== fieldApi.form.getFieldValue("passphrase")
-                      ? m.connect_confirm_mismatch()
-                      : undefined,
-                }}
-              >
-                {(field) => {
-                  const error = shownError(field.state.meta, form.state.submissionAttempts);
-                  return (
-                    <Field data-invalid={error ? true : undefined}>
-                      <FieldLabel htmlFor={field.name}>{m.connect_confirm_label()}</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type="password"
-                        autoComplete="new-password"
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        onBlur={field.handleBlur}
-                        aria-invalid={error ? true : undefined}
-                        disabled={busy}
-                      />
-                      {error && <FieldError>{error}</FieldError>}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="stayUnlocked">
-                {(field) => (
-                  <Field orientation="horizontal">
-                    <Checkbox
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      onCheckedChange={(checked) => field.handleChange(checked)}
-                      disabled={busy}
-                    />
-                    <FieldLabel htmlFor={field.name}>{m.stay_unlocked_label()}</FieldLabel>
-                  </Field>
-                )}
               </form.Field>
               {failure && (
                 <Alert variant="destructive" role="alert">

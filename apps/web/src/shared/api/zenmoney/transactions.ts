@@ -72,7 +72,7 @@ export function useTransaction(id: string | undefined) {
 }
 
 /**
- * The items of a transaction's receipt (its `qrCode`), read once per code. Under `zenmoneyKeys.all`, so locking
+ * The items of a transaction's receipt (its `qrCode`), read once per code. Under `zenmoneyKeys.all`, so signing out
  * forgets them with the rest of the data.
  */
 export function useReceiptDetails(code: string | null) {

@@ -117,8 +117,8 @@ single-colour version is for places where gold cannot be used.
 
 - In the app the mark sits at the top of the rail with no tile behind it, 20px tall, centred in
   the rail's width and level with the main zone's first line. It is a link home: the Overview with
-  no filters, named for screen readers and focusable like any action. On the connect and
-  unlock screens it is 28px tall above the title. The component's view box is the mark's own
+  no filters, named for screen readers and focusable like any action. On the connect
+  screen it is 28px tall above the title. The component's view box is the mark's own
   bounds, so a height sizes the whole mark, and the counter of the `q` is a hole, so the mark
   reads on any surface.
 - The app icon and favicon put the mark on a `#0B0B0C` tile: rounded for the browser tab,
@@ -287,10 +287,10 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
   make one entry, so paging through months never fills the history; a month picked after a
   pause is its own entry. Returning to the entry before (the month or the filter you came from)
   steps back instead of adding a copy.
-- **Sessions replace.** Connecting, unlocking or starting the demo replaces the form with the
-  screen asked for, so Back does not return to it; a `redirect` only names a path in this app.
-  Locking or leaving replaces the screen with the form, and Back to an app screen is sent to the
-  form again by the session gate, so a locked app shows nothing.
+- **Sessions replace.** Connecting or starting the demo replaces the form with the screen asked
+  for, so Back does not return to it; a `redirect` only names a path in this app. Signing out or
+  leaving the demo replaces the screen with the form, and Back to an app screen is sent to the
+  form again by the session gate, so a signed-out app shows nothing.
 - **Everything that goes somewhere is a link** (`Link`, a real `href`): ⌘-, Ctrl- or
   middle-click opens it in a new tab with the same state, and the context menu offers to copy it.
   Actions (Clear day, a filter chip's ×, the month stepper, the palette's commands, chart marks)
@@ -504,7 +504,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   current choice ("Donut · Categories"). A screen has at most one row of switches above its first
   card on desktop, and two compact rows on a phone; the month picker and the switch beside it
   count as that row.
-- **Footer menus.** The connect and unlock screens put language on the left of their footer and
+- **Footer menus.** The connect screen puts language on the left of their footer and
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
@@ -559,7 +559,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   into parts with their own amount, category and comment: what the parts leave stays on the
   original, shown live, and the receipt sits beside the parts when it has a page.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide a group's balances, the
-  panel, lock), theme and language. The dialog ships with the app and opens at once; its commands
+  panel, leaving the demo), theme and language. The dialog ships with the app and opens at once; its commands
   load on their own once the browser is idle or the pointer or focus reaches the rail's button, and
   a spinner holds their place if they have not arrived.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
@@ -850,6 +850,19 @@ back link to Settings before it, and the column is Settings' width.
   target's month by month. A payee's transactions link to the target, and a payee text that was
   its name takes the target's. The merged record is then deleted. Every delete and merge is one
   save: ZenMoney takes all of it, or it is undone here and a toast says so.
+
+### Token
+
+`/token` shows the ZenMoney token this browser keeps, for signing in to another client. It is not
+in the rail: Settings links to it from its Account card, and the command menu has it. One card at
+Settings' width: a warning first (a `negative` chip with a warning icon and the heading
+"Attention", then a muted paragraph: the token opens the account with no time limit, apps use it in
+place of a login and password, keep it safe and share it with no one), then Show token. Show token
+turns into Hide token and reveals the token under it on a `muted` line in the monospace face,
+selectable as a whole, with Copy beside it (under it on a phone) that reads Copied for two seconds.
+The token is read from storage only when shown and is dropped when hidden, when the page is left
+and when the tab is hidden; it never enters the URL, the title, history state or a log. In the demo
+the card says there is no token instead of offering one.
 
 ## Motion
 

@@ -30,7 +30,7 @@ const failingPush: SyncSource["push"] = async () => {
 /** A transaction as the app sees it: the confirmed copy with any unanswered save over it. */
 const shown = (replica: Replica, id: string) => replica.collections.transaction.get(id);
 
-/** Folds partial cache writes the way the vault does: changed collections replace, the cursor moves. */
+/** Folds partial cache writes the way the storage does: changed collections replace, the cursor moves. */
 function cacheSink() {
   let cache: Snapshot = { cursor: 0, collections: {} };
   const writes: Snapshot[] = [];

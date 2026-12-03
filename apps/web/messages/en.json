@@ -117,7 +117,7 @@
   "session_expired_sign_in_short": "Sign in",
   "settings_appearance": "Appearance",
   "settings_keyboard": "Keyboard",
-  "settings_character_keys": "Single-key shortcuts (N, /, J, K, [, ])",
+  "settings_character_keys": "Single-key shortcuts (N, /, J, K, X, [, ])",
   "settings_screen_keys": "Go to a screen",
   "settings_screen_keys_description": "Option or Alt with a digit, in the rail’s order. They work with single-key shortcuts off.",
   "settings_hide_keys": "Hide balances",
@@ -462,6 +462,28 @@
   "split_problem_exceeds": "The parts take the whole amount. Leave something on this transaction.",
   "split_problem_not_positive": "Each part must be more than zero.",
   "split_failed": "Could not split",
+  "tx_select": "Select",
+  "tx_clear_selection": "Clear selection",
+  "merge_action": "Merge",
+  "merge_title": "Merge transactions",
+  "merge_title_expense": "Merge into an expense",
+  "merge_title_income": "Merge into income",
+  "merge_description": "The amounts add up on the largest one, which keeps its category, payee and date. The others are deleted.",
+  "merge_into": "Becomes",
+  "merge_problem_not_income_or_expense": "Only expenses and income can be merged. Transfers and debts cannot.",
+  "merge_problem_different_accounts": "These are on different accounts. Merge transactions from one account.",
+  "merge_problem_nets_to_zero": "The amounts cancel out, so nothing would be left.",
+  "merge_failed": "Could not merge",
+  "tx_selected_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} selected",
+        "countPlural=*": "{count} selected"
+      }
+    }
+  ],
   "receipt_open_tab": "Open in a new tab",
   "receipt_no_page": "This receipt has no public page.",
   "receipt_frame_title": "Receipt from the fiscal operator",

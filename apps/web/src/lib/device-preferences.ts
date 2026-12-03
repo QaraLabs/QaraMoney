@@ -73,7 +73,7 @@ export const collapsedGroups = persistedAtom("collapsed-groups", z.array(z.strin
 /** Account groups whose archived accounts are shown in the panel ("More accounts"). */
 export const archivedShown = persistedAtom("archived-shown", z.array(z.string()), []);
 
-/** Single-key shortcuts (N, /, J, K, [ and ]) on or off, so they can be turned off (WCAG 2.1.4). */
+/** Single-key shortcuts (N, /, J, K, X, [ and ]) on or off, so they can be turned off (WCAG 2.1.4). */
 export const characterKeyShortcuts = persistedAtom("character-key-shortcuts", z.boolean(), true);
 
 /** How amounts are written (Settings, Currency format): automatic by language, or a fixed format. */

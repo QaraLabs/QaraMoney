@@ -581,6 +581,17 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   all; a Russian one has no page, so only its total is known. Split shares an expense or income out
   into parts with their own amount, category and comment: what the parts leave stays on the
   original, shown live, and the receipt sits beside the parts when it has a page.
+- **Merge.** The opposite of split: ticked transactions become one. A checkbox covers a row's
+  chip on hover or keyboard focus, and every row's once one is ticked (`X` ticks the current
+  row, `Esc` clears). Shift with a click on a row or its box, or `⇧X`, ticks every row from
+  the one last clicked, as a file list does; ⌘ or Ctrl and a click still open a new tab. A ticked
+  row is on `selected`. While rows are ticked, the search's row turns
+  into the selection's: clear ×, the count, and Merge from two rows. The dialog shows the rows, an
+  arrow, and the one row they become as the list will show it, titled by its kind ("Merge into an
+  expense"). Expenses and income on one account net out (a 3 000 ₸ purchase and 120 ₸ change make
+  a 2 880 ₸ expense) on the largest row of the side that wins, which keeps its category, payee and
+  date and takes what it lacks from the others; the others are deleted. Transfers, debts, two
+  accounts or amounts that cancel out say why in place of the result.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide a group's balances, the
   panel, leaving the demo), theme and language. The dialog ships with the app and opens at once; its commands
   load on their own once the browser is idle or the pointer or focus reaches the rail's button, and
@@ -588,7 +599,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
   menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Breakdown, `⌥4` Plan, `⌥5` Savings,
   `⌥6` Trends (Alt and the digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
-  Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `[`
+  Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `X` ticks a row and `⇧X` a range, `[`
   `]` previous and next month, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or
   loans, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
   Single-key shortcuts can be turned off in Settings; the screens' shortcuts stay on.

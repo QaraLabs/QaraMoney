@@ -7,8 +7,9 @@ import {
   PlusIcon,
   TrayIcon,
   WarningIcon,
+  XIcon,
 } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { ScrollRow } from "#/components/scroll-row.tsx";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
@@ -45,10 +46,12 @@ import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
-import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
+import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
+import { tickRows } from "../-lib/selection.ts";
+import { MergeDialog } from "./merge-dialog.tsx";
 import { SummaryPane } from "./summary-pane.tsx";
 import { TransactionList } from "./transaction-list.tsx";
 
@@ -206,6 +209,35 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   useHotkey(shortcuts.previousMonth, () => moveMonth(-1), { enabled: month !== "all" });
   useHotkey(shortcuts.nextMonth, () => moveMonth(1), { enabled: month !== "all" });
 
+  // Ticked rows, for merging. Only the shown ones count, in list order, so a row that a search or
+  // another month hides is never merged unseen.
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const selected = useMemo(() => shown.filter((t) => ticked.has(t.id)), [shown, ticked]);
+  const selection = useMemo(() => new Set(selected.map((t) => t.id)), [selected]);
+  // the row last ticked or unticked, where a Shift range starts
+  const [anchor, setAnchor] = useState<string | undefined>(undefined);
+  const toggle = (id: string, range: boolean) => {
+    setTicked(
+      tickRows(
+        selection,
+        shown.map((t) => t.id),
+        anchor,
+        id,
+        range,
+      ),
+    );
+    setAnchor(id);
+  };
+  const clearSelection = () => {
+    setTicked(new Set());
+    setAnchor(undefined);
+  };
+  // the open transaction's Esc closes it first
+  useHotkey(shortcuts.close, clearSelection, { enabled: selection.size > 0 && !search.open });
+  // the rows as Merge was pressed, so the dialog keeps them while it closes
+  const [merging, setMerging] = useState<readonly Transaction[]>([]);
+  const [mergeOpen, setMergeOpen] = useState(false);
+
   return (
     <>
       <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
@@ -214,31 +246,68 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             that does not fit scrolls sideways, so a filter chip coming or going, or a pane opening
             beside the list, never moves the list. */}
         <PageToolbar className="flex-col flex-nowrap items-stretch">
-          <ScrollRow wrap={false}>
-            <TransactionSearch
-              value={search.q ?? ""}
-              onChange={(q) =>
-                void navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true })
-              }
-              ledger={ledger}
-              className="min-w-32 flex-1 sm:max-w-96"
-            />
-            {account && (
-              <FilterChip>
-                <FilterChipLabel>{account.title}</FilterChipLabel>
-                <FilterChipRemove
-                  aria-label={m.tx_filter_remove_account({ account: account.title })}
-                  onClick={() =>
-                    void navigate({ search: (prev) => ({ ...prev, account: undefined }) })
+          {selection.size > 0 ? (
+            // the selection's own row stands in for the search's while rows are ticked
+            <div className="flex items-center gap-2">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="quiet"
+                      size="icon"
+                      aria-label={m.tx_clear_selection()}
+                      onClick={clearSelection}
+                    />
                   }
-                />
-              </FilterChip>
-            )}
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <SummaryToggle />
-              <NewTransaction />
+                >
+                  <XIcon />
+                </TooltipTrigger>
+                <TooltipContent>{m.tx_clear_selection()}</TooltipContent>
+              </Tooltip>
+              <span className="type-body text-foreground" aria-live="polite">
+                {m.tx_selected_count({ count: selection.size })}
+              </span>
+              <Button
+                className="ml-auto"
+                disabled={selected.length < 2}
+                onClick={() => {
+                  setMerging(selected);
+                  setMergeOpen(true);
+                }}
+              >
+                {m.merge_action()}
+              </Button>
             </div>
-          </ScrollRow>
+          ) : (
+            <ScrollRow wrap={false}>
+              <TransactionSearch
+                value={search.q ?? ""}
+                onChange={(q) =>
+                  void navigate({
+                    search: (prev) => ({ ...prev, q: q || undefined }),
+                    replace: true,
+                  })
+                }
+                ledger={ledger}
+                className="min-w-32 flex-1 sm:max-w-96"
+              />
+              {account && (
+                <FilterChip>
+                  <FilterChipLabel>{account.title}</FilterChipLabel>
+                  <FilterChipRemove
+                    aria-label={m.tx_filter_remove_account({ account: account.title })}
+                    onClick={() =>
+                      void navigate({ search: (prev) => ({ ...prev, account: undefined }) })
+                    }
+                  />
+                </FilterChip>
+              )}
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <SummaryToggle />
+                <NewTransaction />
+              </div>
+            </ScrollRow>
+          )}
         </PageToolbar>
         <Card className="min-h-0 flex-1 gap-0 py-0">
           {all === undefined ? (
@@ -284,10 +353,28 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               </EmptyContent>
             </Empty>
           ) : (
-            <TransactionList groups={groups} ledger={ledger} />
+            <TransactionList
+              groups={groups}
+              ledger={ledger}
+              selection={selection}
+              onToggle={toggle}
+            />
           )}
         </Card>
       </div>
+      <MergeDialog
+        ledger={ledger}
+        transactions={merging}
+        open={mergeOpen}
+        onOpenChange={setMergeOpen}
+        onMerged={(kept, deleted) => {
+          clearSelection();
+          // an open transaction that was merged away opens as the merged one
+          if (search.open && deleted.includes(search.open)) {
+            void navigate({ search: (prev) => ({ ...prev, open: kept }), replace: true });
+          }
+        }}
+      />
       {search.open ? (
         <EditorPane ledger={ledger} />
       ) : (

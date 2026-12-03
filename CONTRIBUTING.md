@@ -103,12 +103,25 @@ bstack the commit body is the PR description, so write it the same way.
 - Use short, plain sentences. One fact per sentence.
 - Write what a reviewer needs to judge the change. A complex change can take more room. Do not pad
   a simple one.
-- UI changes need before and after screenshots, in light and dark when both are affected. Add a
-  short video when the change is about motion or timing.
+- UI changes need before and after screenshots, in light and dark when both are affected. No
+  videos.
 - Every pushed branch is uploaded to Cloudflare as a preview, `<branch>-qaramoney.<subdomain>.workers.dev`,
   and the PR shows it as the branch's deployment. Take screenshots there or from a local build.
 - Take screenshots from the demo account. Never show a real account's data.
-- Upload evidence to the PR. Do not commit it.
+- Screenshots live on the `pr-assets` branch, never on a code branch. GitHub has no API for
+  attaching an image to a PR, so push the files there and link them:
+
+  ```bash
+  git fetch origin pr-assets
+  git worktree add ../pr-assets pr-assets
+  mkdir -p ../pr-assets/<pr-number> && cp *.png ../pr-assets/<pr-number>/
+  git -C ../pr-assets add . && git -C ../pr-assets commit -m "#<pr-number>"
+  git -C ../pr-assets pull --rebase && git -C ../pr-assets push && git worktree remove ../pr-assets
+  ```
+
+  In the description: `![Before, light](https://github.com/QaraLabs/QaraMoney/blob/pr-assets/<pr-number>/before-light.png?raw=true)`.
+  An image dragged into the PR in a browser works too.
+
 - Never write to a real ZenMoney account to verify a change unless the task explicitly calls for
   it.
 

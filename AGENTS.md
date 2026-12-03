@@ -290,8 +290,10 @@ This app handles personal finance data. These rules are requirements.
 - The description uses the template's `## Problem`, `## Change` and `## Verification` headings,
   in short, plain sentences. With bstack, the commit body is the description, so write it there.
 - A PR that changes what a person sees carries images: before and after screenshots from the demo,
-  in light and dark when both change, uploaded to the PR and never committed. Show the change in
-  the branch's preview (below) or a local build. Without images, say why in Verification.
+  in light and dark when both change. Push them to the `pr-assets` branch and link them, as
+  `CONTRIBUTING.md` shows; never commit them to a code branch. Take them on the branch's preview
+  (below) or a local build. "Could not upload" is not a reason to leave them out. No videos or
+  recordings, and do not use the release-video skill for a PR.
 - Every pushed branch gets a Cloudflare preview at
   `https://<branch>-qaramoney.daca-service.workers.dev`; the PR links it as its deployment. Check
   the change there before asking for review.

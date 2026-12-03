@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
   push:
+    # PR screenshots only (CONTRIBUTING.md): nothing to build or deploy
+    branches-ignore: [pr-assets]
 
 permissions:
   contents: read

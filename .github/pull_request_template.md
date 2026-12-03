@@ -20,6 +20,6 @@ changes are needed for the same fix. For a stack layer, say what it builds on. -
 for the changed behavior. State anything you could not check. "Tests pass" alone
 is insufficient.
 
-For UI changes, include before/after screenshots from the demo account, and a short
-recording when motion or timing matters. Upload evidence to GitHub. Never commit
-PR-only assets, and never show a real account's data. -->
+For UI changes, include before/after screenshots from the demo account, in light
+and dark when both change, from the pr-assets branch (CONTRIBUTING.md). No videos.
+Never show a real account's data. -->

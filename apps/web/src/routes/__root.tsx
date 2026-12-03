@@ -92,7 +92,7 @@ function RootComponent() {
   // Message functions read the locale when they run, so a component shows a new language only
   // when it renders again, and memoized ones may not. Keying the outlet on the locale remounts
   // every route on a switch. Local UI state resets, which is acceptable for a rare action.
-  // Single-key shortcuts (N, /, G then O) can be turned off in Settings (WCAG 2.1.4).
+  // Single-key shortcuts (N, /, J, K, [ and ]) can be turned off in Settings (WCAG 2.1.4).
   return (
     <HotkeysProvider suspendCharacterKeys={!characterKeys}>
       <ClientOnly fallback={<BootSkeleton />}>

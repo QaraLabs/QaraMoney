@@ -1,0 +1,168 @@
+import { z } from "zod";
+
+import { dateLocale } from "./format-date.ts";
+import { dateOf } from "./month.ts";
+import { shiftDate } from "./rates.ts";
+
+// The span a screen covers (Savings, Trends): a named preset, or days the reader picked. A period
+// is what the URL says; `resolvePeriod` turns it into dates against today and the first date with
+// data. Dates are local calendar dates ('YYYY-MM-DD') and all arithmetic is on strings.
+//
+// Two spellings of a span, never mixed:
+// - `CustomPeriod` names its first and last day, both inclusive, as a reader says them and as the
+//   URL carries them (`from=2026-01-01&to=2026-06-30`).
+// - `DateRange` is what computations take: inclusive `from`, exclusive `to`, as `monthRange` gives.
+
+/** Every preset a screen can offer, in the order a list shows them. Each screen picks its own. */
+export const PERIOD_PRESETS = ["1m", "3m", "ytd", "1y", "last-year", "3y", "all"] as const;
+export type PeriodPreset = (typeof PERIOD_PRESETS)[number];
+
+/** Days the reader picked: the first and the last, both shown. */
+export interface CustomPeriod {
+  readonly first: string;
+  readonly last: string;
+}
+
+export type Period = PeriodPreset | CustomPeriod;
+
+/** Inclusive `from`, exclusive `to`. */
+export interface DateRange {
+  readonly from: string;
+  readonly to: string;
+}
+
+export const isPreset = (period: Period): period is PeriodPreset => typeof period === "string";
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A real calendar date: 2026-02-30 is not one. */
+function isCalendarDate(value: string): boolean {
+  const match = DATE.exec(value);
+  if (!match) return false;
+  const [, y, mo, d] = match.map(Number);
+  const date = new Date(Date.UTC(y ?? 0, (mo ?? 1) - 1, d ?? 1));
+  return date.getUTCFullYear() === y && date.getUTCMonth() + 1 === mo && date.getUTCDate() === d;
+}
+
+/**
+ * The search params a period writes, for a route's `validateSearch`: `period=1y`, or
+ * `from=2026-01-01&to=2026-06-30` with both days inclusive. A preset is read in any case, so links
+ * from when the presets were written `1Y` and `All` keep their meaning. Anything unreadable is
+ * dropped; `periodFromSearch` decides what the rest means.
+ */
+export const periodSearchSchema = {
+  period: z.string().toLowerCase().pipe(z.enum(PERIOD_PRESETS)).optional().catch(undefined),
+  from: z.string().refine(isCalendarDate).optional().catch(undefined),
+  to: z.string().refine(isCalendarDate).optional().catch(undefined),
+};
+
+export interface PeriodSearch {
+  readonly period?: PeriodPreset | undefined;
+  readonly from?: string | undefined;
+  readonly to?: string | undefined;
+}
+
+/**
+ * The period a URL asks for, among the presets a screen offers. Days win over a preset; days in the
+ * wrong order are swapped, a span that starts after today and a lone `from` or `to` are ignored,
+ * and the screen's default stands in for anything it does not offer.
+ */
+export function periodFromSearch(
+  search: PeriodSearch,
+  options: { presets: readonly PeriodPreset[]; fallback: PeriodPreset; today: string },
+): Period {
+  const { from, to } = search;
+  if (from !== undefined && to !== undefined) {
+    const [first, last] = from <= to ? [from, to] : [to, from];
+    if (first <= options.today) return { first, last };
+  }
+  const preset = search.period;
+  return preset !== undefined && options.presets.includes(preset) ? preset : options.fallback;
+}
+
+/** The search params for a period: none for the screen's default, so its URL stays bare. */
+export function periodToSearch(
+  period: Period,
+  fallback: PeriodPreset,
+): { period: PeriodPreset | undefined; from: string | undefined; to: string | undefined } {
+  if (!isPreset(period)) return { period: undefined, from: period.first, to: period.last };
+  return { period: period === fallback ? undefined : period, from: undefined, to: undefined };
+}
+
+/** The same day `months` months earlier, the day clamped to that month's length (Mar 31 → Feb 28). */
+function monthsBefore(date: string, months: number): string {
+  const [y = 1970, m = 1, d = 1] = date.split("-").map(Number);
+  const index = y * 12 + (m - 1) - months;
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+const ROLLING = { "1m": 1, "3m": 3, "1y": 12, "3y": 36 } as const;
+
+/**
+ * The dates a period covers, ending with today at the latest.
+ *
+ * - `1m`, `3m`, `1y`, `3y` roll back from today. Counted in days (`unit: "day"`, Savings) they open
+ *   the day after the same date that many months back, so a year to 2 Dec 2026 opens at the
+ *   balance of 2 Dec 2025. Counted in months (`unit: "month"`, Trends) they are that many calendar
+ *   months, this one included.
+ * - `ytd` opens on 1 January; `last-year` is the whole of last year.
+ * - `all` opens on `first`, the first date with data (its month's first day by month), or today.
+ * - Picked days are kept to `first`..today: a span reaching past either is cut there, and one
+ *   wholly outside shrinks to the nearest day of it.
+ */
+export function resolvePeriod(
+  period: Period,
+  options: { today: string; first: string | null; unit?: "day" | "month" },
+): DateRange {
+  const { today, first } = options;
+  const byMonth = options.unit === "month";
+  const tomorrow = shiftDate(today, 1);
+  const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
+
+  if (!isPreset(period)) {
+    const lower = first === null ? null : first < today ? first : today;
+    const clamp = (date: string) =>
+      lower !== null && date < lower ? lower : date > today ? today : date;
+    return { from: clamp(period.first), to: shiftDate(clamp(period.last), 1) };
+  }
+  const year = today.slice(0, 4);
+  switch (period) {
+    case "ytd":
+      return { from: `${year}-01-01`, to: tomorrow };
+    case "last-year":
+      return { from: `${Number(year) - 1}-01-01`, to: `${year}-01-01` };
+    case "all": {
+      const start = first !== null && first < today ? first : today;
+      return { from: byMonth ? monthStart(start) : start, to: tomorrow };
+    }
+    default: {
+      const months = ROLLING[period];
+      const from = byMonth
+        ? monthStart(monthsBefore(monthStart(today), months - 1))
+        : shiftDate(monthsBefore(today, months), 1);
+      return { from, to: tomorrow };
+    }
+  }
+}
+
+/** The days of a range as a reader picks them: the first and the last, both inclusive. */
+export const rangeDays = (range: DateRange): CustomPeriod => ({
+  first: range.from,
+  last: shiftDate(range.to, -1),
+});
+
+/**
+ * A range written out in the reader's language, the shared parts once: "1 Jan – 30 Jun 2026",
+ * "12 Dec 2025 – 30 Jun 2026", "3 Dec 2026" for a single day; "1 янв. – 30 июн. 2026 г.".
+ */
+export function formatDateRange(range: DateRange, locale: string): string {
+  const { first, last } = rangeDays(range);
+  return new Intl.DateTimeFormat(dateLocale(locale), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).formatRange(dateOf(first), dateOf(last));
+}

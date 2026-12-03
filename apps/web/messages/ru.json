@@ -249,6 +249,7 @@
   "nav_home": "QaraMoney, перейти к обзору",
   "nav_savings": "Сбережения",
   "chart_legend": "Ряды",
+  "chart_series_hidden": "скрыты",
   "valued_at": "В {currency} по курсу на {date}",
   "valued_current": "В {currency} по сегодняшнему курсу от {date}: на тот день курса нет",
   "rates_loading": "Загружаем курсы",

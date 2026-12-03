@@ -492,7 +492,10 @@ TanStack Charts. Load its Intent skills before building one.
 - Legends are chips that toggle series, on one line at every width: when the chips do not fit,
   the line scrolls sideways (trackpad, a mouse wheel, a mouse drag, Tab), and an end with more
   beyond it fades. So a legend is always one control tall, and neither its chips nor a hidden
-  series moves the plot. A chart's own controls (a split, a range) never share a wrapping line
+  series moves the plot. A chip that is on is pressed, in the series' colour; one that is off has
+  no fill, its name muted and struck through and its swatch in faint ink (a block hollow), so off
+  reads at a glance. Chips are toggle buttons (`aria-pressed`), reached with Tab and switched with
+  Enter or Space. A chart's own controls (a split, a range) never share a wrapping line
   with the legend: they keep one place at the end of the legend's row, or a row of their own on a
   phone. Plots have a fixed height, and a loading note floats over the plot instead of taking a
   row.

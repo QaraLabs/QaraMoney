@@ -249,6 +249,7 @@
   "nav_home": "QaraMoney, go to Overview",
   "nav_savings": "Savings",
   "chart_legend": "Series",
+  "chart_series_hidden": "hidden",
   "valued_at": "In {currency} at the rates of {date}",
   "valued_current": "In {currency} at today’s rate of {date}: no rate was published for the day",
   "rates_loading": "Loading rates",

@@ -149,8 +149,8 @@ single-colour version is for places where gold cannot be used.
 
 Three zones, left to right:
 
-- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Savings, Breakdown
-  and Trends; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
+- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Breakdown, Plan,
+  Savings and Trends; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
   sheet (only below `lg`, where the panel is a sheet), the command menu, sync state (sync now on press, the last sync or the
   error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
   shortcut; the active item sits on `selected` in full ink with its icon filled, the rest are
@@ -212,11 +212,11 @@ Three zones, left to right:
   editor rises as a bottom sheet, at most 94% of the screen, in thumb reach.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach,
   of at most five 48px targets, so it fits a 320px screen with room between them: Overview,
-  Transactions, Savings, Breakdown, then More. More opens a sheet from the bottom with Trends,
-  Accounts (the accounts sheet) and Settings, 48px rows above the home indicator; it sits on
-  `selected` with its icon filled while Trends or Settings is open, and that row is on `selected`
-  inside it. The four screens on the bar are the ones a phone is opened for; Trends is read at
-  length and Settings rarely, so they wait one tap further. The active item is on `selected`.
+  Transactions, Breakdown, Savings, then More. More opens a sheet from the bottom with Plan,
+  Trends, Accounts (the accounts sheet) and Settings, 48px rows above the home indicator; it sits
+  on `selected` with its icon filled while Plan, Trends or Settings is open, and that row is on
+  `selected` inside it. The four screens on the bar are the ones a phone is opened for; Plan and
+  Trends are read at length and Settings rarely, so they wait one tap further. The active item is on `selected`.
   The bar sits above the home indicator (`env(safe-area-inset-bottom)`, with `viewport-fit=cover`), and
   the page clears the notch and keeps an 8px gap above the bar; the shell is `100dvh`, so it
   survives the browser's collapsing toolbar. The mark, the command menu and sync stay off it: the
@@ -269,7 +269,7 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
 - **Screens push.** The rail, the phone bar, More, the palette, Option and a digit, the logo:
   each move is an entry, and Back returns to the screen before.
 - **A detail pushes when it opens.** An open transaction (`open`, new or a copy), the day picked
-  on the Overview chart (`day`), a Savings waterfall bar's sheet (`bucket`), a category or payee
+  on the Overview chart (`day`) and a transaction opened from its list, a Savings waterfall bar's sheet (`bucket`), a category or payee
   open in its editor (`open` on Categories and Payees). Switching to
   another one replaces it, so Back closes the detail rather than stepping through each one.
   Closing it with its × or Esc steps back when the entry before is this screen without it (so
@@ -509,8 +509,28 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
   maps to a URL search param. On Transactions the search leads the filters' line (the month is in
-  the page header, as on every screen) and the month's totals are one line under it; neither wraps (a line that does not fit scrolls sideways), so a chip coming or
-  going, or the editor pane opening, never moves the list.
+  the page header, as on every screen), then the chips, then Summary and New at its end; the line
+  does not wrap (a line that does not fit scrolls sideways), so a chip coming or going, or a pane
+  opening, never moves the list. The totals are not a line over the list: each day's heading
+  carries its own, and Summary has the whole list's.
+- **Transaction search.** One field for words and filters, written as GitHub's issue search is:
+  free words match the payee, comment, category, account or the start of an amount; `key:value`
+  qualifiers narrow by one field: `account:`, `category:` (a parent takes its subcategories),
+  `payee:`, `type:` (expense, income, transfer, debt), `amount:` and `date:` (`>5000`, `<=100`,
+  `100..500`; a date is a day, a month or a year). A value with a space is quoted, a leading `-`
+  excludes, two qualifiers of one key are alternatives and everything else must all hold. Keys
+  stay English in every language, like code; the list names them in the reader's. While the caret
+  is in a word, a list under the field offers the keys it could start (all six, with their icons,
+  in an empty word) and after `key:` that key's values from the ledger, first one highlighted;
+  picking a key keeps the list open on its values, picking a value ends the token. The whole query
+  is the `q` param, so a filtered list is a link. Transactions and the Overview's list use it; `/`
+  focuses it, Esc closes the list, then clears, then leaves the field.
+- **Summary pane.** Summary (a chart toggle beside New) opens the pane the editor uses, when no
+  transaction is open: how many transactions and over which days, income minus expenses, then
+  income, expenses, transfers and debts apart, then expenses by category as one bar of shares
+  over the six largest and "N more". It adds up exactly the rows the list shows, search included,
+  at the rates the rows read, each total naming its rate date on hover. `summary` in the URL;
+  opening a transaction takes the pane and closing it brings the summary back.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
@@ -563,8 +583,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   load on their own once the browser is idle or the pointer or focus reaches the rail's button, and
   a spinner holds their place if they have not arrived.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
-  menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Savings, `⌥4` Breakdown, `⌥5` Trends (Alt and the
-  digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
+  menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Breakdown, `⌥4` Plan, `⌥5` Savings,
+  `⌥6` Trends (Alt and the digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
   Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `[`
   `]` previous and next month, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or
   loans, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
@@ -624,17 +644,21 @@ TanStack Charts. Load its Intent skills before building one.
   not. The donut's inner ring is categories. The outer ring is drawn only over a category whose
   month is split across subcategories: one arc per subcategory inside the category's angle, then
   one for what was recorded on the category itself, in stepped tints of the category's colour
-  (75% down to 35% into the surface), never the subcategories' own colours. A category with no
-  subcategories has no outer arc; grouped by payee there is no outer ring.
+  (75% down to 35% into the surface), never the subcategories' own colours. A category whose
+  month is on no subcategory splits by payee instead when two or more paid or were paid (salary
+  from two employers), the same way, with each payee's initial for a chip and "No payee" last; a
+  category with neither has no outer arc. Grouped by payee there is no outer ring.
 - The ranked list's rows are a 32px icon chip (the category's icon in its colour), name, change,
   share and amount; the name takes the free width and the figures keep theirs, right-aligned in
   tabular numerals. A category with subcategories has a chevron and expands in place (click,
   Enter or Space, the right and left arrows) to indented subcategory rows, each with its own icon
   in the category's colour; whether it is open is local to the screen. Hovering a category's
   slice lights it, its arcs and its row; hovering an arc lights it, its category and its
-  subcategory row; hovering or focusing a row lights its marks. The rest dims. The donut's centre
-  shows the hovered item's name, amount and share of the month, or the total when nothing is
-  hovered. Income gets the same block as expenses.
+  subcategory row; hovering or focusing a row lights its marks. The rest dims. Beside the donut,
+  never in its hole (a seven-figure total and a long name do not fit there), a readout shows the
+  hovered item's name, amount and share of the month, or the total when nothing is hovered; it is
+  at least as wide as a large total, so hovering moves nothing, and on a very narrow screen it
+  goes under the ring. Income gets the same block as expenses.
 - Breakdown adds three alternative chart types for the same breakdown, each 300px tall, the donut
   included, so switching between them changes no height: Trend (bars stacked by
   category across months, with an average line), Tiles (treemap, a split category's tile divided
@@ -670,14 +694,25 @@ Top to bottom: month stats, the spending chart, transactions next to planned ope
 Built so far: the month stats against the month before ("−86% vs November"), the spending line
 against the month before, the month's transactions (or a picked day's), and "Where it came from"
 and "Where it went" as donut and ranked list blocks. Planned operations and the forecast come
-next; until then they are left out rather than drawn as empty boxes. The Overview values
-everything at ZenMoney's current rates, as its stats do.
+next; until then they are left out rather than drawn as empty boxes.
 
-The third stat is the month's net between savings and the rest. "Moved to savings" is transfer
-blue with its share of income. A month that took more out of savings than it put in reads "Taken
-from savings": the positive amount in the gold `savings` colour, "Added to what is left" under
-it, never a negative saving that is a share of income. Every negative figure, percentages included, uses the U+2212
-minus.
+The stats, the spending line and the two donuts count one way, the way Breakdown and Trends do: a
+refund lowers its category's expenses and is not income, and each amount is converted at the rate
+of its own date, on the same weekly rate dates as those screens. So Income and Expenses are the
+totals of the donuts under them and the month's bars in Trends, and the four stats add up: income
+minus expenses is what was added to savings plus what is left over (Trends' "Kept").
+
+The third stat is what the month's operations did to savings, net: everything that reached a
+savings account (transfers in, and income received on the account itself, such as a deposit's
+interest) minus everything that left one (transfers out, expenses paid from it). A transfer
+between two savings accounts is neither, and exchange-rate change is not an operation; Savings
+shows it. A transfer from the main currency into another is worth what left the account. "Added
+to savings" is transfer blue with its share of income. A month that both added and took says so
+under the figure, "706 085.51 ₸ in · 400 000 ₸ out", the two amounts the net is made of. A month
+that took more out than it put in reads "Taken from savings": the positive amount in the gold
+`savings` colour, never a negative saving that is a share of income, with the in and out amounts
+under it, or "Added to what is left" when nothing was added. Every negative figure, percentages
+included, uses the U+2212 minus.
 
 The spending chart drives the transaction list. With nothing selected the list shows every
 transaction of the month, newest first. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
@@ -688,7 +723,20 @@ regular tick, and a pinned read-out on `surface-raised` at the top of the plot b
 ("9 Nov · 30 168.98 ₸ that day") with a × that clears it. Hovering other days still draws the
 crosshair and tooltip on top. Clicking the selected day again, Esc in the chart, the × or "Clear
 day" clear it. While a day is selected, the arrow keys, Home and End move it, and keyboard focus
-entering the chart starts on it.
+entering the chart starts on it. Dragging across the
+plot selects a range of days instead (`day` and `to`), and so do Shift and the arrow keys from a
+selected day: the range's spending is shaded under the line between two rules, both ends' ticks in
+bold, the read-out says what those days spent ("5 Oct – 12 Oct · 84 000 ₸ those days"), and the
+list, its title and its day line cover the range, each day under its heading.
+
+The month's list is under a heading for each day with what the day spent and earned, as on
+Transactions; a picked day's list has none, the card's title naming the day, with a line under it of what the whole
+day spent, earned and the net of the two (green with its + when it gained), search or not;
+transfers and debts are in neither. The transaction
+search (Components) sits over the list and narrows it, with the day or without; its `q` goes with
+the links into Transactions, so "All transactions" opens the same filtered list. A row opens its
+transaction in the editor as a sheet over the Overview (`open`, a detail in history), as a new
+one does, so checking or fixing one never leaves the month.
 
 The list sits in a box of a fixed height, so picking a day never changes the card's height or
 moves what is under it. From `sm` the box is seven 56px rows and scrolls inside the card,
@@ -736,13 +784,17 @@ Four cards, placed by the page's own width (the accounts panel takes a share of 
 - Narrower: one column, the total, the chart, What changed, then Largest (seven rows that scroll;
   on a phone the first six, not scrolling, and "All transactions · N").
 
-The chart card's height is the same for every chart type, side and month. What changed is two
-columns, Grew and Fell, each the five lines that moved most: the line's chip and name over a bar
-as long as its change against the largest change on either side, and the change in its money
-colour, green where it is good news (less spending, more income), plain ink where it is not. Side
-by side each column keeps room for five lines, so the row does not move; an empty side says
-"Nothing grew" or "Nothing fell". The rows do not link anywhere: Transactions has no category
-filter to open.
+The chart card's height is the same for every chart type, side and month. What changed lists
+every line with anything in the six months up to the chosen one, none folded or cut, grouped by
+the shape of those months: Steadily growing and Steadily falling (a straight line explains at
+least half of the movement), Up and down (it does not), and Steady (the spread is under a fifth of
+the average); an empty group is not shown. Within a group, the largest change first. Each row is
+the line's chip and name, a sparkline of its months up to the chosen one in the line's colour, and
+its change against the month before with the percentage under it, in its money colour: green where
+it is good news (less spending, more income), plain ink where it is not. One month's swing says
+how much; the group says whether it is a trend. A line takes one row of the card's full width,
+never a column of two, so its name is read whole. The card is as long as its lines. The rows do
+not link anywhere.
 
 ### Trends
 

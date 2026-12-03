@@ -1,5 +1,10 @@
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { foldGroups, type BreakdownGroup, type MonthBreakdown } from "#/lib/breakdown.ts";
+import {
+  foldGroups,
+  PAYEE_CHILD,
+  type BreakdownGroup,
+  type MonthBreakdown,
+} from "#/lib/breakdown.ts";
 import { categoryColor, paletteIndex } from "#/lib/category.ts";
 import type { Money } from "#/lib/money.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
@@ -9,7 +14,8 @@ import { m } from "#/shared/i18n/messages.js";
 // rest folded into one line, each with its name and colour, and a category's subcategories under
 // it. A category keeps its own colour (`categoryColor`); its subcategories take stepped tints of
 // that colour, so they read as one group and stay apart from each other. A payee takes a palette
-// colour picked by its name, so it keeps it too.
+// colour picked by its name, so it keeps it too. The folded line holds the groups it folds as its
+// children, each in its own colour, so it opens to them like a category and nothing is out of reach.
 
 export interface BreakdownSlice {
   /** Unique across lines and subcategories. */
@@ -36,8 +42,8 @@ export interface BreakdownItem extends BreakdownSlice {
   readonly change: number | null;
   readonly count: number;
   /**
-   * The subcategories, for the donut's outer ring and the expandable row; empty when the category
-   * has nothing to split, and for payees and the folded rest.
+   * The subcategories, for the donut's outer ring and the expandable row; for the folded rest, the
+   * groups it folds. Empty when a category has nothing to split, and for payees.
    */
   readonly children: readonly BreakdownSubcategory[];
 }
@@ -95,8 +101,11 @@ export function breakdownItems(b: MonthBreakdown, ledger: Ledger, limit = 8): Br
         key: `${key}/${c.key}`,
         group: key,
         // what was recorded on the category itself, beside its subcategories
-        label:
-          c.key === g.key ? m.breakdown_on_category({ category: label }) : (c.tag?.title ?? label),
+        label: c.key.startsWith(PAYEE_CHILD)
+          ? (c.payee ?? m.breakdown_no_payee())
+          : c.key === g.key
+            ? m.breakdown_on_category({ category: label })
+            : (c.tag?.title ?? label),
         parentLabel: label,
         color: subcategoryTint(color, i, g.children.length),
         tag: c.tag,
@@ -106,19 +115,33 @@ export function breakdownItems(b: MonthBreakdown, ledger: Ledger, limit = 8): Br
       })),
     };
   });
-  if (rest)
+  if (rest) {
+    const label = m.overview_more_rows({ count: rest.groups.length });
     items.push({
       key: REST_KEY,
       group: REST_KEY,
-      label: m.overview_more_rows({ count: rest.count }),
+      label,
       color: "var(--chart-4)",
       tag: null,
       total: rest.total,
       share: rest.share,
       change: null,
-      count: rest.count,
-      children: [],
+      count: rest.groups.reduce((n, g) => n + g.transactionIds.length, 0),
+      children: rest.groups.map((g) => {
+        const line = lineOf(b, g, ledger);
+        return {
+          ...line,
+          key: `${REST_KEY}/${line.key}`,
+          group: REST_KEY,
+          parentLabel: label,
+          total: g.total,
+          share: g.share,
+          // "of 8 more" says nothing the month's share does not
+          shareOfParent: null,
+        };
+      }),
     });
+  }
   return items;
 }
 

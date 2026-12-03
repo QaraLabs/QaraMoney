@@ -3,7 +3,7 @@ import { expect, it } from "vite-plus/test";
 import { money } from "#/lib/money.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 
-import { groupByDay } from "./day-groups";
+import { groupByDay } from "./day-groups.ts";
 
 it("groups newest first by day, with each day's spending and earnings apart from transfers", () => {
   const d = demoDiff(new Date(2026, 10, 18));

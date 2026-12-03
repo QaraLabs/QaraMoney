@@ -33,8 +33,8 @@ import { m } from "#/shared/i18n/messages.js";
 //
 // On a phone (below `sm`) the rail is a bar along the bottom of the screen, in thumb reach, above
 // the home indicator (the safe area): five 48px targets, which fit a 320px screen. Overview,
-// Transactions, Savings and Breakdown, the screens used most, then More, a sheet with Trends, the
-// accounts and Settings; More is on the `selected` fill while one of its pages is open. The mark,
+// Transactions, Breakdown and Savings, the screens used most, then More, a sheet with Plan, Trends,
+// the accounts and Settings; More is on the `selected` fill while one of its pages is open. The mark,
 // the command menu and sync stay off the bar: a phone has no keyboard to drive the menu, the
 // screen title names the place, and sync is in Settings.
 export function AppRail({
@@ -95,21 +95,6 @@ export function AppRail({
         </Button>
       </RailItem>
       <RailItem
-        label={m.nav_savings()}
-        shortcut={shortcuts.savings}
-        side={side}
-        active={Boolean(matchRoute({ to: "/savings" }))}
-      >
-        <Button
-          variant="quiet"
-          size="icon-lg"
-          render={<Link to="/savings" search={{ account }} />}
-          nativeButton={false}
-        >
-          <PiggyBankIcon />
-        </Button>
-      </RailItem>
-      <RailItem
         label={m.nav_breakdown()}
         shortcut={shortcuts.breakdown}
         side={side}
@@ -122,6 +107,32 @@ export function AppRail({
           nativeButton={false}
         >
           <ChartPieSliceIcon />
+        </Button>
+      </RailItem>
+      <RailItem label={m.nav_plan()} shortcut={shortcuts.plan} side={side} active={planActive}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          className="max-sm:hidden"
+          render={<Link to="/plan" search={{ account }} />}
+          nativeButton={false}
+        >
+          <CalendarCheckIcon />
+        </Button>
+      </RailItem>
+      <RailItem
+        label={m.nav_savings()}
+        shortcut={shortcuts.savings}
+        side={side}
+        active={Boolean(matchRoute({ to: "/savings" }))}
+      >
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          render={<Link to="/savings" search={{ account }} />}
+          nativeButton={false}
+        >
+          <PiggyBankIcon />
         </Button>
       </RailItem>
       <RailItem
@@ -138,17 +149,6 @@ export function AppRail({
           nativeButton={false}
         >
           <ChartLineUpIcon />
-        </Button>
-      </RailItem>
-      <RailItem label={m.nav_plan()} shortcut={shortcuts.plan} side={side} active={planActive}>
-        <Button
-          variant="quiet"
-          size="icon-lg"
-          className="max-sm:hidden"
-          render={<Link to="/plan" search={{ account }} />}
-          nativeButton={false}
-        >
-          <CalendarCheckIcon />
         </Button>
       </RailItem>
       <span className="flex-1 max-sm:hidden" />
@@ -249,18 +249,18 @@ function MoreSheet({
           </SheetHeader>
           <div className="flex flex-col gap-1 px-2">
             <MoreItem
-              active={trendsActive}
-              render={<Link to="/trends" search={{ account }} onClick={close} />}
-            >
-              <ChartLineUpIcon data-icon="inline-start" />
-              {m.nav_trends()}
-            </MoreItem>
-            <MoreItem
               active={planActive}
               render={<Link to="/plan" search={{ account }} onClick={close} />}
             >
               <CalendarCheckIcon data-icon="inline-start" />
               {m.nav_plan()}
+            </MoreItem>
+            <MoreItem
+              active={trendsActive}
+              render={<Link to="/trends" search={{ account }} onClick={close} />}
+            >
+              <ChartLineUpIcon data-icon="inline-start" />
+              {m.nav_trends()}
             </MoreItem>
             <MoreItem
               onClick={() => {

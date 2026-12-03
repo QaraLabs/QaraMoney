@@ -167,6 +167,22 @@ export function convertAt(value: Money, date: string, table: RateTable): Valued 
   };
 }
 
+/**
+ * One leg of a transfer in the table's base, signed as `leg` is. When the other leg is already in the base, that leg
+ * is the value: the rate the transfer implies is what the user actually got. Otherwise the market rate of `date`.
+ */
+export function convertLeg(leg: Money, counter: Money, date: string, table: RateTable): Valued {
+  if (leg.instrument === table.base || counter.instrument !== table.base || leg.units === 0)
+    return convertAt(leg, date, table);
+  return {
+    money: { units: Math.sign(leg.units) * Math.abs(counter.units), instrument: table.base },
+    source: leg,
+    rate: Math.abs(counter.units / leg.units),
+    rateDate: date,
+    rateSource: "transfer",
+  };
+}
+
 /** What a converted total needs to say about its rates in a tooltip. */
 export interface RateNote {
   /** The oldest rate date used; null when nothing was converted. */

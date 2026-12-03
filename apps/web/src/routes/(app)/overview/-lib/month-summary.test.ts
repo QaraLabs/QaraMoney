@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import type { AnalyticsContext } from "#/lib/breakdown.ts";
 import { money } from "#/lib/money.ts";
+import { buildRateTable } from "#/lib/rates.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
@@ -8,10 +10,13 @@ import { monthSummary } from "./month-summary";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const KZT = demoIds.instrument.KZT;
-const context = {
-  currency: KZT,
-  rates: new Map((d.instrument ?? []).map((i) => [i.id, i])),
+const USD = demoIds.instrument.USD;
+// no historical days: every conversion is the fixture's current rate
+const context: AnalyticsContext = {
   accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
+  tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
+  merchantsById: new Map(),
+  rates: buildRateTable({ base: KZT, instruments: d.instrument ?? [], days: [], maxAgeDays: 0 }),
 };
 const A = demoIds.account;
 const base = d.transaction?.[0];
@@ -56,11 +61,12 @@ describe("month summary", () => {
       [income(800), expense(750)],
       context,
     );
-    expect(summary.income.total.money).toEqual(money(1000, KZT));
-    expect(summary.expenses.total.money).toEqual(money(600, KZT));
-    expect(summary.savings.direction).toBe("moved");
-    expect(summary.savings.total.money).toEqual(money(250, KZT));
-    expect(summary.leftOver.total.money).toEqual(money(150, KZT));
+    expect(summary.income.total).toEqual(money(1000, KZT));
+    expect(summary.expenses.total).toEqual(money(600, KZT));
+    expect(summary.savings.total).toEqual(money(250, KZT));
+    expect(summary.savings.added).toEqual(money(250, KZT));
+    expect(summary.savings.taken).toEqual(money(0, KZT));
+    expect(summary.leftOver.total).toEqual(money(150, KZT));
     expect(summary.income.change).toBeCloseTo(0.25);
     expect(summary.expenses.change).toBeCloseTo(-0.2);
     // nothing was saved the month before
@@ -72,21 +78,20 @@ describe("month summary", () => {
   it("has no shares in a month without income", () => {
     const summary = monthSummary([expense(10)], [], context);
     expect(summary.savings.share).toBeNull();
-    expect(summary.leftOver.total.money).toEqual(money(-10, KZT));
+    expect(summary.leftOver.total).toEqual(money(-10, KZT));
   });
 
   it("gives no share of income where the figure is not a part of it", () => {
     // early in a month: little income so far, more moved and spent than came in
     const summary = monthSummary([income(100), toSavings(108), expense(52)], [], context);
-    expect(summary.savings.direction).toBe("moved");
     // 108% of income is not a share of it
     expect(summary.savings.share).toBeNull();
     // nor is a negative amount left over
-    expect(summary.leftOver.total.money).toEqual(money(-60, KZT));
+    expect(summary.leftOver.total).toEqual(money(-60, KZT));
     expect(summary.leftShare).toBeNull();
   });
 
-  it("reads a month that took more out of savings than it put in as taken, with a positive amount", () => {
+  it("nets what was taken from savings against what was added, and keeps both", () => {
     const fromSavings = row({
       outcomeAccount: A.deposit,
       incomeAccount: A.card,
@@ -98,11 +103,58 @@ describe("month summary", () => {
       [],
       context,
     );
-    expect(summary.savings.direction).toBe("taken");
-    expect(summary.savings.total.money).toEqual(money(200, KZT));
-    // no share of income: nothing of the income went to savings
+    expect(summary.savings.added).toEqual(money(100, KZT));
+    expect(summary.savings.taken).toEqual(money(300, KZT));
+    expect(summary.savings.total).toEqual(money(-200, KZT));
+    // no share of income: nothing of the income stayed in savings
     expect(summary.savings.share).toBeNull();
     // what came back from savings is left to spend
-    expect(summary.leftOver.total.money).toEqual(money(300, KZT));
+    expect(summary.leftOver.total).toEqual(money(300, KZT));
+  });
+
+  it("nets a refund against expenses instead of counting it as income, as the donuts do", () => {
+    // money back in an expense-only category
+    const refund = income(40, demoIds.tag.groceries);
+    const summary = monthSummary(
+      [income(1000), expense(600, demoIds.tag.groceries), refund],
+      [],
+      context,
+    );
+    expect(summary.income.total).toEqual(money(1000, KZT));
+    expect(summary.expenses.total).toEqual(money(560, KZT));
+    expect(summary.leftOver.total).toEqual(money(440, KZT));
+  });
+
+  it("counts interest paid onto a deposit as added to savings, not as left over", () => {
+    const interest = row({
+      incomeAccount: A.deposit,
+      outcomeAccount: A.deposit,
+      income: 70,
+      outcome: 0,
+      tag: [demoIds.tag.interest],
+    });
+    const summary = monthSummary(
+      [income(1000), expense(600), toSavings(100), interest],
+      [],
+      context,
+    );
+    expect(summary.income.total).toEqual(money(1070, KZT));
+    expect(summary.savings.added).toEqual(money(170, KZT));
+    // income − expenses = added to savings + left over
+    expect(summary.leftOver.total).toEqual(money(300, KZT));
+  });
+
+  it("values a move into foreign-currency savings by what left the account", () => {
+    const bought = row({
+      outcomeAccount: A.card,
+      outcomeInstrument: KZT,
+      outcome: 51000,
+      incomeAccount: A.savingsUsd,
+      incomeInstrument: USD,
+      income: 100,
+    });
+    const summary = monthSummary([income(60000), bought], [], context);
+    expect(summary.savings.added).toEqual(money(51000, KZT));
+    expect(summary.leftOver.total).toEqual(money(9000, KZT));
   });
 });

@@ -89,7 +89,7 @@ describe("flows", () => {
     expect(flows.income.money).toEqual(money(1000, KZT));
     expect(flows.expenses.money).toEqual(money(300, KZT));
     expect(flows.transfers.money).toEqual(money(290, KZT));
-    expect(flows.movedToSavings.money).toEqual(money(160, KZT));
+    expect(flows.debts.money).toEqual(money(70, KZT));
     expect(flows.income.rateDate).toBeNull();
   });
 

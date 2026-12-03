@@ -11,6 +11,7 @@ import {
 } from "#/lib/money.ts";
 import {
   convertAt,
+  convertLeg,
   NO_RATES,
   noteOf,
   sampleDates,
@@ -154,24 +155,13 @@ function entryOf(t: Transaction, flow: SavingsEntry["flow"], rates: RateTable): 
   const counter = transfer ? (intoSavings ? legs.outcome : legs.income) : null;
   const base = { transaction: t, flow, account, counter };
   const other = transfer ? ((intoSavings ? t.outcomeAccount : t.incomeAccount) ?? null) : null;
-  // the rate a cross-currency transfer implies beats the market rate: it is what the user actually got
-  if (
-    counter !== null &&
-    native.instrument !== rates.base &&
-    counter.instrument === rates.base &&
-    native.units !== 0
-  ) {
-    return {
-      ...base,
-      otherAccount: other,
-      money: { units: Math.sign(native.units) * counter.units, instrument: rates.base },
-      source: native,
-      rate: counter.units / Math.abs(native.units),
-      rateDate: t.date,
-      rateSource: "transfer",
-    };
-  }
-  return { ...base, otherAccount: other, ...convertAt(native, t.date, rates) };
+  return {
+    ...base,
+    otherAccount: other,
+    ...(counter === null
+      ? convertAt(native, t.date, rates)
+      : convertLeg(native, counter, t.date, rates)),
+  };
 }
 
 const inPeriod = (t: Transaction, period: Period) => t.date >= period.from && t.date < period.to;

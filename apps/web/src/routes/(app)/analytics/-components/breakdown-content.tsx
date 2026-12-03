@@ -142,7 +142,7 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
           </CardContent>
         </>
       }
-      changes={<MonthChanges breakdown={b} ledger={ledger} />}
+      changes={<MonthChanges months={data.months} selected={month} breakdown={b} ledger={ledger} />}
       largest={
         <Largest
           largest={b.largest}

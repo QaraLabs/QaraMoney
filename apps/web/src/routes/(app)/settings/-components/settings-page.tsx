@@ -52,10 +52,10 @@ export function SettingsPage() {
   const screens = [
     [m.nav_overview(), caps(shortcuts.overview)],
     [m.nav_transactions(), caps(shortcuts.transactions)],
-    [m.nav_savings(), caps(shortcuts.savings)],
     [m.nav_breakdown(), caps(shortcuts.breakdown)],
-    [m.nav_trends(), caps(shortcuts.trends)],
     [m.nav_plan(), caps(shortcuts.plan)],
+    [m.nav_savings(), caps(shortcuts.savings)],
+    [m.nav_trends(), caps(shortcuts.trends)],
   ] as const;
   // each account group's hide shortcut, in the panel's order
   const groups = [

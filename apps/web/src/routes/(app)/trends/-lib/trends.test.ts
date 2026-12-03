@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { sumMoney } from "#/lib/money.ts";
 import { monthSchema } from "#/lib/month.ts";
-import { buildRateTable } from "#/lib/rates.ts";
+import { buildRateTable, dayNumber } from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
 import type { Merchant } from "#/shared/api/zenmoney/merchants.ts";
@@ -219,7 +219,7 @@ describe("month breakdown by category", () => {
     ]);
   });
 
-  it("compares with the month before, including a group that dropped to nothing", () => {
+  it("compares with the month before", () => {
     expect(b.previous).toEqual(kzt(18000));
     expect(b.change).toBe(8500 / 18000);
     expect(b.groups[0]).toMatchObject({
@@ -227,10 +227,6 @@ describe("month breakdown by category", () => {
       delta: kzt(8000),
       change: 8000 / 12000,
     });
-    expect(b.grew.map((g) => g.key)).toEqual(["food", "clothes"]);
-    expect(b.fell.map((g) => [g.key, g.total.units, g.delta.units])).toEqual([
-      ["taxi", 0, -4000 * 10_000],
-    ]);
   });
 
   it("lists the largest transactions without refunds, converted on their date", () => {
@@ -265,8 +261,6 @@ describe("month breakdown by category", () => {
       total: kzt(0),
       change: null,
       groups: [],
-      grew: [],
-      fell: [],
       largest: [],
     });
   });
@@ -303,7 +297,11 @@ describe("folding the tail", () => {
     expect(foldGroups(b, 3)).toEqual({ top: b.groups, rest: null });
     const folded = foldGroups(b, 2);
     expect(folded.top.map((g) => g.key)).toEqual(["green market"]);
-    expect(folded.rest).toEqual({ total: kzt(13500), share: 13500 / 26500, count: 2 });
+    expect(folded.rest).toEqual({
+      total: kzt(13500),
+      share: 13500 / 26500,
+      groups: b.groups.slice(1),
+    });
   });
 });
 
@@ -315,9 +313,14 @@ describe("trends", () => {
     expect(monthEnd(JAN, TODAY)).toBe("2026-01-31");
     expect(monthEnd(FEB, TODAY)).toBe(TODAY);
     const sampling = analyticsSampling(JAN, FEB, TODAY);
-    expect(sampling.dates[0]).toBe("2025-12-31");
-    expect(sampling.dates.at(-1)).toBe(TODAY);
-    expect(sampling.step).toBe(1);
+    // every seventh day whatever the span, so a transaction is worth the same on every screen
+    expect(sampling.step).toBe(7);
+    expect(sampling.dates.every((d) => dayNumber(d) % 7 === 0)).toBe(true);
+    const first = sampling.dates[0] ?? "";
+    expect(first <= "2025-12-31" && first > "2025-12-24").toBe(true);
+    expect(analyticsSampling(FEB, FEB, TODAY).dates).toEqual(
+      sampling.dates.filter((d) => d > "2026-01-24"),
+    );
   });
 
   it("stacks net worth by account group at each month's rate", () => {

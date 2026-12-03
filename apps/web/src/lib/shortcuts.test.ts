@@ -8,10 +8,10 @@ describe("shortcuts", () => {
     expect([
       shortcuts.overview,
       shortcuts.transactions,
-      shortcuts.savings,
       shortcuts.breakdown,
-      shortcuts.trends,
       shortcuts.plan,
+      shortcuts.savings,
+      shortcuts.trends,
     ]).toEqual([
       "Alt+[Digit1]",
       "Alt+[Digit2]",
@@ -42,7 +42,7 @@ describe("shortcuts", () => {
       platform: "mac" | "windows" | "linux",
     ) => shortcutCaps(shortcut, formatForDisplay, platform);
     expect(caps(shortcuts.overview, "mac")).toEqual(["⌥", "1"]);
-    expect(caps(shortcuts.trends, "windows")).toEqual(["Alt", "5"]);
+    expect(caps(shortcuts.trends, "windows")).toEqual(["Alt", "6"]);
     expect(caps(shortcuts.save, "mac")).toEqual(["⌘", "↵"]);
     expect(caps(shortcuts.save, "linux")).toEqual(["Ctrl", "Enter"]);
     expect(caps(shortcuts.hideSavings, "windows")).toEqual(["Shift", "H"]);

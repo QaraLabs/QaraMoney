@@ -1,7 +1,7 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { PlusIcon, TrayIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
@@ -12,7 +12,14 @@ import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/compone
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card.tsx";
 import {
   Empty,
   EmptyContent,
@@ -23,22 +30,33 @@ import {
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
-import { useNewTransaction } from "#/features/transaction-editor/index.ts";
+import {
+  TransactionEditor,
+  TransactionEditorSheet,
+  useNewTransaction,
+} from "#/features/transaction-editor/index.ts";
+import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
-import { monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
+import { groupByDay } from "#/lib/day-groups.ts";
+import { analyticsSampling, monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
   formatComparedMonth,
   formatDay,
   formatMonth,
+  formatShortDate,
   formatMonthInText,
 } from "#/lib/format-date.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
-import { movementTone } from "#/lib/ledger.ts";
+import { flowsOf, movementTone } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
-import { buildRateTable, shiftDate } from "#/lib/rates.ts";
+import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
+import { shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
+import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
+import { useRateTable } from "#/shared/api/rates/queries.ts";
+import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -58,10 +76,11 @@ export function OverviewPage() {
   const syncNow = useSyncNow();
 
   const show = (next: Month) =>
-    void navigate({ search: (prev) => ({ ...prev, month: next, day: undefined }) });
+    void navigate({ search: (prev) => ({ ...prev, month: next, day: undefined, to: undefined }) });
   const go = (count: number) => show(shiftMonth(month, count));
   useHotkey(shortcuts.previousMonth, () => go(-1));
   useHotkey(shortcuts.nextMonth, () => go(1));
+  const base = state.ledger?.instruments.get(state.ledger.currency);
 
   return (
     <Page>
@@ -71,8 +90,8 @@ export function OverviewPage() {
           <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
         </PageHeaderControls>
       </PageHeader>
-      {state.status === "ready" ? (
-        <Month ledger={state.ledger} month={month} />
+      {base && state.status === "ready" ? (
+        <Month ledger={state.ledger} base={base} month={month} />
       ) : state.status === "error" ? (
         <Card>
           <CardContent>
@@ -95,49 +114,61 @@ export function OverviewPage() {
   );
 }
 
-function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
-  const { account, day } = route.useSearch();
+function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; month: Month }) {
+  const { account, day, to, q, open } = route.useSearch();
+  // the days picked on the chart: one, a range, or none
+  const last = to ?? day;
+  const picked = (date: string) =>
+    day !== undefined && last !== undefined && date >= day && date <= last;
   const newTransaction = useNewTransaction();
   const navigate = route.useNavigate();
   const pickDay = useCallback(
-    (date: string | undefined) => void navigate({ search: (prev) => ({ ...prev, day: date }) }),
+    (date: string | undefined) =>
+      void navigate({ search: (prev) => ({ ...prev, day: date, to: undefined }) }),
+    [navigate],
+  );
+  const pickRange = useCallback(
+    (from: string, through: string) =>
+      void navigate({ search: (prev) => ({ ...prev, day: from, to: through }) }),
+    [navigate],
+  );
+  const closeEditor = useCallback(
+    () => void navigate({ search: (prev) => ({ ...prev, open: undefined }) }),
     [navigate],
   );
   const locale = useSelector(localeAtom);
   const current = useTransactions({ account, ...monthRange(month) }).data;
   const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
   const markers = useReminderMarkers(monthRange(month)).data;
-  const context = useMemo(
-    () => ({
-      currency: ledger.currency,
-      rates: ledger.instruments,
-      accountsById: ledger.accountsById,
-    }),
-    [ledger],
+  const today = isoDate(new Date());
+  // Each amount at the rate of its own date, on the dates Breakdown and Trends use, so this month
+  // reads the same there. Until a rate set arrives its dates convert at ZenMoney's current rate.
+  const sampling = useMemo(
+    () => analyticsSampling(shiftMonth(month, -1), month, today),
+    [month, today],
   );
-  const summary = useMemo(
-    () => (current && previous ? monthSummary(current, previous, context) : null),
-    [current, previous, context],
-  );
-  // The Overview values the month at ZenMoney's current rates, as its stats do: a rate table with
-  // no historical days, so every conversion is today's rate and says so.
+  const rates = useRateTable({
+    base,
+    instruments: ledger.instruments,
+    dates: sampling.dates,
+    step: sampling.step,
+    today,
+  }).table;
   const analytics = useMemo(
     (): AnalyticsContext => ({
       accountsById: ledger.accountsById,
       tagsById: ledger.tagsById,
       merchantsById: ledger.merchantsById,
-      rates: buildRateTable({
-        base: ledger.currency,
-        instruments: ledger.instruments.values(),
-        days: [],
-        maxAgeDays: 0,
-      }),
+      rates,
     }),
-    [ledger],
+    [ledger, rates],
+  );
+  const summary = useMemo(
+    () => (current && previous ? monthSummary(current, previous, analytics) : null),
+    [current, previous, analytics],
   );
   const charts = useMemo(() => {
     if (!current || !previous) return null;
-    const today = isoDate(new Date());
     const spending = spendingByDay(current, month, analytics, today);
     // the plan of the account the screen is filtered by, as its transactions are
     const plans = (markers ?? []).filter(
@@ -156,10 +187,38 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
       ),
       before: spendingByDay(previous, shiftMonth(month, -1), analytics),
     };
-  }, [current, previous, markers, account, month, analytics]);
+  }, [current, previous, markers, account, month, analytics, today]);
+  const query = useMemo(() => parseQuery(q ?? ""), [q]);
+  const groups = useMemo(() => {
+    if (!current) return [];
+    const listed = current.filter(
+      (t) => (!day || picked(t.date)) && matchesQuery(t, query, ledger),
+    );
+    return groupByDay(listed, {
+      currency: ledger.currency,
+      rates: ledger.instruments,
+      accountsById: ledger.accountsById,
+    });
+  }, [current, day, last, query, ledger]);
+  // the picked day as a whole, whatever the search: what it spent, earned, and the two together
+  const dayFlows = useMemo(
+    () =>
+      current && day
+        ? flowsOf(
+            current.filter((t) => picked(t.date)),
+            {
+              currency: ledger.currency,
+              rates: ledger.instruments,
+              accountsById: ledger.accountsById,
+            },
+          )
+        : null,
+    [current, day, last, ledger],
+  );
   if (!current || !summary || !charts) return <OverviewSkeleton />;
 
   const main = ledger.currencyOf(ledger.currency);
+  const taken = summary.savings.total.units < 0;
   const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
@@ -167,7 +226,6 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
       : Math.round(stat.change * 100) === 0
         ? m.overview_same({ month: before })
         : m.overview_vs({ change: formatChange(stat.change, locale), month: before });
-  const shown = day ? current.filter((t) => t.date === day) : current;
   const daysInMonth = Number(shiftDate(monthRange(month).to, -1).slice(8));
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
   const monthName = formatMonthInText(month, locale);
@@ -181,7 +239,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
               <StatLabel>{m.overview_income()}</StatLabel>
               <StatValue>
                 <Amount
-                  value={summary.income.total.money}
+                  value={summary.income.total}
                   currency={main}
                   tone="income"
                   size="headline"
@@ -192,44 +250,57 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             <Stat>
               <StatLabel>{m.overview_expenses()}</StatLabel>
               <StatValue>
-                <Amount value={summary.expenses.total.money} currency={main} size="headline" />
+                <Amount value={summary.expenses.total} currency={main} size="headline" />
               </StatValue>
               <StatDetail>{comparison(summary.expenses)}</StatDetail>
             </Stat>
-            {/* money that came back out of savings is a transfer to spend, not a negative saving */}
+            {/* The net of the month's moves with savings. A month that took more out than it put
+                in is the amount taken, in gold: not a negative saving. */}
             <Stat>
-              <StatLabel>
-                {summary.savings.direction === "taken" ? m.overview_taken() : m.overview_saved()}
-              </StatLabel>
+              <StatLabel>{taken ? m.overview_taken() : m.overview_saved()}</StatLabel>
               <StatValue>
                 <Amount
-                  value={summary.savings.total.money}
+                  value={taken ? negate(summary.savings.total) : summary.savings.total}
                   currency={main}
-                  tone={
-                    movementTone[
-                      summary.savings.direction === "taken" ? "from-savings" : "to-savings"
-                    ]
-                  }
+                  tone={movementTone[taken ? "from-savings" : "to-savings"]}
                   size="headline"
                 />
               </StatValue>
               <StatDetail>
-                {summary.savings.direction === "taken"
-                  ? m.overview_taken_detail()
-                  : summary.savings.share === null
-                    ? comparison(summary.savings)
-                    : m.overview_of_income({
-                        percent: formatPercent(summary.savings.share, locale),
-                      })}
+                {summary.savings.added.units > 0 && summary.savings.taken.units > 0 ? (
+                  // both ways in one month: the two amounts the net is made of
+                  <>
+                    <Amount
+                      value={summary.savings.added}
+                      currency={main}
+                      tone="muted"
+                      size="label"
+                    />{" "}
+                    {m.overview_saved_in()} ·{" "}
+                    <Amount
+                      value={summary.savings.taken}
+                      currency={main}
+                      tone="muted"
+                      size="label"
+                    />{" "}
+                    {m.overview_saved_out()}
+                  </>
+                ) : taken ? (
+                  m.overview_taken_detail()
+                ) : summary.savings.share === null ? (
+                  comparison(summary.savings)
+                ) : (
+                  m.overview_of_income({ percent: formatPercent(summary.savings.share, locale) })
+                )}
               </StatDetail>
             </Stat>
             <Stat>
               <StatLabel>{m.overview_left()}</StatLabel>
               <StatValue>
                 <Amount
-                  value={summary.leftOver.total.money}
+                  value={summary.leftOver.total}
                   currency={main}
-                  tone={summary.leftOver.total.money.units < 0 ? "negative" : "plain"}
+                  tone={summary.leftOver.total.units < 0 ? "negative" : "plain"}
                   size="headline"
                 />
               </StatValue>
@@ -273,14 +344,55 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             monthName={monthName}
             previousName={previousName}
             day={day}
+            to={to}
             onDayChange={pickDay}
+            onRangeChange={pickRange}
           />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>{day ? formatDay(day, locale) : m.nav_transactions()}</CardTitle>
+          <CardTitle>
+            {day && to
+              ? `${formatShortDate(day, locale)} – ${formatShortDate(to, locale)}`
+              : day
+                ? formatDay(day, locale)
+                : m.nav_transactions()}
+          </CardTitle>
+          {dayFlows && (
+            <CardDescription>
+              <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 type-label font-normal">
+                <div className="flex items-center gap-1.5">
+                  <dt>{m.overview_day_spent()}</dt>
+                  <dd>
+                    <Amount value={dayFlows.expenses.money} currency={main} size="label" />
+                  </dd>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <dt>{m.overview_day_earned()}</dt>
+                  <dd>
+                    <Amount
+                      value={dayFlows.income.money}
+                      currency={main}
+                      tone="income"
+                      size="label"
+                    />
+                  </dd>
+                </div>
+                {/* earned minus spent: transfers and debts are in neither */}
+                <div className="flex items-center gap-1.5">
+                  <dt>{m.overview_day_net()}</dt>
+                  <dd>
+                    <DayNet
+                      value={subtractMoney(dayFlows.income.money, dayFlows.expenses.money)}
+                      currency={main}
+                    />
+                  </dd>
+                </div>
+              </dl>
+            </CardDescription>
+          )}
           <CardAction>
             {/* Pulled out by the button's own padding, so its label ends on the amounts' edge
                 and the header keeps the title's height. */}
@@ -289,7 +401,9 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                 variant="ghost"
                 size="sm"
                 className="-my-1.5 -mr-3.5"
-                onClick={() => void navigate({ search: (prev) => ({ ...prev, day: undefined }) })}
+                onClick={() =>
+                  void navigate({ search: (prev) => ({ ...prev, day: undefined, to: undefined }) })
+                }
               >
                 <XIcon data-icon="inline-start" />
                 {m.overview_clear_day()}
@@ -299,7 +413,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                 variant="ghost"
                 size="sm"
                 className="-my-1.5 -mr-3.5"
-                render={<Link to="/transactions" search={{ account, month }} />}
+                render={<Link to="/transactions" search={{ account, month, q }} />}
                 nativeButton={false}
               >
                 {m.overview_all_transactions()}
@@ -307,40 +421,85 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             )}
           </CardAction>
         </CardHeader>
-        <CardContent className="px-0">
+        <CardContent className="flex flex-col gap-2 px-0">
+          <TransactionSearch
+            value={q ?? ""}
+            onChange={(next) =>
+              void navigate({
+                search: (prev) => ({ ...prev, q: next || undefined }),
+                replace: true,
+              })
+            }
+            ledger={ledger}
+            className="px-(--card-spacing) sm:max-w-[calc(24rem+2*var(--card-spacing))]"
+          />
           <OverviewTransactions
-            key={`${month}:${day ?? ""}`}
-            transactions={shown}
+            key={`${month}:${day ?? ""}:${to ?? ""}:${q ?? ""}`}
+            groups={groups}
+            days={!day || to !== undefined}
             ledger={ledger}
             account={account}
             month={month}
+            query={q}
             monthCount={current.length}
             empty={
               <Empty className="py-0">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
-                    <TrayIcon />
+                    {q ? <MagnifyingGlassIcon /> : <TrayIcon />}
                   </EmptyMedia>
                   <EmptyTitle>
-                    {day
-                      ? m.overview_empty_day_title()
-                      : m.tx_empty_month_title({ month: monthName })}
+                    {q
+                      ? m.tx_empty_search_title({ query: q })
+                      : day
+                        ? m.overview_empty_day_title()
+                        : m.tx_empty_month_title({ month: monthName })}
                   </EmptyTitle>
                   <EmptyDescription>
-                    {day ? m.overview_empty_day_description() : m.tx_empty_description()}
+                    {q
+                      ? m.overview_empty_search_description()
+                      : day
+                        ? m.overview_empty_day_description()
+                        : m.tx_empty_description()}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  <Button onClick={newTransaction}>
-                    <PlusIcon data-icon="inline-start" />
-                    {m.transactions_new()}
-                  </Button>
+                  {q ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        void navigate({ search: (prev) => ({ ...prev, q: undefined }) })
+                      }
+                    >
+                      {m.tx_clear_search()}
+                    </Button>
+                  ) : (
+                    <Button onClick={newTransaction}>
+                      <PlusIcon data-icon="inline-start" />
+                      {m.transactions_new()}
+                    </Button>
+                  )}
                 </EmptyContent>
               </Empty>
             }
           />
         </CardContent>
       </Card>
+
+      {/* A row opens its transaction here, in the editor as a sheet, rather than leaving for
+          Transactions; `open` is a detail in history, so Back closes it too. */}
+      {open && (
+        <TransactionEditorSheet onClose={closeEditor}>
+          <TransactionEditor
+            key={open}
+            ledger={ledger}
+            open={open}
+            account={account}
+            focusAmount
+            onClose={closeEditor}
+          />
+        </TransactionEditorSheet>
+      )}
 
       <div className="grid gap-3 max-sm:gap-2 xl:grid-cols-2">
         {(
@@ -366,6 +525,19 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         ))}
       </div>
     </>
+  );
+}
+
+/** A day's net: a gain in green with its +, a loss in plain ink with its minus. */
+function DayNet({ value, currency }: { value: Money; currency: CurrencyInfo }) {
+  return (
+    <Amount
+      value={value}
+      currency={currency}
+      tone={value.units > 0 ? "income" : "plain"}
+      signed
+      size="label"
+    />
   );
 }
 

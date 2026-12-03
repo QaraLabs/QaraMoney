@@ -20,9 +20,9 @@ import { z } from "zod";
 // to it instead of adding a copy: the entry before keeps its scroll position and Forward still works.
 
 /** Search params that open a detail on a screen. `copy` rides with `open` (a duplicate's source). */
-const DETAIL_PARAMS = ["open", "copy", "day", "bucket"];
+const DETAIL_PARAMS = ["open", "copy", "day", "to", "bucket"];
 /** A month change on Overview also clears the day picked in the old month. */
-const MONTH_PARAMS = ["month", "day"];
+const MONTH_PARAMS = ["month", "day", "to"];
 /** Month steps closer together than this make one entry. */
 export const STEP_WINDOW_MS = 1500;
 

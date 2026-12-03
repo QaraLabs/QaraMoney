@@ -1,18 +1,14 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link, useElementScrollRestoration } from "@tanstack/react-router";
-import { useSelector } from "@tanstack/react-store";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 
-import { Amount } from "#/components/money/amount.tsx";
-import { TransactionRow } from "#/features/transaction-row/index.ts";
+import { DayHeader, TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { formatDay } from "#/lib/format-date.ts";
-import { localeAtom } from "#/lib/locale.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { DayGroup } from "../-lib/day-groups.ts";
+import type { DayGroup } from "#/lib/day-groups.ts";
 
 const route = getRouteApi("/(app)/transactions/");
 
@@ -35,7 +31,6 @@ export function TransactionList({
 }) {
   const { open } = route.useSearch();
   const navigate = route.useNavigate();
-  const locale = useSelector(localeAtom);
   const scrollRef = useRef<HTMLDivElement>(null);
   const main = ledger.currencyOf(ledger.currency);
 
@@ -116,32 +111,7 @@ export function TransactionList({
               role="listitem"
             >
               {item.kind === "day" ? (
-                <div className="flex h-11 items-end justify-between gap-3 px-3 pb-2">
-                  <h2 className="truncate type-label text-muted-foreground">
-                    {formatDay(item.group.date, locale)}
-                  </h2>
-                  <span className="flex shrink-0 items-center gap-1.5 type-label font-normal text-muted-foreground">
-                    {item.group.expenses.money.units !== 0 && (
-                      <Amount
-                        value={item.group.expenses.money}
-                        currency={main}
-                        tone="muted"
-                        size="label"
-                      />
-                    )}
-                    {item.group.expenses.money.units !== 0 &&
-                      item.group.income.money.units !== 0 &&
-                      " · "}
-                    {item.group.income.money.units !== 0 && (
-                      <Amount
-                        value={item.group.income.money}
-                        currency={main}
-                        tone="income"
-                        size="label"
-                      />
-                    )}
-                  </span>
-                </div>
+                <DayHeader group={item.group} currency={main} />
               ) : (
                 <div>
                   <TransactionRow

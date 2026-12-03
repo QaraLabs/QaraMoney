@@ -95,13 +95,6 @@ export function PaletteCommands({
           onSelect: () => void navigate({ to: "/transactions", search: { account } }),
         },
         {
-          id: "savings",
-          label: m.nav_savings(),
-          icon: PiggyBankIcon,
-          shortcut: shortcuts.savings,
-          onSelect: () => void navigate({ to: "/savings", search: { account } }),
-        },
-        {
           id: "breakdown",
           label: m.nav_breakdown(),
           icon: ChartPieSliceIcon,
@@ -109,18 +102,25 @@ export function PaletteCommands({
           onSelect: () => void navigate({ to: "/analytics", search: { account } }),
         },
         {
-          id: "trends",
-          label: m.nav_trends(),
-          icon: ChartLineUpIcon,
-          shortcut: shortcuts.trends,
-          onSelect: () => void navigate({ to: "/trends", search: { account } }),
-        },
-        {
           id: "plan",
           label: m.nav_plan(),
           icon: CalendarCheckIcon,
           shortcut: shortcuts.plan,
           onSelect: () => void navigate({ to: "/plan", search: { account } }),
+        },
+        {
+          id: "savings",
+          label: m.nav_savings(),
+          icon: PiggyBankIcon,
+          shortcut: shortcuts.savings,
+          onSelect: () => void navigate({ to: "/savings", search: { account } }),
+        },
+        {
+          id: "trends",
+          label: m.nav_trends(),
+          icon: ChartLineUpIcon,
+          shortcut: shortcuts.trends,
+          onSelect: () => void navigate({ to: "/trends", search: { account } }),
         },
         {
           id: "settings",

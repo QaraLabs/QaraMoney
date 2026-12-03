@@ -1,12 +1,17 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
-import { useMemo, useRef } from "react";
+import {
+  ChartBarIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  TrayIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
+import { useMemo } from "react";
 
 import { ScrollRow } from "#/components/scroll-row.tsx";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
-import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
@@ -27,22 +32,24 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "#/components/ui/empty.tsx";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { Toggle } from "#/components/ui/toggle.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
+import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { formatMonthInText } from "#/lib/format-date.ts";
-import { flowsOf } from "#/lib/ledger.ts";
+import { groupByDay } from "#/lib/day-groups.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { groupByDay } from "../-lib/day-groups.ts";
-import { matchesSearch } from "../-lib/search.ts";
 import { EditorPane } from "./editor-pane.tsx";
+import { SummaryPane } from "./summary-pane.tsx";
 import { TransactionList } from "./transaction-list.tsx";
 
 const route = getRouteApi("/(app)/transactions/");
@@ -53,11 +60,11 @@ export function TransactionsPage() {
   return (
     // the list scrolls inside its card, so the header and filters stay in place
     <Page scroll={false} className="flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
-        <Header />
-        {state.status === "ready" ? (
-          <Ledgered ledger={state.ledger} />
-        ) : (
+      {state.status === "ready" ? (
+        <Ledgered ledger={state.ledger} />
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
+          <Header />
           <Card className="min-h-0 flex-1 px-3">
             {state.status === "error" ? (
               <Alert variant="destructive" className="mx-3 w-auto">
@@ -74,9 +81,8 @@ export function TransactionsPage() {
               <ListSkeleton />
             )}
           </Card>
-        )}
-      </div>
-      {state.status === "ready" && <EditorPane ledger={state.ledger} />}
+        </div>
+      )}
     </Page>
   );
 }
@@ -116,49 +122,38 @@ function Header() {
   );
 }
 
-/** The list's search, first in the filters' row. `/` focuses it; Esc clears it, then leaves it. */
-function Search() {
-  const { q } = route.useSearch();
+/** The Summary pane's switch, beside New: pressed while the pane is open. */
+function SummaryToggle() {
+  const { summary } = route.useSearch();
   const navigate = route.useNavigate();
-  const caps = useShortcutCaps();
-  const searchRef = useRef<HTMLInputElement>(null);
-  const searchCaps = caps(shortcuts.search);
-
-  useHotkey(shortcuts.search, () => searchRef.current?.focus());
-
   return (
-    <search className="min-w-32 flex-1 sm:max-w-80">
-      <InputGroup className="w-full">
-        <InputGroupAddon>
-          <MagnifyingGlassIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          ref={searchRef}
-          type="search"
-          aria-label={m.tx_search_label()}
-          placeholder={m.tx_search_placeholder()}
-          value={q ?? ""}
-          onChange={(event) =>
-            void navigate({
-              search: (prev) => ({ ...prev, q: event.target.value || undefined }),
-              replace: true,
-            })
-          }
-          onKeyDown={(event) => {
-            // Escape in the search clears it first, then leaves it
-            if (event.key === "Escape" && q) {
-              event.preventDefault();
-              void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
-            } else if (event.key === "Escape") event.currentTarget.blur();
-          }}
-        />
-        {searchCaps && (
-          <InputGroupAddon align="inline-end">
-            <ShortcutKeys keys={searchCaps} />
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-    </search>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Toggle
+            variant="outline"
+            size="icon"
+            pressed={summary === true}
+            onPressedChange={(pressed) =>
+              void navigate({
+                // the summary takes the pane, so it closes an open transaction
+                search: (prev) => ({
+                  ...prev,
+                  summary: pressed || undefined,
+                  open: pressed ? undefined : prev.open,
+                  copy: pressed ? undefined : prev.copy,
+                }),
+              })
+            }
+            aria-label={m.tx_summary()}
+            className="shrink-0"
+          />
+        }
+      >
+        <ChartBarIcon />
+      </TooltipTrigger>
+      <TooltipContent>{m.tx_summary()}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -171,7 +166,7 @@ function NewTransaction() {
         <Link to="/transactions" search={(prev) => ({ ...prev, open: "new", copy: undefined })} />
       }
       nativeButton={false}
-      className="ml-auto shrink-0"
+      className="shrink-0"
     >
       <PlusIcon data-icon="inline-start" />
       {m.tx_new_short()}
@@ -196,13 +191,12 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
     }),
     [ledger],
   );
+  const query = useMemo(() => parseQuery(search.q ?? ""), [search.q]);
   const shown = useMemo(
-    () => (all ?? []).filter((t) => !search.q || matchesSearch(t, search.q, ledger)),
-    [all, search.q, ledger],
+    () => (all ?? []).filter((t) => matchesQuery(t, query, ledger)),
+    [all, query, ledger],
   );
   const groups = useMemo(() => groupByDay(shown, context), [shown, context]);
-  const flows = useMemo(() => flowsOf(shown, context), [shown, context]);
-  const main = ledger.currencyOf(ledger.currency);
   const account = search.account ? ledger.accountsById.get(search.account) : undefined;
 
   const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
@@ -214,100 +208,92 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      {/* The search, the filter chips and New on one line, then the month's totals on one line under
-          them (a row of three on a phone). Neither wraps: a line that does not fit scrolls
-          sideways, so a filter chip coming or going, or the editor opening beside the list, never
-          moves the list. */}
-      <PageToolbar className="flex-col flex-nowrap items-stretch">
-        <ScrollRow wrap={false}>
-          <Search />
-          {account && (
-            <FilterChip>
-              <FilterChipLabel>{account.title}</FilterChipLabel>
-              <FilterChipRemove
-                aria-label={m.tx_filter_remove_account({ account: account.title })}
-                onClick={() =>
-                  void navigate({ search: (prev) => ({ ...prev, account: undefined }) })
-                }
-              />
-            </FilterChip>
-          )}
-          <NewTransaction />
-        </ScrollRow>
-        {/* three equal columns, label over figure, on a phone; one line from `sm` */}
-        <ScrollRow wrap={false} className="max-sm:contents">
-          <dl className="flex items-center gap-x-5 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3">
-            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-              <dt>{m.tx_total_income()}</dt>
-              <dd>
-                <Amount value={flows.income.money} currency={main} tone="income" size="label" />
-              </dd>
-            </div>
-            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-              <dt>{m.tx_total_expenses()}</dt>
-              <dd>
-                <Amount value={flows.expenses.money} currency={main} size="label" />
-              </dd>
-            </div>
-            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-              <dt>{m.tx_total_transfers()}</dt>
-              <dd>
-                <Amount
-                  value={flows.transfers.money}
-                  currency={main}
-                  tone="transfer"
-                  size="label"
+      <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
+        <Header />
+        {/* The search, the filter chips, Summary and New on one line that does not wrap: a line
+            that does not fit scrolls sideways, so a filter chip coming or going, or a pane opening
+            beside the list, never moves the list. */}
+        <PageToolbar className="flex-col flex-nowrap items-stretch">
+          <ScrollRow wrap={false}>
+            <TransactionSearch
+              value={search.q ?? ""}
+              onChange={(q) =>
+                void navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true })
+              }
+              ledger={ledger}
+              className="min-w-32 flex-1 sm:max-w-96"
+            />
+            {account && (
+              <FilterChip>
+                <FilterChipLabel>{account.title}</FilterChipLabel>
+                <FilterChipRemove
+                  aria-label={m.tx_filter_remove_account({ account: account.title })}
+                  onClick={() =>
+                    void navigate({ search: (prev) => ({ ...prev, account: undefined }) })
+                  }
                 />
-              </dd>
+              </FilterChip>
+            )}
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <SummaryToggle />
+              <NewTransaction />
             </div>
-          </dl>
-        </ScrollRow>
-      </PageToolbar>
-      <Card className="min-h-0 flex-1 gap-0 py-0">
-        {all === undefined ? (
-          <div className="p-3">
-            <ListSkeleton />
-          </div>
-        ) : groups.length === 0 ? (
-          <Empty className="flex-1">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                {search.q ? <MagnifyingGlassIcon /> : <TrayIcon />}
-              </EmptyMedia>
-              <EmptyTitle>
-                {search.q
-                  ? m.tx_empty_search_title({ query: search.q })
-                  : month === "all"
-                    ? m.tx_empty_all_title()
-                    : m.tx_empty_month_title({ month: formatMonthInText(month, locale) })}
-              </EmptyTitle>
-              <EmptyDescription>
-                {search.q ? m.tx_empty_search_description() : m.tx_empty_description()}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              {search.q ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => void navigate({ search: (prev) => ({ ...prev, q: undefined }) })}
-                >
-                  {m.tx_clear_search()}
-                </Button>
-              ) : (
-                <Button
-                  render={<Link to="/transactions" search={(prev) => ({ ...prev, open: "new" })} />}
-                  nativeButton={false}
-                >
-                  <PlusIcon data-icon="inline-start" />
-                  {m.transactions_new()}
-                </Button>
-              )}
-            </EmptyContent>
-          </Empty>
-        ) : (
-          <TransactionList groups={groups} ledger={ledger} />
-        )}
-      </Card>
+          </ScrollRow>
+        </PageToolbar>
+        <Card className="min-h-0 flex-1 gap-0 py-0">
+          {all === undefined ? (
+            <div className="p-3">
+              <ListSkeleton />
+            </div>
+          ) : groups.length === 0 ? (
+            <Empty className="flex-1">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  {search.q ? <MagnifyingGlassIcon /> : <TrayIcon />}
+                </EmptyMedia>
+                <EmptyTitle>
+                  {search.q
+                    ? m.tx_empty_search_title({ query: search.q })
+                    : month === "all"
+                      ? m.tx_empty_all_title()
+                      : m.tx_empty_month_title({ month: formatMonthInText(month, locale) })}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {search.q ? m.tx_empty_search_description() : m.tx_empty_description()}
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                {search.q ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => void navigate({ search: (prev) => ({ ...prev, q: undefined }) })}
+                  >
+                    {m.tx_clear_search()}
+                  </Button>
+                ) : (
+                  <Button
+                    render={
+                      <Link to="/transactions" search={(prev) => ({ ...prev, open: "new" })} />
+                    }
+                    nativeButton={false}
+                  >
+                    <PlusIcon data-icon="inline-start" />
+                    {m.transactions_new()}
+                  </Button>
+                )}
+              </EmptyContent>
+            </Empty>
+          ) : (
+            <TransactionList groups={groups} ledger={ledger} />
+          )}
+        </Card>
+      </div>
+      {search.open ? (
+        <EditorPane ledger={ledger} />
+      ) : (
+        search.summary &&
+        all !== undefined && <SummaryPane transactions={shown} ledger={ledger} context={context} />
+      )}
     </>
   );
 }

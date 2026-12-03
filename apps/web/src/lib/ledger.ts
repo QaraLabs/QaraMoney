@@ -96,16 +96,20 @@ export interface Flows {
   readonly expenses: ConvertedTotal;
   /** Between own accounts, savings included; never income or expenses. */
   readonly transfers: ConvertedTotal;
-  /** Net: into savings accounts minus out of them. */
-  readonly movedToSavings: ConvertedTotal;
+  /** Lent, borrowed and repaid, as the rows read: what left the paying account. */
+  readonly debts: ConvertedTotal;
 }
 
-/** Income, expenses, transfers and net savings of some live transactions, in the main currency. */
+/**
+ * The plain sums of a list of live transactions as its rows read, at ZenMoney's current rates: what the Transactions
+ * list totals under its rows. A refund counts on the side its row is on. Reports net refunds and convert at the rate
+ * of each date instead (`flowOf`).
+ */
 export function flowsOf(transactions: Iterable<Transaction>, context: LedgerContext): Flows {
   const income: Money[] = [];
   const expenses: Money[] = [];
   const transfers: Money[] = [];
-  const savings: Money[] = [];
+  const debts: Money[] = [];
   for (const t of transactions) {
     if (t.deleted) continue;
     const movement = movementOf(t, context.accountsById);
@@ -118,17 +122,12 @@ export function flowsOf(transactions: Iterable<Transaction>, context: LedgerCont
         expenses.push(legs.outcome);
         break;
       case "to-savings":
-        transfers.push(legs.outcome);
-        savings.push(legs.income);
-        break;
       case "from-savings":
-        transfers.push(legs.outcome);
-        savings.push(negate(legs.outcome));
-        break;
       case "transfer":
         transfers.push(legs.outcome);
         break;
       case "debt":
+        debts.push(legs.outcome);
         break;
     }
   }
@@ -137,7 +136,7 @@ export function flowsOf(transactions: Iterable<Transaction>, context: LedgerCont
     income: total(income),
     expenses: total(expenses),
     transfers: total(transfers),
-    movedToSavings: total(savings),
+    debts: total(debts),
   };
 }
 
@@ -246,10 +245,4 @@ export function balanceHistory(
     }
   }
   return out;
-}
-
-/** The older of several rate dates, ignoring totals that converted nothing. */
-export function oldestRateDate(...totals: readonly ConvertedTotal[]): number | null {
-  const dates = totals.map((t) => t.rateDate).filter((d): d is number => d !== null);
-  return dates.length === 0 ? null : Math.min(...dates);
 }

@@ -12,7 +12,7 @@ import { litBy, type BreakdownItem, type BreakdownSlice, type FocusLink } from "
 // that has subcategories, split into them in stepped tints of its colour inside its angle. A
 // category with nothing to split has no outer arc. Hovering a category lights it and its
 // subcategories, hovering a subcategory lights it and its category; the rest dims. The readout
-// is in the centre, drawn by the block. Lines that net to zero or below (a month of refunds) have
+// is beside the ring, drawn by the block. Lines that net to zero or below (a month of refunds) have
 // no angle to draw and are left out of the ring; they stay in the list.
 
 const dimUnlit = [

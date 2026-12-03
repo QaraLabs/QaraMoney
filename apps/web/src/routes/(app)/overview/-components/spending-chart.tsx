@@ -1,4 +1,5 @@
 import {
+  areaY,
   crosshair,
   defineChart,
   dot,
@@ -43,7 +44,7 @@ import { Button } from "#/components/ui/button.tsx";
 import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { fromUnits, negate, type CurrencyInfo } from "#/lib/money.ts";
+import { fromUnits, negate, sumMoney, type CurrencyInfo } from "#/lib/money.ts";
 import { isoDate } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -60,6 +61,12 @@ import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
 // again, Esc in the chart and the read-out's × clear it; while a day is selected the arrow keys
 // move it.
 //
+// Dragging across days picks a range of them (`day` to `to` in the URL), and so do Shift and the
+// arrow keys from a selected day: the spending between them shaded under the line, a rule at each
+// end, both ticks in bold, and the read-out saying what the range spent. The drag is the page's
+// own gesture over the chart's focus: the day under the pointer is the chart's nearest day, so a
+// drag snaps to days as hovering does.
+//
 // In the current or a coming month, the days ahead continue as a dotted line: what was spent plus
 // the expenses ZenMoney's planned operations still hold, and hovering such a day reads out the
 // plan through it: expenses, income and the net moved to savings.
@@ -67,6 +74,8 @@ import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
 // The solid line stops at today. Its end is marked as today: a filled dot on the line and a "Today"
 // tick under it, so the chart reads as a month in progress. A selected today keeps the selection's
 // marks alone.
+
+const ordered = (a: string, b: string) => (a <= b ? ([a, b] as const) : ([b, a] as const));
 
 /** The plan's dots: shorter than the month before's dashes, so the two read apart. */
 const PLAN_DASH = "2 4";
@@ -91,7 +100,9 @@ export function SpendingChart({
   monthName,
   previousName,
   day,
+  to,
   onDayChange,
+  onRangeChange,
 }: {
   current: readonly SpendingDay[];
   /** The days ahead by the plan, after the last of `current`; empty for a month that has ended. */
@@ -101,9 +112,13 @@ export function SpendingChart({
   currency: CurrencyInfo;
   monthName: string;
   previousName: string;
-  /** The selected day, as the URL holds it. */
+  /** The selected day, or the first of a selected range, as the URL holds it. */
   day: string | undefined;
+  /** The last day of a selected range. */
+  to: string | undefined;
   onDayChange: (date: string | undefined) => void;
+  /** A range picked by dragging or with Shift and the arrows; its first and last day, in order. */
+  onRangeChange: (from: string, to: string) => void;
 }) {
   const locale = useSelector(localeAtom);
   const frame = useRef<HTMLDivElement>(null);
@@ -113,15 +128,48 @@ export function SpendingChart({
   const pinPoint = useRef<ChartPoint<Point, number, number> | null>(null);
   // where the selected day sits in the plot, measured from the rendered scene
   const [pin, setPin] = useState<{ x: number; top: number; width: number } | null>(null);
-  const selected = current.find((c) => c.date === day);
-  const selectedPlan = selected ? undefined : planned.find((p) => p.date === day);
-  const pinned = selected
-    ? { date: selected.date, amount: selected.spent, label: m.overview_pin_that_day() }
-    : selectedPlan
-      ? { date: selectedPlan.date, amount: selectedPlan.expenses, label: m.overview_pin_planned() }
-      : undefined;
+  // A drag across days: the day it started on and the day under the pointer now. `dragged` stays
+  // set until the click that ends the drag, so that click does not also pick a single day.
+  const dragFrom = useRef<string | null>(null);
+  const dragTo = useRef<string | null>(null);
+  const dragged = useRef(false);
+  const [drag, setDrag] = useState<{ from: string; to: string } | null>(null);
+  // the range drawn: the drag while it lasts, else the one in the URL
+  const range = drag ? ordered(drag.from, drag.to) : day && to ? ([day, to] as const) : null;
+  // a range's end, the day the pin and the arrows work from
+  const anchor = range ? range[0] : day;
+  const selected = range ? undefined : current.find((c) => c.date === day);
+  const selectedPlan = range || selected ? undefined : planned.find((p) => p.date === day);
+  const inRange = range ? current.filter((c) => c.date >= range[0] && c.date <= range[1]) : [];
+  const pinned = range
+    ? {
+        date: `${formatShortDate(range[0], locale)} – ${formatShortDate(range[1], locale)}`,
+        amount: sumMoney(
+          current[0]?.spent.instrument ?? 0,
+          inRange.map((c) => c.spent),
+        ),
+        label: m.overview_pin_those_days(),
+      }
+    : selected
+      ? {
+          date: formatShortDate(selected.date, locale),
+          amount: selected.spent,
+          label: m.overview_pin_that_day(),
+        }
+      : selectedPlan
+        ? {
+            date: formatShortDate(selectedPlan.date, locale),
+            amount: selectedPlan.expenses,
+            label: m.overview_pin_planned(),
+          }
+        : undefined;
   const select = (date: string | undefined) => {
-    if (date !== day) onDayChange(date);
+    if (date !== day || to !== undefined) onDayChange(date);
+  };
+  const pickRange = (a: string, b: string) => {
+    if (a === b) return select(a);
+    const [from, last] = ordered(a, b);
+    if (from !== day || last !== to) onRangeChange(from, last);
   };
 
   const definition = useMemo(() => {
@@ -155,22 +203,42 @@ export function SpendingChart({
       .filter((p) => p.day <= daysInMonth)
       .map((p) => ({ day: p.day, total: fromUnits(p.total.units) }));
     const chosen = all.find((p) => p.key === day);
+    const ends = range
+      ? all.filter((p) => p.key === range[0] || p.key === range[1]).map((p) => p.day)
+      : [];
     const today = last?.key === isoDate(new Date()) ? last : undefined;
     // the definition is rebuilt with the accepted day; picking the selected day again clears it
     const selection = keyedSelection<Point, string, number, number>({
-      selected: controlledSignal(day ?? null, (next, { reason }) =>
-        onDayChange(reason.type === "select" && next !== day ? (next ?? undefined) : undefined),
-      ),
+      selected: controlledSignal(range ? null : (day ?? null), (next, { reason }) => {
+        // the click that ends a drag has picked its range already
+        if (dragged.current) {
+          dragged.current = false;
+          return;
+        }
+        onDayChange(
+          reason.type === "select" && (next !== day || range) ? (next ?? undefined) : undefined,
+        );
+      }),
       key: (p) => p.key,
     });
-    const marked = [chosen?.day, today?.day].filter((d) => d !== undefined);
+    const marked = [...(range ? ends : [chosen?.day]), today?.day].filter((d) => d !== undefined);
     const regular = [1, 5, 10, 15, 20, 25, daysInMonth];
     const ticks = [...regular, ...marked.filter((d) => !regular.includes(d))];
     return defineChart({
       marks: [
-        ...(chosen
-          ? [decorative(ruleX([chosen.day], { stroke: money.muted, strokeWidth: 1.5 }))]
-          : []),
+        ...(range
+          ? [
+              decorative(
+                areaY(
+                  points.filter((p) => p.key >= range[0] && p.key <= range[1]),
+                  { x: "day", y1: 0, y2: "total", fill: money.muted, fillOpacity: 0.18 },
+                ),
+              ),
+              decorative(ruleX(ends, { stroke: money.muted, strokeWidth: 1.5 })),
+            ]
+          : chosen
+            ? [decorative(ruleX([chosen.day], { stroke: money.muted, strokeWidth: 1.5 }))]
+            : []),
         crosshair({ x: crosshairRule, y: false }),
         decorative(
           lineY(before, {
@@ -245,7 +313,8 @@ export function SpendingChart({
             tickLabels: {
               ...tickLabels,
               // the selected day's tick in bold; it and today are kept when they crowd a regular one
-              fontWeight: ({ value }) => (value === chosen?.day ? 700 : 400),
+              fontWeight: ({ value }) =>
+                (range ? ends.includes(value) : value === chosen?.day) ? 700 : 400,
               // "Today" in the month's last days ends at its tick instead of running off the plot
               anchor: ({ value }) =>
                 value === today?.day && value > daysInMonth - 3 ? "end" : undefined,
@@ -278,7 +347,7 @@ export function SpendingChart({
         offset: 16,
       },
     });
-  }, [current, planned, previous, daysInMonth, locale, day, onDayChange]);
+  }, [current, planned, previous, daysInMonth, locale, day, onDayChange, range?.[0], range?.[1]]);
 
   const focusSelected = () => {
     const point = pinPoint.current;
@@ -291,20 +360,61 @@ export function SpendingChart({
   const follow = () => {
     if (day && focused.current) select(focused.current.key);
   };
+  // Shift with an arrow stretches the selection from the day it started on to where focus lands.
+  const stretch = () => {
+    if (anchor && focused.current) pickRange(anchor, focused.current.key);
+  };
   const moves = { target: frame, enabled: day !== undefined, preventDefault: false } as const;
   useHotkey("ArrowLeft", follow, moves);
   useHotkey("ArrowRight", follow, moves);
   useHotkey("Home", follow, moves);
   useHotkey("End", follow, moves);
+  useHotkey("Shift+ArrowLeft", stretch, moves);
+  useHotkey("Shift+ArrowRight", stretch, moves);
   useHotkey("Escape", () => select(undefined), { target: frame, enabled: day !== undefined });
 
   return (
     <ChartFrame
       ref={frame}
+      // a drag across the plot picks days, not the axis labels' text
+      className="select-none"
       // Keyboard focus arriving with a day selected starts on that day, not on the 1st, and an
       // arrow key moves on from the selected day even after a click or a pointer left the chart.
       onFocus={() => {
         if (document.documentElement.dataset.focus !== "pointer") focusSelected();
+      }}
+      // A drag over the plot picks the days it crosses. It ends wherever the button is let go,
+      // inside the chart or not.
+      onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        dragged.current = false;
+        dragFrom.current = focused.current?.key ?? null;
+        const finish = (event: PointerEvent) => {
+          window.removeEventListener("pointerup", finish);
+          window.removeEventListener("pointercancel", finish);
+          const from = dragFrom.current;
+          const through = dragTo.current;
+          dragFrom.current = null;
+          dragTo.current = null;
+          setDrag(null);
+          if (event.type === "pointerup" && dragged.current && from && through)
+            pickRange(from, through);
+          // the click that follows this pointerup, if any, comes first
+          setTimeout(() => {
+            dragged.current = false;
+          });
+        };
+        window.addEventListener("pointerup", finish);
+        window.addEventListener("pointercancel", finish);
+      }}
+      onPointerMove={(event) => {
+        const from = dragFrom.current;
+        const at = focused.current?.key;
+        if (!from || !at || !(event.buttons & 1)) return;
+        if (at !== from) dragged.current = true;
+        if (!dragged.current || dragTo.current === at) return;
+        dragTo.current = at;
+        setDrag({ from, to: at });
       }}
       onKeyDownCapture={(event) => {
         if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) focusSelected();
@@ -412,8 +522,8 @@ export function SpendingChart({
             frame.current?.querySelector<SVGElement>("svg[tabindex]")?.focus();
           }}
         >
-          {formatShortDate(pinned.date, locale)} ·{" "}
-          <Amount value={pinned.amount} currency={currency} size="label" /> {pinned.label}
+          {pinned.date} · <Amount value={pinned.amount} currency={currency} size="label" />{" "}
+          {pinned.label}
         </SpendingPin>
       )}
     </ChartFrame>

@@ -22,6 +22,7 @@ import { Bubbles } from "./bubbles.tsx";
 import { Donut } from "./donut.tsx";
 import {
   breakdownItems,
+  REST_KEY,
   sliceOf,
   type BreakdownItem,
   type BreakdownSlice,
@@ -33,13 +34,13 @@ import { Tiles } from "./tiles.tsx";
 // A month's breakdown as a chart and a ranked list side by side (DESIGN.md, Charts), never behind a
 // toggle: on the Overview for income and expenses, in Analytics with a choice of chart. The two are
 // linked: hovering a slice, arc, tile or bubble highlights its row (a subcategory's row, and its
-// category's), and hovering or focusing a row highlights its mark. The donut's centre reads out the
-// hovered line or subcategory, or the total. The list gives every exact figure, so it is also the
+// category's), and hovering or focusing a row highlights its mark. Beside the donut, a readout
+// gives the hovered line or subcategory, or the total. The list gives every exact figure, so it is also the
 // chart's text alternative; a category with subcategories expands to them in place. Side by side
 // when the block is wide enough, the list under the chart when it is not.
 //
 // `steady` keeps the block one size whatever it shows (Breakdown, where a card sits beside it):
-// the donut takes a 22rem column beside the list, the two centred as one, the other charts the
+// the donut and its readout take a column of their width beside the list, the two centred as one, the other charts the
 // width the list leaves. From `sm` the list is a box of eight lines, the most it shows folded, so
 // a month or a chart type of fewer lines changes no height, and an opened category scrolls inside
 // it instead of growing it. On a phone, where an inner scroller would fight the page's and empty
@@ -61,9 +62,9 @@ export function BreakdownBlock({
 }: {
   breakdown: MonthBreakdown;
   ledger: Ledger;
-  /** The centre's caption when nothing is hovered: "Expenses". */
+  /** The readout's caption when nothing is hovered: "Expenses". */
   title: string;
-  /** The line under the centre's total: the month. */
+  /** The line under the readout's total: the month. */
   detail?: string;
   chart?: BreakdownChart;
   /** A chart of another shape in the chart's place (Analytics' Trend), not linked to the list. */
@@ -113,7 +114,7 @@ export function BreakdownBlock({
               // of its own width, the two centred; a chart that reads across takes what is left
               wide
               ? "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]"
-              : "@3xl:grid-cols-[22rem_minmax(0,36rem)] @3xl:justify-center"
+              : "@3xl:grid-cols-[auto_minmax(0,36rem)] @3xl:justify-center"
             : wide
               ? "@3xl:grid-cols-[minmax(0,1fr)_26rem]"
               : "@[44rem]:grid-cols-[auto_minmax(0,1fr)]",
@@ -139,20 +140,21 @@ export function BreakdownBlock({
               link={link}
             />
           ) : (
-            <div className="relative mx-auto" style={{ width: donutSize, height: donutSize }}>
-              <Donut
-                items={items}
-                size={donutSize}
-                label={label}
-                onActiveChange={setChartActive}
-                link={link}
-              />
-              {/* the readout in the hole: the hovered line, or the total */}
-              <div
-                aria-live="polite"
-                className="pointer-events-none absolute inset-[22%] flex flex-col items-center justify-center gap-0.5 text-center"
-              >
-                <span className="max-w-full truncate type-label font-normal text-muted-foreground">
+            // The readout beside the ring, not in its hole: a total of seven figures and a long
+            // name do not fit in a hole, and beside it they need not shrink. It is at least as
+            // wide as a large total, so hovering from line to line moves nothing.
+            <div className="flex items-center gap-6 max-[400px]:flex-col max-[400px]:items-start">
+              <div className="shrink-0" style={{ width: donutSize, height: donutSize }}>
+                <Donut
+                  items={items}
+                  size={donutSize}
+                  label={label}
+                  onActiveChange={setChartActive}
+                  link={link}
+                />
+              </div>
+              <div aria-live="polite" className="flex min-w-48 flex-col gap-0.5">
+                <span className="truncate type-label font-normal text-muted-foreground">
                   {hovered?.label ?? title}
                 </span>
                 <Amount
@@ -161,7 +163,7 @@ export function BreakdownBlock({
                   tone={tone}
                   size="title"
                 />
-                <span className="max-w-full truncate type-label font-normal text-muted-foreground">
+                <span className="truncate type-label font-normal text-muted-foreground">
                   {hovered
                     ? hovered.share === null
                       ? ""
@@ -297,8 +299,9 @@ function ExpandableLine({
             <Line
               slice={child}
               change={null}
-              // the subcategory's icon in its category's colour, as ZenMoney shows it
-              chipColor={item.color}
+              // the subcategory's icon in its category's colour, as ZenMoney shows it; a folded
+              // line keeps its own
+              chipColor={item.key === REST_KEY ? undefined : item.color}
               nested
               highlighted={active?.key === child.key}
               onPoint={onPoint}

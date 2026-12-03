@@ -25,6 +25,8 @@ export function EditorPane({ ledger }: { ledger: Ledger }) {
       open={open}
       copy={copy}
       account={account}
+      // in a sheet the editor holds focus anyway, so it starts in the amount
+      focusAmount={!wide}
       onClose={close}
     />
   );

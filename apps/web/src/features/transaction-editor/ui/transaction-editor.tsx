@@ -151,18 +151,24 @@ const isExpression = (text: string) => /[+\-*/×÷()]/.test(text.trim().replace(
 /**
  * The editor for the transaction `open` names, or a new one for "new": a copy of `copy` when it is
  * given, else on `account` (the account the screen is filtered to) or the usual one.
+ *
+ * A new transaction starts in its amount. An existing one does too when the editor opens over the
+ * screen as a sheet (`focusAmount`); in the pane beside the list, focus stays on the list, so J and
+ * K keep moving through it.
  */
 export function TransactionEditor({
   ledger,
   open,
   copy,
   account,
+  focusAmount = false,
   onClose,
 }: {
   ledger: Ledger;
   open: string;
   copy?: string;
   account?: string;
+  focusAmount?: boolean;
   onClose: () => void;
 }) {
   const isNew = open === "new";
@@ -181,6 +187,7 @@ export function TransactionEditor({
       original={isNew ? undefined : original.data}
       source={source.data}
       account={account}
+      focusAmount={isNew || focusAmount}
       onClose={onClose}
     />
   );
@@ -202,12 +209,14 @@ function EditorForm({
   original,
   source,
   account,
+  focusAmount,
   onClose,
 }: {
   ledger: Ledger;
   original: Transaction | undefined;
   source: Transaction | undefined;
   account: string | undefined;
+  focusAmount: boolean;
   onClose: () => void;
 }) {
   const locale = useSelector(localeAtom);
@@ -471,7 +480,7 @@ function EditorForm({
                       <AmountRow
                         id="editor-amount"
                         code={codeOf(instrumentOf(values.from))}
-                        autoFocus={!original}
+                        autoFocus={focusAmount}
                         value={field.state.value}
                         onChange={field.handleChange}
                         onBlur={field.handleBlur}
@@ -572,7 +581,7 @@ function EditorForm({
                       <AmountInput
                         id="editor-amount"
                         // the first thing to type when the editor opens
-                        autoFocus={!original}
+                        autoFocus={focusAmount}
                         sign={kind === "income" || kind === "borrowed" ? "+" : "−"}
                         tone={kind === "income" ? "income" : debt ? "transfer" : "plain"}
                         currency={

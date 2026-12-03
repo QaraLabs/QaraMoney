@@ -1,5 +1,5 @@
-import { flowsOf, type LedgerContext } from "#/lib/ledger.ts";
-import type { ConvertedTotal } from "#/lib/money.ts";
+import { flowsOf, type LedgerContext } from "./ledger.ts";
+import type { ConvertedTotal } from "./money.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 export interface DayGroup {

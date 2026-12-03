@@ -571,7 +571,10 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
     operation's currency: paid in dollars from a tenge account, the amount is in dollars and a
     "Charged" row (suggested from the rate) takes what the account paid. Under the amount, an
     expense's or income's categories as removable chips with their ZenMoney icons, and `+` to pick
-    one or add another (ZenMoney keeps several; the first is the category).
+    one or add another (ZenMoney keeps several; the first is the category). A chip opens the same
+    list to swap its category in place, so the first stays first. The list is a tree: each
+    category by name, its subcategories by name indented under it; while a search hides the
+    category, a subcategory shows its full "Food › Groceries" name.
   - Then a stack of filled rows (the `filled` variant of select, input group and the date
     picker: the raised fill, no border, no label over it, the label kept for screen readers), each
     with a leading mark: the account (its logo and name, the balance after the edit muted at the

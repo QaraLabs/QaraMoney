@@ -206,6 +206,7 @@
   "editor_category_placeholder": "Выберите категорию",
   "editor_category_search": "Найти категорию",
   "editor_category_add": "Добавить категорию",
+  "editor_category_replace": "Заменить «{name}»",
   "editor_category_remove": "Убрать «{name}»",
   "editor_category_empty": "Нет такой категории",
   "editor_account": "Счёт",

@@ -1,7 +1,13 @@
 import { PlusIcon } from "@phosphor-icons/react";
+import { useMemo } from "react";
 
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
-import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
+import {
+  FilterChip,
+  FilterChipLabel,
+  FilterChipRemove,
+  FilterChipTrigger,
+} from "#/components/filter-chip.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -12,6 +18,7 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxTrigger,
+  useComboboxFilteredItems,
 } from "#/components/ui/combobox.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { categoryColor } from "#/lib/category.ts";
@@ -20,9 +27,12 @@ import { m } from "#/shared/i18n/messages.js";
 
 import type { CategoryOption } from "../lib/options.ts";
 
-// The categories of an expense or an income, under its amount: a removable chip for each, with its
-// ZenMoney icon, then a button that opens the list to pick one or add another (ZenMoney keeps
-// several on a transaction; the first is the category reports count it under).
+type OptionsById = ReadonlyMap<string, CategoryOption>;
+
+// The categories of an expense or an income, under its amount: a chip for each, with its ZenMoney
+// icon, then a button that opens the list to pick one or add another (ZenMoney keeps several on a
+// transaction; the first is the category reports count it under). A chip opens the same list to
+// swap its category in place, so the first stays first; its cross removes it.
 export function EditorCategories({
   ledger,
   options,
@@ -34,7 +44,8 @@ export function EditorCategories({
   value: readonly string[];
   onValueChange: (value: string[]) => void;
 }) {
-  const labelOf = (id: string) => options.find((o) => o.value === id)?.label ?? "";
+  const byId = useMemo<OptionsById>(() => new Map(options.map((o) => [o.value, o])), [options]);
+  const labelOf = (id: string) => byId.get(id)?.label ?? "";
   const empty = value.length === 0;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
@@ -42,8 +53,27 @@ export function EditorCategories({
         const tag = ledger.tagsById.get(id);
         return (
           <FilterChip key={id}>
-            {tag && <CategoryMark tag={tag} ledger={ledger} />}
-            <FilterChipLabel>{labelOf(id)}</FilterChipLabel>
+            <Combobox
+              // the chip's own category and the ones not chosen yet
+              items={options
+                .filter((o) => o.value === id || !value.includes(o.value))
+                .map((o) => o.value)}
+              itemToStringLabel={labelOf}
+              value={id}
+              onValueChange={(next: string | null) => {
+                if (next) onValueChange(value.map((other) => (other === id ? next : other)));
+              }}
+            >
+              <ComboboxTrigger
+                showIcon={false}
+                aria-label={m.editor_category_replace({ name: labelOf(id) })}
+                render={<FilterChipTrigger />}
+              >
+                {tag && <CategoryMark tag={tag} ledger={ledger} />}
+                <FilterChipLabel>{labelOf(id)}</FilterChipLabel>
+              </ComboboxTrigger>
+              <CategoryPopup ledger={ledger} byId={byId} />
+            </Combobox>
             <FilterChipRemove
               aria-label={m.editor_category_remove({ name: labelOf(id) })}
               onClick={() => onValueChange(value.filter((other) => other !== id))}
@@ -72,24 +102,41 @@ export function EditorCategories({
           <PlusIcon data-icon={empty ? "inline-start" : undefined} />
           {empty && m.editor_category()}
         </ComboboxTrigger>
-        {/* as wide as a row of the editor, whatever the button it opens from */}
-        <ComboboxContent className="w-72">
-          <ComboboxInput showTrigger={false} placeholder={m.editor_category_search()} />
-          <ComboboxEmpty>{m.editor_category_empty()}</ComboboxEmpty>
-          <ComboboxList>
-            {(id: string) => {
-              const tag = ledger.tagsById.get(id);
-              return (
-                <ComboboxItem key={id} value={id}>
-                  {tag && <CategoryMark tag={tag} ledger={ledger} />}
-                  {labelOf(id)}
-                </ComboboxItem>
-              );
-            }}
-          </ComboboxList>
-        </ComboboxContent>
+        <CategoryPopup ledger={ledger} byId={byId} />
       </Combobox>
     </div>
+  );
+}
+
+/** The searchable list a chip or the add button opens, as wide as a row of the editor. */
+function CategoryPopup({ ledger, byId }: { ledger: Ledger; byId: OptionsById }) {
+  return (
+    <ComboboxContent className="w-72">
+      <ComboboxInput showTrigger={false} placeholder={m.editor_category_search()} />
+      <ComboboxEmpty>{m.editor_category_empty()}</ComboboxEmpty>
+      <CategoryList ledger={ledger} byId={byId} />
+    </ComboboxContent>
+  );
+}
+
+// The options as a tree: a subcategory sits indented under its category, by its own name. While a
+// search hides the category, the subcategory stands alone under its full "Food › Groceries" label.
+function CategoryList({ ledger, byId }: { ledger: Ledger; byId: OptionsById }) {
+  const shown = new Set(useComboboxFilteredItems<string>());
+  return (
+    <ComboboxList>
+      {(id: string) => {
+        const option = byId.get(id);
+        const tag = ledger.tagsById.get(id);
+        const nested = option?.parent != null && shown.has(option.parent);
+        return (
+          <ComboboxItem key={id} value={id} inset={nested}>
+            {tag && <CategoryMark tag={tag} ledger={ledger} />}
+            {nested ? option.title : option?.label}
+          </ComboboxItem>
+        );
+      }}
+    </ComboboxList>
   );
 }
 

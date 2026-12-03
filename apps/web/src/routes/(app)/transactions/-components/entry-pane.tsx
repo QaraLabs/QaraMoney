@@ -1,0 +1,66 @@
+import { getRouteApi } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+
+import { Card } from "#/components/ui/card.tsx";
+import { TransactionEditor, type EditorValues } from "#/features/transaction-editor/index.ts";
+import type { Ledger } from "#/hooks/use-ledger.ts";
+
+const route = getRouteApi("/(app)/transactions/");
+
+// The advanced view's pane, on the left of the table: the new-transaction form, always there, or the
+// transaction `open` names while one is open. A save starts the next one at once, on the same kind,
+// accounts and date, its amount focused; N (`open=new`) brings focus back to the amount.
+export function EntryPane({ ledger }: { ledger: Ledger }) {
+  const { open, copy, account } = route.useSearch();
+  const navigate = route.useNavigate();
+  const pane = useRef<HTMLDivElement>(null);
+  // a new key per saved transaction starts the next one afresh
+  const [entry, setEntry] = useState<{ count: number; start?: Partial<EditorValues> }>({
+    count: 0,
+  });
+  const editing = open !== undefined && open !== "new";
+
+  // `open=new` is a request to type a new one, and the form is already here: focus it
+  useEffect(() => {
+    if (open !== "new") return;
+    pane.current?.querySelector<HTMLInputElement>("#editor-amount")?.focus();
+    void navigate({ search: (prev) => ({ ...prev, open: undefined }), replace: true });
+  }, [open, navigate]);
+
+  return (
+    <Card ref={pane} className="w-pane shrink-0 gap-0 py-0">
+      {editing ? (
+        <TransactionEditor
+          key={`edit:${open}`}
+          ledger={ledger}
+          open={open}
+          account={account}
+          onClose={() => void navigate({ search: (prev) => ({ ...prev, open: undefined }) })}
+        />
+      ) : (
+        <TransactionEditor
+          key={`new:${copy ?? ""}:${entry.count}`}
+          ledger={ledger}
+          open="new"
+          copy={copy}
+          account={account}
+          start={entry.start}
+          onClose={() => {}}
+          onSaved={(values) => {
+            setEntry({
+              count: entry.count + 1,
+              start: {
+                kind: values.kind,
+                account: values.account,
+                from: values.from,
+                to: values.to,
+                date: values.date,
+              },
+            });
+            if (copy) void navigate({ search: (prev) => ({ ...prev, copy: undefined }) });
+          }}
+        />
+      )}
+    </Card>
+  );
+}

@@ -646,5 +646,16 @@
   "token_show": "Show token",
   "token_hide": "Hide token",
   "token_demo": "The demo has no token: it runs on made-up data and never signs in to ZenMoney.",
-  "token_read_failed": "Could not read the token"
+  "token_read_failed": "Could not read the token",
+  "settings_experiments": "Experiments",
+  "settings_experiments_description": "Ideas being tried out. They may change or go away.",
+  "settings_transactions_view": "Transactions screen",
+  "settings_transactions_view_description": "Advanced puts every transaction on a full-width table and keeps the new-transaction form beside it, for entering many in a row. It needs a wide window; on a narrower one the standard list is shown.",
+  "settings_transactions_view_standard": "Standard",
+  "settings_transactions_view_advanced": "Advanced",
+  "tx_columns": "Columns",
+  "tx_columns_reset": "Reset columns",
+  "tx_column_move_left": "Move {column} left",
+  "tx_column_move_right": "Move {column} right",
+  "tx_column_resize": "Resize {column}"
 }

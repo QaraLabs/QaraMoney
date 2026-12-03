@@ -155,21 +155,30 @@ const isExpression = (text: string) => /[+\-*/×÷()]/.test(text.trim().replace(
  * A new transaction starts in its amount. An existing one does too when the editor opens over the
  * screen as a sheet (`focusAmount`); in the pane beside the list, focus stays on the list, so J and
  * K keep moving through it.
+ *
+ * With `onSaved` a new transaction's editor stays: it has no close button, Esc leaves it be, and a
+ * save hands the values to `onSaved` instead of closing, so the caller can start the next one
+ * (the advanced Transactions view). `start` carries values into a new one, such as the kind,
+ * accounts and date of the one saved before it.
  */
 export function TransactionEditor({
   ledger,
   open,
   copy,
   account,
+  start,
   focusAmount = false,
   onClose,
+  onSaved,
 }: {
   ledger: Ledger;
   open: string;
   copy?: string;
   account?: string;
+  start?: Partial<EditorValues>;
   focusAmount?: boolean;
   onClose: () => void;
+  onSaved?: (values: EditorValues) => void;
 }) {
   const isNew = open === "new";
   const original = useTransaction(isNew ? undefined : open);
@@ -187,8 +196,10 @@ export function TransactionEditor({
       original={isNew ? undefined : original.data}
       source={source.data}
       account={account}
+      start={start}
       focusAmount={isNew || focusAmount}
       onClose={onClose}
+      onSaved={isNew ? onSaved : undefined}
     />
   );
 }
@@ -209,15 +220,19 @@ function EditorForm({
   original,
   source,
   account,
+  start,
   focusAmount,
   onClose,
+  onSaved,
 }: {
   ledger: Ledger;
   original: Transaction | undefined;
   source: Transaction | undefined;
   account: string | undefined;
+  start: Partial<EditorValues> | undefined;
   focusAmount: boolean;
   onClose: () => void;
+  onSaved: ((values: EditorValues) => void) | undefined;
 }) {
   const locale = useSelector(localeAtom);
   const format = useSelector(currencyFormat.atom);
@@ -231,7 +246,7 @@ function EditorForm({
     if (original) return valuesOf(original, ledger, locale);
     // a duplicate starts as a copy dated today
     if (source) return { ...valuesOf(source, ledger, locale), date: isoDate(new Date()) };
-    return newValues(ledger, account);
+    return { ...newValues(ledger, account), ...start };
     // the editor is keyed by what it opened; later data changes must not reset the form
   }, []);
 
@@ -258,7 +273,8 @@ function EditorForm({
             type: "error",
           }),
       });
-      onClose();
+      if (onSaved) onSaved(value);
+      else onClose();
     },
   });
 
@@ -282,7 +298,7 @@ function EditorForm({
   const kinds = debtAccountOf(ledger) ? [...EDITOR_KINDS, ...DEBT_KINDS] : EDITOR_KINDS;
 
   useHotkey(shortcuts.save, () => void form.handleSubmit());
-  useHotkey(shortcuts.close, onClose);
+  useHotkey(shortcuts.close, onClose, { enabled: !onSaved });
 
   const optionsFor = (current: string) => accountOptions(ledger, current, m.tx_unknown_account());
   const categories = useMemo(
@@ -433,22 +449,24 @@ function EditorForm({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="quiet"
-                size="icon-sm"
-                aria-label={m.close()}
-                onClick={onClose}
-              />
-            }
-          >
-            <XIcon />
-          </TooltipTrigger>
-          <TooltipContent>{m.close()}</TooltipContent>
-        </Tooltip>
+        {!onSaved && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="icon-sm"
+                  aria-label={m.close()}
+                  onClick={onClose}
+                />
+              }
+            >
+              <XIcon />
+            </TooltipTrigger>
+            <TooltipContent>{m.close()}</TooltipContent>
+          </Tooltip>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-2 pb-3 max-sm:px-4">

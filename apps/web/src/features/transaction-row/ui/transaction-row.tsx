@@ -8,17 +8,10 @@ import {
   type RowProps,
 } from "#/components/row.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import {
-  categoryOf,
-  counterAmount,
-  movementOf,
-  movementTone,
-  originalAmount,
-  shownAmount,
-} from "#/lib/ledger.ts";
+import { counterAmount, movementTone, originalAmount, shownAmount } from "#/lib/ledger.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
-import { m } from "#/shared/i18n/messages.js";
 
+import { transactionParts } from "../lib/parts.ts";
 import { CategoryChip } from "./category-chip.tsx";
 
 // One transaction as a Row (DESIGN.md, Row): the category chip, the category or `A → B` for a
@@ -31,34 +24,23 @@ interface TransactionRowProps extends Omit<RowProps, "children"> {
 }
 
 export function TransactionRow({ transaction: t, ledger, ...props }: TransactionRowProps) {
-  const movement = movementOf(t, ledger.accountsById);
-  const category = categoryOf(t, ledger.tagsById);
-  const from = ledger.accountsById.get(t.outcomeAccount ?? "")?.title ?? m.tx_unknown_account();
-  const to = ledger.accountsById.get(t.incomeAccount ?? "")?.title ?? m.tx_unknown_account();
-  const merchant = t.merchant === null ? undefined : ledger.merchantsById.get(t.merchant);
-  const payee = merchant?.title ?? t.payee;
+  const { movement, category, label, account, payee } = transactionParts(t, ledger);
 
   let title: string;
   let detail: (string | null)[];
   switch (movement) {
     case "income":
     case "expense":
-      title = category?.title ?? (movement === "income" ? m.tx_income() : m.tx_no_category());
-      detail = [movement === "income" ? to : from, payee];
+      title = label;
+      detail = [account, payee];
       break;
     case "debt":
-      title = payee ?? m.tx_debt();
-      detail = [`${from} → ${to}`];
+      title = payee ?? label;
+      detail = [account];
       break;
     default:
-      title = `${from} → ${to}`;
-      detail = [
-        movement === "to-savings"
-          ? m.tx_to_savings()
-          : movement === "from-savings"
-            ? m.tx_from_savings()
-            : m.tx_transfer(),
-      ];
+      title = account;
+      detail = [label];
   }
   if (t.comment) detail.push(t.comment);
 

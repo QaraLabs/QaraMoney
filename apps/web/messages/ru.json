@@ -660,5 +660,16 @@
   "token_show": "Показать токен",
   "token_hide": "Скрыть токен",
   "token_demo": "В демо нет токена: оно работает на выдуманных данных и не входит в ZenMoney.",
-  "token_read_failed": "Не удалось прочитать токен"
+  "token_read_failed": "Не удалось прочитать токен",
+  "settings_experiments": "Эксперименты",
+  "settings_experiments_description": "То, что мы пока пробуем. Может измениться или исчезнуть.",
+  "settings_transactions_view": "Раздел операций",
+  "settings_transactions_view_description": "В продвинутом виде операции идут таблицей на всю ширину, а форма новой операции всегда под рукой — удобно, когда вносишь много операций подряд. Нужно широкое окно; в узком остаётся обычный список.",
+  "settings_transactions_view_standard": "Обычный",
+  "settings_transactions_view_advanced": "Продвинутый",
+  "tx_columns": "Колонки",
+  "tx_columns_reset": "Вернуть колонки как было",
+  "tx_column_move_left": "Сдвинуть «{column}» влево",
+  "tx_column_move_right": "Сдвинуть «{column}» вправо",
+  "tx_column_resize": "Изменить ширину «{column}»"
 }

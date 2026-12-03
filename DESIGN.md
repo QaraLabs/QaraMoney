@@ -534,6 +534,16 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   over the six largest and "N more". It adds up exactly the rows the list shows, search included,
   at the rates the rows read, each total naming its rate date on hover. `summary` in the URL;
   opening a transaction takes the pane and closing it brings the summary back.
+- **Advanced transactions view (experiment).** Settings → Experiments → Transactions screen,
+  Standard or Advanced, remembered on the device; from 1280px only, the standard list below. The
+  new-transaction form is a pane on the left of the list that never closes: a save starts the next
+  one on the same kind, accounts and date with its amount focused, and `N` focuses it. Opening a
+  row edits it in that pane, and closing brings the form back. The list is a table on the full
+  width, a 48px row per transaction with a 32px chip, under the same day headings: Category,
+  Account, Payee, Comment and Amount, each column dragged by its heading to move it and by its
+  edge to resize it (or, focused, with the arrow keys). Columns, a toolbar button beside Summary,
+  turns columns on and off, moves them and resets them. The columns give way to their minimum
+  widths before the table scrolls sideways, so the amounts stay in view.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every

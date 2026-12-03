@@ -567,7 +567,8 @@ TanStack Charts. Load its Intent skills before building one.
   figures never move the plot or its bars sideways. Axis labels are compact, up to four
   significant digits, so a narrow range still has distinct ticks.
 - Legends are chips that toggle series, on one line at every width: when the chips do not fit,
-  the line scrolls sideways (trackpad, a mouse wheel, a mouse drag, Tab), and an end with more
+  the line scrolls sideways (a trackpad's sideways swipe, Shift with a mouse wheel, a mouse drag,
+  Tab), and an end with more
   beyond it fades. So a legend is always one control tall, and neither its chips nor a hidden
   series moves the plot. A chip that is on is pressed, in the series' colour; one that is off has
   no fill, its name muted and struck through and its swatch in faint ink (a block hollow), so off

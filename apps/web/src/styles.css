@@ -363,10 +363,10 @@
    screen's own Page scrolls. While the shell is up the document itself cannot scroll, so nothing
    that pokes out of it (a portalled layer parked off screen, the dev tools' panel) adds empty space
    below the last card or drags the shell off the top. The auth screens and the design system page
-   scroll the document as usual. */
+   scroll the document as usual. Its overscroll stays the browser's own: a sideways overscroll is
+   the trackpad's Back and Forward swipe, and a pull from the top reloads on a phone. */
 html:has(> body [data-slot="app-shell"]) {
   overflow: hidden;
-  overscroll-behavior: none;
 }
 
 /* Keyboard focus on an action is a 2px gold outline, 2px out (DESIGN.md, Focus). Unlayered, so it

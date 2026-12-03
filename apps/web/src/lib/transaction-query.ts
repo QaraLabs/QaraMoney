@@ -200,8 +200,9 @@ function above<T extends number | string>(actual: T, bound: T): boolean {
 }
 
 /**
- * Every word must appear in the payee, the comment, the category (or its parent), an account name,
- * or the start of either amount ("31240", "31 240", "31240,5").
+ * Every word must appear in the payee, the comment, the category (or its parent) or an account
+ * name, or, when it is a number, be the start of either amount ("31240", "31 240", "31240,5"), so
+ * words and an amount combine: "taxi 1500".
  */
 function matchesWords(t: Transaction, words: readonly string[], lookups: Lookups): boolean {
   if (words.length === 0) return true;
@@ -223,10 +224,27 @@ function matchesWords(t: Transaction, words: readonly string[], lookups: Lookups
   const amounts = [t.income, t.outcome]
     .filter((amount) => amount > 0)
     .map((amount) => toDecimalString(toUnits(amount)));
-  // a number typed with grouping spaces is one word to the reader: "31 240"
-  const digits = fold(words.join("")).replace(/[\s ]/g, "").replace(",", ".");
-  const amountMatch = /^\d+(\.\d*)?$/.test(digits) && amounts.some((a) => a.startsWith(digits));
-  return amountMatch || words.every((word) => text.includes(fold(word)));
+  return joinGroupedNumbers(words).every((word) => {
+    if (text.includes(fold(word))) return true;
+    const digits = word.replace(",", ".");
+    return NUMBER.test(digits) && amounts.some((a) => a.startsWith(digits));
+  });
+}
+
+const NUMBER = /^\d+(\.\d*)?$/;
+const THOUSANDS = /^\d{3}([.,]\d*)?$/;
+
+// a number typed with grouping spaces is one word to the reader: "31 240" is 31240, and a group of
+// three digits after a number belongs to it
+function joinGroupedNumbers(words: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const word of words) {
+    const last = out.at(-1);
+    if (last !== undefined && /^\d+$/.test(last) && THOUSANDS.test(word))
+      out[out.length - 1] = last + word;
+    else out.push(word);
+  }
+  return out;
 }
 
 // ---- suggestions ----

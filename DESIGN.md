@@ -514,7 +514,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   opening, never moves the list. The totals are not a line over the list: each day's heading
   carries its own, and Summary has the whole list's.
 - **Transaction search.** One field for words and filters, written as GitHub's issue search is:
-  free words match the payee, comment, category, account or the start of an amount; `key:value`
+  free words match the payee, comment, category or account, and a number also the start of an
+  amount, so words and an amount combine ("taxi 1500"); `key:value`
   qualifiers narrow by one field: `account:`, `category:` (a parent takes its subcategories),
   `payee:`, `type:` (expense, income, transfer, debt), `amount:` and `date:` (`>5000`, `<=100`,
   `100..500`; a date is a day, a month or a year). A value with a space is quoted, a leading `-`
@@ -524,7 +525,9 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   in an empty word) and after `key:` that key's values from the ledger, first one highlighted;
   picking a key keeps the list open on its values, picking a value ends the token. The whole query
   is the `q` param, so a filtered list is a link. Transactions and the Overview's list use it; `/`
-  focuses it, Esc closes the list, then clears, then leaves the field.
+  focuses it, Esc closes the list, then clears, then leaves the field. Right-clicking a row in
+  Transactions opens its menu: Duplicate, then a search for its payee, its category and each of its
+  accounts, which replaces the query and keeps the month.
 - **Summary pane.** Summary (a chart toggle beside New) opens the pane the editor uses, when no
   transaction is open: how many transactions and over which days, income minus expenses, then
   income, expenses, transfers and debts apart, then expenses by category as one bar of shares

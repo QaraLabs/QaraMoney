@@ -8,10 +8,12 @@
   },
   "scripts": {
     "dev": "vp dev --port 3000",
+    "build": "vp build",
     "preview": "vp preview",
     "test": "vp test --passWithNoTests",
     "prepare": "paraglide-js compile",
-    "deploy": "wrangler deploy"
+    "deploy": "vp build && wrangler deploy",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -44,6 +46,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "catalog:",
     "@inlang/paraglide-js": "catalog:",
     "@tanstack/devtools-vite": "0.8.7",
     "@types/node": "catalog:",

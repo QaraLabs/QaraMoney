@@ -30,9 +30,6 @@ import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal
 
 import type { QueryClient } from "@tanstack/react-query";
 
-// Vite's `base`, always with a trailing slash.
-const publicBase = import.meta.env.BASE_URL;
-
 interface MyRouterContext {
   queryClient: QueryClient;
 }
@@ -65,12 +62,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      // Files in `public/` live under the deploy base path. The .ico is for legacy browsers;
-      // `sizes` keeps Chrome from preferring it over the SVG.
-      { rel: "icon", href: `${publicBase}favicon.ico`, sizes: "32x32" },
-      { rel: "icon", href: `${publicBase}icon.svg`, type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: `${publicBase}apple-touch-icon.png` },
-      { rel: "manifest", href: `${publicBase}manifest.webmanifest` },
+      // The .ico is for legacy browsers; `sizes` keeps Chrome from preferring it over the SVG.
+      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootDocument,

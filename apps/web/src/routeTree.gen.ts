@@ -23,6 +23,7 @@ import { Route as appTransactionsIndexRouteImport } from './routes/(app)/transac
 import { Route as appTrendsIndexRouteImport } from './routes/(app)/trends/index'
 import { Route as authConnectIndexRouteImport } from './routes/(auth)/connect/index'
 import { Route as authUnlockIndexRouteImport } from './routes/(auth)/unlock/index'
+import { Route as ApiReceiptIndexRouteImport } from './routes/api/receipt/index'
 import { Route as appSettingsCategoriesIndexRouteImport } from './routes/(app)/settings/categories/index'
 import { Route as appSettingsPayeesIndexRouteImport } from './routes/(app)/settings/payees/index'
 
@@ -94,6 +95,11 @@ const authUnlockIndexRoute = authUnlockIndexRouteImport.update({
   path: '/unlock/',
   getParentRoute: () => authRouteRoute,
 } as any)
+const ApiReceiptIndexRoute = ApiReceiptIndexRouteImport.update({
+  id: '/api/receipt/',
+  path: '/api/receipt/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const appSettingsCategoriesIndexRoute =
   appSettingsCategoriesIndexRouteImport.update({
     id: '/settings/categories/',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/trends/': typeof appTrendsIndexRoute
   '/connect/': typeof authConnectIndexRoute
   '/unlock/': typeof authUnlockIndexRoute
+  '/api/receipt/': typeof ApiReceiptIndexRoute
   '/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/settings/payees/': typeof appSettingsPayeesIndexRoute
 }
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/trends': typeof appTrendsIndexRoute
   '/connect': typeof authConnectIndexRoute
   '/unlock': typeof authUnlockIndexRoute
+  '/api/receipt': typeof ApiReceiptIndexRoute
   '/settings/categories': typeof appSettingsCategoriesIndexRoute
   '/settings/payees': typeof appSettingsPayeesIndexRoute
 }
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/(app)/trends/': typeof appTrendsIndexRoute
   '/(auth)/connect/': typeof authConnectIndexRoute
   '/(auth)/unlock/': typeof authUnlockIndexRoute
+  '/api/receipt/': typeof ApiReceiptIndexRoute
   '/(app)/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/(app)/settings/payees/': typeof appSettingsPayeesIndexRoute
 }
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/trends/'
     | '/connect/'
     | '/unlock/'
+    | '/api/receipt/'
     | '/settings/categories/'
     | '/settings/payees/'
   fileRoutesByTo: FileRoutesByTo
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/trends'
     | '/connect'
     | '/unlock'
+    | '/api/receipt'
     | '/settings/categories'
     | '/settings/payees'
   id:
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/(app)/trends/'
     | '/(auth)/connect/'
     | '/(auth)/unlock/'
+    | '/api/receipt/'
     | '/(app)/settings/categories/'
     | '/(app)/settings/payees/'
   fileRoutesById: FileRoutesById
@@ -215,6 +227,7 @@ export interface RootRouteChildren {
   appRouteRoute: typeof appRouteRouteWithChildren
   authRouteRoute: typeof authRouteRouteWithChildren
   DesignSystemIndexRoute: typeof DesignSystemIndexRoute
+  ApiReceiptIndexRoute: typeof ApiReceiptIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authUnlockIndexRouteImport
       parentRoute: typeof authRouteRoute
     }
+    '/api/receipt/': {
+      id: '/api/receipt/'
+      path: '/api/receipt'
+      fullPath: '/api/receipt/'
+      preLoaderRoute: typeof ApiReceiptIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(app)/settings/categories/': {
       id: '/(app)/settings/categories/'
       path: '/settings/categories'
@@ -383,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   appRouteRoute: appRouteRouteWithChildren,
   authRouteRoute: authRouteRouteWithChildren,
   DesignSystemIndexRoute: DesignSystemIndexRoute,
+  ApiReceiptIndexRoute: ApiReceiptIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

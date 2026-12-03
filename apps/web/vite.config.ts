@@ -7,14 +7,11 @@ import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 
 import viteReact from "@vitejs/plugin-react";
 import { z } from "zod";
 import tailwindcss from "@tailwindcss/vite";
-
-// BASE_PATH serves the app from a sub-path, such as a GitHub Pages project site (`/QaraMoney/`).
-// Start derives the router basepath from Vite's `base`, so one value moves assets and routes.
-const base = process.env.BASE_PATH ?? "/";
 
 const clientOutDir = fileURLToPath(new URL("dist/client/", import.meta.url));
 
@@ -74,11 +71,11 @@ function screenPreloadScript(): string {
   return `<script>(function () {
   var screens = ${JSON.stringify(screens)};
   var boot = document.documentElement.dataset.boot;
-  var key = boot === "app" ? location.pathname.slice(${base.length - 1}).replace(/[/]+$/, "") || "/overview" : boot;
+  var key = boot === "app" ? location.pathname.replace(/[/]+$/, "") || "/overview" : boot;
   (screens[key] || []).forEach(function (file) {
     var link = document.createElement("link");
     link.rel = "modulepreload";
-    link.href = ${JSON.stringify(base)} + file;
+    link.href = "/" + file;
     document.head.appendChild(link);
   });
 })();</script>`;
@@ -90,7 +87,6 @@ const { version } = z
   .parse(JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8")));
 
 const config = defineConfig({
-  base,
   define: { "import.meta.env.APP_VERSION": JSON.stringify(version) },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
@@ -102,19 +98,24 @@ const config = defineConfig({
     // which the `prepare` compile reads too.
     paraglideVitePlugin({ project: "./project.inlang" }),
     tailwindcss(),
+    // One Cloudflare Worker, `qaramoney` (wrangler.jsonc), serves the app. Its pages are static:
+    // the build prerenders one HTML shell, and every route renders in the browser, so finance
+    // data never passes through server rendering. Cloudflare serves the shell as an asset for
+    // every page (`not_found_handling`), for free and without running the worker, so a deep link
+    // boots the app like `/` does. The worker runs only for what is not a file or a page: the
+    // receipt call (routes/api/receipt), the one request a browser cannot make itself. Tests run
+    // in Node, not in the Workers runtime the plugin starts.
+    !process.env.VITEST && cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart({
-      // There is no server at runtime. The build prerenders one HTML shell and every route
-      // renders in the browser, so finance data never passes through server rendering.
       spa: {
         enabled: true,
         prerender: {
           outputPath: "/index",
-          // Static hosts serve 404.html for unknown paths. Writing the shell there too lets a
-          // deep link such as /QaraMoney/transactions boot the app and route on the client.
           onSuccess: async ({ html }) => {
-            const shell = html.replace("</head>", `${screenPreloadScript()}</head>`);
-            await writeFile(`${clientOutDir}index.html`, shell);
-            await writeFile(`${clientOutDir}404.html`, shell);
+            await writeFile(
+              `${clientOutDir}index.html`,
+              html.replace("</head>", `${screenPreloadScript()}</head>`),
+            );
           },
         },
       },
@@ -125,13 +126,6 @@ const config = defineConfig({
     viteReact(),
     screenPreloads(),
   ]),
-  run: {
-    tasks: {
-      // Vite Task neither passes nor fingerprints unlisted env vars, so they are declared here.
-      // Otherwise a cached build would be replayed with another base path or relay.
-      build: { command: "vp build", cache: { env: ["BASE_PATH", "VITE_API_URL"] } },
-    },
-  },
 });
 
 export default config;

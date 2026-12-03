@@ -26,14 +26,17 @@ jobs:
       - run: vp check
       - run: vp run -r test
       - run: vp run -r build
-        env:
-          # The receipt relay this build talks to; unset, the app works without receipt items.
-          VITE_API_URL: ${{ vars.API_URL }}
+      # What the deploy needs: the worker and its config (dist/server, wrangler.json included), the
+      # files it serves (dist/client), and the pointer Wrangler follows to that config
+      # (.wrangler/deploy/config.json). Hidden files are part of it: .assetsignore and .wrangler.
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:
-          name: site
-          path: apps/web/dist/client
+          name: app
+          include-hidden-files: true
+          path: |
+            apps/web/dist
+            apps/web/.wrangler/deploy/config.json
 
   # Cloudflare, set up as README "Deploying your own" describes. Without the CLOUDFLARE_API_TOKEN
   # secret (a fork that has not set one up) this job does nothing.
@@ -55,31 +58,23 @@ jobs:
           run-install: false
       - run: vp install --frozen-lockfile
         if: env.CLOUDFLARE_API_TOKEN != ''
+      # the paths are relative to apps/web, the artifact's common root
       - uses: actions/download-artifact@v8
         if: env.CLOUDFLARE_API_TOKEN != ''
         with:
-          name: site
-          path: apps/web/dist/client
-      # main is production: the relay first, so the site never calls a relay older than itself
-      - name: Deploy the relay
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
-        working-directory: apps/api
-        env:
-          API_DOMAIN: ${{ vars.API_DOMAIN }}
-          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
-        run: >-
-          vp exec wrangler deploy
-          ${API_DOMAIN:+--domain "$API_DOMAIN"}
-          ${ALLOWED_ORIGINS:+--var "ALLOWED_ORIGINS:$ALLOWED_ORIGINS"}
-      - name: Deploy the site
+          name: app
+          path: apps/web
+      # Wrangler, run in apps/web, follows .wrangler/deploy/config.json to the built config. No
+      # `--config`: that would deploy the source wrangler.jsonc instead of the build.
+      - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
         working-directory: apps/web
         env:
           APP_DOMAIN: ${{ vars.APP_DOMAIN }}
         run: vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"}
       # any other branch: a version with a preview URL, <branch>-<worker>.<subdomain>.workers.dev,
-      # that production does not serve; it uses the production relay
-      - name: Preview the site
+      # that production does not serve
+      - name: Preview
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref != 'refs/heads/main'
         working-directory: apps/web
         env:

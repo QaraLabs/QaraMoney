@@ -21,14 +21,13 @@ import { m } from "#/shared/i18n/messages.js";
 
 import type { Receipt } from "../-lib/receipt.ts";
 
-// A receipt's items, as ZenMoney reads them through the relay (shared/api/zenmoney/receipts.ts),
+// A receipt's items, as ZenMoney reads them through the app's server (shared/api/zenmoney/receipts.ts),
 // and, for a receipt with a public page, that page as its fiscal operator shows it. The page is
 // framed rather than read: the operators' APIs refuse requests from other sites, but most of
 // their pages may be framed (wofd.kz and oofd.kz may; ofd1.kz refuses, hence the link beside
 // it). The frame is another site, so it learns nothing of this page beyond the receipt it shows.
 
 const unavailableText: Record<ReceiptUnavailableError["reason"], () => string> = {
-  "no-relay": m.receipt_unavailable_no_relay,
   "not-found": m.receipt_unavailable_not_found,
   failed: m.receipt_unavailable_failed,
 };
@@ -76,11 +75,9 @@ export function ReceiptItems({
     return (
       <div className={cn("flex flex-wrap items-center gap-2", className)}>
         <p className="type-label text-muted-foreground">{unavailableText[reason]()}</p>
-        {reason !== "no-relay" && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => void details.refetch()}>
-            {m.receipt_retry()}
-          </Button>
-        )}
+        <Button type="button" variant="ghost" size="sm" onClick={() => void details.refetch()}>
+          {m.receipt_retry()}
+        </Button>
       </div>
     );
   }

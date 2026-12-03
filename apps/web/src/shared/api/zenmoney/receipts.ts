@@ -1,13 +1,9 @@
 // A fiscal receipt's items, as ZenMoney's apps read them: POST /parse_qr_code/ with the QR text.
-// That endpoint sends no CORS headers, so the browser reaches it through the relay in apps/api,
-// at VITE_API_URL, which forwards the call and keeps nothing. Without a relay the items are
-// unavailable and the app offers the receipt's own page instead.
+// That endpoint sends no CORS headers, so the browser reaches it through the app's own server
+// (routes/api/receipt), which forwards the call and keeps nothing.
 import { z } from "zod";
 
 import { fromUnits, shareOf, toUnits } from "#/lib/money";
-
-/** The relay's origin, set at build time; '' when this build has none. */
-export const RELAY_URL: string = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 // Numbers may come as strings; a missing price or quantity is left out rather than guessed.
 const amount = z.union([
@@ -35,11 +31,11 @@ export type ReceiptDetails = z.infer<typeof receiptDetailsSchema>;
 export type ReceiptItem = ReceiptDetails["items"][number];
 
 /**
- * Why the items could not be read: no relay in this build, ZenMoney does not know the receipt
- * (yet: the operator may still be sending it), or the request failed.
+ * Why the items could not be read: ZenMoney does not know the receipt (yet: the operator may
+ * still be sending it), or the request failed.
  */
 export class ReceiptUnavailableError extends Error {
-  readonly reason: "no-relay" | "not-found" | "failed";
+  readonly reason: "not-found" | "failed";
   constructor(reason: ReceiptUnavailableError["reason"], status?: number) {
     super(`Receipt unavailable: ${reason}${status ? ` (HTTP ${status})` : ""}`);
     this.name = "ReceiptUnavailableError";
@@ -50,14 +46,13 @@ export class ReceiptUnavailableError extends Error {
 export async function fetchReceipt(
   token: string,
   code: string,
-  { relay = RELAY_URL, fetch: fetchImpl = globalThis.fetch.bind(globalThis) } = {},
+  { fetch: fetchImpl = globalThis.fetch.bind(globalThis) } = {},
 ): Promise<ReceiptDetails> {
-  if (!relay) throw new ReceiptUnavailableError("no-relay");
-  const response = await fetchImpl(`${relay}/receipt`, {
+  const response = await fetchImpl("/api/receipt", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
-    // above the relay's own 50 s wait for ZenMoney
+    // above the server's own 50 s wait for ZenMoney
     signal: AbortSignal.timeout(55_000),
   }).catch(() => {
     throw new ReceiptUnavailableError("failed");

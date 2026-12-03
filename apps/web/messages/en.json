@@ -464,7 +464,6 @@
   "receipt_remove": "Remove receipt",
   "receipt_items_loading": "Loading the items…",
   "receipt_items_count": "{count} items",
-  "receipt_unavailable_no_relay": "This copy of QaraMoney has no receipt relay, so it cannot read the items.",
   "receipt_unavailable_not_found": "ZenMoney has no items for this receipt yet. The operator may still be sending it.",
   "receipt_unavailable_failed": "Could not load the items.",
   "receipt_retry": "Try again",

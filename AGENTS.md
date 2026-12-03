@@ -145,9 +145,9 @@ transactions, budgets, analytics, and a savings view the existing clients lack. 
 
 ## Layout
 
-- `apps/web` is the TanStack Start application (`@qaramoney/web`).
-- `apps/api` is the Cloudflare Worker that relays the calls a browser cannot make itself
-  (`@qaramoney/api`). Today that is one: reading a receipt's items from ZenMoney.
+- `apps/web` is the TanStack Start application (`@qaramoney/web`), deployed as one Cloudflare
+  Worker. Its pages are a prerendered shell served as static assets; its only server code is
+  `src/routes/api/`.
 - `packages/*` holds shared libraries. Create one only when a second consumer exists or the code
   must be testable without the app.
 - `design/` holds the pen.dev source files. `DESIGN.md` is the written design system; the two must
@@ -168,10 +168,11 @@ This app handles personal finance data. These rules are requirements.
 
 - Finance data and the ZenMoney token stay in the browser. Nothing in this repository sends them to
   a log, an analytics service, or an error tracker. The one exception to "nothing reaches a server
-  we operate" is `apps/api`: it relays a call ZenMoney does not allow from browsers (CORS), with
-  the user's token and the receipt's QR text, to one fixed ZenMoney URL. It stores nothing, logs
-  nothing (observability off), and reads neither. Add a route there only for a call that cannot
-  be made from the browser, and keep it to the same rules.
+  we operate" is the receipt call, `POST /api/receipt` (`apps/web/src/routes/api/receipt`): ZenMoney
+  does not allow it from browsers (CORS), so the app's worker forwards the user's token and the
+  receipt's QR text to one fixed ZenMoney URL. They pass through and are never stored or logged
+  (observability off). Add a server route only for a call that cannot be made from the browser,
+  and keep it to the same rules.
 - Never commit real finance data, tokens, or screenshots of a real account. `data/` and
   `*.snapshot.json` are ignored for this reason. Fixtures are synthetic.
 - Use the ZenMoney demo account for manual checks and screenshots.
@@ -208,8 +209,9 @@ This app handles personal finance data. These rules are requirements.
   outlives a component and is not in the URL. Do not copy query data into a store.
 - TanStack Form with shadcn `Field` primitives for forms. TanStack Table for tabular data.
   TanStack Charts for charts. TanStack Hotkeys for shortcuts; no ad-hoc `keydown` listeners.
-- There are no server functions; the app builds to static files. Work a browser cannot do goes to
-  `apps/api` under the privacy rules above. Routes that render finance data opt out of SSR for that data.
+- Pages never render on the server: the build prerenders one shell and Cloudflare serves it for
+  every page, so only `/api/*` runs the worker. Work a browser cannot do is a server route under
+  `routes/api/`, under the privacy rules above. Server functions are not used.
 - Import from `#/` for app source. Import Vite and test APIs from `vite-plus`, not `vite` or
   `vitest`.
 

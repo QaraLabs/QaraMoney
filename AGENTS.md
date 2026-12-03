@@ -275,7 +275,7 @@ This app handles personal finance data. These rules are requirements.
   remaining props and merges with `cn`. Variants and density are props on the root. Compose or
   extend instead of copying markup; when two call sites repeat a treatment, make it a variant or a
   slot.
-- `/design-system` renders every primitive and product component. Add a new one there with its
+- `/ui-kit` renders every primitive and product component. Add a new one there with its
   states.
 
 ## Verification

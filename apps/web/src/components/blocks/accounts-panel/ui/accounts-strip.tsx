@@ -222,7 +222,7 @@ function BalanceAmount({
   );
 }
 
-// ---- slots, shared with /design-system ----
+// ---- slots, shared with /ui-kit ----
 
 /** The 64px strip: a scrolling column of 48px buttons. */
 export function Strip({ className, children, ...props }: React.ComponentProps<"div">) {

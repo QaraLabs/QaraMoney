@@ -28,7 +28,7 @@ const sections = [
   ["screen", "Screen"],
 ] as const;
 
-export function DesignSystemPage() {
+export function UiKitPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-10 pb-24">
       <header className="flex flex-col gap-6">

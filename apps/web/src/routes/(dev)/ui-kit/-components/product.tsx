@@ -833,8 +833,8 @@ function EditorParts() {
           onValueChange={(next: string | null) => next && setAccount(next)}
         >
           <SelectTrigger variant="filled" aria-label="Account" className="w-full">
-            <SelectValue>
-              <AccountGlyph type="ccard" className="-ml-1.5" />
+            <SelectValue className="-ml-1.5">
+              <AccountGlyph type="ccard" />
               <span className="truncate">{chosen.label}</span>
             </SelectValue>
             <span className="ml-auto pl-2">

@@ -33,6 +33,6 @@ rsync -a --delete --include='a[0-9]*.svg' --exclude='*' "$src/categories/" "$des
 Only the numbered logos and the `a<id>` icons are taken. Zerro's placeholders
 (`ic_unknown_bank_*`, `no_category.svg`) and its TypeScript are left behind: this app has its own
 fallbacks and lookups. `--delete` removes a file Zerro no longer has, so read `git status`
-afterwards and check the result on `/design-system` in both themes: a logo drawn in near-black
+afterwards and check the result on `/ui-kit` in both themes: a logo drawn in near-black
 needs its id added to `darkLogos` in
 [`components/account-glyph.tsx`](../../components/account-glyph.tsx).

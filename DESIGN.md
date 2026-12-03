@@ -471,7 +471,7 @@ input group, textarea, field, label, select, combobox, checkbox, switch, calenda
 collapsible, scroll area, separator, alert, empty, skeleton, spinner, toast, dialog, alert dialog,
 sheet, popover, tooltip, dropdown menu and command. Primitives live in
 `apps/web/src/components/ui`; the product components below live in `apps/web/src/components` as
-compound slots. `/design-system` renders all of them; it is a technical page, public by URL and
+compound slots. `/ui-kit` renders all of them; it is a technical page, public by URL and
 not linked from the app. shadcn's sidebar is not used: the rail is narrower and simpler than what
 it provides.
 

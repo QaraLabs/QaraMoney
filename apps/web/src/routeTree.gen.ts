@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
-import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
 import { Route as appSplatIndexRouteImport } from './routes/(app)/$/index'
 import { Route as appAnalyticsIndexRouteImport } from './routes/(app)/analytics/index'
 import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/index'
@@ -23,6 +22,7 @@ import { Route as appTokenIndexRouteImport } from './routes/(app)/token/index'
 import { Route as appTransactionsIndexRouteImport } from './routes/(app)/transactions/index'
 import { Route as appTrendsIndexRouteImport } from './routes/(app)/trends/index'
 import { Route as authConnectIndexRouteImport } from './routes/(auth)/connect/index'
+import { Route as devUiKitIndexRouteImport } from './routes/(dev)/ui-kit/index'
 import { Route as ApiReceiptIndexRouteImport } from './routes/api/receipt/index'
 import { Route as appSettingsCategoriesIndexRouteImport } from './routes/(app)/settings/categories/index'
 import { Route as appSettingsPayeesIndexRouteImport } from './routes/(app)/settings/payees/index'
@@ -38,11 +38,6 @@ const appRouteRoute = appRouteRouteImport.update({
 } as any)
 const authRouteRoute = authRouteRouteImport.update({
   id: '/(auth)',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
-  id: '/design-system/',
-  path: '/design-system/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appSplatIndexRoute = appSplatIndexRouteImport.update({
@@ -95,6 +90,11 @@ const authConnectIndexRoute = authConnectIndexRouteImport.update({
   path: '/connect/',
   getParentRoute: () => authRouteRoute,
 } as any)
+const devUiKitIndexRoute = devUiKitIndexRouteImport.update({
+  id: '/(dev)/ui-kit/',
+  path: '/ui-kit/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReceiptIndexRoute = ApiReceiptIndexRouteImport.update({
   id: '/api/receipt/',
   path: '/api/receipt/',
@@ -114,7 +114,6 @@ const appSettingsPayeesIndexRoute = appSettingsPayeesIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/design-system/': typeof DesignSystemIndexRoute
   '/$/': typeof appSplatIndexRoute
   '/analytics/': typeof appAnalyticsIndexRoute
   '/overview/': typeof appOverviewIndexRoute
@@ -125,13 +124,13 @@ export interface FileRoutesByFullPath {
   '/transactions/': typeof appTransactionsIndexRoute
   '/trends/': typeof appTrendsIndexRoute
   '/connect/': typeof authConnectIndexRoute
+  '/ui-kit/': typeof devUiKitIndexRoute
   '/api/receipt/': typeof ApiReceiptIndexRoute
   '/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/settings/payees/': typeof appSettingsPayeesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/design-system': typeof DesignSystemIndexRoute
   '/$': typeof appSplatIndexRoute
   '/analytics': typeof appAnalyticsIndexRoute
   '/overview': typeof appOverviewIndexRoute
@@ -142,6 +141,7 @@ export interface FileRoutesByTo {
   '/transactions': typeof appTransactionsIndexRoute
   '/trends': typeof appTrendsIndexRoute
   '/connect': typeof authConnectIndexRoute
+  '/ui-kit': typeof devUiKitIndexRoute
   '/api/receipt': typeof ApiReceiptIndexRoute
   '/settings/categories': typeof appSettingsCategoriesIndexRoute
   '/settings/payees': typeof appSettingsPayeesIndexRoute
@@ -151,7 +151,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/(app)': typeof appRouteRouteWithChildren
   '/(auth)': typeof authRouteRouteWithChildren
-  '/design-system/': typeof DesignSystemIndexRoute
   '/(app)/$/': typeof appSplatIndexRoute
   '/(app)/analytics/': typeof appAnalyticsIndexRoute
   '/(app)/overview/': typeof appOverviewIndexRoute
@@ -162,6 +161,7 @@ export interface FileRoutesById {
   '/(app)/transactions/': typeof appTransactionsIndexRoute
   '/(app)/trends/': typeof appTrendsIndexRoute
   '/(auth)/connect/': typeof authConnectIndexRoute
+  '/(dev)/ui-kit/': typeof devUiKitIndexRoute
   '/api/receipt/': typeof ApiReceiptIndexRoute
   '/(app)/settings/categories/': typeof appSettingsCategoriesIndexRoute
   '/(app)/settings/payees/': typeof appSettingsPayeesIndexRoute
@@ -170,7 +170,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/design-system/'
     | '/$/'
     | '/analytics/'
     | '/overview/'
@@ -181,13 +180,13 @@ export interface FileRouteTypes {
     | '/transactions/'
     | '/trends/'
     | '/connect/'
+    | '/ui-kit/'
     | '/api/receipt/'
     | '/settings/categories/'
     | '/settings/payees/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/design-system'
     | '/$'
     | '/analytics'
     | '/overview'
@@ -198,6 +197,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/trends'
     | '/connect'
+    | '/ui-kit'
     | '/api/receipt'
     | '/settings/categories'
     | '/settings/payees'
@@ -206,7 +206,6 @@ export interface FileRouteTypes {
     | '/'
     | '/(app)'
     | '/(auth)'
-    | '/design-system/'
     | '/(app)/$/'
     | '/(app)/analytics/'
     | '/(app)/overview/'
@@ -217,6 +216,7 @@ export interface FileRouteTypes {
     | '/(app)/transactions/'
     | '/(app)/trends/'
     | '/(auth)/connect/'
+    | '/(dev)/ui-kit/'
     | '/api/receipt/'
     | '/(app)/settings/categories/'
     | '/(app)/settings/payees/'
@@ -226,7 +226,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   appRouteRoute: typeof appRouteRouteWithChildren
   authRouteRoute: typeof authRouteRouteWithChildren
-  DesignSystemIndexRoute: typeof DesignSystemIndexRoute
+  devUiKitIndexRoute: typeof devUiKitIndexRoute
   ApiReceiptIndexRoute: typeof ApiReceiptIndexRoute
 }
 
@@ -251,13 +251,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof authRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/': {
-      id: '/design-system/'
-      path: '/design-system'
-      fullPath: '/design-system/'
-      preLoaderRoute: typeof DesignSystemIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(app)/$/': {
@@ -329,6 +322,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/connect/'
       preLoaderRoute: typeof authConnectIndexRouteImport
       parentRoute: typeof authRouteRoute
+    }
+    '/(dev)/ui-kit/': {
+      id: '/(dev)/ui-kit/'
+      path: '/ui-kit'
+      fullPath: '/ui-kit/'
+      preLoaderRoute: typeof devUiKitIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/receipt/': {
       id: '/api/receipt/'
@@ -402,7 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   appRouteRoute: appRouteRouteWithChildren,
   authRouteRoute: authRouteRouteWithChildren,
-  DesignSystemIndexRoute: DesignSystemIndexRoute,
+  devUiKitIndexRoute: devUiKitIndexRoute,
   ApiReceiptIndexRoute: ApiReceiptIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -458,6 +458,12 @@ const MINUS = "−";
 /** DESIGN.md: a space groups thousands in every locale; no-break so an amount never wraps. */
 const GROUP = "\u00a0";
 
+/**
+ * Instruments whose unit is not what their code says. ZenMoney's BTC counts micro-bitcoin (its own apps show µBTC),
+ * so its amounts are labelled as such; the rate side is in `#/lib/rates`.
+ */
+const UNIT_LABELS: Readonly<Record<string, string>> = { BTC: "µBTC" };
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** A currency formatter, or a plain 2-decimal one for codes Intl rejects (USDT and other non-ISO instruments). */
@@ -532,6 +538,7 @@ export function formatMoneyParts(
       // literal spacing around the symbol: the layout is fixed below
     }
   }
+  symbol = UNIT_LABELS[currency.shortTitle] ?? symbol;
   const sign = rounded < 0 ? MINUS : rounded > 0 && options.sign === "always" ? "+" : "";
   const fixed = options.format && options.format !== "auto" ? FIXED_FORMATS[options.format] : null;
   if (!fixed) return { sign, prefix: "", integer, fraction, suffix: `${GROUP}${symbol}` };

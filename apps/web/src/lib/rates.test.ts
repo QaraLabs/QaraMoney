@@ -44,6 +44,29 @@ const table = buildRateTable({
 });
 
 describe("rate table", () => {
+  it("prices ZenMoney's BTC, which counts micro-bitcoin, from the source's whole coin", () => {
+    const BTC = 90003;
+    // ZenMoney: one µBTC is 4.94 ₽; the source: one tenge is 1/27 000 000 of a coin
+    const coins = [...instruments, { id: BTC, shortTitle: "BTC", rate: 4.94, changed }];
+    const inTenge = buildRateTable({
+      base: KZT,
+      instruments: coins,
+      days: [day("2026-12-01", { btc: 1 / 27_000_000 })],
+      maxAgeDays: 7,
+    });
+    expect(quoteAt(inTenge, BTC, "2026-12-01").rate).toBeCloseTo(27, 9);
+    // the current rate agrees: 4.94 ₽ / 0.16 ₽ per tenge
+    expect(quoteAt(inTenge, BTC, "2026-12-20").rate).toBeCloseTo(30.875, 9);
+    // and in a µBTC base, the tenge is priced per µBTC
+    const inBtc = buildRateTable({
+      base: BTC,
+      instruments: coins,
+      days: [day("2026-12-01", { kzt: 27_000_000 })],
+      maxAgeDays: 7,
+    });
+    expect(quoteAt(inBtc, KZT, "2026-12-01").rate).toBeCloseTo(1 / 27, 12);
+  });
+
   it("turns the source's units per base into the price of one unit in the base", () => {
     expect(quoteAt(table, USD, "2026-01-01")).toEqual({
       rate: 500,

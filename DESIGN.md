@@ -456,6 +456,7 @@ name) is muted and stays quiet; only a card's own name is a `title`.
   the sign leads: `−₸123,456.78`. The other rules below hold in every format.
 - Minor units appear only when they are not zero, in the same ink as the integer part:
   `623 362.47 ₸`, `61.40 USDT`. A whole amount has none: `37 300 ₸`, `0 ₸`, never `5 000.00 ₸`.
+- ZenMoney's BTC counts micro-bitcoin, as its own apps show: `100 000 µBTC`, never `BTC`.
 - Income has a leading `+` and the `income` color. Expenses have no sign and plain ink. A negative
   balance has a leading `−` (U+2212) and the `negative` color.
 - A converted amount is shown as an exact figure, with no `≈`. Its tooltip gives the native amount,

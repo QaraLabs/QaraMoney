@@ -61,6 +61,13 @@ export function rateCode(instrument: CurrencyInfo): string | null {
 }
 
 /**
+ * How many of the source's units one ZenMoney unit is. ZenMoney's BTC counts micro-bitcoin: its apps show µBTC,
+ * balances are in µBTC, and its rate is the price of one µBTC. The source quotes whole coins.
+ */
+const SOURCE_UNITS: Readonly<Record<string, number>> = { btc: 1e-6 };
+const sourceUnits = (code: string | null) => (code === null ? 1 : (SOURCE_UNITS[code] ?? 1));
+
+/**
  * A rate table in `base` from fetched day sets and ZenMoney's instruments (for codes and current rates). Days whose
  * set lacks an instrument simply have no rate for it; `quoteAt` then looks further back or falls back.
  */
@@ -91,15 +98,17 @@ export function buildRateTable({
     }
   }
   const historical = new Map<string, Map<InstrumentId, number>>();
+  const baseUnits = sourceUnits(baseRow ? rateCode(baseRow) : null);
   for (const day of days) {
     const prices = historical.get(day.date) ?? new Map<InstrumentId, number>();
     for (const i of list) {
       if (i.id === base) continue;
       const code = rateCode(i);
       const perBase = code === null ? undefined : day.rates.get(code);
-      // the source quotes units of the instrument per one base unit; the table keeps the price of one unit
+      // the source quotes units of the instrument per one base unit; the table keeps the price of one
+      // ZenMoney unit, so a µBTC on either side is scaled from the source's whole coin
       if (perBase !== undefined && perBase > 0 && Number.isFinite(perBase))
-        prices.set(i.id, 1 / perBase);
+        prices.set(i.id, sourceUnits(code) / baseUnits / perBase);
     }
     historical.set(day.date, prices);
   }

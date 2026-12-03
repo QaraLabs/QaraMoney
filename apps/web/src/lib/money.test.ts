@@ -197,6 +197,12 @@ describe("formatting", () => {
     );
   });
 
+  it("labels ZenMoney's BTC as the micro-bitcoin it counts", () => {
+    expect(formatMoney(money(100000, 90003), { shortTitle: "BTC" }, "en")).toBe(
+      `100${NBSP}000${NBSP}µBTC`,
+    );
+  });
+
   it("shows codes Intl does not know after the number", () => {
     expect(formatMoney(money(-2.25, USDT), { shortTitle: "USDT" }, "en")).toBe(`−2.25${NBSP}USDT`);
   });

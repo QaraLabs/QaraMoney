@@ -92,10 +92,14 @@ function Header() {
   useHotkey(shortcuts.search, () => searchRef.current?.focus());
 
   return (
-    <PageHeader>
+    // a container, so the search can see how wide the header is (below)
+    <PageHeader className="@container">
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
-      {/* On a phone the search takes a row of its own under the title and New. */}
-      <PageHeaderControls className="sm:flex-1">
+      {/* On a phone the search takes a row of its own under the title and New. Wider, it grows
+          into the room between them but never under 12rem; where the title, the search and New
+          do not fit on one line (a narrow main zone, the editor open), the search takes a row of
+          its own under them, so New stays beside the title. */}
+      <PageHeaderControls className="sm:min-w-48 sm:flex-1 @max-lg:order-last @max-lg:basis-full">
         <search className="w-full sm:max-w-80 sm:min-w-48">
           <InputGroup className="w-full">
             <InputGroupAddon>

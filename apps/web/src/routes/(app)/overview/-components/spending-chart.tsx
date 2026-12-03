@@ -44,6 +44,7 @@ import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { fromUnits, negate, type CurrencyInfo } from "#/lib/money.ts";
+import { isoDate } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
@@ -62,6 +63,10 @@ import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
 // In the current or a coming month, the days ahead continue as a dotted line: what was spent plus
 // the expenses ZenMoney's planned operations still hold, and hovering such a day reads out the
 // plan through it: expenses, income and the net moved to savings.
+//
+// The solid line stops at today. Its end is marked as today: a filled dot on the line and a "Today"
+// tick under it, so the chart reads as a month in progress. A selected today keeps the selection's
+// marks alone.
 
 /** The plan's dots: shorter than the month before's dashes, so the two read apart. */
 const PLAN_DASH = "2 4";
@@ -129,11 +134,11 @@ export function SpendingChart({
       planned: undefined,
       previous: previous[c.day - 1],
     }));
-    // today is the last day that happened and the first one of the plan; its plan is the line's
-    // first step ahead, so the dotted line starts where the solid one ends
-    const today = points.at(-1);
+    // the last day that happened is the first one of the plan; its plan is the line's first step
+    // ahead, so the dotted line starts where the solid one ends
+    const last = points.at(-1);
     const ahead: Point[] = planned
-      .filter((p) => p.day > (today?.day ?? 0))
+      .filter((p) => p.day > (last?.day ?? 0))
       .map((p) => ({
         key: p.date,
         day: p.day,
@@ -150,6 +155,7 @@ export function SpendingChart({
       .filter((p) => p.day <= daysInMonth)
       .map((p) => ({ day: p.day, total: fromUnits(p.total.units) }));
     const chosen = all.find((p) => p.key === day);
+    const today = last?.key === isoDate(new Date()) ? last : undefined;
     // the definition is rebuilt with the accepted day; picking the selected day again clears it
     const selection = keyedSelection<Point, string, number, number>({
       selected: controlledSignal(day ?? null, (next, { reason }) =>
@@ -157,7 +163,9 @@ export function SpendingChart({
       ),
       key: (p) => p.key,
     });
-    const ticks = [1, 5, 10, 15, 20, 25, daysInMonth];
+    const marked = [chosen?.day, today?.day].filter((d) => d !== undefined);
+    const regular = [1, 5, 10, 15, 20, 25, daysInMonth];
+    const ticks = [...regular, ...marked.filter((d) => !regular.includes(d))];
     return defineChart({
       marks: [
         ...(chosen
@@ -194,10 +202,10 @@ export function SpendingChart({
           stroke: money.ink,
           strokeWidth: LINE_WIDTH,
         }),
-        ...(today && first
+        ...(last && first
           ? [
               decorative(
-                lineY([today, first], {
+                lineY([last, first], {
                   x: "day",
                   y: "total",
                   stroke: money.ink,
@@ -219,6 +227,9 @@ export function SpendingChart({
           dot(all, { x: "day", y: "total", key: "key", r: 4.5, fill: money.ink }),
           selection,
         ),
+        ...(today && today !== chosen
+          ? [decorative(dot([today], { x: "day", y: "total", r: 3.5, fill: money.ink }))]
+          : []),
       ],
       scales: {
         x: {
@@ -227,14 +238,18 @@ export function SpendingChart({
             line: false,
             ticks: {
               size: 0,
-              values: chosen && !ticks.includes(chosen.day) ? [...ticks, chosen.day] : ticks,
-              format: String,
+              values: ticks,
+              format: (value: number) =>
+                value === today?.day ? m.overview_today() : String(value),
             },
             tickLabels: {
               ...tickLabels,
-              // the selected day's tick in bold, kept when it crowds a regular one
+              // the selected day's tick in bold; it and today are kept when they crowd a regular one
               fontWeight: ({ value }) => (value === chosen?.day ? 700 : 400),
-              thin: chosen ? { keep: [chosen.day] } : true,
+              // "Today" in the month's last days ends at its tick instead of running off the plot
+              anchor: ({ value }) =>
+                value === today?.day && value > daysInMonth - 3 ? "end" : undefined,
+              thin: marked.length > 0 ? { keep: marked } : true,
             },
           },
         },

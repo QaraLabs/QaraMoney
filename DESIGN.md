@@ -581,6 +581,10 @@ empty day says so in the same box.
 A finished month shows the whole month: the spending line runs to the last day against the
 previous month, the fourth stat is "Left over", and planned operations show what was paid.
 
+The current month's line stops at today, its end marked by a filled dot and a "Today" tick, while
+the month before runs on dashed to the month's end, so a month in progress does not read as an
+empty chart. A selected today shows the selection's marks alone.
+
 The current month adds a forecast. The actual line stops at today; a dashed line continues to the
 end of the month with a shaded range around it. The forecast is planned operations still to come
 plus the average daily spend of recent months. The Expenses stat states the forecast total, and the

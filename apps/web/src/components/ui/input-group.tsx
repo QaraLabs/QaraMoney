@@ -24,7 +24,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-2 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-4xl **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-2 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
@@ -64,13 +64,16 @@ function InputGroupAddon({
   );
 }
 
+// The button takes Button's size of the same name, so its height is Button's: given only as a
+// class here, a `size-*` lost to the default size's `h-control` and the button stood a field tall
+// over the field's border. These are the field's tweaks on top.
 const inputGroupButtonVariants = cva("flex items-center gap-2 rounded-4xl text-sm shadow-none", {
   variants: {
     size: {
       xs: "h-6 gap-1 px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
       sm: "",
-      "icon-xs": "size-7 p-0 has-[>svg]:p-0",
-      "icon-sm": "size-control-sm p-0 has-[>svg]:p-0",
+      "icon-xs": "p-0 has-[>svg]:p-0",
+      "icon-sm": "p-0 has-[>svg]:p-0",
     },
   },
   defaultVariants: {
@@ -93,6 +96,7 @@ function InputGroupButton({
       type={type}
       data-size={size}
       variant={variant}
+      size={size}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
     />

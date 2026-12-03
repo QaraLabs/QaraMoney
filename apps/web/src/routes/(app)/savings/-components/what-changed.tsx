@@ -10,7 +10,13 @@ import { useMemo } from "react";
 
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
-import { chartTheme, grid, money, tickLabels } from "#/components/charts/chart-theme.ts";
+import {
+  chartTheme,
+  grid,
+  money,
+  plotMargin,
+  tickLabels,
+} from "#/components/charts/chart-theme.ts";
 import {
   ChartTooltip,
   ChartTooltipLabel,
@@ -65,7 +71,7 @@ const barLabel = (step: Step): string =>
 /** Each step's paint: the balances neutral, money in by its meaning, money out plain ink. */
 export const stepColor: Record<Step, string> = {
   opening: "var(--chart-3)",
-  contributions: money.savings,
+  contributions: money.transfer,
   withdrawals: "var(--chart-2)",
   interest: money.income,
   expenses: "var(--chart-2)",
@@ -75,7 +81,7 @@ export const stepColor: Record<Step, string> = {
 };
 
 const tone = (kind: WaterfallKind, value: Money) =>
-  value.units < 0 ? "plain" : kind === "contributions" ? "savings" : "income";
+  value.units < 0 ? "plain" : kind === "contributions" ? "transfer" : "income";
 
 interface Bar {
   readonly step: Step;
@@ -173,6 +179,7 @@ export function WhatChanged({
             },
           },
         },
+        margin: plotMargin,
         theme: chartTheme,
         focusRing: false,
         tooltip: { use: tooltip, portal, anchor: "point", placement: ["top", "bottom"] },
@@ -296,7 +303,7 @@ function StepRow({
   color?: string;
   value: Money;
   rates: RateNote;
-  tone?: "plain" | "income" | "savings";
+  tone?: "plain" | "income" | "transfer";
   currency: CurrencyInfo;
   hidden: boolean;
   strong?: boolean;

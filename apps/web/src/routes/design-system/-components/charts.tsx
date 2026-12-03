@@ -15,6 +15,7 @@ import {
   grid,
   LINE_WIDTH,
   money as paint,
+  plotMargin,
   tickLabels,
 } from "#/components/charts/chart-theme.ts";
 import {
@@ -73,6 +74,7 @@ export function Charts() {
             axis: { line: false, ticks: { size: 0, count: 4 }, tickLabels },
           },
         },
+        margin: plotMargin,
         theme: chartTheme,
         focus: "nearest-x",
         maxFocusDistance: Number.POSITIVE_INFINITY,
@@ -187,7 +189,7 @@ export function Charts() {
         </Example>
         <Example
           title="Swatches, legend chips, sparkline"
-          caption="A hidden series keeps its chip, unpressed."
+          caption="A series turned off keeps its chip, unpressed and struck through; a hidden group's chip shows an eye-slash and cannot be turned on."
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
@@ -200,7 +202,13 @@ export function Charts() {
                 Shown
               </ChartLegendItem>
               <ChartLegendItem color={paint.income} shape="block" pressed={false}>
-                Hidden
+                Off
+              </ChartLegendItem>
+              <ChartLegendItem color={paint.muted} shape="dashed" pressed={false}>
+                Off, a line
+              </ChartLegendItem>
+              <ChartLegendItem color={paint.savings} shape="block" concealed>
+                Hidden group
               </ChartLegendItem>
             </ChartLegend>
             <Sparkline values={spark} color={paint.savings} />

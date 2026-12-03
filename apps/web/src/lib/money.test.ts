@@ -13,6 +13,7 @@ import {
   fromUnits,
   money,
   parseAmount,
+  quoteAtRate,
   ratio,
   sumConverted,
   subtractMoney,
@@ -321,5 +322,19 @@ describe("exchangeQuote", () => {
     const q = exchangeQuote(BTC, KZT, withBtc);
     expect(q.quantity).toEqual(money(1, BTC));
     expect(formatMoney(q.value, cur, "en")).toBe(`37${NBSP}220${NBSP}843.67${NBSP}₸`);
+  });
+});
+
+describe("quoteAtRate", () => {
+  it("quotes a known price as exchangeQuote does, scaled for a cheap currency", () => {
+    expect(quoteAtRate(USD, KZT, 512.1)).toEqual({
+      quantity: money(1, USD),
+      value: money(512.1, KZT),
+    });
+    // 1 ₸ at 0.00195 $ rounds to nothing: 1 000 ₸ is 1.95 $
+    expect(quoteAtRate(KZT, USD, 0.00195)).toEqual({
+      quantity: money(1000, KZT),
+      value: money(1.95, USD),
+    });
   });
 });

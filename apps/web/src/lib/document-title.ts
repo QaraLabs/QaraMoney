@@ -1,0 +1,10 @@
+import { m } from "#/shared/i18n/messages.js";
+
+/**
+ * A page's title, for the tab and for the browser's history list: what is open, then the screen,
+ * then the state that tells two entries of it apart (the month, the period), then the app's name.
+ * "Transactions · December 2026 · QaraMoney". Parts that do not apply are left out.
+ */
+export function documentTitle(...parts: (string | false | undefined)[]): string {
+  return [...parts, m.app_name()].filter(Boolean).join(" · ");
+}

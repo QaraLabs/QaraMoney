@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
+import { Route as appSplatIndexRouteImport } from './routes/(app)/$/index'
 import { Route as appAnalyticsIndexRouteImport } from './routes/(app)/analytics/index'
 import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/index'
 import { Route as appPlanIndexRouteImport } from './routes/(app)/plan/index'
@@ -40,6 +41,11 @@ const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
   id: '/design-system/',
   path: '/design-system/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const appSplatIndexRoute = appSplatIndexRouteImport.update({
+  id: '/$/',
+  path: '/$/',
+  getParentRoute: () => appRouteRoute,
 } as any)
 const appAnalyticsIndexRoute = appAnalyticsIndexRouteImport.update({
   id: '/analytics/',
@@ -90,6 +96,7 @@ const authUnlockIndexRoute = authUnlockIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
+  '/$/': typeof appSplatIndexRoute
   '/analytics/': typeof appAnalyticsIndexRoute
   '/overview/': typeof appOverviewIndexRoute
   '/plan/': typeof appPlanIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemIndexRoute
+  '/$': typeof appSplatIndexRoute
   '/analytics': typeof appAnalyticsIndexRoute
   '/overview': typeof appOverviewIndexRoute
   '/plan': typeof appPlanIndexRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/(app)': typeof appRouteRouteWithChildren
   '/(auth)': typeof authRouteRouteWithChildren
   '/design-system/': typeof DesignSystemIndexRoute
+  '/(app)/$/': typeof appSplatIndexRoute
   '/(app)/analytics/': typeof appAnalyticsIndexRoute
   '/(app)/overview/': typeof appOverviewIndexRoute
   '/(app)/plan/': typeof appPlanIndexRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/design-system/'
+    | '/$/'
     | '/analytics/'
     | '/overview/'
     | '/plan/'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/design-system'
+    | '/$'
     | '/analytics'
     | '/overview'
     | '/plan'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/(app)'
     | '/(auth)'
     | '/design-system/'
+    | '/(app)/$/'
     | '/(app)/analytics/'
     | '/(app)/overview/'
     | '/(app)/plan/'
@@ -209,6 +221,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/design-system/'
       preLoaderRoute: typeof DesignSystemIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/(app)/$/': {
+      id: '/(app)/$/'
+      path: '/$'
+      fullPath: '/$/'
+      preLoaderRoute: typeof appSplatIndexRouteImport
+      parentRoute: typeof appRouteRoute
     }
     '/(app)/analytics/': {
       id: '/(app)/analytics/'
@@ -277,6 +296,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface appRouteRouteChildren {
+  appSplatIndexRoute: typeof appSplatIndexRoute
   appAnalyticsIndexRoute: typeof appAnalyticsIndexRoute
   appOverviewIndexRoute: typeof appOverviewIndexRoute
   appPlanIndexRoute: typeof appPlanIndexRoute
@@ -287,6 +307,7 @@ interface appRouteRouteChildren {
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
+  appSplatIndexRoute: appSplatIndexRoute,
   appAnalyticsIndexRoute: appAnalyticsIndexRoute,
   appOverviewIndexRoute: appOverviewIndexRoute,
   appPlanIndexRoute: appPlanIndexRoute,

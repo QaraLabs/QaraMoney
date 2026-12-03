@@ -1,11 +1,9 @@
-import { CaretDownIcon, DotsThreeIcon, ReceiptIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
 import { useCallback, useRef, useState } from "react";
 
-import { CategoryGlyph } from "#/components/category-glyph.tsx";
-import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Row } from "#/components/row.tsx";
 import {
@@ -13,6 +11,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "#/components/ui/collapsible.tsx";
+import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { MonthBreakdown } from "#/lib/breakdown.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
@@ -23,13 +22,12 @@ import { Bubbles } from "./bubbles.tsx";
 import { Donut } from "./donut.tsx";
 import {
   breakdownItems,
-  NONE_KEY,
-  REST_KEY,
   sliceOf,
   type BreakdownItem,
   type BreakdownSlice,
   type FocusLink,
 } from "./items.ts";
+import { LineChip } from "./line-chip.tsx";
 import { Tiles } from "./tiles.tsx";
 
 // A month's breakdown as a chart and a ranked list side by side (DESIGN.md, Charts), never behind a
@@ -39,6 +37,13 @@ import { Tiles } from "./tiles.tsx";
 // hovered line or subcategory, or the total. The list gives every exact figure, so it is also the
 // chart's text alternative; a category with subcategories expands to them in place. Side by side
 // when the block is wide enough, the list under the chart when it is not.
+//
+// `steady` keeps the block one size whatever it shows (Breakdown, where a card sits beside it):
+// the donut takes a 22rem column beside the list, the two centred as one, the other charts the
+// width the list leaves. From `sm` the list is a box of eight lines, the most it shows folded, so
+// a month or a chart type of fewer lines changes no height, and an opened category scrolls inside
+// it instead of growing it. On a phone, where an inner scroller would fight the page's and empty
+// rows would leave a band of nothing, the list is as long as its lines.
 
 export type BreakdownChart = "donut" | "tiles" | "bubbles";
 
@@ -51,6 +56,7 @@ export function BreakdownBlock({
   replacement,
   donutSize = 240,
   showChange = false,
+  steady = false,
   className,
 }: {
   breakdown: MonthBreakdown;
@@ -65,6 +71,8 @@ export function BreakdownBlock({
   donutSize?: number;
   /** Each row says how it changed against the month before. */
   showChange?: boolean;
+  /** One size whatever the chart, the month or the open categories (see above). */
+  steady?: boolean;
   className?: string;
 }) {
   const locale = useSelector(localeAtom);
@@ -85,12 +93,30 @@ export function BreakdownBlock({
   const label = m.breakdown_chart_label({ title, month: detail ?? "" });
 
   const wide = chart !== "donut" || replacement !== undefined;
+  const list = (
+    <RankedList
+      items={items}
+      active={hovered}
+      onPoint={replacement ? undefined : point}
+      tone={tone}
+      ledger={ledger}
+      showChange={showChange}
+    />
+  );
   return (
     <div className={cn("@container", className)}>
       <div
         className={cn(
           "grid items-center gap-6",
-          wide ? "@3xl:grid-cols-[minmax(0,1fr)_26rem]" : "@[44rem]:grid-cols-[auto_minmax(0,1fr)]",
+          steady
+            ? // one composition: the list no wider than its rows read well; the donut in a column
+              // of its own width, the two centred; a chart that reads across takes what is left
+              wide
+              ? "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]"
+              : "@3xl:grid-cols-[22rem_minmax(0,36rem)] @3xl:justify-center"
+            : wide
+              ? "@3xl:grid-cols-[minmax(0,1fr)_26rem]"
+              : "@[44rem]:grid-cols-[auto_minmax(0,1fr)]",
         )}
       >
         {replacement ??
@@ -145,14 +171,16 @@ export function BreakdownBlock({
               </div>
             </div>
           ))}
-        <RankedList
-          items={items}
-          active={hovered}
-          onPoint={replacement ? undefined : point}
-          tone={tone}
-          ledger={ledger}
-          showChange={showChange}
-        />
+        {steady ? (
+          // the hover wash runs 12px past the text either side, so the box does too; an edge with
+          // more beyond it fades
+          <ScrollArea className="-mx-3 [--fade-end:0px] [--fade-start:0px] data-overflow-y-end:[--fade-end:--spacing(6)] data-overflow-y-start:[--fade-start:--spacing(6)] sm:h-[calc(var(--spacing-row-compact)*8)] sm:[mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]">
+            {/* beside the chart a short list sits level with it, as the donut sits in its box */}
+            <div className="flex min-h-full flex-col @3xl:justify-center">{list}</div>
+          </ScrollArea>
+        ) : (
+          <div className="-mx-3 min-w-0">{list}</div>
+        )}
       </div>
     </div>
   );
@@ -174,13 +202,13 @@ function RankedList({
   showChange: boolean;
 }) {
   if (items.length === 0)
-    return <p className="py-2 text-muted-foreground">{m.overview_nothing()}</p>;
+    return <p className="px-3 py-2 text-muted-foreground">{m.overview_nothing()}</p>;
   return (
     // One grid for the whole list, each row a subgrid of it: the name takes what is left and
     // truncates only when nothing is, and each figure column is as wide as its widest figure.
     <ol
       className={cn(
-        "-mx-3 grid min-w-0",
+        "grid min-w-0",
         showChange
           ? "grid-cols-[minmax(0,1fr)_auto_auto_auto] max-sm:grid-cols-[minmax(0,1fr)_auto_auto]"
           : "grid-cols-[minmax(0,1fr)_auto_auto]",
@@ -241,10 +269,17 @@ function ExpandableLine({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  useHotkey("ArrowRight", () => setOpen(true), { target: trigger });
-  useHotkey("ArrowLeft", () => setOpen(false), { target: trigger });
+  const root = useRef<HTMLLIElement>(null);
+  // the subcategories open under the row, out of sight when it is the last one in view: bring them
+  // in, scrolling no more than that
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    if (next) requestAnimationFrame(() => root.current?.scrollIntoView({ block: "nearest" }));
+  };
+  useHotkey("ArrowRight", () => toggle(true), { target: trigger });
+  useHotkey("ArrowLeft", () => toggle(false), { target: trigger });
   return (
-    <Collapsible open={open} onOpenChange={setOpen} render={<li />} className={subgrid}>
+    <Collapsible open={open} onOpenChange={toggle} render={<li ref={root} />} className={subgrid}>
       <Line
         slice={item}
         change={item.change}
@@ -345,38 +380,5 @@ function Line({
         className="text-right"
       />
     </Row>
-  );
-}
-
-/** The line's icon chip: its category's icon, else its initial. */
-function LineChip({
-  slice,
-  color,
-  ledger,
-}: {
-  slice: BreakdownSlice;
-  color: string;
-  ledger: Ledger;
-}) {
-  if (slice.key === REST_KEY)
-    return (
-      <IconChip size="sm">
-        <DotsThreeIcon />
-      </IconChip>
-    );
-  if (slice.key === NONE_KEY)
-    return (
-      <IconChip size="sm">
-        <ReceiptIcon />
-      </IconChip>
-    );
-  return (
-    <IconChip size="sm" color={color}>
-      {slice.tag ? (
-        <CategoryGlyph tag={slice.tag} tagsById={ledger.tagsById} label={slice.label} />
-      ) : (
-        <span className="type-label">{slice.label.trim().charAt(0).toLocaleUpperCase()}</span>
-      )}
-    </IconChip>
   );
 }

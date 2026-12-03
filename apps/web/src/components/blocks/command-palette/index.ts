@@ -1,1 +1,1 @@
-export { CommandPalette } from "./ui/command-palette.tsx";
+export { CommandPalette, preloadCommandPalette } from "./ui/command-palette.tsx";

@@ -8,7 +8,7 @@ import { useSelector } from "@tanstack/react-store";
 import { useMemo } from "react";
 
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
-import { chartTheme, tickLabels } from "#/components/charts/chart-theme.ts";
+import { chartTheme, plotMargin, tickLabels } from "#/components/charts/chart-theme.ts";
 import {
   ChartTooltip,
   ChartTooltipLabel,
@@ -59,7 +59,7 @@ export function MonthStrip({
       ],
       scales: {
         x: {
-          scale: () => scaleBand<string>().padding(0.18),
+          scale: () => scaleBand<string>().padding(0.32),
           axis: {
             line: false,
             ticks: { size: 0, format: label },
@@ -71,6 +71,8 @@ export function MonthStrip({
         },
         y: { scale: scaleLinear, axis: false },
       },
+      // no y axis, so no gutter; the x labels keep the shared band, so the bars never move
+      margin: { ...plotMargin, left: 0, right: 0 },
       theme: chartTheme,
       focusRing: false,
       tooltip: { use: tooltip, portal, anchor: "point", placement: ["top", "bottom"] },

@@ -5,8 +5,19 @@ import { z } from "zod";
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** 'YYYY-MM', checked: every Month value went through this schema. */
-export const monthSchema = z.string().regex(MONTH).brand<"Month">();
+// The months the app goes to. A link or a step past either end lands on that end, so a mistyped
+// year in a URL shows an empty month instead of failing on dates the calendar cannot write.
+const FIRST_YEAR = 1900;
+const LAST_YEAR = 2199;
+const FIRST = `${FIRST_YEAR}-01`;
+const LAST = `${LAST_YEAR}-12`;
+
+/** 'YYYY-MM', checked and kept within the app's range: every Month value went through this schema. */
+export const monthSchema = z
+  .string()
+  .regex(MONTH)
+  .transform((month) => (month < FIRST ? FIRST : month > LAST ? LAST : month))
+  .brand<"Month">();
 export type Month = z.infer<typeof monthSchema>;
 
 export const isMonth = (value: string): boolean => MONTH.test(value);
@@ -26,10 +37,13 @@ function parts(month: Month): [number, number] {
   return [year, m];
 }
 
-/** The month `count` months later (earlier when negative). */
+/** The month `count` months later (earlier when negative), stopping at the ends of the range. */
 export function shiftMonth(month: Month, count: number): Month {
   const [year, m] = parts(month);
-  const index = year * 12 + (m - 1) + count;
+  const index = Math.min(
+    Math.max(year * 12 + (m - 1) + count, FIRST_YEAR * 12),
+    LAST_YEAR * 12 + 11,
+  );
   return monthSchema.parse(`${Math.floor(index / 12)}-${pad((index % 12) + 1)}`);
 }
 

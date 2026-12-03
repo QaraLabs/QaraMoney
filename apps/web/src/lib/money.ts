@@ -214,6 +214,22 @@ export function exchangeQuote(
   }
 }
 
+/**
+ * `exchangeQuote` for a known price: `rate` units of `to` per unit of `from` (a historical market
+ * rate, the rate a transfer implies), scaled by powers of ten the same way ("1 000 ₸ = 2 $").
+ */
+export function quoteAtRate(
+  from: InstrumentId,
+  to: InstrumentId,
+  rate: number,
+): { readonly quantity: Money; readonly value: Money } {
+  for (let quantity = SCALE; ; quantity *= 10) {
+    const value = convertAtRate({ units: quantity, instrument: from }, to, rate);
+    if (value.units >= SCALE || quantity >= SCALE * 1e9)
+      return { quantity: { units: quantity, instrument: from }, value };
+  }
+}
+
 /** `a - b` in one instrument. */
 export const subtractMoney = (a: Money, b: Money): Money => sumMoney(a.instrument, [a, negate(b)]);
 

@@ -1,5 +1,5 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi, Link, useElementScrollRestoration } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
@@ -59,8 +59,12 @@ export function TransactionList({
     (open && shown.has(open) ? open : undefined) ??
     (cursor && shown.has(cursor) ? cursor : rowIds[0]);
 
+  // Back and Forward bring the list back to the row it showed: the router keeps each history entry's
+  // scroll (router.tsx), and since the rows can arrive after it restores, the list starts there itself.
+  const restored = useElementScrollRestoration({ id: "transaction-list" });
   const virtualizer = useVirtualizer({
     count: items.length,
+    initialOffset: restored?.scrollY,
     getScrollElement: () => scrollRef.current,
     estimateSize: (index) => (items[index]?.kind === "day" ? DAY_HEIGHT : ROW_HEIGHT),
     getItemKey: (index) => items[index]?.key ?? index,
@@ -93,6 +97,7 @@ export function TransactionList({
   return (
     <div
       ref={scrollRef}
+      data-scroll-restoration-id="transaction-list"
       className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-gutter:stable]"
       role="list"
       aria-label={m.nav_transactions()}

@@ -21,6 +21,11 @@ import { bankLogoUrl } from "#/lib/bank-logo.ts";
 // (cash, a card, a bank account, a deposit, a loan, a wallet), bare and in muted ink, as ZenMoney
 // draws it; savings in the savings colour. It is decorative: the row's text names the account.
 
+// Logos drawn in near-black with no ground of their own, which vanish on the dark surface: they
+// take a fine light outline there (`--logo-halo`, nothing in the light theme). Logos in dark
+// navy, grey or brown (15380, 15511, 15626, 15628, 15654, 15749, 4785) read as they are.
+const darkLogos = new Set([15371, 15936, 5152]);
+
 const glyphs: Record<string, Icon> = {
   cash: MoneyIcon,
   ccard: CreditCardIcon,
@@ -67,7 +72,12 @@ function AccountGlyph({
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="size-7 object-contain"
+          className={cn(
+            "size-7 object-contain",
+            company !== null &&
+              darkLogos.has(company) &&
+              "[filter:drop-shadow(0_0_0.5px_var(--logo-halo))_drop-shadow(0_0_0.5px_var(--logo-halo))]",
+          )}
           onError={() => setFailed(logo)}
         />
       ) : (

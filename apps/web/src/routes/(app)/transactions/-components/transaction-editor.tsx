@@ -6,14 +6,13 @@ import {
   ArrowsSplitIcon,
   CopyIcon,
   DotsThreeIcon,
-  MagnifyingGlassIcon,
   QrCodeIcon,
   ReceiptIcon,
   StorefrontIcon,
   TrashIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { DatePicker } from "#/components/date-picker.tsx";
@@ -46,14 +45,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu.tsx";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "#/components/ui/empty.tsx";
 import {
   Field,
   FieldDescription,
@@ -174,23 +165,12 @@ export function TransactionEditor({
   );
 }
 
+// A transaction that is not there (an old link, or one deleted here or on another device while it
+// was open) closes quietly: the list it belongs to is what the reader sees next.
 function Gone({ onClose }: { onClose: () => void }) {
-  return (
-    <Empty className="flex-1">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <MagnifyingGlassIcon />
-        </EmptyMedia>
-        <EmptyTitle>{m.editor_gone_title()}</EmptyTitle>
-        <EmptyDescription>{m.editor_gone_description()}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="secondary" onClick={onClose}>
-          {m.close()}
-        </Button>
-      </EmptyContent>
-    </Empty>
-  );
+  // once, when it is found missing; the close handler is a new function on every render
+  useEffect(() => onClose(), []);
+  return null;
 }
 
 function EditorForm({
@@ -420,23 +400,17 @@ function EditorForm({
                     />
                     {error ? (
                       <FieldError className="text-center">{error}</FieldError>
-                    ) : (
+                    ) : isExpression && evaluated !== null ? (
                       <FieldDescription id="editor-amount-hint" className="text-center">
-                        {isExpression && evaluated !== null ? (
-                          <>
-                            ={" "}
-                            <Amount
-                              value={{ units: evaluated, instrument: amountInstrument }}
-                              currency={ledger.currencyOf(amountInstrument)}
-                              tone="muted"
-                              size="label"
-                            />
-                          </>
-                        ) : (
-                          m.editor_amount_hint()
-                        )}
+                        ={" "}
+                        <Amount
+                          value={{ units: evaluated, instrument: amountInstrument }}
+                          currency={ledger.currencyOf(amountInstrument)}
+                          tone="muted"
+                          size="label"
+                        />
                       </FieldDescription>
-                    )}
+                    ) : null}
                   </Field>
                 );
               }}
@@ -564,11 +538,7 @@ function EditorForm({
                           onBlur={field.handleBlur}
                           aria-invalid={error ? true : undefined}
                         />
-                        {error ? (
-                          <FieldError>{error}</FieldError>
-                        ) : (
-                          <FieldDescription>{m.editor_received_hint()}</FieldDescription>
-                        )}
+                        {error ? <FieldError>{error}</FieldError> : null}
                       </Field>
                     );
                   }}
@@ -890,7 +860,24 @@ export function AccountField({
         onValueChange={(next: string | null) => onChange(next ?? "")}
       >
         <SelectTrigger id={id} aria-invalid={error ? true : undefined} className="w-full">
-          <SelectValue placeholder={m.editor_account_placeholder()} />
+          {/* the chosen account with its mark, as the open list shows it */}
+          <SelectValue>
+            {(selected: string | null) => {
+              const account = accounts.find((a) => a.id === selected);
+              if (!account) return m.editor_account_placeholder();
+              return (
+                <>
+                  <AccountGlyph
+                    type={account.type}
+                    company={account.company}
+                    savings={accountGroup(account) === "savings"}
+                    className="-ml-1.5"
+                  />
+                  <span className="truncate">{account.title}</span>
+                </>
+              );
+            }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           <SelectGroup>

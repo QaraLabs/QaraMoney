@@ -35,6 +35,18 @@ export const AREA_OPACITY = 0.14;
 /** The horizontal grid: 1px rules in `outline`, no axis lines, no tick stubs. */
 export const grid = { stroke: "var(--outline)", strokeOpacity: 1, strokeWidth: 1 } as const;
 
+/**
+ * The plot's frame inside a chart with axes, fixed on every side so the plot never moves sideways
+ * when its labels change: a legend chip turning a series off, another period, currency or locale,
+ * or hidden figures turn "20M" into "−500K", "−1,5 млн" or "•••", and an automatic margin would
+ * follow each of them and shift every bar. The left gutter holds the longest compact label either
+ * locale writes at 12px with a minus, "−750 тыс." (59px in Inter), right-aligned 4px off the plot;
+ * the bottom is the x-axis band, the top half a label's height over the highest grid line, the
+ * right room for the last date label's overhang.
+ */
+export const AXIS_GUTTER = 64;
+export const plotMargin = { top: 8, right: 12, bottom: 24, left: AXIS_GUTTER } as const;
+
 /** Axis tick labels: 12px in the faint ink. */
 export const tickLabels = { fontSize: 12, opacity: 1 } as const;
 

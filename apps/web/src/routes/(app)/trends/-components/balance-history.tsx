@@ -1,3 +1,4 @@
+import { EyeSlashIcon } from "@phosphor-icons/react";
 import { areaY, crosshair, defineChart, lineY } from "@tanstack/charts";
 import { createChartCursor, cursorHost } from "@tanstack/charts/cursor";
 import { decorative } from "@tanstack/charts/mark/decorative";
@@ -15,6 +16,7 @@ import {
   focusRing,
   money,
 } from "#/components/charts/chart-theme.ts";
+import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
@@ -22,6 +24,7 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
+import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import type { BalanceBlock, BalanceGroup, BalanceHistoryRows, BalanceRow } from "../-lib/trends.ts";
@@ -31,7 +34,12 @@ import type { BalanceBlock, BalanceGroup, BalanceHistoryRows, BalanceRow } from 
 // then a row per account, largest first, and its own crosshair: hovering or arrowing through any
 // of its rows moves it in all of them, and every row reads out its balance on that day (the last
 // day when nothing is hovered); the other cards are left alone. Rows share the controller by date,
-// not by pixels, so each keeps its own scale.
+// not by pixels, so each keeps its own scale. An account row starts with the account's glyph, as in
+// the accounts panel; an overall row has none.
+//
+// A group whose balances are hidden (DESIGN.md, Hiding balances) keeps its card and rows, so the
+// page does not jump, but its figures are dots and its lines are not drawn: a line's shape shows
+// how a hidden balance moved as plainly as a figure would.
 
 const chartDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -55,12 +63,13 @@ export function BalanceHistory({
   history,
   ledger,
   currency,
-  hidden,
+  concealed,
 }: {
   history: BalanceHistoryRows;
   ledger: Ledger;
   currency: CurrencyInfo;
-  hidden: boolean;
+  /** Groups whose balances are hidden on this device. */
+  concealed: ReadonlySet<AccountGroup>;
 }) {
   return history.blocks.map((block) => (
     <BalanceBlockCard
@@ -69,7 +78,7 @@ export function BalanceHistory({
       dates={history.dates}
       ledger={ledger}
       currency={currency}
-      hidden={hidden && block.group === "savings"}
+      hidden={concealed.has(block.group)}
     />
   ));
 }
@@ -102,10 +111,17 @@ function BalanceBlockCard({
       <CardHeader>
         <CardTitle>{title(block.group)}</CardTitle>
         <CardAction
-          className="type-label font-normal text-muted-foreground tabular-nums"
+          className="flex items-center gap-1.5 type-label font-normal text-muted-foreground tabular-nums"
           aria-live="polite"
         >
-          {m.analytics_reading({ date: formatDate(day, locale) })}
+          {hidden ? (
+            <>
+              <EyeSlashIcon aria-hidden className="size-4" />
+              {m.analytics_history_hidden()}
+            </>
+          ) : (
+            m.analytics_reading({ date: formatDate(day, locale) })
+          )}
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-1">
@@ -199,42 +215,56 @@ function HistoryRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)] items-center gap-4 max-sm:grid-cols-1 max-sm:gap-1",
+        "grid grid-cols-[minmax(0,15rem)_minmax(0,1fr)] items-center gap-4 max-sm:grid-cols-1 max-sm:gap-1",
         overall && "mb-2",
       )}
     >
-      <div className="flex min-w-0 flex-col">
-        <span
-          className={cn(
-            "truncate",
-            overall ? "type-body" : "type-label font-normal text-muted-foreground",
-          )}
-        >
-          {label}
-          {archived && <span className="text-faint"> · {m.accounts_archived()}</span>}
-        </span>
-        {value && (
-          <Amount
-            value={value}
-            currency={native ? currency : displayCurrency}
-            tone={value.units < 0 ? "negative" : "plain"}
-            size={overall ? "title" : "body"}
-            hidden={hidden}
+      <div className="flex min-w-0 items-center gap-3">
+        {row.account && (
+          <AccountGlyph
+            type={row.account.type}
+            company={row.account.company}
+            savings={row.group === "savings"}
           />
         )}
+        <div className="flex min-w-0 flex-col">
+          <span
+            className={cn(
+              "truncate",
+              overall ? "type-body" : "type-label font-normal text-muted-foreground",
+            )}
+          >
+            {label}
+            {archived && <span className="text-faint"> · {m.accounts_archived()}</span>}
+          </span>
+          {value && (
+            <Amount
+              value={value}
+              currency={native ? currency : displayCurrency}
+              tone={value.units < 0 ? "negative" : "plain"}
+              size={overall ? "title" : "body"}
+              hidden={hidden}
+            />
+          )}
+        </div>
       </div>
-      <ChartFrame className="rounded-xl bg-muted/40">
-        <Chart
-          definition={definition}
-          height={overall ? 64 : 44}
-          initialWidth={720}
-          ariaLabel={m.analytics_history_row({
-            name: label,
-            from: formatDate(dates[0] ?? "", locale),
-            to: formatDate(dates.at(-1) ?? "", locale),
-          })}
-        />
-      </ChartFrame>
+      {hidden ? (
+        // the plot's box, empty: the row keeps its height and the card its layout
+        <div aria-hidden className={cn("rounded-xl bg-muted/40", overall ? "h-16" : "h-11")} />
+      ) : (
+        <ChartFrame className="rounded-xl bg-muted/40">
+          <Chart
+            definition={definition}
+            height={overall ? 64 : 44}
+            initialWidth={720}
+            ariaLabel={m.analytics_history_row({
+              name: label,
+              from: formatDate(dates[0] ?? "", locale),
+              to: formatDate(dates.at(-1) ?? "", locale),
+            })}
+          />
+        </ChartFrame>
+      )}
     </div>
   );
 }

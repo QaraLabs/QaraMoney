@@ -1,5 +1,5 @@
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { foldGroups, type MonthBreakdown } from "#/lib/breakdown.ts";
+import { foldGroups, type BreakdownGroup, type MonthBreakdown } from "#/lib/breakdown.ts";
 import { categoryColor, paletteIndex } from "#/lib/category.ts";
 import type { Money } from "#/lib/money.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
@@ -56,22 +56,31 @@ export function subcategoryTint(color: string, index: number, count: number): st
   return `color-mix(in oklab, ${color} ${weight}%, var(--surface))`;
 }
 
+/** A group's key, name and colour, as its line, its marks and its chip show them. */
+export function lineOf(
+  b: MonthBreakdown,
+  g: BreakdownGroup,
+  ledger: Ledger,
+): Pick<BreakdownSlice, "key" | "label" | "color" | "tag"> {
+  const color =
+    b.grouping === "category"
+      ? g.tag
+        ? categoryColor(g.tag, ledger.tagsById)
+        : "var(--on-surface-faint)"
+      : g.payee
+        ? `var(--category-${paletteIndex(g.key) + 1})`
+        : "var(--on-surface-faint)";
+  const label =
+    b.grouping === "category"
+      ? (g.tag?.title ?? m.tx_no_category())
+      : (g.payee ?? m.breakdown_no_payee());
+  return { key: g.key === "" ? NONE_KEY : g.key, label, color, tag: g.tag };
+}
+
 export function breakdownItems(b: MonthBreakdown, ledger: Ledger, limit = 8): BreakdownItem[] {
   const { top, rest } = foldGroups(b, limit);
   const items = top.map((g): BreakdownItem => {
-    const key = g.key === "" ? NONE_KEY : g.key;
-    const color =
-      b.grouping === "category"
-        ? g.tag
-          ? categoryColor(g.tag, ledger.tagsById)
-          : "var(--on-surface-faint)"
-        : g.payee
-          ? `var(--category-${paletteIndex(g.key) + 1})`
-          : "var(--on-surface-faint)";
-    const label =
-      b.grouping === "category"
-        ? (g.tag?.title ?? m.tx_no_category())
-        : (g.payee ?? m.breakdown_no_payee());
+    const { key, label, color } = lineOf(b, g, ledger);
     return {
       key,
       group: key,

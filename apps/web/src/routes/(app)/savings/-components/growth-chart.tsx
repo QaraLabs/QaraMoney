@@ -27,6 +27,7 @@ import {
   LINE_WIDTH,
   money,
   neutral,
+  plotMargin,
   tickLabels,
 } from "#/components/charts/chart-theme.ts";
 import {
@@ -267,6 +268,7 @@ export function GrowthChart({
           },
         },
       },
+      margin: plotMargin,
       theme: chartTheme,
       focus: "nearest-x",
       maxFocusDistance: Number.POSITIVE_INFINITY,

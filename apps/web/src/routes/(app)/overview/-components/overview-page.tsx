@@ -32,6 +32,7 @@ import {
   formatMonthInText,
 } from "#/lib/format-date.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
+import { movementTone } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { buildRateTable, shiftDate } from "#/lib/rates.ts";
@@ -202,7 +203,11 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                 <ConvertedAmount
                   total={summary.savings.total}
                   currency={main}
-                  tone={summary.savings.direction === "taken" ? "transfer" : "savings"}
+                  tone={
+                    movementTone[
+                      summary.savings.direction === "taken" ? "from-savings" : "to-savings"
+                    ]
+                  }
                   size="headline"
                 />
               </StatValue>

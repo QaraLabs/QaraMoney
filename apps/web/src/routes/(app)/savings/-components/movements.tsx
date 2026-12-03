@@ -12,6 +12,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/componen
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "#/components/ui/empty.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { formatShortDate } from "#/lib/format-date.ts";
+import { movementTone } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { negate } from "#/lib/money.ts";
 import { monthOf } from "#/lib/month.ts";
@@ -98,7 +99,7 @@ export function Movements({
                       <Link to="/transactions" search={{ month: monthOf(mv.date), open: mv.id }} />
                     }
                   >
-                    <IconChip tone={into ? "savings" : "transfer"}>
+                    <IconChip tone={movementTone[into ? "to-savings" : "from-savings"]}>
                       {into ? <ArrowDownLeftIcon /> : <ArrowUpRightIcon />}
                     </IconChip>
                     <RowContent>
@@ -133,7 +134,7 @@ export function Movements({
                       <Amount
                         value={into ? mv.native : negate(mv.native)}
                         currency={ledger.currencyOf(mv.native.instrument)}
-                        tone={into ? "savings" : "plain"}
+                        tone={movementTone[into ? "to-savings" : "from-savings"]}
                         signed
                         hidden={hidden}
                       />

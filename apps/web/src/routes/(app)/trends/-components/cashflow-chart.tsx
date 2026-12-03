@@ -17,6 +17,7 @@ import {
   grid,
   LINE_WIDTH,
   money,
+  plotMargin,
   tickLabels,
 } from "#/components/charts/chart-theme.ts";
 import {
@@ -101,7 +102,10 @@ export function CashflowChart({
       ],
       scales: {
         x: {
-          scale: () => scaleBand<string>().padding(many ? 0.15 : 0.3),
+          // every month of the range, whichever series are drawn
+          scale: scaleBand<string>()
+            .domain(flows.map((f) => f.month))
+            .padding(many ? 0.15 : 0.3),
           axis: {
             line: false,
             ticks: {
@@ -123,6 +127,7 @@ export function CashflowChart({
           },
         },
       },
+      margin: plotMargin,
       theme: chartTheme,
       focus: "nearest-x",
       maxFocusDistance: Number.POSITIVE_INFINITY,

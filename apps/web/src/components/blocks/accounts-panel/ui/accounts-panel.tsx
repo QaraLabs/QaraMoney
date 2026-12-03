@@ -1,6 +1,7 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { CaretDownIcon, EyeIcon, EyeSlashIcon, WarningIcon } from "@phosphor-icons/react";
+import { cn } from "cn";
 import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
@@ -25,6 +26,7 @@ import {
   hiddenGroups,
   setGroupHidden,
 } from "#/lib/device-preferences.ts";
+import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { hideGroupShortcut, useShortcutCaps } from "#/lib/shortcuts.ts";
@@ -286,14 +288,18 @@ function GroupHeader({
   debts: Debts | null;
 }) {
   const caps = useShortcutCaps();
+  const touch = useTouchPrimary();
   const main = ledger.currencyOf(ledger.currency);
   const title = groupTitle[group.group]();
 
   // The name is the button that folds the group, its caret after it; the eye follows. The total
   // ends on the amounts' edge below it. The name never truncates: where the total does not fit
   // beside it (a narrow sheet, a long name), the total takes a line of its own, still on that edge.
+  // The eye shows while the header is hovered or holds focus, always while the group is hidden
+  // and always on a touch screen, which has no hover. Hidden it keeps its space, so nothing moves
+  // when it appears, and it still takes focus from the keyboard.
   return (
-    <div className="flex min-h-11 flex-wrap items-center gap-x-1 px-5">
+    <div className="group/header flex min-h-11 flex-wrap items-center gap-x-1 px-5">
       <span className="flex items-center gap-1">
         {/* a quiet label over its rows, as the "Balance" label is, not a title */}
         <CollapsibleTrigger render={<Button variant="quiet" size="xs" className="-ml-2.5" />}>
@@ -303,24 +309,33 @@ function GroupHeader({
             className="transition-transform duration-150 group-aria-expanded/button:rotate-180 motion-reduce:transition-none"
           />
         </CollapsibleTrigger>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Toggle
-                size="icon-xs"
-                pressed={hidden}
-                onPressedChange={(pressed) => setGroupHidden(group.group, pressed)}
-                aria-label={hideLabel[group.group].hide()}
-              />
-            }
-          >
-            {hidden ? <EyeSlashIcon /> : <EyeIcon />}
-          </TooltipTrigger>
-          <TooltipContent>
-            {hidden ? hideLabel[group.group].show() : hideLabel[group.group].hide()}
-            <ShortcutKeys keys={caps(hideGroupShortcut[group.group])} />
-          </TooltipContent>
-        </Tooltip>
+        <span
+          className={cn(
+            "flex transition-opacity duration-150 motion-reduce:transition-none",
+            !hidden &&
+              !touch &&
+              "opacity-0 group-focus-within/header:opacity-100 group-hover/header:opacity-100",
+          )}
+        >
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Toggle
+                  size="icon-xs"
+                  pressed={hidden}
+                  onPressedChange={(pressed) => setGroupHidden(group.group, pressed)}
+                  aria-label={hideLabel[group.group].hide()}
+                />
+              }
+            >
+              {hidden ? <EyeSlashIcon /> : <EyeIcon />}
+            </TooltipTrigger>
+            <TooltipContent>
+              {hidden ? hideLabel[group.group].show() : hideLabel[group.group].hide()}
+              <ShortcutKeys keys={caps(hideGroupShortcut[group.group])} />
+            </TooltipContent>
+          </Tooltip>
+        </span>
       </span>
       <span className="ml-auto flex h-7 items-center pl-2">
         {debts ? (
@@ -341,13 +356,7 @@ function GroupHeader({
             currency={main}
             size="label"
             // a negative balance is red wherever it shows (DESIGN.md, Amounts)
-            tone={
-              group.total.money.units < 0 && !hidden
-                ? "negative"
-                : group.group === "savings"
-                  ? "savings"
-                  : "muted"
-            }
+            tone={group.total.money.units < 0 && !hidden ? "negative" : "muted"}
             hidden={hidden}
           />
         )}

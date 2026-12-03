@@ -9,9 +9,13 @@ import { useEffect, useRef } from "react";
 // While it scrolls, the first control sits on the content edge; the row bleeds to the edge of what
 // holds it (on a phone a card's padding or the page's gutter, from `sm` the 4px a focus ring needs),
 // so controls scroll out at that edge and the next one peeks in. An end with more beyond it fades.
-// It draws no scrollbar: a trackpad scrolls it sideways, a mouse wheel's vertical turn does too,
+// It draws no scrollbar: a trackpad's sideways swipe scrolls it, as does Shift with a mouse wheel,
 // a mouse can drag it, and Tab scrolls the focused control into view. On a phone it snaps to a
 // control's start. 4px above and below keep a focused control's ring inside the scroller.
+//
+// It never takes a gesture it cannot use (DESIGN.md, Navigation and history): a vertical wheel or
+// swipe over it scrolls the page, and a sideways swipe that starts at the end it is moving towards
+// passes on to the browser, where it is Back or Forward.
 //
 //   <ScrollRow aria-label="View">
 //     <SegmentedControl …/>
@@ -43,11 +47,11 @@ function ScrollRow({
         wrap
           ? [
               "sm:flex-wrap",
-              "max-sm:-mx-(--bleed) max-sm:-my-1 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-(--bleed) max-sm:py-1 max-sm:[scrollbar-width:none] max-sm:*:shrink-0 max-sm:[&::-webkit-scrollbar]:hidden",
+              "max-sm:-mx-(--bleed) max-sm:-my-1 max-sm:overflow-x-auto max-sm:px-(--bleed) max-sm:py-1 max-sm:[scrollbar-width:none] max-sm:*:shrink-0 max-sm:[&::-webkit-scrollbar]:hidden",
               "max-sm:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
             ]
           : [
-              "-mx-(--bleed) -my-1 overflow-x-auto overscroll-x-contain px-(--bleed) py-1 [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden",
+              "-mx-(--bleed) -my-1 overflow-x-auto px-(--bleed) py-1 [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden",
               "[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
             ],
         "max-sm:snap-x max-sm:snap-proximity max-sm:scroll-px-(--bleed) max-sm:*:snap-start",
@@ -59,10 +63,9 @@ function ScrollRow({
 }
 
 /**
- * Marks which ends have more beyond them (`data-more-start`, `data-more-end`), turns a mouse
- * wheel's vertical turn into a sideways scroll while the row can still move that way, and lets a
- * mouse drag the row. A drag that moved swallows the click it ends in, so it never toggles the
- * control it started on. Returns the cleanup.
+ * Marks which ends have more beyond them (`data-more-start`, `data-more-end`) and lets a mouse drag
+ * the row. A drag that moved swallows the click it ends in, so it never toggles the control it
+ * started on. Returns the cleanup.
  */
 function scrollable(row: HTMLDivElement): () => void {
   const mark = () => {
@@ -79,16 +82,6 @@ function scrollable(row: HTMLDivElement): () => void {
   const children = new MutationObserver(observe);
   children.observe(row, { childList: true });
   observe();
-
-  const wheel = (event: WheelEvent) => {
-    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    const max = row.scrollWidth - row.clientWidth;
-    const next = Math.min(max, Math.max(0, row.scrollLeft + event.deltaY));
-    // at an end the page scrolls on, as it would without the row
-    if (next === row.scrollLeft) return;
-    event.preventDefault();
-    row.scrollLeft = next;
-  };
 
   let drag: { pointer: number; x: number; left: number; moved: boolean } | null = null;
   const down = (event: PointerEvent) => {
@@ -122,7 +115,6 @@ function scrollable(row: HTMLDivElement): () => void {
   };
 
   row.addEventListener("scroll", mark, { passive: true });
-  row.addEventListener("wheel", wheel, { passive: false });
   row.addEventListener("pointerdown", down);
   row.addEventListener("pointermove", move);
   row.addEventListener("pointerup", up);
@@ -131,7 +123,6 @@ function scrollable(row: HTMLDivElement): () => void {
     sizes.disconnect();
     children.disconnect();
     row.removeEventListener("scroll", mark);
-    row.removeEventListener("wheel", wheel);
     row.removeEventListener("pointerdown", down);
     row.removeEventListener("pointermove", move);
     row.removeEventListener("pointerup", up);

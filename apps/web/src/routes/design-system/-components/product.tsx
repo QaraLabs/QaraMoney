@@ -2,6 +2,8 @@ import {
   ArrowsClockwiseIcon,
   ArrowsLeftRightIcon,
   BasketIcon,
+  CaretDownIcon,
+  ChartDonutIcon,
   CommandIcon,
   GearSixIcon,
   HouseIcon,
@@ -36,7 +38,21 @@ import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu.tsx";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#/components/ui/select.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { categoryIconAsset } from "#/lib/category-icon.ts";
 import { currencyFormat } from "#/lib/device-preferences.ts";
@@ -142,8 +158,11 @@ function Amounts() {
           <IconChip tone="transfer">
             <ArrowsLeftRightIcon />
           </IconChip>
-          <IconChip tone="savings">
+          <IconChip tone="transfer">
             <PiggyBankIcon />
+          </IconChip>
+          <IconChip tone="savings">
+            <ArrowsLeftRightIcon />
           </IconChip>
           <IconChip tone="income">
             <WalletIcon />
@@ -343,6 +362,64 @@ function Controls() {
           </PageHeader>
         </Example>
         <Example
+          title="Header controls"
+          caption="Every control a header or toolbar holds, top-aligned: each is one control tall (h-control), so their tops and bottoms line up."
+          className="lg:col-span-2"
+          stage="page"
+        >
+          <InputGroup className="w-64">
+            <InputGroupAddon>
+              <MagnifyingGlassIcon />
+            </InputGroupAddon>
+            <InputGroupInput type="search" aria-label="Search" placeholder="Search" />
+            <InputGroupAddon align="inline-end">
+              <ShortcutKeys keys={["/"]} />
+            </InputGroupAddon>
+          </InputGroup>
+          <Button>
+            <PlusIcon data-icon="inline-start" />
+            New
+            <ShortcutKeys keys={["N"]} />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              <ChartDonutIcon data-icon="inline-start" />
+              Donut
+              <CaretDownIcon data-icon="inline-end" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Donut</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <SegmentedControl
+            aria-label="Period"
+            value={period}
+            values={periods}
+            onValueChange={setPeriod}
+          >
+            {periods.map((p) => (
+              <ToggleGroupItem key={p} value={p}>
+                {p.toUpperCase()}
+              </ToggleGroupItem>
+            ))}
+          </SegmentedControl>
+          <Select items={[{ value: "KZT", label: "KZT" }]} defaultValue="KZT">
+            <SelectTrigger aria-label="Currency" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectGroup>
+                <SelectItem value="KZT">KZT</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <MonthPicker month={month} onMonthChange={setMonth} />
+          <FilterChip>
+            <FilterChipLabel>Kaspi Gold</FilterChipLabel>
+            <FilterChipRemove aria-label="Show every account" />
+          </FilterChip>
+        </Example>
+        <Example
           title="Month picker"
           caption="Arrows step a month; the name opens a year of months. As a filter it can be cleared."
         >
@@ -531,7 +608,7 @@ function Screen() {
                     <Amount
                       value={money(160000, KZT)}
                       currency={{ shortTitle: "KZT" }}
-                      tone="savings"
+                      tone="transfer"
                       size="headline"
                     />
                   </StatValue>

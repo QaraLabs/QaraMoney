@@ -3,10 +3,7 @@ import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.
 import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
-  dateOfDay,
-  dayNumber,
   noteOf,
-  sampleStep,
   shiftDate,
   type RateNote,
   type RateTable,
@@ -22,8 +19,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 //
 // Amounts come from `flowOf`: transfers, savings moves and debts are never income or expenses, and a refund (income in
 // an expense-only category) lowers that category's expenses rather than counting as income. A group's total can so
-// go below zero in a month of returns. Each amount is converted at the rate of its own date (nearest sample, see
-// `analyticsSampling`).
+// go below zero in a month of returns. Each amount is converted at the rate of its own date.
 
 export interface AnalyticsContext {
   /** Every account, archived too. */
@@ -41,27 +37,17 @@ export const monthEnd = (month: Month, today: string): string => {
 };
 
 /**
- * Rate dates for the Overview, Breakdown, Plan and Trends over `first`..`last`: every seventh day (day numbers that
- * are multiples of the step), from the one on or before the day before the first month to the last month's end (or
- * today). A flow or a month-end balance uses the nearest of them on or before its date, which names its date.
- *
- * The dates do not depend on where the period starts or ends, so a transaction is worth the same on every one of
- * these screens: a month's income in Trends is the Overview's. Only a period too long for weekly rates (over about
- * 14 months, `MAX_SAMPLES`) is sampled more thinly, and its months can then differ by the rates' drift in between.
+ * The days the Overview, Breakdown, Plan and Trends value over `first`..`last`: from the day before the first month (the
+ * opening balance) to the last month's end, or today.
  */
-export function analyticsSampling(
+export const analyticsRange = (
   first: Month,
   last: Month,
   today: string,
-): { dates: string[]; step: number } {
-  const start = shiftDate(monthRange(first).from, -1);
-  const end = monthEnd(last, today);
-  const step = Math.max(7, sampleStep(start, end));
-  const dates: string[] = [];
-  for (let d = Math.floor(dayNumber(start) / step) * step; d <= dayNumber(end); d += step)
-    dates.push(dateOfDay(d));
-  return { dates, step };
-}
+): { first: string; last: string } => ({
+  first: shiftDate(monthRange(first).from, -1),
+  last: monthEnd(last, today),
+});
 
 export type BreakdownKind = "income" | "expense";
 export type BreakdownGrouping = "category" | "payee";

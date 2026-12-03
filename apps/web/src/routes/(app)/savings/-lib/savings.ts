@@ -15,7 +15,6 @@ import {
   NO_RATES,
   noteOf,
   sampleDates,
-  sampleStep,
   shiftDate,
   type RateNote,
   type RateSource,
@@ -61,7 +60,7 @@ export interface SavingsInput {
   /** Categories that mark income as interest: `interestTagIds`, or the user's own choice. */
   readonly interestTags: ReadonlySet<string>;
   readonly period: Period;
-  /** Rates in the display currency, fetched for `savingsSampling(period).dates`. */
+  /** Daily rates in the display currency, covering the period and its opening day. */
   readonly rates: RateTable;
 }
 
@@ -188,14 +187,11 @@ export function classify(input: SavingsInput): {
 // ---- sampling ----
 
 /**
- * The dates the period is drawn and valued on: from the day before `from` (the opening balance) to the day before
- * `to` (the closing balance), sampled by `sampleDates`. Request rates for exactly these dates with this step.
+ * The dates the period is drawn on: from the day before `from` (the opening balance) to the day before `to` (the
+ * closing balance), sampled by `sampleDates`.
  */
-export function savingsSampling(period: Period): { dates: string[]; step: number } {
-  const first = shiftDate(period.from, -1);
-  const last = shiftDate(period.to, -1);
-  return { dates: sampleDates(first, last), step: sampleStep(first, last) };
-}
+export const savingsDates = (period: Period): string[] =>
+  sampleDates(shiftDate(period.from, -1), shiftDate(period.to, -1));
 
 /** The first day anything touched the set: where All starts (`resolvePeriod`); null when nothing did. */
 export function firstSavingsDate(
@@ -270,7 +266,7 @@ function valueAt(
 export function savingsSeries(input: SavingsInput): SavingsSeries {
   const { rates } = input;
   const accounts = input.accounts.filter((a) => input.savingsIds.has(a.id));
-  const { dates } = savingsSampling(input.period);
+  const dates = savingsDates(input.period);
   const history = balanceHistory(accounts, input.transactions, dates);
   const { entries } = classify(input);
   const deposits = entries.filter((e) => e.flow !== "interest");

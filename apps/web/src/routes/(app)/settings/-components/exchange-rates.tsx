@@ -8,11 +8,10 @@ import { useLedger } from "#/hooks/use-ledger.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { exchangeQuote } from "#/lib/money.ts";
-import { RATES_COVERAGE_START } from "#/lib/rates.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-const RATES_SOURCE = "https://github.com/fawazahmed0/exchange-api";
+const RATES_SOURCE = "https://frankfurter.dev";
 
 // The rates the app values with (Settings): one line per source, then a row per currency the
 // accounts or transactions use other than the main one, with ZenMoney's current rate into the main
@@ -49,7 +48,7 @@ export function ExchangeRates() {
         <div className="flex flex-col gap-1 type-label font-normal text-muted-foreground">
           <p>{m.settings_rates_current()}</p>
           <p>
-            {m.settings_rates_history({ date: formatDate(RATES_COVERAGE_START, locale) })}{" "}
+            {m.settings_rates_history()}{" "}
             <a
               href={RATES_SOURCE}
               target="_blank"

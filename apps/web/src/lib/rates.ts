@@ -9,9 +9,9 @@ import {
 } from "./money.ts";
 
 // Exchange rates by date, for screens that value the past (Savings, Analytics trends). ZenMoney keeps only today's
-// rate per instrument, so historical rates come from a public daily rate set (`#/shared/api/rates`). This module is
-// the pure part: the table those day sets build, the lookup of the rate for a date, conversion at that rate, and the
-// sampling rule that decides which days are fetched at all.
+// rate per instrument, so historical rates come from a public source of daily rates (`#/shared/api/rates`). This
+// module is the pure part: the table those day sets build, the lookup of the rate for a date, conversion at that
+// rate, and the sampling of a period into chart points.
 //
 // Every rate says where it came from. A historical rate names its own date. When there is none for a date (offline,
 // a failed request, a date before the source's coverage, a currency the source does not list) the lookup falls back
@@ -20,9 +20,6 @@ import {
 //
 // Dates are local calendar dates 'YYYY-MM-DD', as ZenMoney stores them.
 
-/** The first day the rate source publishes (checked 2026-12-03; earlier dates answer 404). */
-export const RATES_COVERAGE_START = "2024-03-02";
-
 /**
  * How an amount reached the display currency. `same`: it was already in it. `transfer`: the rate a cross-currency
  * transfer implies (its two legs). `historical`: the market rate of `rateDate`. `current`: ZenMoney's current rate,
@@ -30,7 +27,7 @@ export const RATES_COVERAGE_START = "2024-03-02";
  */
 export type RateSource = "same" | "transfer" | "historical" | "current";
 
-/** One day's rate set from the source: units of `code` per one unit of the base currency, codes in lowercase. */
+/** One day's rates from the source: units of `code` per one unit of the base currency, codes in lowercase. */
 export interface RatesDay {
   readonly date: string;
   readonly rates: ReadonlyMap<string, number>;
@@ -231,23 +228,25 @@ export function eachDay(first: string, last: string): string[] {
   return out;
 }
 
+/**
+ * How far back a date may look for a rate. The source has every day, weekends too; this covers the newest days, which
+ * it publishes a day late, and a holiday a source skips. Older than this, a date takes the current rate, marked.
+ */
+export const MAX_RATE_AGE_DAYS = 7;
+
 // ---- sampling ----
 
-/** A chart over a period gets at most about this many rate sets. */
+/** A chart over a period gets at most about this many points. */
 export const MAX_SAMPLES = 60;
 
 /** Days between two samples of a period: 1 up to 60 days, 2 for a quarter, 7 for a year, ~monthly beyond 5 years. */
 export const sampleStep = (first: string, last: string): number =>
   Math.max(1, Math.ceil((dayNumber(last) - dayNumber(first) + 1) / MAX_SAMPLES));
 
-/** How old a sampled rate may be for a date between samples: one step, plus the source's publishing lag. */
-export const maxRateAge = (step: number): number => step + 7;
-
 /**
- * The dates a period is sampled on, for its chart points and its rate requests: both ends, plus every date whose day
- * number is a multiple of the step. Anchoring on the day number (not on the period's start) keeps the same dates from
- * one day to the next, so the cached rate sets are reused as the period moves. At most MAX_SAMPLES + 2 dates: daily up
- * to 60 days, every other day for 3 months, weekly (53 + 2) for a year.
+ * The dates a period's chart is drawn on: both ends, plus every date whose day number is a multiple of the step.
+ * Anchoring on the day number (not on the period's start) keeps the same points from one day to the next. At most
+ * MAX_SAMPLES + 2 dates: daily up to 60 days, every other day for 3 months, weekly (53 + 2) for a year.
  */
 export function sampleDates(first: string, last: string): string[] {
   if (last < first) return [];
@@ -258,16 +257,3 @@ export function sampleDates(first: string, last: string): string[] {
   for (let d = Math.ceil(start / step) * step; d <= end; d += step) days.add(d);
   return [...days].sort((a, b) => a - b).map(dateOfDay);
 }
-
-/**
- * The source publishes a day's set one or two days later; until then the date answers 404 (and the
- * fallback host fails the browser's CORS check), so the newest days are not asked for. A date
- * after the last published one takes the nearest earlier sample, which names its own date.
- */
-export const PUBLISH_LAG_DAYS = 2;
-
-/** The sampled dates worth requesting: inside the source's coverage and already published. */
-export const requestableDates = (dates: Iterable<string>, today: string): string[] => {
-  const newest = shiftDate(today, -PUBLISH_LAG_DAYS);
-  return [...new Set(dates)].filter((d) => d >= RATES_COVERAGE_START && d <= newest).sort();
-};

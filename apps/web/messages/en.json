@@ -125,7 +125,7 @@
   "settings_sync": "Sync",
   "settings_rates": "Exchange rates",
   "settings_rates_current": "Current rates: ZenMoney, for balances, Overview and breakdowns.",
-  "settings_rates_history": "Daily rates for Savings and Trends: the free exchange API, from {date}; a day without one uses the current rate.",
+  "settings_rates_history": "Daily rates for Savings and Trends: Frankfurter, reference rates from central banks; a day or a currency without one uses the current rate.",
   "settings_rates_source": "Source",
   "settings_rates_none": "Every account is in {currency}.",
   "settings_about": "About",
@@ -277,16 +277,7 @@
   "valued_current": "In {currency} at today’s rate of {date}: no rate was published for the day",
   "rates_loading": "Loading rates",
   "rates_missing_title": "Some exchange rates are unavailable",
-  "rates_missing_description": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "Rates for {count} date did not load; today’s rate is used for it.",
-        "countPlural=*": "Rates for {count} dates did not load; today’s rate is used for them."
-      }
-    }
-  ],
+  "rates_missing_description": "Some exchange rates did not load; today’s rate is used where they are missing.",
   "period_1m": "Past month",
   "period_3m": "Past 3 months",
   "period_ytd": "Year to date",
@@ -328,7 +319,7 @@
   "savings_bucket_exchange_rate": "Exchange-rate change",
   "savings_bucket_none": "No transactions",
   "savings_fx_how": "Value at the end of the period minus value at the start, minus the money you moved in or out.",
-  "savings_fx_source": "Market rates of each day from the free exchange API, {from} – {to}",
+  "savings_fx_source": "Rates of each day from Frankfurter, {from} – {to}",
   "savings_fx_currencies": "By currency",
   "savings_fx_balance": "Balance",
   "savings_fx_rate": "Rate",
@@ -470,7 +461,7 @@
   "merge_title_expense": "Merge into an expense",
   "merge_title_income": "Merge into income",
   "merge_description": "The amounts add up on the largest one, which keeps its category, payee and date. The others are deleted.",
-  "merge_into": "Becomes",
+  "merge_into": "Merge into…",
   "merge_problem_not_income_or_expense": "Only expenses and income can be merged. Transfers and debts cannot.",
   "merge_problem_different_accounts": "These are on different accounts. Merge transactions from one account.",
   "merge_problem_nets_to_zero": "The amounts cancel out, so nothing would be left.",
@@ -614,10 +605,8 @@
   "name_label": "Name",
   "name_required": "Enter a name.",
   "confirm_delete_title": "Delete “{name}”?",
-  "merge_into": "Merge into…",
   "merge_target": "Merge into",
   "merge_confirm": "Merge",
-  "merge_failed": "Could not merge",
   "category_edit": "Edit category",
   "category_parent": "Parent category",
   "category_parent_none": "None, top level",

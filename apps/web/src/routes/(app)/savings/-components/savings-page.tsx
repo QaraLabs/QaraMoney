@@ -45,6 +45,7 @@ import { localeAtom } from "#/lib/locale.ts";
 import { sumMoney } from "#/lib/money.ts";
 import { isoDate } from "#/lib/month.ts";
 import { periodFromSearch, periodToSearch, resolvePeriod, type DateRange } from "#/lib/period.ts";
+import { shiftDate } from "#/lib/rates.ts";
 import { ratesKeys, useRateTable } from "#/shared/api/rates/queries.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
@@ -59,7 +60,6 @@ import {
   savingsAccounts,
   savingsHeadline,
   savingsMovements,
-  savingsSampling,
   savingsSeries,
   savingsWaterfall,
 } from "../-lib/savings.ts";
@@ -301,12 +301,12 @@ function SavingsBody({
   const currency = ledger.currencyOf(currencyId);
   const today = isoDate(new Date());
   const { from, to } = period;
-  const sampling = useMemo(() => savingsSampling({ from, to }), [from, to]);
+  // the opening balance is the day before `from`, the closing one the day before `to`
   const rates = useRateTable({
+    ledger,
     base,
-    instruments: ledger.instruments,
-    dates: sampling.dates,
-    step: sampling.step,
+    first: shiftDate(from, -1),
+    last: shiftDate(to, -1),
     today,
   });
 
@@ -373,13 +373,11 @@ function SavingsBody({
   return (
     <>
       {header}
-      {!rates.pending && rates.missing.length > 0 && (
+      {!rates.pending && rates.failed && (
         <Alert>
           <WarningIcon />
           <AlertTitle>{m.rates_missing_title()}</AlertTitle>
-          <AlertDescription>
-            {m.rates_missing_description({ count: rates.missing.length })}
-          </AlertDescription>
+          <AlertDescription>{m.rates_missing_description()}</AlertDescription>
           <AlertAction>
             <Button
               variant="secondary"

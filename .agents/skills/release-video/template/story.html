@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>QaraMoney X.Y.Z</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b0b0c;
+        --fg: #f1f3f7;
+        --muted: #a3a3a3;
+        --gold: #e9b949;
+        --line: rgba(255, 255, 255, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #screen {
+        position: relative;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+        background:
+          radial-gradient(ellipse 60% 45% at 50% -8%, rgba(233, 185, 73, 0.16), transparent 70%),
+          var(--bg);
+      }
+      /* the app's window; its size is Kit.WIN */
+      .window {
+        position: absolute;
+        left: 200px;
+        top: 28px;
+        width: 1200px;
+        height: 750px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow:
+          0 40px 100px rgba(0, 0, 0, 0.65),
+          0 0 0 1px rgba(0, 0, 0, 0.6);
+        background: #000;
+      }
+      #app,
+      .beat {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        opacity: 0;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+      }
+      #ripple {
+        position: absolute;
+        left: -22px;
+        top: -22px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 3px solid var(--gold);
+        background: rgba(233, 185, 73, 0.18);
+        opacity: 0;
+      }
+      .caps {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .cap {
+        position: absolute;
+        left: 50%;
+        bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        white-space: nowrap;
+        padding: 12px 30px 12px 14px;
+        border-radius: 999px;
+        background: rgba(18, 18, 20, 0.86);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        font-size: 40px;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        opacity: 0;
+      }
+      .cap .n {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: var(--bg);
+        font-weight: 800;
+        font-size: 30px;
+      }
+      .cap b {
+        font-weight: 700;
+      }
+      .cap span:last-child {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .outro {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        opacity: 0;
+        background: radial-gradient(
+          ellipse 55% 50% at 50% 38%,
+          rgba(233, 185, 73, 0.13),
+          transparent 70%
+        );
+      }
+      .outro .inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .outro img {
+        width: 128px;
+        height: 128px;
+        border-radius: 28px;
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 20px 60px rgba(0, 0, 0, 0.6);
+      }
+      .outro h1 {
+        margin-top: 44px;
+        font-size: 76px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .outro p {
+        margin-top: 36px;
+        font-size: 34px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .outro p b {
+        color: var(--fg);
+        font-weight: 700;
+      }
+      .outro .ver {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 2px 14px;
+        border-radius: 10px;
+        background: rgba(233, 185, 73, 0.14);
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .outro .site {
+        margin-top: 18px;
+        font-size: 30px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="screen">
+      <div id="stage">
+        <div class="window"><div id="app"></div></div>
+        <div id="ripple"></div>
+        <svg id="cursor" width="24" height="34" viewBox="0 0 15 21" aria-hidden="true">
+          <path
+            d="M1 1v16.5l4-3.8 2.7 6.1 2.6-1.1-2.7-6h5.6z"
+            fill="#fff"
+            stroke="#000"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="caps">
+        <!-- one per numbered beat: a bold lead and a muted rest, short enough to read in 2 s -->
+        <div class="cap" id="c1">
+          <span class="n">1</span><b>Lead phrase.</b>
+          <span>The rest, muted.</span>
+        </div>
+      </div>
+
+      <div class="outro">
+        <div class="inner">
+          <img src="logo.svg" alt="" />
+          <h1>First line of the headline.<br />Second line.</h1>
+          <p>Available now in <b>QaraMoney</b> <span class="ver">X.Y.Z</span></p>
+          <div class="site">qaramoney.romanv.dev</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="kit.js"></script>
+    <script>
+      // Write the story here; stagings/1.1.0/story.html is a finished one. Targets are
+      // "<beat>:<key>" from the boxes drive.mjs recorded. See kit.js for every option.
+      Kit.story({
+        beats: [
+          ["start", 0],
+          ["next", 3, 0.3],
+        ],
+        camera: [
+          { t: 0.8, s: 1 },
+          { t: 1.8, on: "start:search", s: 1.7 },
+        ],
+        cursor: [
+          { t: 0.3, at: [820, 560], o: 0 },
+          { t: 0.6, at: [820, 560] },
+          { t: 2.9, at: "start:search", click: true },
+        ],
+        captions: [["#c1", 0.3, 6]],
+        outro: { at: 6.5 },
+        end: 10,
+      });
+    </script>
+  </body>
+</html>

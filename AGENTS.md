@@ -152,7 +152,9 @@ transactions, budgets, analytics, and a savings view the existing clients lack. 
   must be testable without the app.
 - `design/` holds the pen.dev source files. `DESIGN.md` is the written design system; the two must
   agree.
-- `docs/`, `data/`, `.agents/` and `skills-lock.json` are local-only and ignored by git.
+- `docs/`, `data/`, `.agents/` and `skills-lock.json` are local-only and ignored by git, except
+  `.agents/skills/release-video`, the project's own skill for a short video of what a release
+  changed.
 
 ## Before editing
 

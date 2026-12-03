@@ -1,5 +1,12 @@
 # @qaramoney/web
 
+## 1.3.1
+
+### Patch Changes
+
+- ecc7e5f: Settings lists each currency's latest rate from Frankfurter, the source Savings and Trends use, instead of ZenMoney's; a currency Frankfurter has no rate for still shows ZenMoney's, marked.
+- c7fd636: Bitcoin is counted in µBTC, as ZenMoney counts it: amounts say µBTC, and Savings and Trends no longer value a bitcoin account a million times over.
+
 ## 1.3.0
 
 ### Minor Changes

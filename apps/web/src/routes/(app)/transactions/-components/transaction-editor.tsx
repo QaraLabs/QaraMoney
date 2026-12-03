@@ -47,6 +47,7 @@ import {
   FieldLabel,
 } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
+import { InputGroupAddon } from "#/components/ui/input-group.tsx";
 import {
   Select,
   SelectContent,
@@ -75,6 +76,7 @@ import {
   useTransaction,
   type Transaction,
 } from "#/shared/api/zenmoney/transactions.ts";
+import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import {
@@ -475,25 +477,19 @@ function EditorForm({
                         placeholder={m.editor_category_placeholder()}
                         showClear={Boolean(field.state.value)}
                         className="w-full"
-                      />
+                      >
+                        {/* the chosen category's chip, as the open list shows it */}
+                        <CategoryAddon id={field.state.value} ledger={ledger} />
+                      </ComboboxInput>
                       <ComboboxContent>
                         <ComboboxEmpty>{m.editor_category_empty()}</ComboboxEmpty>
                         <ComboboxList>
                           {(value: string) => {
                             const tag = ledger.tagsById.get(value);
-                            const label = labelOf(categories, value);
                             return (
                               <ComboboxItem key={value} value={value}>
-                                {tag && (
-                                  <IconChip size="sm" color={categoryColor(tag, ledger.tagsById)}>
-                                    <CategoryGlyph
-                                      tag={tag}
-                                      tagsById={ledger.tagsById}
-                                      label={tag.title}
-                                    />
-                                  </IconChip>
-                                )}
-                                {label}
+                                {tag && <CategoryMark tag={tag} ledger={ledger} />}
+                                {labelOf(categories, value)}
                               </ComboboxItem>
                             );
                           }}
@@ -665,7 +661,24 @@ function AccountField({
         onValueChange={(next: string | null) => onChange(next ?? "")}
       >
         <SelectTrigger id={id} aria-invalid={error ? true : undefined} className="w-full">
-          <SelectValue placeholder={m.editor_account_placeholder()} />
+          {/* the chosen account with its mark, as the open list shows it */}
+          <SelectValue>
+            {(selected: string | null) => {
+              const account = accounts.find((a) => a.id === selected);
+              if (!account) return m.editor_account_placeholder();
+              return (
+                <>
+                  <AccountGlyph
+                    type={account.type}
+                    company={account.company}
+                    savings={accountGroup(account) === "savings"}
+                    className="-ml-1.5"
+                  />
+                  <span className="truncate">{account.title}</span>
+                </>
+              );
+            }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           <SelectGroup>
@@ -684,6 +697,26 @@ function AccountField({
       </Select>
       {error ? <FieldError>{error}</FieldError> : hint}
     </Field>
+  );
+}
+
+/** A category's 32px chip in its colour, in the category field and its list. */
+function CategoryMark({ tag, ledger }: { tag: Tag; ledger: Ledger }) {
+  return (
+    <IconChip size="sm" color={categoryColor(tag, ledger.tagsById)}>
+      <CategoryGlyph tag={tag} tagsById={ledger.tagsById} label={tag.title} />
+    </IconChip>
+  );
+}
+
+/** The chosen category's chip at the start of the category field, or nothing before a choice. */
+function CategoryAddon({ id, ledger }: { id: string; ledger: Ledger }) {
+  const tag = ledger.tagsById.get(id);
+  if (!tag) return null;
+  return (
+    <InputGroupAddon className="pl-1">
+      <CategoryMark tag={tag} ledger={ledger} />
+    </InputGroupAddon>
   );
 }
 

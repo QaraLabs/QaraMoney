@@ -182,7 +182,9 @@ Three zones, left to right:
   zone and is stored in the URL; selecting it again clears it. The converted totals name their
   rate date on hover.
 - **Hiding balances.** Every group header has a compact eye toggle (28px) after the group name,
-  remembered on the device per group, with a shortcut: `⇧A` Cards and accounts, `⇧H` Savings, `⇧D`
+  shown while the header is hovered or holds focus, always while the group is hidden and always on
+  a touch screen; unseen it keeps its place, so nothing moves when it appears. It is remembered on
+  the device per group, with a shortcut: `⇧A` Cards and accounts, `⇧H` Savings, `⇧D`
   Debts, `⇧L` Loans, named in its tooltip, the command menu and Settings. A hidden group's total and every balance in it, archived ones included,
   are replaced with dots in the panel, the strip's cards and the sheet, and wherever an account's
   balance is stated outright (the editor's "After this"); transaction amounts stay. Hiding Cards

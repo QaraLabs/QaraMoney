@@ -2,6 +2,8 @@ import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-
 import { useEffect } from "react";
 import { z } from "zod";
 
+import { AuthSkeleton } from "#/components/boot-skeleton.tsx";
+import { rememberBootScreen } from "#/lib/boot.ts";
 import { ensureSessionState, useSession } from "#/shared/api/zenmoney/session.ts";
 
 import { AuthLayout } from "./-components/auth-layout.tsx";
@@ -17,8 +19,12 @@ export const Route = createFileRoute("/(auth)")({
     if (state === "unlocked" || state === "demo") {
       throw redirect({ href: search.redirect ?? "/overview", replace: true });
     }
+    rememberBootScreen(state === "locked" ? "unlock" : "connect");
     return { sessionState: state };
   },
+  // As for the app's skeleton: the page booted with it, so it is not held once the screen is ready.
+  pendingComponent: AuthSkeleton,
+  pendingMinMs: 0,
   component: AuthRoute,
 });
 

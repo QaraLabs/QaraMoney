@@ -2,10 +2,11 @@ import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/rea
 import { useEffect } from "react";
 import { z } from "zod";
 
+import { ShellSkeleton } from "#/components/boot-skeleton.tsx";
+import { rememberBootScreen } from "#/lib/boot.ts";
 import { ensureSessionState, useSession } from "#/shared/api/zenmoney/session.ts";
 
 import { AppShell } from "./-components/app-shell.tsx";
-import { ShellSkeleton } from "./-components/shell-skeleton.tsx";
 
 // The app behind the session gate: no vault sends the reader to connect, a locked one to unlock,
 // and an open session (the vault or the demo) gets the shell. Finance data renders in the browser
@@ -22,8 +23,12 @@ export const Route = createFileRoute("/(app)")({
         replace: true,
       });
     }
+    rememberBootScreen("app");
   },
+  // The skeleton is the frame the page booted with, so there is no flash to smooth over by
+  // holding it (the router's default holds a pending component for 500 ms).
   pendingComponent: ShellSkeleton,
+  pendingMinMs: 0,
   component: AppRoute,
 });
 

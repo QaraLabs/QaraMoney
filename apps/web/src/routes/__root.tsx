@@ -14,8 +14,10 @@ import { useEffect } from "react";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
+import { BootSkeleton } from "#/components/boot-skeleton.tsx";
 import { Toaster } from "#/components/ui/toast.tsx";
 import { TooltipProvider } from "#/components/ui/tooltip.tsx";
+import { bootScript } from "#/lib/boot.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
 import { focusModalityScript } from "#/lib/focus-modality.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -67,7 +69,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 // The build prerenders only this document as a static shell, and every route renders in the
 // browser. Holding the outlet until hydration keeps the client's first render identical to the
-// empty shell, so React hydrates without a mismatch and no route content is ever prerendered.
+// shell, so React hydrates without a mismatch and no route content is ever prerendered. Until
+// then the shell shows the boot skeleton, so the page is never blank while the scripts load.
 function RootComponent() {
   const locale = useSelector(localeAtom);
   const characterKeys = useSelector(characterKeyShortcuts.atom);
@@ -82,7 +85,7 @@ function RootComponent() {
   // Single-key shortcuts (N, /, G then O) can be turned off in Settings (WCAG 2.1.4).
   return (
     <HotkeysProvider suspendCharacterKeys={!characterKeys}>
-      <ClientOnly>
+      <ClientOnly fallback={<BootSkeleton />}>
         <Outlet key={locale} />
       </ClientOnly>
     </HotkeysProvider>
@@ -92,12 +95,13 @@ function RootComponent() {
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     // The shell is prerendered once, in the base locale. RootComponent sets the reader's
-    // locale after hydration. The theme script sets the `dark` class before first paint, so
-    // the class on <html> differs from the prerendered markup on purpose.
+    // locale after hydration. The theme and boot scripts set the `dark` class and `data-boot`
+    // before first paint, so <html> differs from the prerendered markup on purpose.
     <html lang={baseLocale} suppressHydrationWarning>
       <head>
         <HeadContent />
         <ScriptOnce children={themeScript} />
+        <ScriptOnce children={bootScript} />
         <ScriptOnce children={focusModalityScript} />
       </head>
       <body>

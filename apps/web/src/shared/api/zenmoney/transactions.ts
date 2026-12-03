@@ -70,8 +70,9 @@ export function useReceiptDetails(code: string | null) {
     staleTime: Infinity,
     // "not found" may turn into a receipt once the operator has sent it
     gcTime: 5 * 60_000,
+    // ZenMoney fails about half of these calls and answers the same code on the next try: three tries
     retry: (count, error) =>
-      count < 1 && !(error instanceof ReceiptUnavailableError && error.reason !== "failed"),
+      count < 2 && !(error instanceof ReceiptUnavailableError && error.reason !== "failed"),
   });
 }
 

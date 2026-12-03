@@ -468,8 +468,9 @@ One kit: shadcn/ui on Base UI in the maia style, from the preset `bbWTBFw` (maia
 Phosphor, small radius, subtle menu accent), with this file's colours in place of the preset's
 amber theme. Every control is a shadcn primitive: button, toggle, toggle group, badge, kbd, input,
 input group, textarea, field, label, select, combobox, checkbox, switch, calendar, tabs, card,
-collapsible, scroll area, separator, alert, empty, skeleton, spinner, toast, dialog, alert dialog,
-sheet, popover, tooltip, dropdown menu and command. Primitives live in
+collapsible, scroll area, separator, table, alert, empty, skeleton, spinner, toast, dialog, alert
+dialog, sheet, popover, tooltip, dropdown menu, context menu and command. An input's `cell` variant
+is a field that reads as a figure in a table: no outline at rest, right-aligned tabular numerals. Primitives live in
 `apps/web/src/components/ui`; the product components below live in `apps/web/src/components` as
 compound slots. `/ui-kit` renders all of them; it is a technical page, public by URL and
 not linked from the app. shadcn's sidebar is not used: the rail is narrower and simpler than what
@@ -874,7 +875,7 @@ Everything is shown in one display currency with daily historical rates.
 ### Plans
 
 ZenMoney's own planned operations and budgets, so its apps show the same. One page, `/plan`, with
-a switch in the title row between Planned and Budget; Option and 6 opens it, and on a phone it is
+a switch in the title row between Planned, Budget and Year; Option and 6 opens it, and on a phone it is
 in More.
 
 - **Planned.** Coming up: every planned operation due in the next month, overdue ones first under
@@ -891,6 +892,16 @@ in More.
   at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's
   unlocked plan: the month's planned operations in that category, shown as the placeholder. Over
   the plan, the figure turns negative.
+- **Year.** The year's budget as one table, the year stepped in the title row (`year`, `[` `]`).
+  Income, then expenses, each a total row that folds its categories away, and income less
+  expenses at the foot; the twelve months across. A month up to this one has Plan, Actual and
+  Left; a month ahead has Plan only. Left shows only against a plan: what is left of it in
+  expenses, negative when overspent, and what came in over it in income, in green. A rule opens
+  each month, this month's in the primary colour, and the table opens on last month and this one.
+  The category column stays put while the months scroll. Figures leave the currency out; the card
+  names it once ("Amounts in KZT"). Each plan cell is the Budget field in the table's `cell` look,
+  and its context menu copies the plan, typed or unlocked, to the next month or to every month
+  left in the year.
 
 ### Categories and payees
 

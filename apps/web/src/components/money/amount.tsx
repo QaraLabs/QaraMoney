@@ -46,6 +46,11 @@ interface AmountProps
    * or a delta. Income always has it.
    */
   signed?: boolean;
+  /**
+   * Leaves the currency out, where a dense grid states it once for every figure (the year's
+   * budget table). The amount still is one currency's.
+   */
+  bare?: boolean;
 }
 
 function Amount({
@@ -55,6 +60,7 @@ function Amount({
   size,
   hidden = false,
   signed = false,
+  bare = false,
   className,
   ...props
 }: AmountProps) {
@@ -86,10 +92,10 @@ function Amount({
   return (
     <span data-slot="amount" className={cn(amountVariants({ tone, size }), className)} {...props}>
       {parts.sign}
-      {parts.prefix}
+      {!bare && parts.prefix}
       {parts.integer}
       {parts.fraction}
-      {parts.suffix}
+      {!bare && parts.suffix}
     </span>
   );
 }

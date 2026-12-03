@@ -1,4 +1,6 @@
 import {
+  ArrowLineRightIcon,
+  ArrowRightIcon,
   ArrowSquareOutIcon,
   CaretDownIcon,
   ChartPieSliceIcon,
@@ -125,6 +127,14 @@ import { Textarea } from "#/components/ui/textarea.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { calendarOptions } from "#/lib/calendar-options.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -313,13 +323,22 @@ export function Primitives() {
           caption="Every field state. In an input group the group is the field: its hover wash runs under the addons, edge to edge."
         >
           <StateMatrix
-            rows={["input", "input group"] as const}
+            rows={["input", "cell", "input group"] as const}
             states={fieldStates}
             render={(row, state) =>
               row === "input" ? (
                 <Input
                   className="w-44"
                   placeholder="Green Market"
+                  aria-invalid={state === "invalid" || undefined}
+                  {...previewState(state)}
+                />
+              ) : row === "cell" ? (
+                <Input
+                  variant="cell"
+                  className="w-28"
+                  aria-label="Plan"
+                  defaultValue="60 000"
                   aria-invalid={state === "invalid" || undefined}
                   {...previewState(state)}
                 />
@@ -507,6 +526,46 @@ export function Primitives() {
                 Kaspi Gold, Halyk, Cash
               </CollapsibleContent>
             </Collapsible>
+          </Example>
+          <Example
+            title="Table and context menu"
+            caption="A dense grid of figures; right-click a plan for its menu."
+          >
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right">Plan</TableHead>
+                  <TableHead className="text-right">Actual</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>Groceries</TableCell>
+                  <TableCell className="text-right">
+                    <ContextMenu>
+                      <ContextMenuTrigger className="tabular-nums">60 000</ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem>
+                          <ArrowRightIcon />
+                          Copy to next month
+                        </ContextMenuItem>
+                        <ContextMenuItem>
+                          <ArrowLineRightIcon />
+                          Copy to the end of the year
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">14 370</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Restaurants</TableCell>
+                  <TableCell className="text-right tabular-nums">20 000</TableCell>
+                  <TableCell className="text-right text-negative tabular-nums">35 330</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </Example>
           <Example title="Scroll area and separator">
             <ScrollArea className="h-32 w-full rounded-xl">

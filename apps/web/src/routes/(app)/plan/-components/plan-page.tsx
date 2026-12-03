@@ -1,4 +1,4 @@
-import { PlusIcon, WarningIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, PlusIcon, WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
@@ -18,18 +18,19 @@ import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
-import { currentMonth, shiftMonth, type Month } from "#/lib/month.ts";
+import { currentMonth, currentYear, shiftMonth, type Month } from "#/lib/month.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { BudgetCard } from "./budget-card.tsx";
+import { BudgetTable } from "./budget-table.tsx";
 import { PlanEditor } from "./plan-editor.tsx";
 import { PlannedOperations } from "./planned-operations.tsx";
 
 // Plans (DESIGN.md, Plans): what is planned, and what each category may take this month. The
 // planned operations list what comes next and the plans behind them; the budget sets a limit per
-// category against what it took. Both are ZenMoney's own, so its apps show the same.
+// category against what it took, a month at a time or the whole year as a table. Both are ZenMoney's own, so its apps show the same.
 
 const route = getRouteApi("/(app)/plan/");
 
@@ -38,7 +39,7 @@ export function PlanPage() {
   const navigate = route.useNavigate();
   const state = useLedger();
   const syncNow = useSyncNow();
-  const budget = search.view === "budget";
+  const view = search.view ?? "operations";
   const base = state.ledger?.instruments.get(state.ledger.currency);
   const open = (id: string | undefined) =>
     void navigate({ search: (prev) => ({ ...prev, open: id }) });
@@ -50,11 +51,11 @@ export function PlanPage() {
         <PageHeaderControls>
           <SegmentedControl
             aria-label={m.plan_view()}
-            values={["operations", "budget"] as const}
-            value={budget ? "budget" : "operations"}
+            values={["operations", "budget", "year"] as const}
+            value={view}
             onValueChange={(next) =>
               void navigate({
-                search: (prev) => ({ ...prev, view: next === "budget" ? "budget" : undefined }),
+                search: (prev) => ({ ...prev, view: next === "operations" ? undefined : next }),
                 replace: true,
               })
             }
@@ -62,10 +63,12 @@ export function PlanPage() {
           >
             <ToggleGroupItem value="operations">{m.plan_operations()}</ToggleGroupItem>
             <ToggleGroupItem value="budget">{m.plan_budget()}</ToggleGroupItem>
+            <ToggleGroupItem value="year">{m.plan_year()}</ToggleGroupItem>
           </SegmentedControl>
-          {budget && <BudgetControls />}
+          {view === "budget" && <BudgetControls />}
+          {view === "year" && <YearControls />}
         </PageHeaderControls>
-        {!budget && (
+        {view === "operations" && (
           <PageHeaderActions>
             <Button onClick={() => open("new")}>
               <PlusIcon data-icon="inline-start" />
@@ -75,7 +78,9 @@ export function PlanPage() {
         )}
       </PageHeader>
       {state.status === "ready" && base ? (
-        budget ? (
+        view === "year" ? (
+          <BudgetTable ledger={state.ledger} base={base} year={search.year ?? currentYear()} />
+        ) : view === "budget" ? (
           <BudgetCard
             ledger={state.ledger}
             base={base}
@@ -149,6 +154,49 @@ function BudgetControls() {
         <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
       </SegmentedControl>
       <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+    </div>
+  );
+}
+
+// The table's year, stepped like a month: the arrows on its ends, `[` and `]`.
+function YearControls() {
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const now = currentYear();
+  const year = search.year ?? now;
+  // the router would carry the table's scroll over to the new year; the table places itself
+  const show = (next: number) =>
+    void navigate({
+      search: (prev) => ({ ...prev, year: next === now ? undefined : next }),
+      resetScroll: false,
+    });
+  useHotkey(shortcuts.previousMonth, () => show(year - 1));
+  useHotkey(shortcuts.nextMonth, () => show(year + 1));
+  return (
+    <div
+      role="group"
+      aria-label={m.plan_year()}
+      className="flex h-control items-center gap-1 rounded-4xl border border-input p-px max-sm:w-full max-sm:justify-between"
+    >
+      <Button
+        variant="quiet"
+        size="icon-sm"
+        aria-label={m.month_picker_previous_year()}
+        onClick={() => show(year - 1)}
+      >
+        <CaretLeftIcon />
+      </Button>
+      <span className="min-w-14 text-center type-control tabular-nums" aria-live="polite">
+        {year}
+      </span>
+      <Button
+        variant="quiet"
+        size="icon-sm"
+        aria-label={m.month_picker_next_year()}
+        onClick={() => show(year + 1)}
+      >
+        <CaretRightIcon />
+      </Button>
     </div>
   );
 }

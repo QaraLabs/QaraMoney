@@ -1,0 +1,467 @@
+import { ArrowLineRightIcon, ArrowRightIcon, CaretDownIcon } from "@phosphor-icons/react";
+import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import { useSelector } from "@tanstack/react-store";
+import { cn } from "cn";
+import { createContext, use, useCallback, useMemo, useState } from "react";
+
+import { CategoryGlyph } from "#/components/category-glyph.tsx";
+import { IconChip } from "#/components/icon-chip.tsx";
+import { Amount } from "#/components/money/amount.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card.tsx";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "#/components/ui/context-menu.tsx";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table.tsx";
+import { toast } from "#/components/ui/toast.tsx";
+import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { monthBreakdown, type BreakdownKind } from "#/lib/breakdown.ts";
+import { categoryColor } from "#/lib/category.ts";
+import { dateLocale, formatMonth } from "#/lib/format-date.ts";
+import { localeAtom } from "#/lib/locale.ts";
+import { currentMonth, isoDate, monthSchema, shiftMonth, type Month } from "#/lib/month.ts";
+import { useBudgets, useSaveBudget } from "#/shared/api/zenmoney/budgets.ts";
+import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
+import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
+import { m } from "#/shared/i18n/messages.js";
+
+import { copiedRow } from "../-lib/budget.ts";
+import {
+  budgetYear,
+  leftOf,
+  yearMonths,
+  type YearCell,
+  type YearLine,
+  type YearView,
+} from "../-lib/budget-year.ts";
+import { PlanField } from "./plan-field.tsx";
+
+// The year's budget as one table (DESIGN.md, Plans): income, then expenses, each with its total and
+// its categories, and income less expenses at the foot; the twelve months across. A month up to
+// this one has its plan, what came in or went out, and what is left; a month ahead has its plan
+// only. A plan is typed in its cell (`PlanField`), and its context menu copies it to the next
+// month or to every month left in the year. The category column stays put while the months scroll.
+// Figures leave the currency out; the card names it once.
+
+type Figures = Pick<YearCell, "plan" | "actual">;
+type Part = "plan" | "actual" | "left";
+
+type Row =
+  | {
+      readonly id: string;
+      readonly type: "section";
+      readonly kind: BreakdownKind;
+      readonly cells: readonly Figures[];
+    }
+  | {
+      readonly id: string;
+      readonly type: "line";
+      readonly kind: BreakdownKind;
+      readonly line: YearLine;
+      readonly cells: readonly YearCell[];
+    }
+  | { readonly id: string; readonly type: "net"; readonly cells: readonly Figures[] };
+
+const features = tableFeatures({});
+const helper = createColumnHelper<typeof features, Row>();
+const NO_ROWS: Row[] = [];
+
+// A month's columns: what a month up to this one shows, or a month ahead.
+const partsOf = (month: Month, now: Month): readonly Part[] =>
+  month <= now ? ["plan", "actual", "left"] : ["plan"];
+
+function columnsFor(year: number, now: Month) {
+  const months = yearMonths(year);
+  return helper.columns([
+    helper.display({
+      id: "category",
+      header: () => null,
+      cell: ({ row }) => <CategoryCell row={row.original} />,
+    }),
+    ...months.map((month, index) =>
+      helper.group({
+        id: month,
+        header: () => <MonthName month={month} />,
+        columns: partsOf(month, now).map((part) =>
+          helper.display({
+            id: `${month}:${part}`,
+            header: () =>
+              part === "plan"
+                ? m.plan_year_plan()
+                : part === "actual"
+                  ? m.plan_year_actual()
+                  : m.plan_budget_left(),
+            cell: ({ row }) => (
+              <FigureCell row={row.original} months={months} index={index} part={part} />
+            ),
+          }),
+        ),
+      }),
+    ),
+  ]);
+}
+
+// What the cells read beside their row: the ledger, and the sections folded away.
+const BudgetTableContext = createContext<{
+  ledger: Ledger;
+  collapsed: ReadonlySet<BreakdownKind>;
+  toggle: (kind: BreakdownKind) => void;
+} | null>(null);
+
+function useBudgetTable() {
+  const context = use(BudgetTableContext);
+  if (!context) throw new Error("BudgetTable cells render inside BudgetTable");
+  return context;
+}
+
+export function BudgetTable({
+  ledger,
+  base,
+  year,
+}: {
+  ledger: Ledger;
+  base: Instrument;
+  year: number;
+}) {
+  const today = isoDate(new Date());
+  const now = currentMonth();
+  const first = monthSchema.parse(`${year}-01`);
+  const december = monthSchema.parse(`${year}-12`);
+  // actuals up to this month; a year ahead has none
+  const last = now < first ? first : now < december ? now : december;
+  const { transactions, ctx } = useAnalyticsData(ledger, base, first, last, today);
+  const budgets = useBudgets(first, december).data;
+  const markers = useReminderMarkers({ from: `${year}-01-01`, to: `${year + 1}-01-01` }).data;
+  const [collapsed, setCollapsed] = useState<ReadonlySet<BreakdownKind>>(new Set());
+
+  const view = useMemo(
+    () =>
+      transactions && budgets && markers
+        ? budgetYear({
+            year,
+            currency: ledger.currency,
+            rates: ledger.instruments,
+            tags: ledger.tags,
+            tagsById: ledger.tagsById,
+            accountsById: ledger.accountsById,
+            budgets,
+            markers,
+            breakdown: (month, kind) =>
+              month > now ? undefined : monthBreakdown(transactions, month, kind, "category", ctx),
+          })
+        : undefined,
+    [transactions, budgets, markers, year, now, ledger, ctx],
+  );
+  const rows = useMemo(() => (view ? rowsOf(view, collapsed) : NO_ROWS), [view, collapsed]);
+  const columns = useMemo(() => columnsFor(year, now), [year, now]);
+  const table = useTable({ features, columns, data: rows, getRowId: (row) => row.id });
+  const context = useMemo(
+    () => ({
+      ledger,
+      collapsed,
+      toggle: (kind: BreakdownKind) =>
+        setCollapsed((prev) => {
+          const next = new Set(prev);
+          if (!next.delete(kind)) next.add(kind);
+          return next;
+        }),
+    }),
+    [ledger, collapsed],
+  );
+  // this year opens on last month and this one, the category column beside them; another on
+  // January. The month's header scrolls it into place as it mounts (once per year: its id names it).
+  const start = now > first && now <= december ? shiftMonth(now, -1) : first;
+  const scrollTo = useCallback((th: HTMLTableCellElement | null) => {
+    const container = th?.closest<HTMLElement>('[data-slot="table-container"]');
+    const sticky = container?.querySelector("th");
+    if (th && container) container.scrollLeft = th.offsetLeft - (sticky?.offsetWidth ?? 0);
+  }, []);
+  if (!view) return null;
+
+  // a month opens with a rule, this month's in the primary colour: its header and its first column
+  const edge = (id: string) => {
+    const [month, part] = id.split(":");
+    if (id === "category" || (part !== undefined && part !== "plan")) return undefined;
+    return cn("border-l", month === now && "border-l-primary");
+  };
+
+  return (
+    <BudgetTableContext value={context}>
+      <Card>
+        <CardHeader>
+          <CardTitle>{m.plan_year_title({ year: String(year) })}</CardTitle>
+          <CardDescription>
+            {m.plan_year_currency({ currency: ledger.currencyOf(ledger.currency).shortTitle })}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((group) => (
+                <TableRow key={group.id} className="hover:bg-transparent">
+                  {group.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      ref={header.column.id === start ? scrollTo : undefined}
+                      className={cn(
+                        "h-9 px-2",
+                        header.column.id === "category"
+                          ? "sticky left-0 z-10 bg-card"
+                          : header.subHeaders.length > 0
+                            ? cn("text-center", header.column.id === now && "text-primary")
+                            : "text-right type-label font-normal text-muted-foreground",
+                        edge(header.column.id),
+                      )}
+                    >
+                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  className={cn(
+                    // a total: an opaque fill, so the sticky category cell matches it
+                    row.original.type !== "line" &&
+                      "bg-surface-raised font-medium hover:bg-surface-raised",
+                  )}
+                >
+                  {row.getAllCells().map((cell) => (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        "px-2 py-1",
+                        cell.column.id === "category"
+                          ? cn(
+                              "sticky left-0 z-10 min-w-56",
+                              row.original.type === "line" ? "bg-card" : "bg-surface-raised",
+                            )
+                          : "min-w-24 text-right",
+                        edge(cell.column.id),
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </BudgetTableContext>
+  );
+}
+
+// The rows in reading order: each side's total and, unless folded, its categories; then the net.
+function rowsOf(view: YearView, collapsed: ReadonlySet<BreakdownKind>): Row[] {
+  const side = (kind: BreakdownKind): Row[] => {
+    const section = view[kind];
+    return [
+      { id: kind, type: "section", kind, cells: section.totals },
+      ...(collapsed.has(kind)
+        ? []
+        : section.lines.map((line): Row => ({
+            id: `${kind}:${line.id}`,
+            type: "line",
+            kind,
+            line,
+            cells: line.cells,
+          }))),
+    ];
+  };
+  return [...side("income"), ...side("expense"), { id: "net", type: "net", cells: view.net }];
+}
+
+function MonthName({ month }: { month: Month }) {
+  const locale = useSelector(localeAtom);
+  const text = new Intl.DateTimeFormat(dateLocale(locale), {
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+  return <>{text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)}</>;
+}
+
+// The first column: a side's name with its fold button, a category, or the net.
+function CategoryCell({ row }: { row: Row }) {
+  const { ledger, collapsed, toggle } = useBudgetTable();
+  if (row.type === "net") return <span>{m.plan_year_net()}</span>;
+  if (row.type === "section") {
+    const name = row.kind === "income" ? m.overview_income() : m.overview_expenses();
+    const open = !collapsed.has(row.kind);
+    return (
+      <div className="flex items-center justify-between gap-2">
+        <span>{name}</span>
+        <Button
+          variant="quiet"
+          size="icon-sm"
+          aria-expanded={open}
+          aria-label={open ? m.plan_year_collapse({ name }) : m.plan_year_expand({ name })}
+          onClick={() => toggle(row.kind)}
+        >
+          <CaretDownIcon className={cn("transition-transform", !open && "-rotate-90")} />
+        </Button>
+      </div>
+    );
+  }
+  const { tag, role } = row.line;
+  if (!tag) return <span className="block pl-11 text-muted-foreground">{m.tx_no_category()}</span>;
+  if (role === "own")
+    return (
+      <span className="block truncate pl-11 text-muted-foreground">
+        {m.plan_budget_own({ name: tag.title })}
+      </span>
+    );
+  return (
+    <div className={cn("flex items-center gap-3", role === "child" && "pl-11")}>
+      <IconChip size="sm" color={categoryColor(tag, ledger.tagsById)}>
+        <CategoryGlyph tag={tag} tagsById={ledger.tagsById} label={tag.title} />
+      </IconChip>
+      <span className="min-w-0 truncate">{tag.title}</span>
+    </div>
+  );
+}
+
+// One figure of one month: the plan (a field where it can be typed), the actual, or what is left.
+function FigureCell({
+  row,
+  months,
+  index,
+  part,
+}: {
+  row: Row;
+  months: readonly Month[];
+  index: number;
+  part: Part;
+}) {
+  const { ledger } = useBudgetTable();
+  const cell = row.cells[index];
+  const month = months[index];
+  if (!cell || !month) return null;
+  if (row.type === "line" && part === "plan" && row.line.tag && row.line.role !== "sum")
+    return <PlanCell row={row} months={months} index={index} tag={row.line.tag.id} />;
+  // what is left, and spending over the plan, mean something only against a plan
+  const planned = cell.plan.units !== 0;
+  if (part === "left" && (row.type === "net" || !planned)) return null;
+
+  const kind = row.type === "net" ? null : row.kind;
+  const value =
+    part === "plan"
+      ? cell.plan
+      : part === "actual" || kind === null
+        ? cell.actual
+        : leftOf(kind, cell);
+  const tone =
+    value.units === 0
+      ? "muted"
+      : kind === null
+        ? value.units < 0
+          ? "negative"
+          : "plain"
+        : kind === "expense" &&
+            ((part === "actual" && planned && cell.actual.units > cell.plan.units) ||
+              (part === "left" && value.units < 0))
+          ? "negative"
+          : kind === "income" && part === "left" && value.units > 0
+            ? "income"
+            : "plain";
+  return <Amount value={value} currency={ledger.currencyOf(ledger.currency)} tone={tone} bare />;
+}
+
+// A category's plan for a month, typed in place, with the copy actions in its context menu.
+function PlanCell({
+  row,
+  months,
+  index,
+  tag,
+}: {
+  row: Extract<Row, { type: "line" }>;
+  months: readonly Month[];
+  index: number;
+  tag: string;
+}) {
+  const { ledger } = useBudgetTable();
+  const locale = useSelector(localeAtom);
+  const save = useSaveBudget();
+  const cell = row.cells[index];
+  const month = months[index];
+  if (!cell || !month) return null;
+  const name =
+    row.line.role === "own"
+      ? m.plan_budget_own({ name: row.line.tag?.title ?? "" })
+      : (row.line.tag?.title ?? "");
+
+  const copy = (count: number) => {
+    const targets = months.slice(index + 1, index + 1 + count);
+    save.mutate(
+      targets.map((target, offset) =>
+        copiedRow(
+          { month: target, tag, kind: row.kind },
+          cell.row,
+          row.cells[index + 1 + offset]?.row,
+          ledger.user.id,
+        ),
+      ),
+      {
+        onSuccess: () => toast.add({ title: m.plan_year_copied(), type: "success" }),
+        onError: () =>
+          toast.add({
+            title: m.editor_save_failed(),
+            description: m.editor_undone(),
+            type: "error",
+          }),
+      },
+    );
+  };
+  const last = index === months.length - 1;
+
+  return (
+    <ContextMenu>
+      {/* the field stays selectable: the trigger's no-select would keep Safari from typing in it */}
+      <ContextMenuTrigger render={<div />} className="select-text">
+        <PlanField
+          variant="cell"
+          plan={cell.plan}
+          locked={cell.locked}
+          row={cell.row}
+          month={month}
+          tag={tag}
+          kind={row.kind}
+          user={ledger.user.id}
+          label={m.plan_year_field({ name, month: formatMonth(month, locale) })}
+        />
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem disabled={last} onClick={() => copy(1)}>
+          <ArrowRightIcon />
+          {m.plan_year_copy_next()}
+        </ContextMenuItem>
+        <ContextMenuItem disabled={last} onClick={() => copy(months.length)}>
+          <ArrowLineRightIcon />
+          {m.plan_year_copy_rest()}
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}

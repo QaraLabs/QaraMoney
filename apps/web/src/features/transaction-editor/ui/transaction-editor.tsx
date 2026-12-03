@@ -1069,7 +1069,7 @@ export function AccountField({
       >
         <SelectTrigger id={id} aria-invalid={error ? true : undefined} className="w-full">
           {/* the chosen account with its mark, as the open list shows it */}
-          <SelectValue>
+          <SelectValue className={value ? "-ml-1.5" : undefined}>
             {(selected: string | null) => {
               const account = accounts.find((a) => a.id === selected);
               if (!account) return m.editor_account_placeholder();
@@ -1079,7 +1079,6 @@ export function AccountField({
                     type={account.type}
                     company={account.company}
                     savings={accountGroup(account) === "savings"}
-                    className="-ml-1.5"
                   />
                   <span className="truncate">{account.title}</span>
                 </>

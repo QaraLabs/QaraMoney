@@ -51,13 +51,15 @@ export function EditorAccount({
           aria-invalid={error ? true : undefined}
           className="w-full"
         >
-          <SelectValue>
+          {/* The mark's 32px slot sits in the row's padding, and the value clips what spills
+              out of it, so the value itself moves left with the mark rather than cutting it. */}
+          <SelectValue className={value ? "-ml-1.5" : undefined}>
             {(selected: string | null) => {
               const option = options.find((o) => o.value === selected);
               if (!option) return m.editor_account_placeholder();
               return (
                 <>
-                  <AccountMark option={option} className="-ml-1.5" />
+                  <AccountMark option={option} />
                   <span className="truncate">{option.label}</span>
                 </>
               );

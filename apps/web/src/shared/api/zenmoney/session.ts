@@ -262,6 +262,15 @@ export class Session {
     this.post({ type: "vault-changed" });
   }
 
+  /**
+   * The stored ZenMoney token, opened with the passphrase: the open session keeps the token only inside its data
+   * source, and asking for the passphrase again keeps a token on screen behind more than an unlocked device.
+   */
+  async revealToken(passphrase: string): Promise<string> {
+    if (!this.active?.vault) throw new NoSessionError();
+    return (await Vault.unlock(this.deps.storage, passphrase)).token;
+  }
+
   /** Deletes the token, the cache, the remembered key and the stay-unlocked choice from this device. */
   async forget(): Promise<void> {
     await this.close();
@@ -533,6 +542,12 @@ export function useChangePassphrase() {
   return useMutation({
     mutationFn: (input: { current: string; next: string }) => session.changePassphrase(input),
   });
+}
+
+/** Rejects with WrongPassphraseError for a wrong passphrase. */
+export function useRevealToken() {
+  const session = sessionFor(useQueryClient());
+  return useMutation({ mutationFn: (passphrase: string) => session.revealToken(passphrase) });
 }
 
 export function useForget() {

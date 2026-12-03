@@ -221,6 +221,8 @@ describe("session", () => {
     await expect(session.changePassphrase({ current: "bad", next: "new" })).rejects.toBeInstanceOf(
       WrongPassphraseError,
     );
+    await expect(session.revealToken("bad")).rejects.toBeInstanceOf(WrongPassphraseError);
+    expect(await session.revealToken("old")).toBe("good-token");
     await session.changePassphrase({ current: "old", next: "new" });
     await session.lock();
     await expect(session.unlock({ passphrase: "old" })).rejects.toBeInstanceOf(

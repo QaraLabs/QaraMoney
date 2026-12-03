@@ -527,7 +527,8 @@ export function formatMoney(
 /** Income and expense touch one account; transfers and debts move money between two. A transfer is never income or expense. */
 export type TransactionKind = "income" | "expense" | "transfer" | "debt";
 
-interface Legs {
+/** The two legs every transaction and planned operation has. */
+export interface Legs {
   readonly incomeAccount: string | null;
   readonly outcomeAccount: string | null;
   readonly income: number;

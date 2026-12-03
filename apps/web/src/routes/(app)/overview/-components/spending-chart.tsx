@@ -42,10 +42,10 @@ import { Button } from "#/components/ui/button.tsx";
 import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
+import { fromUnits, negate, type CurrencyInfo } from "#/lib/money.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { SpendingDay } from "../-lib/spending.ts";
+import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
 
 // Spending this month (DESIGN.md, Overview): the running total of the month's expenses as a line,
 // over the month before as a dashed line, day against day. Hover reads out the day: spent that day,
@@ -57,17 +57,28 @@ import type { SpendingDay } from "../-lib/spending.ts";
 // beside the rule. Hover still draws its lighter crosshair and tooltip on top. Clicking the day
 // again, Esc in the chart and the read-out's × clear it; while a day is selected the arrow keys
 // move it.
+//
+// In the current or a coming month, the days ahead continue as a dotted line: what was spent plus
+// the expenses ZenMoney's planned operations still hold, and hovering such a day reads out the
+// plan through it: expenses, income and the net moved to savings.
+
+/** The plan's dots: shorter than the month before's dashes, so the two read apart. */
+const PLAN_DASH = "2 4";
 
 interface Point {
   readonly key: string;
   readonly day: number;
   readonly total: number;
-  readonly current: SpendingDay;
+  readonly date: string;
+  /** A day that has happened; a day ahead has its plan instead. */
+  readonly current: SpendingDay | undefined;
+  readonly planned: PlannedDay | undefined;
   readonly previous: SpendingDay | undefined;
 }
 
 export function SpendingChart({
   current,
+  planned,
   previous,
   daysInMonth,
   currency,
@@ -77,6 +88,8 @@ export function SpendingChart({
   onDayChange,
 }: {
   current: readonly SpendingDay[];
+  /** The days ahead by the plan, after the last of `current`; empty for a month that has ended. */
+  planned: readonly PlannedDay[];
   previous: readonly SpendingDay[];
   daysInMonth: number;
   currency: CurrencyInfo;
@@ -95,6 +108,12 @@ export function SpendingChart({
   // where the selected day sits in the plot, measured from the rendered scene
   const [pin, setPin] = useState<{ x: number; top: number; width: number } | null>(null);
   const selected = current.find((c) => c.date === day);
+  const selectedPlan = selected ? undefined : planned.find((p) => p.date === day);
+  const pinned = selected
+    ? { date: selected.date, amount: selected.spent, label: m.overview_pin_that_day() }
+    : selectedPlan
+      ? { date: selectedPlan.date, amount: selectedPlan.expenses, label: m.overview_pin_planned() }
+      : undefined;
   const select = (date: string | undefined) => {
     if (date !== day) onDayChange(date);
   };
@@ -104,14 +123,32 @@ export function SpendingChart({
       key: c.date,
       day: c.day,
       total: fromUnits(c.total.units),
+      date: c.date,
       current: c,
+      planned: undefined,
       previous: previous[c.day - 1],
     }));
+    // today is the last day that happened and the first one of the plan; its plan is the line's
+    // first step ahead, so the dotted line starts where the solid one ends
+    const today = points.at(-1);
+    const ahead: Point[] = planned
+      .filter((p) => p.day > (today?.day ?? 0))
+      .map((p) => ({
+        key: p.date,
+        day: p.day,
+        total: fromUnits(p.total.units),
+        date: p.date,
+        current: undefined,
+        planned: p,
+        previous: previous[p.day - 1],
+      }));
+    const all = [...points, ...ahead];
+    const first = ahead[0];
     // day against day: a longer month before is cut at this month's last day
     const before = previous
       .filter((p) => p.day <= daysInMonth)
       .map((p) => ({ day: p.day, total: fromUnits(p.total.units) }));
-    const chosen = points.find((p) => p.key === day);
+    const chosen = all.find((p) => p.key === day);
     // the definition is rebuilt with the accepted day; picking the selected day again clears it
     const selection = keyedSelection<Point, string, number, number>({
       selected: controlledSignal(day ?? null, (next, { reason }) =>
@@ -137,7 +174,7 @@ export function SpendingChart({
         ),
         whenFocused(
           dot(
-            points.filter((p) => p.previous),
+            all.filter((p) => p.previous),
             {
               x: "day",
               y: (p) => fromUnits(p.previous?.total.units ?? 0),
@@ -156,8 +193,29 @@ export function SpendingChart({
           stroke: money.ink,
           strokeWidth: LINE_WIDTH,
         }),
+        ...(today && first
+          ? [
+              decorative(
+                lineY([today, first], {
+                  x: "day",
+                  y: "total",
+                  stroke: money.ink,
+                  strokeWidth: LINE_WIDTH,
+                  strokeDasharray: PLAN_DASH,
+                }),
+              ),
+            ]
+          : []),
+        lineY(ahead, {
+          x: "day",
+          y: "total",
+          key: "key",
+          stroke: money.ink,
+          strokeWidth: LINE_WIDTH,
+          strokeDasharray: PLAN_DASH,
+        }),
         whenSelected(
-          dot(points, { x: "day", y: "total", key: "key", r: 4.5, fill: money.ink }),
+          dot(all, { x: "day", y: "total", key: "key", r: 4.5, fill: money.ink }),
           selection,
         ),
       ],
@@ -203,7 +261,7 @@ export function SpendingChart({
         offset: 16,
       },
     });
-  }, [current, previous, daysInMonth, locale, day, onDayChange]);
+  }, [current, planned, previous, daysInMonth, locale, day, onDayChange]);
 
   const focusSelected = () => {
     const point = pinPoint.current;
@@ -257,6 +315,52 @@ export function SpendingChart({
         renderTooltipBody={({ points }) => {
           const p = points[0]?.datum;
           if (!p || !("current" in p)) return null;
+          if (!p.current) {
+            if (!p.planned) return null;
+            return (
+              <ChartTooltip>
+                <ChartTooltipTitle>
+                  {formatDay(p.date, locale)} · {m.overview_planned()}
+                </ChartTooltipTitle>
+                <ChartTooltipRow>
+                  <ChartTooltipLabel>{m.overview_spent_that_day()}</ChartTooltipLabel>
+                  <Amount value={p.planned.expenses} currency={currency} size="label" />
+                </ChartTooltipRow>
+                <ChartTooltipRow total>
+                  <ChartSwatch color={money.ink} shape="dashed" />
+                  <ChartTooltipLabel>{m.overview_planned_spending()}</ChartTooltipLabel>
+                  <Amount value={p.planned.total} currency={currency} size="label" />
+                </ChartTooltipRow>
+                <ChartTooltipRow>
+                  <ChartSwatch color={money.income} shape="block" />
+                  <ChartTooltipLabel>{m.overview_planned_income()}</ChartTooltipLabel>
+                  <Amount value={p.planned.income} currency={currency} size="label" />
+                </ChartTooltipRow>
+                <ChartTooltipRow>
+                  <ChartSwatch color={money.savings} shape="block" />
+                  {/* a plan that pays loans from deposits takes more out than it puts in: say so instead of a negative "saved" */}
+                  {p.planned.saved.units < 0 ? (
+                    <>
+                      <ChartTooltipLabel>{m.overview_planned_taken()}</ChartTooltipLabel>
+                      <Amount value={negate(p.planned.saved)} currency={currency} size="label" />
+                    </>
+                  ) : (
+                    <>
+                      <ChartTooltipLabel>{m.overview_planned_saved()}</ChartTooltipLabel>
+                      <Amount value={p.planned.saved} currency={currency} size="label" />
+                    </>
+                  )}
+                </ChartTooltipRow>
+                {p.previous && (
+                  <ChartTooltipRow>
+                    <ChartSwatch color={money.muted} shape="dashed" />
+                    <ChartTooltipLabel>{previousName}</ChartTooltipLabel>
+                    <Amount value={p.previous.total} currency={currency} size="label" />
+                  </ChartTooltipRow>
+                )}
+              </ChartTooltip>
+            );
+          }
           return (
             <ChartTooltip>
               <ChartTooltipTitle>{formatDay(p.current.date, locale)}</ChartTooltipTitle>
@@ -280,7 +384,7 @@ export function SpendingChart({
           );
         }}
       />
-      {selected && pin && (
+      {pinned && pin && (
         <SpendingPin
           x={pin.x}
           top={pin.top}
@@ -291,9 +395,8 @@ export function SpendingChart({
             frame.current?.querySelector<SVGElement>("svg[tabindex]")?.focus();
           }}
         >
-          {formatShortDate(selected.date, locale)} ·{" "}
-          <Amount value={selected.spent} currency={currency} size="label" />{" "}
-          {m.overview_pin_that_day()}
+          {formatShortDate(pinned.date, locale)} ·{" "}
+          <Amount value={pinned.amount} currency={currency} size="label" /> {pinned.label}
         </SpendingPin>
       )}
     </ChartFrame>

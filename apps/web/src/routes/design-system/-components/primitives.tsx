@@ -109,6 +109,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "#/components/ui/sheet.tsx";
+import { Progress } from "#/components/ui/progress.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
@@ -563,6 +564,15 @@ export function Primitives() {
               <div className="mt-3 flex items-center gap-3 text-muted-foreground">
                 <Spinner /> Syncing
               </div>
+            </div>
+          </Example>
+          <Example
+            title="Progress"
+            caption="A share of a whole, such as how much of a loan is paid."
+          >
+            <div className="flex w-full flex-col gap-4">
+              <Progress value={55} aria-label="55% paid" />
+              <Progress value={null} aria-label="Unknown share" />
             </div>
           </Example>
           <Example title="Toast">

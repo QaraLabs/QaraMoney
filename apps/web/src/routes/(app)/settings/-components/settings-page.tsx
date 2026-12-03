@@ -28,6 +28,7 @@ import { m } from "#/shared/i18n/messages.js";
 import { ChangePassphraseDialog } from "./change-passphrase-dialog.tsx";
 import { CurrencyFormatField } from "./currency-format-field.tsx";
 import { ExchangeRates } from "./exchange-rates.tsx";
+import { RevealTokenDialog } from "./reveal-token-dialog.tsx";
 
 const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 
@@ -151,6 +152,7 @@ export function SettingsPage() {
               ) : (
                 <>
                   <ChangePassphraseDialog />
+                  <RevealTokenDialog />
                   <Button
                     variant="secondary"
                     disabled={lock.isPending}

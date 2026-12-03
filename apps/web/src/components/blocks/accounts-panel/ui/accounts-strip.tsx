@@ -1,11 +1,10 @@
-import { SidebarSimpleIcon, UserIcon } from "@phosphor-icons/react";
+import { SidebarSimpleIcon } from "@phosphor-icons/react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
 import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
-import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -98,11 +97,7 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
           render={
             <span tabIndex={0} className="flex size-12 items-center justify-center rounded-xl" />
           }
-          chip={
-            <IconChip size="sm">
-              <UserIcon />
-            </IconChip>
-          }
+          chip={<AccountGlyph type="debt" />}
         >
           <StripCardLine title={name}>
             <Amount value={debt.amount} currency={main} hidden={debtsHidden} />
@@ -167,12 +162,7 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                   />
                 }
                 chip={
-                  <AccountGlyph
-                    type={account.type}
-                    company={account.company}
-                    savings={savings}
-                    tone={savings ? "savings" : undefined}
-                  />
+                  <AccountGlyph type={account.type} company={account.company} savings={savings} />
                 }
               >
                 <StripCardLine title={account.title}>

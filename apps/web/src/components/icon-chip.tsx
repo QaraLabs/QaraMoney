@@ -21,8 +21,6 @@ const iconChipVariants = cva(
         negative: "bg-negative/16 text-negative",
         savings: "bg-savings/16 text-savings",
         transfer: "bg-transfer/16 text-transfer",
-        // A bank logo's ground: light in both themes, so a logo's dark marks read on a dark surface.
-        logo: "bg-logo-backing",
         // Reads `--chip`, set from the `color` prop.
         category: "bg-[color-mix(in_oklab,var(--chip)_16%,transparent)] text-(--chip)",
       },

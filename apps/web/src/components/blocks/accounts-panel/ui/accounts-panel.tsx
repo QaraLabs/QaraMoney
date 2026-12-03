@@ -1,10 +1,9 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { CaretDownIcon, EyeIcon, EyeSlashIcon, WarningIcon, UserIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, EyeIcon, EyeSlashIcon, WarningIcon } from "@phosphor-icons/react";
 import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
-import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
@@ -380,9 +379,7 @@ function DebtRows({
       <span className="px-3 pt-2 pb-1 type-label text-muted-foreground">{heading}</span>
       {people.map((debt) => (
         <Row key={debt.key} density="compact">
-          <IconChip size="sm">
-            <UserIcon />
-          </IconChip>
+          <AccountGlyph type="debt" />
           <RowContent>
             <RowTitle>{debt.name || m.accounts_someone()}</RowTitle>
           </RowContent>

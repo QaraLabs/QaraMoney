@@ -106,7 +106,6 @@
   --color-savings: var(--savings);
   --color-transfer: var(--transfer);
   --color-scrim: var(--scrim);
-  --color-logo-backing: var(--logo-backing);
 
   /* shadcn roles. Their variables are aliases of DESIGN.md roles, set on :root below. */
   --color-foreground: var(--foreground);
@@ -217,10 +216,6 @@
      checkboxes. */
   --brand: #e9b949;
   --on-brand: #0b0b0c;
-
-  /* The light ground behind a bank logo, fixed in both themes: about half of ZenMoney's logos
-     have no background of their own, and their dark marks would vanish on a dark chip. */
-  --logo-backing: #ffffff;
 
   /* Colours for ZenMoney categories that have none of their own (DESIGN.md, Color), picked by
      the category's id, so a category keeps its colour. Only for the icon chip and the dot of a

@@ -151,12 +151,10 @@ function Amounts() {
           <IconChip color={categories[4].color}>
             <span className="type-label">T</span>
           </IconChip>
-          <AccountGlyph type="ccard" />
-          <AccountGlyph type="deposit" savings />
         </Example>
         <Example
           title="Bank logos and ZenMoney icons"
-          caption="A logo sits on the light backing in both themes, so a mark without a ground of its own still reads; cash keeps its glyph and an unknown bank falls back to the type. Category icons are ZenMoney's one-colour files drawn in the chip's colour, at 40 and 32px."
+          caption="An account's logo is drawn bare at its own shape, 28px in a 32px slot; cash, an unknown bank and a logo that fails show the type's glyph bare in muted ink, savings in gold. Category icons are ZenMoney's one-colour files drawn in the chip's colour, at 40 and 32px."
         >
           <div className="flex w-full flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -165,6 +163,8 @@ function Amounts() {
               ))}
               <AccountGlyph type="cash" company={logoSamples[0]} />
               <AccountGlyph type="ccard" company={1} />
+              <AccountGlyph type="deposit" savings />
+              <AccountGlyph type="debt" />
             </div>
             {(["default", "sm"] as const).map((size) => (
               <div key={size} className="flex flex-wrap items-center gap-2">
@@ -284,7 +284,7 @@ function Rows() {
                 <StripItem
                   label="Term deposit"
                   render={<Button variant="quiet" size="icon-lg" />}
-                  chip={<AccountGlyph type="deposit" savings tone="savings" />}
+                  chip={<AccountGlyph type="deposit" savings />}
                 >
                   <StripCardLine title="Term deposit">
                     <Amount value={money(2_450_000, KZT)} currency={{ shortTitle: "KZT" }} />

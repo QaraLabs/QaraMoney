@@ -1,6 +1,7 @@
 import {
   IconContext,
   ArrowsLeftRightIcon,
+  CalendarCheckIcon,
   ChartLineUpIcon,
   ChartPieSliceIcon,
   CommandIcon,
@@ -52,6 +53,7 @@ export function AppRail({
   const phone = !useMediaQuery("(min-width: 640px)");
   const side = phone ? "top" : "right";
   const trendsActive = Boolean(matchRoute({ to: "/trends" }));
+  const planActive = Boolean(matchRoute({ to: "/plan" }));
   const settingsActive = Boolean(matchRoute({ to: "/settings" }));
 
   return (
@@ -136,6 +138,17 @@ export function AppRail({
           <ChartLineUpIcon />
         </Button>
       </RailItem>
+      <RailItem label={m.nav_plan()} shortcut={shortcuts.plan} side={side} active={planActive}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          className="max-sm:hidden"
+          render={<Link to="/plan" search={{ account }} />}
+          nativeButton={false}
+        >
+          <CalendarCheckIcon />
+        </Button>
+      </RailItem>
       <span className="flex-1 max-sm:hidden" />
       <RailItem label={panelLabel} shortcut={shortcuts.togglePanel} side={side}>
         <Button
@@ -170,8 +183,9 @@ export function AppRail({
       </RailItem>
       {phone && (
         <MoreSheet
-          active={trendsActive || settingsActive}
+          active={trendsActive || planActive || settingsActive}
           trendsActive={trendsActive}
+          planActive={planActive}
           settingsActive={settingsActive}
           onShowAccounts={onTogglePanel}
         />
@@ -185,11 +199,13 @@ export function AppRail({
 function MoreSheet({
   active,
   trendsActive,
+  planActive,
   settingsActive,
   onShowAccounts,
 }: {
   active: boolean;
   trendsActive: boolean;
+  planActive: boolean;
   settingsActive: boolean;
   onShowAccounts: () => void;
 }) {
@@ -227,6 +243,13 @@ function MoreSheet({
             >
               <ChartLineUpIcon data-icon="inline-start" />
               {m.nav_trends()}
+            </MoreItem>
+            <MoreItem
+              active={planActive}
+              render={<Link to="/plan" search={{ account }} onClick={close} />}
+            >
+              <CalendarCheckIcon data-icon="inline-start" />
+              {m.nav_plan()}
             </MoreItem>
             <MoreItem
               onClick={() => {

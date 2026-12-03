@@ -10,7 +10,8 @@
     "dev": "vp dev --port 3000",
     "preview": "vp preview",
     "test": "vp test --passWithNoTests",
-    "prepare": "paraglide-js compile"
+    "prepare": "paraglide-js compile",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -33,6 +34,7 @@
     "class-variance-authority": "catalog:",
     "cmdk": "catalog:",
     "cn": "catalog:",
+    "jsqr": "catalog:",
     "react": "^19.2.0",
     "react-day-picker": "catalog:",
     "react-dom": "^19.2.0",
@@ -51,6 +53,7 @@
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wrangler": "catalog:"
   }
 }

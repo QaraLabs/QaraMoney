@@ -194,8 +194,8 @@ Three zones, left to right:
   last card. Everything in it shares one left and one right edge:
   the page title and the header controls, rows of filters and segmented controls, and the cards'
   outer edges; only text inside a card is inset, by the card's padding. A detail (a transaction, an account) opens as a right
-  pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
-  becomes a full page.
+  pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet; on phones the
+  editor rises as a bottom sheet, at most 94% of the screen, in thumb reach.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach,
   of at most five 48px targets, so it fits a 320px screen with room between them: Overview,
   Transactions, Savings, Breakdown, then More. More opens a sheet from the bottom with Trends,
@@ -442,7 +442,17 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
 - **Editor.** A tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
   edited as the transfer it is). The amount field is first, large, and accepts math
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
-  Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
+  The amount sits centred under the tabs; Save is one full-width button at the end. The
+  category picker has the currency of the operation beside it: a purchase in dollars on a tenge
+  account takes the dollar amount, then asks what the account was charged (suggested from the
+  rate), and the row shows both, the original muted under the charge. Delete, Duplicate and Split
+  live in a More menu in the header. Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a
+  copy dated today.
+- **Receipt and split.** A transaction with a receipt QR (scanned by ZenMoney's app) shows the
+  receipt's date and time. A Kazakh receipt opens its fiscal operator's page in a frame, items and
+  all; a Russian one has no page, so only its total is known. Split shares an expense or income out
+  into parts with their own amount, category and comment: what the parts leave stays on the
+  original, shown live, and the receipt sits beside the parts when it has a page.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide a group's balances, the
   panel, lock), theme and language.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
@@ -524,7 +534,7 @@ TanStack Charts. Load its Intent skills before building one.
 | Savings      | How much have I saved, where did it come from, and where did it go? |
 | Breakdown    | Where did the money go this month, by category or payee?            |
 | Trends       | How are my net worth, income and expenses moving over months?       |
-| Budgets      | Am I within plan?                                                   |
+| Plans        | What is coming up, and am I within this month's plan?               |
 | Account      | What happened on this account?                                      |
 
 ### Overview
@@ -615,6 +625,27 @@ Everything is shown in one display currency with daily historical rates.
    an attribution ZenMoney does not record; they are designed but not built.
 5. **Accounts.** One row per savings account: native balance, converted balance, share of the
    total, change over the period, and a sparkline.
+
+### Plans
+
+ZenMoney's own planned operations and budgets, so its apps show the same. One page, `/plan`, with
+a switch in the title row between Planned and Budget; Option and 6 opens it, and on a phone it is
+in More.
+
+- **Planned.** Coming up: every planned operation due in the next month, overdue ones first under
+  an Overdue heading in the negative colour, then by day. Each is a transaction row with two quiet
+  icon buttons beside it: Record (a transaction with the plan's legs, dated as planned or today if
+  that is later) and Skip this time. Then All plans: each plan still running, its category, how
+  often, when next and its payee. A row opens the plan editor, a dialog with the transaction
+  editor's fields (kind, amount, account, category, payee, comment) and Repeats and First date.
+  Saving writes the plan and its operations a year ahead, as ZenMoney's apps do; deleting a plan
+  that something was recorded from ends it instead, so those transactions keep their plan.
+- **Budget.** Expenses or income and the month, as Breakdown has them. Planned, spent and left for
+  the month, then each category with a bar of what it took of its plan, its subcategories indented
+  under it and a line for what was recorded on the category itself. A plan is typed in the field
+  at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's
+  unlocked plan: the month's planned operations in that category, shown as the placeholder. Over
+  the plan, the figure turns negative.
 
 ## Motion
 

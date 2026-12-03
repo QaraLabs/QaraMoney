@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
+
+import {
+  addMonths,
+  deleteReminderChanges,
+  processMarkerChanges,
+  saveReminderChanges,
+  scheduleDates,
+} from "./schedule.ts";
+
+const d = demoDiff(new Date(2026, 10, 18));
+const rent = (d.reminder ?? []).find((r) => r.id === demoIds.reminder.rent);
+const markers = d.reminderMarker ?? [];
+const TODAY = "2026-11-18";
+
+const rule = (interval: string | null, startDate: string, extra = {}) => ({
+  interval,
+  step: interval === null ? 0 : 1,
+  points: [0],
+  startDate,
+  endDate: null,
+  ...extra,
+});
+
+describe("schedule", () => {
+  it("clamps a monthly date to short months and keeps the day after them", () => {
+    expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+    expect(scheduleDates(rule("month", "2026-01-31"), "2026-01-01", "2026-04-30")).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+    ]);
+  });
+
+  it("repeats by step and stops at the end date", () => {
+    expect(
+      scheduleDates(
+        rule("week", "2026-11-02", { step: 2, endDate: "2026-12-01" }),
+        "2026-11-01",
+        "2027-01-01",
+      ),
+    ).toEqual(["2026-11-02", "2026-11-16", "2026-11-30"]);
+    expect(scheduleDates(rule(null, "2026-11-20"), "2026-11-18", "2027-01-01")).toEqual([
+      "2026-11-20",
+    ]);
+    expect(scheduleDates(rule(null, "2026-11-10"), "2026-11-18", "2027-01-01")).toEqual([]);
+  });
+
+  it("brings a reminder's markers from today on in line with it, leaving history alone", () => {
+    if (!rent) throw new Error("no rent reminder");
+    const edited = { ...rent, outcome: 200000 };
+    const changes = saveReminderChanges(edited, markers, TODAY);
+    const written = changes.reminderMarker ?? [];
+    // the planned December marker keeps its id and takes the new amount
+    expect(written.find((mk) => mk.id === demoIds.marker.rent2)?.outcome).toBe(200000);
+    // a year ahead, monthly, nothing before today
+    expect(written.length).toBe(12);
+    expect(written.every((mk) => mk.date >= TODAY && mk.outcome === 200000)).toBe(true);
+    expect(changes.deletion).toEqual([]);
+  });
+
+  it("ends a plan that has recorded operations instead of deleting it", () => {
+    if (!rent) throw new Error("no rent reminder");
+    const changes = deleteReminderChanges(rent, markers, TODAY);
+    expect(changes.reminder?.[0]?.endDate).toBe("2026-11-17");
+    expect(changes.deletion?.map((x) => x.id)).toEqual([demoIds.marker.rent2]);
+    const fresh = { ...rent, id: "new" };
+    expect(deleteReminderChanges(fresh, [], TODAY).deletion?.map((x) => x.object)).toEqual([
+      "reminder",
+    ]);
+  });
+
+  it("records a planned operation as a transaction tied to its marker", () => {
+    const marker = markers.find((mk) => mk.id === demoIds.marker.rent2);
+    if (!marker) throw new Error("no marker");
+    const changes = processMarkerChanges(marker, TODAY, "t1");
+    expect(changes.transaction?.[0]).toMatchObject({
+      id: "t1",
+      outcome: 180000,
+      reminderMarker: marker.id,
+      // planned for later, recorded now
+      date: TODAY,
+    });
+    expect(changes.reminderMarker?.[0]?.state).toBe("processed");
+  });
+});

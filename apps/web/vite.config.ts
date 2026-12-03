@@ -12,7 +12,7 @@ import viteReact from "@vitejs/plugin-react";
 import { z } from "zod";
 import tailwindcss from "@tailwindcss/vite";
 
-// The app is served from a sub-path on GitHub Pages (`/QaraMoney/`), so CI sets BASE_PATH.
+// BASE_PATH serves the app from a sub-path, such as a GitHub Pages project site (`/QaraMoney/`).
 // Start derives the router basepath from Vite's `base`, so one value moves assets and routes.
 const base = process.env.BASE_PATH ?? "/";
 
@@ -127,9 +127,9 @@ const config = defineConfig({
   ]),
   run: {
     tasks: {
-      // Vite Task neither passes nor fingerprints unlisted env vars, so BASE_PATH is declared
-      // here. Otherwise a cached root-path build would be replayed for a Pages build.
-      build: { command: "vp build", cache: { env: ["BASE_PATH"] } },
+      // Vite Task neither passes nor fingerprints unlisted env vars, so they are declared here.
+      // Otherwise a cached build would be replayed with another base path or relay.
+      build: { command: "vp build", cache: { env: ["BASE_PATH", "VITE_API_URL"] } },
     },
   },
 });

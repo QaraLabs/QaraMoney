@@ -10,6 +10,7 @@ coverage/
 .output/
 .nitro/
 .tanstack/
+.wrangler/
 # local-only notes, research and references: never committed
 docs/
 # local agent tooling

@@ -3,6 +3,7 @@ import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import {
+  money,
   negate,
   toUnits,
   totalConverted,
@@ -53,6 +54,19 @@ export function counterAmount(t: Transaction, movement: Movement): Money | null 
   if (movement === "income" || movement === "expense") return null;
   const legs = transactionLegs(t);
   return legs.income.instrument === legs.outcome.instrument ? null : legs.income;
+}
+
+/** What an expense or income cost in its own currency when the account was charged in another, else null. */
+export function originalAmount(t: Transaction, movement: Movement): Money | null {
+  const [amount, instrument] =
+    movement === "income"
+      ? [t.opIncome, t.opIncomeInstrument]
+      : movement === "expense"
+        ? [t.opOutcome, t.opOutcomeInstrument]
+        : [null, null];
+  if (amount === null || instrument === null || amount <= 0) return null;
+  const shown = shownAmount(t, movement);
+  return instrument === shown.instrument ? null : money(amount, instrument);
 }
 
 /** The category: the first tag. */

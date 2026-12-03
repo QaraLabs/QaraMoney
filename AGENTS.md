@@ -146,6 +146,8 @@ transactions, budgets, analytics, and a savings view the existing clients lack. 
 ## Layout
 
 - `apps/web` is the TanStack Start application (`@qaramoney/web`).
+- `apps/api` is the Cloudflare Worker that relays the calls a browser cannot make itself
+  (`@qaramoney/api`). Today that is one: reading a receipt's items from ZenMoney.
 - `packages/*` holds shared libraries. Create one only when a second consumer exists or the code
   must be testable without the app.
 - `design/` holds the pen.dev source files. `DESIGN.md` is the written design system; the two must
@@ -165,7 +167,11 @@ transactions, budgets, analytics, and a savings view the existing clients lack. 
 This app handles personal finance data. These rules are requirements.
 
 - Finance data and the ZenMoney token stay in the browser. Nothing in this repository sends them to
-  a server we operate, a log, an analytics service, or an error tracker.
+  a log, an analytics service, or an error tracker. The one exception to "nothing reaches a server
+  we operate" is `apps/api`: it relays a call ZenMoney does not allow from browsers (CORS), with
+  the user's token and the receipt's QR text, to one fixed ZenMoney URL. It stores nothing, logs
+  nothing (observability off), and reads neither. Add a route there only for a call that cannot
+  be made from the browser, and keep it to the same rules.
 - Never commit real finance data, tokens, or screenshots of a real account. `data/` and
   `*.snapshot.json` are ignored for this reason. Fixtures are synthetic.
 - Use the ZenMoney demo account for manual checks and screenshots.
@@ -202,8 +208,8 @@ This app handles personal finance data. These rules are requirements.
   outlives a component and is not in the URL. Do not copy query data into a store.
 - TanStack Form with shadcn `Field` primitives for forms. TanStack Table for tabular data.
   TanStack Charts for charts. TanStack Hotkeys for shortcuts; no ad-hoc `keydown` listeners.
-- Server functions exist only for work a browser cannot do safely, such as an OAuth code exchange.
-  They never receive finance data. Routes that render finance data opt out of SSR for that data.
+- There are no server functions; the app builds to static files. Work a browser cannot do goes to
+  `apps/api` under the privacy rules above. Routes that render finance data opt out of SSR for that data.
 - Import from `#/` for app source. Import Vite and test APIs from `vite-plus`, not `vite` or
   `vitest`.
 

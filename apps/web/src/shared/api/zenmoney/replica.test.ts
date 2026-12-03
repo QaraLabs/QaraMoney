@@ -12,7 +12,7 @@ import {
 } from "./replica";
 import type { DiffResponse, Transaction } from "./schema";
 import { ServiceDataWriteError } from "./service";
-import { fixtureSource, type DataSource } from "./source";
+import { fixtureSource, type SyncSource } from "./source";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const T0 = d.serverTimestamp;
@@ -23,7 +23,7 @@ function tx(i: number): Transaction {
   return t;
 }
 const count = (name: "account" | "budget" | "transaction") => d[name]?.length ?? 0;
-const failingPush: DataSource["push"] = async () => {
+const failingPush: SyncSource["push"] = async () => {
   throw new Error("no");
 };
 
@@ -58,7 +58,7 @@ describe("replica (ported store semantics)", () => {
         deletion: [{ id: demoIds.account.wallet, object: "account", user: 1, stamp: 1 }],
       },
     ];
-    const source: DataSource = {
+    const source: SyncSource = {
       pull: async (ts) => {
         pulls.push(ts);
         const reply = replies.shift();
@@ -94,7 +94,7 @@ describe("replica (ported store semantics)", () => {
 
   it("a sync asked for while the cache is read waits for it and pulls from its cursor", async () => {
     const pulls: number[] = [];
-    const source: DataSource = {
+    const source: SyncSource = {
       pull: async (ts) => {
         pulls.push(ts);
         return { serverTimestamp: T0 + 1 };

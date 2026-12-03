@@ -87,6 +87,31 @@ describe("editor draft", () => {
     });
   });
 
+  it("records a purchase in another currency with what the account was charged", () => {
+    const usd = String(demoIds.instrument.USD);
+    const base = { ...newValues(ledger, A.card, today), amount: "100", currency: usd };
+    expect(toDraft(base, ledger)).toMatchObject({ field: "charged", problem: "charged-missing" });
+    const result = toDraft({ ...base, charged: "51 200" }, ledger);
+    if (!result.ok) throw new Error(result.problem);
+    const saved = transactionFrom(result.draft, undefined, ledger.user.id);
+    expect(saved).toMatchObject({
+      outcome: 51200,
+      outcomeInstrument: demoIds.instrument.KZT,
+      opOutcome: 100,
+      opOutcomeInstrument: demoIds.instrument.USD,
+    });
+    // and reads back the same way
+    expect(valuesOf(saved, ledger, "en")).toMatchObject({
+      amount: "100",
+      currency: usd,
+      charged: "51 200",
+    });
+    // the account moves by what it was charged
+    expect(balanceAfter(card, { ...base, charged: "51 200" }, undefined)).toEqual(
+      money(card.balance - 51200, card.instrument),
+    );
+  });
+
   it("edits a row in place and keeps what the editor does not show", () => {
     const original = (d.transaction ?? []).find((t) => t.outcomeBankID === "op-1002")!;
     const values = valuesOf(original, ledger, "en");

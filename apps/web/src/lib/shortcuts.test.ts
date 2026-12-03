@@ -11,7 +11,15 @@ describe("shortcuts", () => {
       shortcuts.savings,
       shortcuts.breakdown,
       shortcuts.trends,
-    ]).toEqual(["Alt+[Digit1]", "Alt+[Digit2]", "Alt+[Digit3]", "Alt+[Digit4]", "Alt+[Digit5]"]);
+      shortcuts.plan,
+    ]).toEqual([
+      "Alt+[Digit1]",
+      "Alt+[Digit2]",
+      "Alt+[Digit3]",
+      "Alt+[Digit4]",
+      "Alt+[Digit5]",
+      "Alt+[Digit6]",
+    ]);
   });
 
   it("gives every action its own keys", () => {

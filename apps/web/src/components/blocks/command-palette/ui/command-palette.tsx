@@ -1,6 +1,7 @@
 import {
   ArrowsClockwiseIcon,
   ArrowsLeftRightIcon,
+  CalendarCheckIcon,
   ChartLineUpIcon,
   ChartPieSliceIcon,
   EyeIcon,
@@ -112,6 +113,13 @@ export function CommandPalette({
           icon: ChartLineUpIcon,
           shortcut: shortcuts.trends,
           onSelect: () => void navigate({ to: "/trends", search: { account } }),
+        },
+        {
+          id: "plan",
+          label: m.nav_plan(),
+          icon: CalendarCheckIcon,
+          shortcut: shortcuts.plan,
+          onSelect: () => void navigate({ to: "/plan", search: { account } }),
         },
         {
           id: "settings",

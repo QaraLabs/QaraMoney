@@ -1,0 +1,21 @@
+// The relay for what a browser cannot call itself (README, "Deploying your own").
+// Deploy: `vp run @qaramoney/api#deploy`. CI passes the custom domain (`--domain`) and the app's
+// origins (`--var ALLOWED_ORIGINS:...`) from the repository's variables, so a fork changes those, not this file.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "qaramoney-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Nothing about a request is kept: no Workers Logs, no traces. The token and receipts pass through.
+  "observability": { "enabled": false },
+  "vars": {
+    // Comma-separated. A `*.` after the scheme matches any subdomain, for branch previews.
+    "ALLOWED_ORIGINS": "http://localhost:3000",
+  },
+  // Per client IP and Cloudflare location, so one visitor cannot spend the free plan's 100,000
+  // requests a day. `namespace_id` is any number unique within the account.
+  "ratelimits": [
+    { "name": "RECEIPT_LIMIT", "namespace_id": "4201", "simple": { "limit": 30, "period": 60 } },
+  ],
+}

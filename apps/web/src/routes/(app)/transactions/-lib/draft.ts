@@ -44,13 +44,23 @@ export interface EditorValues {
   /** 'YYYY-MM-DD'. */
   readonly date: string;
   readonly comment: string;
+  /**
+   * Expense or income in another currency than the account's: its instrument id, or '' for the
+   * account's own. Then `amount` is in that currency and `charged` is what the account paid.
+   */
+  readonly currency: string;
+  /** What the account was charged when `currency` is another one. Text as typed, math allowed. */
+  readonly charged: string;
+  /** A fiscal receipt's QR text, scanned or kept from the row; '' for none. */
+  readonly qrCode: string;
 }
 
-export type EditorField = "amount" | "received" | "account" | "from" | "to";
+export type EditorField = "amount" | "received" | "charged" | "account" | "from" | "to";
 export type EditorProblem =
   | DraftProblem
   | "amount-invalid"
   | "received-missing"
+  | "charged-missing"
   | "account-missing";
 
 export const payeeValue = {
@@ -84,6 +94,9 @@ export function newValues(
     payee: "",
     date: isoDate(today),
     comment: "",
+    currency: "",
+    charged: "",
+    qrCode: "",
   };
 }
 
@@ -94,9 +107,19 @@ export function valuesOf(t: Transaction, ledger: Ledger, locale: string): Editor
   const kind: EditorKind =
     movement === "income" ? "income" : movement === "expense" ? "expense" : "transfer";
   const account = (kind === "income" ? t.incomeAccount : t.outcomeAccount) ?? "";
+  const [opAmount, opInstrument] =
+    kind === "income"
+      ? [t.opIncome, t.opIncomeInstrument]
+      : kind === "expense"
+        ? [t.opOutcome, t.opOutcomeInstrument]
+        : [null, null];
+  const charged = amountText(kind === "income" ? t.income : t.outcome);
+  const original = opAmount !== null && opInstrument !== null && opAmount > 0;
   return {
     kind,
-    amount: amountText(kind === "income" ? t.income : t.outcome),
+    amount: original ? amountText(opAmount) : charged,
+    currency: original ? String(opInstrument) : "",
+    charged: original ? charged : "",
     received:
       kind === "transfer" && t.incomeInstrument !== t.outcomeInstrument ? amountText(t.income) : "",
     account,
@@ -111,6 +134,7 @@ export function valuesOf(t: Transaction, ledger: Ledger, locale: string): Editor
           : "",
     date: t.date,
     comment: t.comment ?? "",
+    qrCode: t.qrCode ?? "",
   };
 }
 
@@ -119,6 +143,33 @@ export function crossCurrency(values: EditorValues, ledger: Ledger): boolean {
   const from = ledger.accountsById.get(values.from);
   const to = ledger.accountsById.get(values.to);
   return values.kind === "transfer" && !!from && !!to && from.instrument !== to.instrument;
+}
+
+/** The instrument an expense or income is entered in when it is not the account's, else null. */
+export function originalCurrency(values: EditorValues, ledger: Ledger): number | null {
+  const account = ledger.accountsById.get(values.account);
+  const currency = Number(values.currency);
+  return values.kind !== "transfer" &&
+    values.currency !== "" &&
+    account !== undefined &&
+    currency !== account.instrument
+    ? currency
+    : null;
+}
+
+/** What an amount in another currency comes to in the account's at today's rate: the charged amount's placeholder. */
+export function suggestedCharged(values: EditorValues, ledger: Ledger): Money | null {
+  const account = ledger.accountsById.get(values.account);
+  const currency = originalCurrency(values, ledger);
+  const units = evaluateAmount(values.amount);
+  if (!account || currency === null || units === null || units <= 0) return null;
+  if (!ledger.instruments.has(currency)) return null;
+  const { money: converted } = convert(
+    { units, instrument: currency },
+    account.instrument,
+    ledger.instruments,
+  );
+  return { units: roundUnits(converted.units, 2), instrument: converted.instrument };
 }
 
 /** What a cross-currency transfer would bring at today's rate, offered as the received amount's placeholder. */
@@ -141,6 +192,7 @@ const fieldOf: Record<EditorProblem, EditorField> = {
   "amount-not-positive": "amount",
   "currency-mismatch": "amount",
   "received-missing": "received",
+  "charged-missing": "charged",
   "account-missing": "account",
   "same-account": "to",
 };
@@ -170,6 +222,7 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
     merchant: merchantId,
     payee: payeeText ?? null,
     comment: values.comment,
+    qrCode: values.qrCode,
   };
 
   if (values.kind === "transfer") {
@@ -197,11 +250,24 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
 
   const account = ledger.accountsById.get(values.account);
   if (!account) return fail("account-missing");
+  const currency = originalCurrency(values, ledger);
+  let amount: Money = { units, instrument: account.instrument };
+  let original: Money | null = null;
+  if (currency !== null) {
+    // typed in the purchase's currency; the account's leg is what it was charged
+    const charged = evaluateAmount(values.charged);
+    if (values.charged.trim() === "") return fail("charged-missing");
+    if (charged === null) return { ok: false, field: "charged", problem: "amount-invalid" };
+    if (charged <= 0) return { ok: false, field: "charged", problem: "amount-not-positive" };
+    original = { units, instrument: currency };
+    amount = { units: charged, instrument: account.instrument };
+  }
   return check({
     ...details,
     kind: values.kind,
     account,
-    amount: { units, instrument: account.instrument },
+    amount,
+    original,
     tags: values.category ? [values.category] : [],
   });
 }
@@ -241,11 +307,11 @@ export function transactionFrom(
     payee: built.payee,
     comment: built.comment,
     date: built.date,
-    // the operation-currency amounts described the old legs
-    opIncome: null,
-    opIncomeInstrument: null,
-    opOutcome: null,
-    opOutcomeInstrument: null,
+    qrCode: built.qrCode,
+    opIncome: built.opIncome,
+    opIncomeInstrument: built.opIncomeInstrument,
+    opOutcome: built.opOutcome,
+    opOutcomeInstrument: built.opOutcomeInstrument,
   };
 }
 
@@ -258,7 +324,11 @@ export function balanceAfter(
   values: EditorValues,
   original: Transaction | undefined,
 ): Money | null {
-  const units = evaluateAmount(values.amount);
+  const other =
+    values.kind !== "transfer" &&
+    values.currency !== "" &&
+    Number(values.currency) !== account.instrument;
+  const units = evaluateAmount(other ? values.charged : values.amount);
   if (units === null) return null;
   const effects: Money[] = [money(account.balance, account.instrument)];
   if (original && !original.deleted) {

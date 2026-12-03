@@ -1,0 +1,111 @@
+import {
+  CaretDownIcon,
+  ChartBarIcon,
+  ChartDonutIcon,
+  CirclesThreeIcon,
+  GridFourIcon,
+  StorefrontIcon,
+  TagIcon,
+  type Icon,
+} from "@phosphor-icons/react";
+
+import { Button } from "#/components/ui/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu.tsx";
+import { m } from "#/shared/i18n/messages.js";
+
+import { BREAKDOWN_CHARTS, BREAKDOWN_GROUPINGS } from "../-lib/view.ts";
+
+// How the breakdown is drawn and what it is grouped by (DESIGN.md, Breakdown): two choices that
+// change the picture, not the figures, so they share one compact menu instead of two rows of
+// switches. The trigger names both ("Donut · Categories"); the menu is two radio groups.
+
+type Chart = (typeof BREAKDOWN_CHARTS)[number];
+type Grouping = (typeof BREAKDOWN_GROUPINGS)[number];
+
+const charts: Record<Chart, { icon: Icon; label: () => string }> = {
+  donut: { icon: ChartDonutIcon, label: m.analytics_chart_donut },
+  trend: { icon: ChartBarIcon, label: m.analytics_chart_trend },
+  tiles: { icon: GridFourIcon, label: m.analytics_chart_tiles },
+  bubbles: { icon: CirclesThreeIcon, label: m.analytics_chart_bubbles },
+};
+
+const groupings: Record<Grouping, { icon: Icon; label: () => string }> = {
+  category: { icon: TagIcon, label: m.analytics_by_category },
+  payee: { icon: StorefrontIcon, label: m.analytics_by_payee },
+};
+
+export function ViewMenu({
+  chart,
+  by,
+  onChartChange,
+  onGroupingChange,
+  className,
+}: {
+  chart: Chart;
+  by: Grouping;
+  onChartChange: (chart: Chart) => void;
+  onGroupingChange: (by: Grouping) => void;
+  className?: string;
+}) {
+  const current = `${charts[chart].label()} · ${groupings[by].label()}`;
+  const ChartIcon = charts[chart].icon;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="outline" size="sm" className={className} />}
+        aria-label={m.analytics_view_current({ view: current })}
+      >
+        <ChartIcon data-icon="inline-start" />
+        <span className="truncate">{current}</span>
+        <CaretDownIcon data-icon="inline-end" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-auto">
+        <DropdownMenuRadioGroup
+          value={chart}
+          onValueChange={(next: string) => {
+            const picked = BREAKDOWN_CHARTS.find((c) => c === next);
+            if (picked) onChartChange(picked);
+          }}
+        >
+          <DropdownMenuLabel>{m.analytics_chart()}</DropdownMenuLabel>
+          {BREAKDOWN_CHARTS.map((value) => {
+            const { icon: ItemIcon, label } = charts[value];
+            return (
+              <DropdownMenuRadioItem key={value} value={value}>
+                <ItemIcon />
+                {label()}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={by}
+          onValueChange={(next: string) => {
+            const picked = BREAKDOWN_GROUPINGS.find((g) => g === next);
+            if (picked) onGroupingChange(picked);
+          }}
+        >
+          <DropdownMenuLabel>{m.analytics_by()}</DropdownMenuLabel>
+          {BREAKDOWN_GROUPINGS.map((value) => {
+            const { icon: ItemIcon, label } = groupings[value];
+            return (
+              <DropdownMenuRadioItem key={value} value={value}>
+                <ItemIcon />
+                {label()}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

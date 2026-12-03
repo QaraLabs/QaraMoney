@@ -403,6 +403,13 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
 - **Segmented control.** Periods (`1M 3M YTD 1Y All`), view switches, theme and language.
   `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
   segments, the chosen one on `selected`.
+- **Switches above the content.** Prefer a separate page to a tab switch, and a compact menu to a
+  second row of switches. Two views that answer different questions are two pages in the rail,
+  not tabs. Choices that change how the content is drawn rather than which figures it shows (a
+  chart type, a grouping) share one `DropdownMenu` of radio groups whose trigger names the
+  current choice ("Donut · Categories"). A screen has at most one row of switches above its first
+  card on desktop, and two compact rows on a phone; the month picker and the switch beside it
+  count as that row.
 - **Footer menus.** The connect and unlock screens put language on the left of their footer and
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
@@ -540,6 +547,13 @@ One month of expenses or income, by category or payee, as a donut, trend, tiles 
 a month strip, the change against the previous month, what grew and fell, and the largest
 transactions. Its URL is `/analytics`, so old links keep working; `?tab=trends`, from when
 Breakdown and Trends were tabs of one Analytics page, opens Trends with its range.
+
+Its controls are one row: the View menu (the chart: donut, by month, tiles or bubbles; and the
+grouping: categories or payees, both in the URL as `chart` and `by`), then Expenses | Income
+beside the month picker. From `sm` the menu follows the title and the switch and month stay
+together, moving to the next row as one where the header is too narrow; the menu sits before them,
+so a longer choice in it moves nothing else. On a phone the menu and the switch share the row
+under the title, the menu's label truncating, and the month picker takes the next row, full width.
 
 ### Trends
 

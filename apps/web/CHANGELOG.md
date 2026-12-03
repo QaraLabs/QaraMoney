@@ -1,5 +1,18 @@
 # @qaramoney/web
 
+## 1.3.0
+
+### Minor Changes
+
+- d649032: The transaction editor's More menu narrows the list to the transaction's payee, category or account, as the row's right-click menu does.
+- b8b1523: The exchange-rate sheet in Savings shows, per currency, what the money cost against what it is worth, and says that money counts at the rate of the day it reached savings.
+- d8e0ea8: A transaction opened from a Savings list lands on Transactions with the list narrowed to that kind: interest opens among the interest, a contribution among the transfers on that savings account.
+- e4e7009: Savings opens on the year to date instead of the past 12 months.
+
+### Patch Changes
+
+- 50a80b0: Exchange rates are now every day's rate from Frankfurter, up to today. Savings and Trends no longer value a day at a rate from up to a week earlier.
+
 ## 1.2.0
 
 ### Minor Changes

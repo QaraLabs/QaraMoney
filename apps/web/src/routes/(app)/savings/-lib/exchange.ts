@@ -11,7 +11,6 @@ import {
 import { monthOf, type Month } from "#/lib/month.ts";
 import {
   convertAt,
-  dayNumber,
   noteOf,
   quoteAt,
   shiftDate,
@@ -22,7 +21,7 @@ import {
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { BUCKET, classify, savingsWaterfall, type SavingsInput } from "./savings.ts";
+import { BUCKET, classify, savingsDates, savingsWaterfall, type SavingsInput } from "./savings.ts";
 import type { WaterfallKind } from "./view.ts";
 
 // What the waterfall's buckets are made of, for the sheet a bar opens (DESIGN.md, Savings 3).
@@ -60,11 +59,15 @@ export interface FxAccount {
   readonly effect: Money;
 }
 
-/** The effect accrued over one step of the period: the days after `start`, up to and including `end`. */
-export interface FxStep {
-  readonly start: string;
-  readonly end: string;
-  readonly effect: Money;
+/**
+ * One day of a currency's holdings in the display currency. `paid` is the opening balance at the opening rate plus
+ * every flow at its own day's value: what the money cost. `worth` is the balance at that day's rate. The gap between
+ * them is the effect accrued so far; at the closing it is the currency's effect, but for rounding.
+ */
+export interface FxPoint {
+  readonly date: string;
+  readonly paid: Money;
+  readonly worth: Money;
 }
 
 export interface FxCurrency {
@@ -83,8 +86,8 @@ export interface FxCurrency {
   readonly effect: Money;
   /** Largest effect first. */
   readonly accounts: readonly FxAccount[];
-  /** The currency's effect week by week or month by month; sums to `effect` plus its share of `rounding`. */
-  readonly steps: readonly FxStep[];
+  /** Paid and worth from the opening to the closing: the chart's sampled days and every day money moved. */
+  readonly points: readonly FxPoint[];
   /** Some figure here used today's rate because no historical rate was published: it is approximate. */
   readonly currentRate: boolean;
 }
@@ -107,8 +110,6 @@ export interface ExchangeExplanation {
   readonly total: Money;
   readonly openingDate: string;
   readonly closingDate: string;
-  /** How `FxCurrency.steps` are cut: weekly up to a quarter, monthly beyond. */
-  readonly step: "week" | "month";
   /** Every currency other than the display one that was held or moved, largest effect first. */
   readonly currencies: readonly FxCurrency[];
   /** Transfers between savings accounts that left a spread, or crossed currencies; oldest first. */
@@ -118,38 +119,6 @@ export interface ExchangeExplanation {
   readonly rounding: Money;
   readonly rates: RateNote;
 }
-
-/** A period up to this many days is cut into weeks, a longer one into calendar months. */
-const WEEKLY_UP_TO_DAYS = 92;
-
-/**
- * The boundaries the period's effect is cut at: the opening date, then the end of each week (counted from the opening)
- * or of each calendar month, then the closing date.
- */
-export function fxBoundaries(
-  openingDate: string,
-  closingDate: string,
-): { dates: string[]; step: "week" | "month" } {
-  const dates = [openingDate];
-  const days = dayNumber(closingDate) - dayNumber(openingDate);
-  if (days <= WEEKLY_UP_TO_DAYS) {
-    for (let d = 7; d < days; d += 7) dates.push(shiftDate(openingDate, d));
-    if (days > 0) dates.push(closingDate);
-    return { dates, step: "week" };
-  }
-  // the last day of each month after the opening's and before the closing's
-  let month: Month = monthOf(openingDate);
-  for (;;) {
-    const end = shiftDate(`${nextMonth(month)}-01`, -1);
-    if (end >= closingDate) break;
-    if (end > openingDate) dates.push(end);
-    month = nextMonth(month);
-  }
-  dates.push(closingDate);
-  return { dates, step: "month" };
-}
-
-const nextMonth = (month: Month): Month => monthOf(shiftDate(`${month}-28`, 4));
 
 interface Flow {
   readonly date: string;
@@ -164,9 +133,18 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
   const accounts = input.accounts.filter((a) => input.savingsIds.has(a.id));
   const openingDate = shiftDate(input.period.from, -1);
   const closingDate = shiftDate(input.period.to, -1);
-  const { dates, step } = fxBoundaries(openingDate, closingDate);
-  const history = balanceHistory(accounts, input.transactions, dates);
   const { entries, internal } = classify(input);
+  // the chart's days, and every day money moved, so `paid` steps on the day it changes
+  const dates = [
+    ...new Set([
+      ...savingsDates(input.period),
+      ...entries.map((e) => e.transaction.date),
+      ...[...internal].map((t) => t.date),
+    ]),
+  ]
+    .filter((d) => d >= openingDate && d <= closingDate)
+    .sort();
+  const history = balanceHistory(accounts, input.transactions, dates);
   const bucket = savingsWaterfall(input).buckets.find((b) => b.kind === "exchange-rate");
   const total = bucket?.value ?? zero;
 
@@ -200,7 +178,10 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
       });
   }
 
-  const byCurrency = new Map<InstrumentId, { account: FxAccount; steps: Money[] }[]>();
+  const byCurrency = new Map<
+    InstrumentId,
+    { account: FxAccount; paid: Money[]; worth: Money[] }[]
+  >();
   const used: Pick<Valued, "rateDate" | "rateSource">[] = [];
   const asUsed = (q: RateQuote) => ({ rateDate: q.rateDate, rateSource: q.source });
   for (const a of accounts) {
@@ -223,13 +204,11 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
       base,
       own.map((f) => subtractMoney(convertAtRate(f.native, base, endRate), f.value.money)),
     );
-    // each step: value change over its days minus what moved in or out in them, so the steps telescope to the
-    // account's whole revaluation
-    const steps = dates.slice(1).map((end, i) => {
-      const start = dates[i] ?? openingDate;
-      const moved = own.filter((f) => f.date > start && f.date <= end).map((f) => f.value.money);
-      return subtractMoney(subtractMoney(valueAt(i + 1), valueAt(i)), sumMoney(base, moved));
-    });
+    const worth = dates.map((_, k) => valueAt(k));
+    // flows are dated after the opening day: the opening balance already holds that day's
+    const paid = dates.map((d) =>
+      sumMoney(base, [valueAt(0), ...own.filter((f) => f.date <= d).map((f) => f.value.money)]),
+    );
     used.push(...own.map((f) => f.value), ...quotes.map(asUsed));
     const list = byCurrency.get(a.instrument) ?? [];
     list.push({
@@ -241,7 +220,8 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
         flows: flowEffect,
         effect: sumMoney(base, [held, flowEffect]),
       },
-      steps,
+      paid,
+      worth,
     });
     byCurrency.set(a.instrument, list);
   }
@@ -276,12 +256,15 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
       accounts: list
         .map((x) => x.account)
         .sort((a, b) => Math.abs(b.effect.units) - Math.abs(a.effect.units)),
-      steps: dates.slice(1).map((end, i) => ({
-        start: dates[i] ?? openingDate,
-        end,
-        effect: sumMoney(
+      points: dates.map((date, k) => ({
+        date,
+        paid: sumMoney(
           base,
-          list.map((x) => x.steps[i] ?? zero),
+          list.map((x) => x.paid[k] ?? zero),
+        ),
+        worth: sumMoney(
+          base,
+          list.map((x) => x.worth[k] ?? zero),
         ),
       })),
       currentRate,
@@ -299,7 +282,6 @@ export function explainExchange(input: SavingsInput): ExchangeExplanation {
     total,
     openingDate,
     closingDate,
-    step,
     currencies,
     transfers,
     transfersTotal,

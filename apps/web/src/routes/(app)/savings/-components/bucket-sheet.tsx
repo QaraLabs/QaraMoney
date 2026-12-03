@@ -1,37 +1,17 @@
-import { CaretDownIcon } from "@phosphor-icons/react";
-import { barY, defineChart, ruleY } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react";
-import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { useHotkey } from "@tanstack/react-hotkeys";
 import { Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { cn } from "cn";
-import { useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 
-import { chartTheme, money as paint } from "#/components/charts/chart-theme.ts";
 import { Amount } from "#/components/money/amount.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "#/components/ui/collapsible.tsx";
 import { SheetDescription, SheetHeader, SheetTitle } from "#/components/ui/sheet.tsx";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { formatDate, formatMonth, formatMonthInText, formatShortDate } from "#/lib/format-date.ts";
+import { formatDate, formatMonth, formatShortDate } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import {
-  convertAtRate,
-  fromUnits,
-  quoteAtRate,
-  SCALE,
-  type CurrencyInfo,
-  type Money,
-} from "#/lib/money.ts";
+import { convertAtRate, quoteAtRate, SCALE, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { monthOf } from "#/lib/month.ts";
 import type { RateQuote } from "#/lib/rates.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -45,16 +25,17 @@ import {
   type FxTransfer,
 } from "../-lib/exchange.ts";
 import type { SavingsInput, WaterfallBucket } from "../-lib/savings.ts";
+import { FxChart } from "./fx-chart.tsx";
 import { bucketLabel } from "./what-changed.tsx";
 
 // The sheet a waterfall step opens (DESIGN.md, Savings 3). Every bucket states its total and how
 // many transactions are behind it. A bucket made of transactions lists them by month, newest
 // first, each month with its subtotal. Exchange-rate change has no transactions of its own, so it
-// is explained instead (`explainExchange`): how it is calculated, then one row per currency held
-// (its balance and rate at both ends, and the effect), which opens to the split between money
-// held all period and money moved, the effect week by week or month by month, and the accounts;
-// then the transfers between savings accounts whose conversion left a spread, each opening its
-// transaction; then any rounding. The rows add up to the bar.
+// is explained instead (`explainExchange`): how it is calculated and from which day money counts,
+// then a section per currency held (its balance and rate at both ends, the effect, a chart of
+// what its money cost against what it is worth, the split between money held all period and
+// money moved, and the accounts); then the transfers between savings accounts whose conversion
+// left a spread, each opening its transaction; then any rounding. The figures add up to the bar.
 
 export function BucketSheetBody({
   bucket,
@@ -184,6 +165,7 @@ function Exchange({
     <>
       <div className="flex flex-col gap-1 px-3 pb-2 type-label font-normal text-muted-foreground">
         <p>{m.savings_fx_how()}</p>
+        <p>{m.savings_fx_counted()}</p>
         <p>
           {m.savings_fx_source({
             from: formatDate(fx.openingDate, locale),
@@ -191,23 +173,15 @@ function Exchange({
           })}
         </p>
       </div>
-      {fx.currencies.length > 0 && (
-        <section aria-label={m.savings_fx_currencies()}>
-          <Heading>{m.savings_fx_currencies()}</Heading>
-          <ul>
-            {fx.currencies.map((c) => (
-              <CurrencyLine
-                key={c.instrument}
-                fx={fx}
-                line={c}
-                ledger={ledger}
-                currency={currency}
-                hidden={hidden}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
+      {fx.currencies.map((c) => (
+        <CurrencySection
+          key={c.instrument}
+          line={c}
+          ledger={ledger}
+          currency={currency}
+          hidden={hidden}
+        />
+      ))}
       {fx.transfers.length > 0 && (
         <section aria-label={m.savings_fx_transfers()}>
           <Heading>
@@ -248,38 +222,22 @@ function Exchange({
 }
 
 /**
- * One currency: its row opens and closes the detail in place (Enter or Space, or the right and
- * left arrows), as the breakdown list's categories do.
+ * One currency, always open: its balance and rate at both ends and its effect, the chart of what its
+ * money cost against what it is worth, then the split between money held all period and money
+ * moved, and its accounts.
  */
-function CurrencyLine({
-  fx,
+function CurrencySection({
   line,
   ledger,
   currency,
   hidden,
 }: {
-  fx: ExchangeExplanation;
   line: FxCurrency;
   ledger: Ledger;
   currency: CurrencyInfo;
   hidden: boolean;
 }) {
   const locale = useSelector(localeAtom);
-  const [open, setOpen] = useState(false);
-  // in state, not a ref: the sheet's content mounts after this component first renders, and the
-  // hotkeys register on the element once it is there
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
-  const root = useRef<HTMLLIElement>(null);
-  const toggle = (next: boolean) => {
-    setOpen(next);
-    if (next) requestAnimationFrame(() => root.current?.scrollIntoView({ block: "nearest" }));
-  };
-  // in the capture phase, so on the row itself: the sheet's portal stops key events on their way
-  // to the document, where a hotkey otherwise listens to run after React's handlers
-  const keys = { target: trigger, capture: true };
-  useHotkey("ArrowRight", () => toggle(true), keys);
-  useHotkey("ArrowLeft", () => toggle(false), keys);
-
   const held = ledger.currencyOf(line.instrument);
   // both ends priced for the same quantity: one unit, or more of a cheap currency ("1 000 ₸")
   const start = quoteAtRate(line.instrument, line.effect.instrument, line.start.rate);
@@ -290,33 +248,12 @@ function CurrencyLine({
       : q.source === "current"
         ? m.savings_fx_today({ date: formatDate(q.rateDate, locale) })
         : formatDate(q.rateDate, locale);
-  const largest = line.steps.reduce<FxCurrency["steps"][number] | null>(
-    (best, s) =>
-      s.effect.units !== 0 &&
-      (best === null || Math.abs(s.effect.units) > Math.abs(best.effect.units))
-        ? s
-        : best,
-    null,
-  );
 
   return (
-    <Collapsible open={open} onOpenChange={toggle} render={<li ref={root} />}>
-      <Row
-        density="compact"
-        render={<CollapsibleTrigger ref={setTrigger} />}
-        className="items-start"
-      >
+    <section aria-label={held.shortTitle} className="flex flex-col gap-1 pb-4">
+      <Row density="compact" className="items-start">
         <RowContent>
-          <RowTitle className="flex items-center gap-2">
-            {held.shortTitle}
-            <CaretDownIcon
-              aria-hidden
-              className={cn(
-                "size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-                open && "rotate-180",
-              )}
-            />
-          </RowTitle>
+          <RowTitle>{held.shortTitle}</RowTitle>
           <RowDescription className="whitespace-normal">
             {m.savings_fx_balance()}{" "}
             <Amount
@@ -347,6 +284,9 @@ function CurrencyLine({
             <Amount value={end} currency={currency} size="label" tone="muted" />
             {` · ${formatChange(line.rateChange, locale, 1)}`}
           </RowDescription>
+          <RowDescription className="whitespace-normal">
+            {m.savings_fx_rate_dates({ start: rateDate(line.start), end: rateDate(line.end) })}
+          </RowDescription>
           {line.currentRate && (
             <RowDescription className="whitespace-normal">
               {m.savings_fx_approximate()}
@@ -357,71 +297,38 @@ function CurrencyLine({
           <Amount value={line.effect} currency={currency} signed hidden={hidden} />
         </RowTrailing>
       </Row>
-      <CollapsibleContent className="[&[hidden]]:hidden">
-        <div className="flex flex-col gap-1 pb-2 pl-6">
-          <p className="px-3 type-label font-normal text-muted-foreground">
-            {m.savings_fx_rate_dates({ start: rateDate(line.start), end: rateDate(line.end) })}
-          </p>
-          {!hidden && line.steps.length > 1 && <StepBars line={line} />}
-          {largest && (
-            <p className="flex flex-wrap gap-x-1 px-3 type-label font-normal text-muted-foreground">
-              {fx.step === "month"
-                ? m.savings_fx_largest_month({
-                    month: formatMonthInText(monthOf(largest.end), locale),
-                  })
-                : m.savings_fx_largest_week({ date: formatShortDate(largest.end, locale) })}
-              <Amount
-                value={largest.effect}
-                currency={currency}
-                size="label"
-                tone="muted"
-                signed
-                hidden={hidden}
-              />
-            </p>
-          )}
-          <Part
-            label={m.savings_fx_on_held()}
-            value={line.held}
-            currency={currency}
-            hidden={hidden}
-          />
-          <Part
-            label={m.savings_fx_on_flows()}
-            value={line.flows}
-            currency={currency}
-            hidden={hidden}
-          />
-          {line.accounts.map((a) => (
-            <Row key={a.account.id} density="compact">
-              <RowContent>
-                <RowTitle>{a.account.title}</RowTitle>
-                <RowDescription>
-                  <Amount
-                    value={a.opening}
-                    currency={held}
-                    size="label"
-                    tone="muted"
-                    hidden={hidden}
-                  />
-                  {" → "}
-                  <Amount
-                    value={a.closing}
-                    currency={held}
-                    size="label"
-                    tone="muted"
-                    hidden={hidden}
-                  />
-                </RowDescription>
-              </RowContent>
-              <RowTrailing>
-                <Amount value={a.effect} currency={currency} signed hidden={hidden} />
-              </RowTrailing>
-            </Row>
-          ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+      {line.points.length > 1 && (
+        <FxChart
+          line={line}
+          heldCode={held.shortTitle}
+          currency={currency}
+          hidden={hidden}
+          className="px-3 py-2"
+        />
+      )}
+      <Part label={m.savings_fx_on_held()} value={line.held} currency={currency} hidden={hidden} />
+      <Part
+        label={m.savings_fx_on_flows()}
+        value={line.flows}
+        currency={currency}
+        hidden={hidden}
+      />
+      {line.accounts.map((a) => (
+        <Row key={a.account.id} density="compact">
+          <RowContent>
+            <RowTitle>{a.account.title}</RowTitle>
+            <RowDescription>
+              <Amount value={a.opening} currency={held} size="label" tone="muted" hidden={hidden} />
+              {" → "}
+              <Amount value={a.closing} currency={held} size="label" tone="muted" hidden={hidden} />
+            </RowDescription>
+          </RowContent>
+          <RowTrailing>
+            <Amount value={a.effect} currency={currency} signed hidden={hidden} />
+          </RowTrailing>
+        </Row>
+      ))}
+    </section>
   );
 }
 
@@ -445,43 +352,6 @@ function Part({
         <Amount value={value} currency={currency} tone="muted" signed hidden={hidden} />
       </RowTrailing>
     </Row>
-  );
-}
-
-/** The effect per step as small bars, up for a gain and down for a loss; the figures are beside it. */
-function StepBars({ line }: { line: FxCurrency }) {
-  const definition = useMemo(
-    () =>
-      defineChart({
-        marks: [
-          barY(
-            line.steps.map((s) => ({ key: s.end, value: fromUnits(s.effect.units) })),
-            {
-              x: "key",
-              y: "value",
-              fill: (d) => (d.value < 0 ? paint.negative : paint.income),
-              radius: 2,
-            },
-          ),
-          ruleY([0], { stroke: "var(--outline)" }),
-        ],
-        scales: {
-          x: { scale: () => scaleBand<string>().padding(0.25) },
-          y: { scale: scaleLinear },
-        },
-        guides: false,
-        margin: 2,
-        theme: chartTheme,
-        keyboard: false,
-        pointer: false,
-        focusRing: false,
-      }),
-    [line],
-  );
-  return (
-    <div aria-hidden className="px-3 py-1">
-      <Chart definition={definition} height={40} initialWidth={320} ariaLabel="" tabIndex={-1} />
-    </div>
   );
 }
 

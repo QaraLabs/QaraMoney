@@ -205,8 +205,11 @@ This app handles personal finance data. These rules are requirements.
   group keeps its `route.tsx` inside its folder. Only `routes/__root.tsx` and the top-level
   `routes/index.tsx` stay flat files; there are no other flat `name.tsx` routes and no sibling
   `-name/` folders.
-- TanStack Query owns server state (the ZenMoney replica). TanStack Store is for client state that
-  outlives a component and is not in the URL. Do not copy query data into a store.
+- TanStack DB owns the ZenMoney replica: one collection per entity, fed by the sync engine in
+  `shared/api/zenmoney/replica.ts`. Read it with live queries through the entity hooks, and save
+  through the engine, which makes each save a DB transaction. TanStack Query owns the other server
+  state (sync status, receipts, rates). TanStack Store is for client state that outlives a
+  component and is not in the URL. Do not copy collection or query data into a store.
 - TanStack Form with shadcn `Field` primitives for forms. TanStack Table for tabular data.
   TanStack Charts for charts. TanStack Hotkeys for shortcuts; no ad-hoc `keydown` listeners.
 - Pages never render on the server: the build prerenders one shell and Cloudflare serves it for

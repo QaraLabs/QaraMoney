@@ -1,30 +1,36 @@
 // Planned operations. Other clients' service reminders and their markers never appear here, and the replica refuses
 // to write them.
+import { gte, lt, useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback } from "react";
 
-import type { Collection } from "./replica";
 import type { DiffPayload, Reminder, ReminderMarker } from "./schema";
-import { useCollection, useReplica } from "./session";
+import { liveResult, useCollections, useReplica } from "./session";
 
 export type { Reminder, ReminderMarker };
 
-const selectReminders = (c: Collection<Reminder>) => c.list;
-
 export function useReminders() {
-  return useCollection("reminder", selectReminders);
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) => (collections ? q.from({ r: collections.reminder }) : undefined),
+    }),
+  );
 }
 
 /** Markers dated in [from, to) when given, by date. */
 export function useReminderMarkers({ from, to }: { from?: string; to?: string } = {}) {
-  const select = useCallback(
-    (c: Collection<ReminderMarker>) =>
-      c.list
-        .filter((m) => (from === undefined || m.date >= from) && (to === undefined || m.date < to))
-        .sort((a, b) => a.date.localeCompare(b.date)),
-    [from, to],
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) => {
+        if (!collections) return undefined;
+        let markers = q.from({ m: collections.reminderMarker });
+        if (from !== undefined) markers = markers.where(({ m }) => gte(m.date, from));
+        if (to !== undefined) markers = markers.where(({ m }) => lt(m.date, to));
+        return markers.orderBy(({ m }) => m.date, "asc");
+      },
+    }),
   );
-  return useCollection("reminderMarker", select);
 }
 
 /**

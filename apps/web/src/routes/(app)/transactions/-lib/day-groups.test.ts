@@ -2,7 +2,6 @@ import { expect, it } from "vite-plus/test";
 
 import { money } from "#/lib/money.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
-import { filterTransactions } from "#/shared/api/zenmoney/transactions.ts";
 
 import { groupByDay } from "./day-groups";
 
@@ -13,7 +12,10 @@ it("groups newest first by day, with each day's spending and earnings apart from
     rates: new Map((d.instrument ?? []).map((i) => [i.id, i])),
     accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
   };
-  const list = filterTransactions(d.transaction ?? [], {});
+  // as the transactions query returns them: not deleted, newest first
+  const list = (d.transaction ?? [])
+    .filter((t) => !t.deleted)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
   const groups = groupByDay(list, context);
   expect(groups.map((g) => g.date)).toEqual([...new Set(list.map((t) => t.date))]);
   expect(groups.flatMap((g) => g.transactions)).toEqual(list);

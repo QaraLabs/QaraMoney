@@ -1,12 +1,16 @@
+import { useLiveQuery } from "@tanstack/react-db";
+
 import type { User } from "./schema";
-import { useCollection } from "./session";
+import { liveResult, useCollections } from "./session";
 
 export type { User };
 
-// ZenMoney returns the signed-in user first; family members, if any, follow. The previous client relied on this.
-const selectUser = (c: { readonly list: readonly User[] }) => c.list[0] ?? null;
-
 /** The signed-in user: main currency (`currency`), budget month start (`monthStartDay`). */
 export function useUser() {
-  return useCollection("user", selectUser);
+  const collections = useCollections();
+  // The collection itself, not a query over it: a query result is ordered by key, while the collection keeps
+  // ZenMoney's order, which puts the signed-in user first and family members, if any, after. The previous client
+  // relied on this.
+  const { data, isPending } = liveResult(useLiveQuery(() => collections?.user));
+  return { data: data && (data[0] ?? null), isPending };
 }

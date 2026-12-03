@@ -1,5 +1,6 @@
-// Session lifecycle: no vault, locked, unlocked, or demo. The engine lives outside React, one per QueryClient, and
-// publishes the replica into that QueryClient; the entity modules read it from there with `useQuery`.
+// Session lifecycle: no vault, locked, unlocked, or demo. The engine lives outside React, one per QueryClient. The open
+// replica's TanStack DB collections are in `collectionsAtom`; the entity modules read them with live queries through
+// `useCollections()`, and get null while no session is open.
 //
 // Wiring (for the app shell):
 // - Nothing to register. The controller is created lazily for the QueryClient the hooks find through
@@ -21,30 +22,27 @@
 // - Auto-sync (start, focus, visibility, every 60 s while visible) and cross-tab catch-up start with the session and
 //   stop on lock. Nothing to mount.
 import {
-  notifyManager,
   queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
   type QueryClient,
-  type UseQueryResult,
 } from "@tanstack/react-query";
+import { createAtom, useSelector } from "@tanstack/react-store";
 import { z } from "zod";
 
 import { ZenMoneyError } from "./client";
-import { collectionQuery, sessionKeys, syncStatusQuery, zenmoneyKeys } from "./keys";
+import { sessionKeys, syncStatusQuery, zenmoneyKeys } from "./keys";
 import {
   browserAutoSyncEnv,
   createReplica,
   startAutoSync,
   type AutoSyncEnv,
-  type Collection,
-  type Published,
+  type Collections,
   type Replica,
   type ReplicaOptions,
 } from "./replica";
 import type { ReceiptDetails } from "./receipts";
-import { ENTITY_NAMES, type Entities, type EntityName } from "./schema";
 import { demoSource, zenmoneySource, type DataSource } from "./source";
 import {
   forgetRememberedKey,
@@ -121,6 +119,8 @@ export class Session {
   /** Bumped on every transition; an operation that started under another generation must not activate. */
   private generation = 0;
   private readonly channel: BroadcastChannel | null;
+  /** The open replica's collections; null while no session is open. */
+  readonly collectionsAtom = createAtom<Collections | null>(null);
   readonly stateQuery;
   /** "Stay unlocked on this device", read from the device records. Outside `zenmoneyKeys`, so locking keeps it. */
   readonly stayUnlockedQuery;
@@ -356,10 +356,9 @@ export class Session {
     this.activate("unlocked", replica, source, vault, true);
   }
 
-  private publishing(): Pick<ReplicaOptions, "onPublish" | "onStatus" | "onChanged"> {
+  private publishing(): Pick<ReplicaOptions, "onStatus" | "onChanged"> {
     const client = this.queryClient;
     return {
-      onPublish: (published) => notifyManager.batch(() => publishAll(client, published)),
       onStatus: (status) => client.setQueryData(syncStatusQuery().queryKey, status),
       onChanged: () => {
         if (this.active?.mode === "unlocked") this.post({ type: "synced" });
@@ -377,6 +376,7 @@ export class Session {
     const autoSync = this.deps.autoSync;
     const stop = autoSync ? startAutoSync(() => replica.sync(), autoSync) : () => {};
     this.active = { mode, replica, source, vault, stop };
+    this.collectionsAtom.set(replica.collections);
     if (mode === "demo") this.deps.demoFlag.set(true);
     this.setState(mode);
     // the error lands in the sync status
@@ -395,6 +395,7 @@ export class Session {
     const active = this.active;
     if (active) {
       this.active = null;
+      this.collectionsAtom.set(null);
       if (active.mode === "demo") this.deps.demoFlag.set(false);
       active.stop();
       active.replica.dispose();
@@ -432,19 +433,6 @@ export class Session {
     await this.close();
     this.setState(await this.probe());
   }
-}
-
-function publishAll(client: QueryClient, published: Published): void {
-  for (const name of ENTITY_NAMES) publishOne(client, published, name);
-}
-
-function publishOne<K extends EntityName>(
-  client: QueryClient,
-  published: { [P in K]?: Collection<Entities[P]> },
-  name: K,
-): void {
-  const collection = published[name];
-  if (collection) client.setQueryData(collectionQuery(name).queryKey, collection);
 }
 
 const DEMO_FLAG = "qaramoney-demo";
@@ -576,12 +564,20 @@ export function useForget() {
 
 // ---- for the entity modules ----
 
-/** A published collection through `select`. Pending until the first sync or the cache publishes it. */
-export function useCollection<K extends EntityName, T>(
-  name: K,
-  select: (collection: Collection<Entities[K]>) => T,
-): UseQueryResult<T> {
-  return useQuery({ ...collectionQuery(name), select });
+/**
+ * The open session's collections, for live queries; null while none is open. Each collection is ready once the cache
+ * or the first sync has filled it.
+ */
+export function useCollections(): Collections | null {
+  return useSelector(sessionFor(useQueryClient()).collectionsAtom);
+}
+
+/** A live query's result as the entity hooks return it: no data until the query is ready. */
+export function liveResult<T>(query: { data: T; isReady: boolean }): {
+  data: T | undefined;
+  isPending: boolean;
+} {
+  return { data: query.isReady ? query.data : undefined, isPending: !query.isReady };
 }
 
 /** The open replica for mutations. Throws NoSessionError when locked. */

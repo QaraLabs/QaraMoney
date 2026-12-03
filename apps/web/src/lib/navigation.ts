@@ -177,6 +177,10 @@ export function createAppHistory() {
   const history = createBrowserHistory();
   const push = history.push.bind(history);
   const replace = history.replace.bind(history);
+  // The location a step back left from, until the browser lands. A detail can be closed twice in
+  // one moment (deleting a row closes its editor, and so does the editor finding the row gone);
+  // both closes see the same location, and a second step back would leave the screen.
+  let leaving: typeof history.location | null = null;
   const route =
     (action: "push" | "replace") =>
     (path: string, state?: unknown, navigateOpts?: Parameters<typeof push>[2]) => {
@@ -187,7 +191,11 @@ export function createAppHistory() {
         now: Date.now(),
         doc: DOCUMENT,
       });
-      if (step.kind === "back") return history.back(navigateOpts);
+      if (step.kind === "back") {
+        if (leaving === history.location) return;
+        leaving = history.location;
+        return history.back(navigateOpts);
+      }
       const next = { ...(typeof state === "object" ? state : {}), qm: step.entry };
       (step.kind === "push" ? push : replace)(path, next, navigateOpts);
     };

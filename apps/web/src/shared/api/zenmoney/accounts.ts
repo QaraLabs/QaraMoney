@@ -1,10 +1,9 @@
 // Accounts, grouped as ZenMoney groups them. Another client's service data account never appears here.
+import { eq, not, useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback } from "react";
 
-import type { Collection } from "./replica";
 import type { Account } from "./schema";
-import { toRows, useCollection, useReplica } from "./session";
+import { liveResult, toRows, useCollections, useReplica } from "./session";
 
 export type { Account };
 
@@ -49,23 +48,36 @@ export function groupAccounts(accounts: Iterable<Account>): AccountGroupRows[] {
   }));
 }
 
-const selectActive = (c: Collection<Account>) => c.list.filter((a) => !a.archive);
-const selectAll = (c: Collection<Account>) => c.list;
-
 /**
  * Accounts with their server-computed `balance` (native currency). Archived ones only with `archived: true`.
  * `balance` updates when the server answers a save, not optimistically.
  */
 export function useAccounts({ archived = false }: { archived?: boolean } = {}) {
-  return useCollection("account", archived ? selectAll : selectActive);
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) => {
+        if (!collections) return undefined;
+        const all = q.from({ a: collections.account });
+        return archived ? all : all.where(({ a }) => not(a.archive));
+      },
+    }),
+  );
 }
 
 export function useAccount(id: string | undefined) {
-  const select = useCallback(
-    (c: Collection<Account>) => (id === undefined ? undefined : c.byId.get(id)),
-    [id],
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) =>
+        collections && id !== undefined
+          ? q
+              .from({ a: collections.account })
+              .where(({ a }) => eq(a.id, id))
+              .findOne()
+          : undefined,
+    }),
   );
-  return useCollection("account", select);
 }
 
 /** Saves whole edited rows (rename, archive, in-balance). */

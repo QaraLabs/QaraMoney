@@ -1,10 +1,23 @@
-// The sync engine: an in-memory normalized copy of the ZenMoney data, collection -> key -> raw row (unknown fields
-// kept, so rows can be sent back whole). Collections are replaced, never mutated, so references are stable and
-// consumers compare them cheaply. The engine publishes what the app may see; it never hands out another client's
-// service data, and refuses to write it.
+// The sync engine: a normalized copy of the ZenMoney data as the server last confirmed it, collection -> key -> raw
+// row (unknown fields kept, so rows can be sent back whole), and one TanStack DB collection per entity that the app
+// reads with live queries. The engine feeds each DB collection the rows the app may see; it never hands out another
+// client's service data, and refuses to write it.
 //
-// Not for the application: screens use the hooks of the entity modules, which read what the engine publishes into
-// the QueryClient (see session.ts).
+// A save is a DB transaction: its rows show at once as optimistic state over the confirmed rows, the push runs as the
+// transaction's mutation function, and the server's answer lands as confirmed rows when the push settles. A failed or
+// partly refused push drops the optimistic state, leaving whatever the server confirmed. While a save is unanswered,
+// DB holds the rows a pull brings for its collections and shows them when the save settles, so an older pulled copy
+// never flashes over the edit.
+//
+// Not for the application: screens use the hooks of the entity modules (see session.ts for how they reach the
+// collections).
+import {
+  createCollection,
+  createTransaction,
+  type Collection,
+  type SyncConfig,
+} from "@tanstack/react-db";
+
 import { entityKey, InvalidResponseError, PartialPushError, ZenMoneyError } from "./client";
 import {
   ENTITY_NAMES,
@@ -28,13 +41,8 @@ import {
 } from "./service";
 import type { SyncSource } from "./source";
 
-/** A published collection: rows by key (budget: `tag#date`) and the same rows as a list. Both immutable. */
-export interface Collection<T> {
-  readonly byId: ReadonlyMap<string, T>;
-  readonly list: readonly T[];
-}
-
-export type Published = { [K in EntityName]?: Collection<Entities[K]> };
+/** The live collections the app reads, one per entity, keyed as ZenMoney keys them (budget: `tag#date`). */
+export type Collections = { readonly [K in EntityName]: Collection<Entities[K], string> };
 
 export type SyncErrorCode =
   /** Fetch failed or timed out: offline, DNS, CORS, timeout. */
@@ -112,32 +120,31 @@ export function toSyncError(error: unknown): SyncError {
 }
 
 export interface ReplicaOptions {
-  /** Writes changed collections and the cursor; called only when no save is unanswered. */
+  /** Writes changed collections and the cursor. */
   persist?: (changes: Snapshot) => Promise<void>;
-  /** Receives every collection whose visible rows changed. */
-  onPublish?: (published: Published) => void;
   onStatus?: (status: SyncStatus) => void;
   /** After a pull or push changed data, so other tabs can catch up. */
   onChanged?: () => void;
 }
 
 export interface Replica {
-  /** Every row, including hidden service data. Engine and tests only. */
+  /** What the app reads. Each one is ready once the cache or the first sync has filled the replica. */
+  readonly collections: Collections;
+  /** Every confirmed row, including hidden service data. Engine and tests only. */
   get<K extends EntityName>(name: K): ReadonlyMap<string, Entities[K]>;
   list<K extends EntityName>(name: K): readonly Entities[K][];
-  /** What the app may see: service reminders, their markers and their data account filtered out. */
-  visible<K extends EntityName>(name: K): Collection<Entities[K]>;
   status(): SyncStatus;
   /** Pulls changes since the cursor (full sync when there is none). Concurrent calls share one run. */
   sync(): Promise<void>;
   /**
-   * Stamps `changed` with now (or the local copy's + 1 if that is not older) and deletion `stamp` with now, applies
-   * locally at once, then pushes (after any running sync) and applies the server's answer. Rows are whole objects.
-   * On failure the local change is rolled back and the error rethrown. Rejects with ServiceDataWriteError, before
-   * anything is applied, when the change touches another client's service data.
+   * Stamps `changed` with now (or the shown copy's + 1 if that is not older) and deletion `stamp` with now, shows the
+   * change at once, then pushes (after any running sync) and applies the server's answer. Rows are whole objects; DB's
+   * virtual `$` fields on rows read from a live query are dropped. On failure the change stops showing and the error
+   * is rethrown. Rejects with ServiceDataWriteError, before anything shows, when the change touches another client's
+   * service data.
    */
   save(changes: DiffPayload): Promise<void>;
-  /** Replaces everything with a cached snapshot and publishes it. */
+  /** Replaces everything with a cached snapshot and shows it. */
   load(snapshot: Snapshot): void;
   /**
    * Loads a snapshot that is still being read (none: nothing to load) before any pull or push runs: those wait for
@@ -147,41 +154,149 @@ export interface Replica {
   snapshot(): Snapshot;
   /** Starts persisting: writes every collection now, then keeps the storage up to date. */
   attachPersistence(persist: (changes: Snapshot) => Promise<void>): Promise<void>;
-  /** Stops publishing and persisting. Work in flight finishes without touching the app or the storage. */
+  /**
+   * Stops persisting and empties the collections. Work in flight finishes without touching the app or the storage.
+   */
   dispose(): void;
 }
 
 type Row = Readonly<Record<string, unknown>>;
+type Feed<T extends Row> = Parameters<SyncConfig<T, string>["sync"]>[0];
 
-/** One collection. Rows are replaced as a whole map per batch, so a changed collection gets a new reference. */
+/**
+ * DB marks rows read from a collection with virtual `$` fields (`$key`, `$origin`, ...). They are not data, and no
+ * ZenMoney field starts with `$`, so they are dropped before a row is stamped, pushed or stored.
+ */
+function withoutVirtual<T extends Row>(row: T): T {
+  const copy = { ...row };
+  for (const key of Object.keys(copy)) if (key.startsWith("$")) Reflect.deleteProperty(copy, key);
+  return copy;
+}
+
+/**
+ * One collection: the confirmed rows, and the DB collection that shows the visible ones. Rows are replaced as a whole
+ * map per batch, so a changed collection gets a new reference and an unchanged row keeps its own.
+ */
 class Table<T extends Row> {
   rows: ReadonlyMap<string, T> = new Map();
   private draft: Map<string, T> | null = null;
   private listCache: readonly T[] | null = null;
-  /** Pre-save copy of each row an unanswered save touched (undefined = the row did not exist), per save. */
-  private readonly befores = new Map<object, Map<string, T | undefined>>();
-  private visibleCache: { rows: object; ids: ServiceIds | null; value: Collection<T> } | null =
-    null;
+  private visibleCache: {
+    rows: object;
+    ids: ServiceIds | null;
+    value: ReadonlyMap<string, T>;
+  } | null = null;
+  readonly collection: Collection<T, string>;
+  /** The visible rows last shown; null until the replica first has data. */
+  private shown: ReadonlyMap<string, T> | null = null;
+  /** The running sync of the DB collection, and the rows it has been given. */
+  private feed: { readonly feed: Feed<T>; written: ReadonlyMap<string, T> } | null = null;
+  /** With `serverOrder`: each key's place in the order ZenMoney first sent it. */
+  private readonly places = new Map<string, number>();
+  private readonly hide?: (row: T, ids: ServiceIds) => boolean;
+  private readonly serverOrder: boolean;
 
   constructor(
     readonly name: EntityName,
-    /** Rows of another client's service data, for the collections that can hold them. */
-    private readonly hide?: (row: T, ids: ServiceIds) => boolean,
-  ) {}
+    options: {
+      /** Rows of another client's service data, for the collections that can hold them. */
+      hide?: (row: T, ids: ServiceIds) => boolean;
+      /** DB orders a collection by key; this keeps ZenMoney's order instead, for the collections where it means something. */
+      serverOrder?: boolean;
+    } = {},
+  ) {
+    this.hide = options.hide;
+    this.serverOrder = options.serverOrder ?? false;
+    const place = (row: T) => this.places.get(this.key(row)) ?? 0;
+    this.collection = createCollection<T, string>({
+      getKey: (row) => this.key(row),
+      ...(this.serverOrder ? { compare: (a: T, b: T) => place(a) - place(b) } : {}),
+      startSync: true,
+      // the replica owns the lifetime: the rows go when it is disposed, not when no screen reads them
+      gcTime: 0,
+      sync: {
+        rowUpdateMode: "full",
+        sync: (feed) => {
+          const current = { feed, written: new Map<string, T>() };
+          this.feed = current;
+          // a restarted sync starts empty: give it everything shown so far
+          if (this.shown) this.write(this.shown);
+          return () => {
+            if (this.feed === current) this.feed = null;
+          };
+        },
+      },
+    });
+  }
 
-  /** Rows the app may see, as the same object until the rows or the hidden ids change. */
-  visible(ids: ServiceIds): Collection<T> {
+  /** Rows the app may see, as the same map until the rows or the hidden ids change. */
+  visible(ids: ServiceIds): ReadonlyMap<string, T> {
     const hide = this.hide && ids.reminders.size > 0 ? this.hide : undefined;
     const depends = hide ? ids : null;
     const cached = this.visibleCache;
     if (cached?.rows === this.rows && cached.ids === depends) return cached.value;
-    let value: Collection<T>;
-    if (hide) {
-      const byId = new Map([...this.rows].filter(([, row]) => !hide(row, ids)));
-      value = { byId, list: [...byId.values()] };
-    } else value = { byId: this.rows, list: this.list() };
+    const value = hide ? new Map([...this.rows].filter(([, row]) => !hide(row, ids))) : this.rows;
     this.visibleCache = { rows: this.rows, ids: depends, value };
     return value;
+  }
+
+  /** Hands the visible rows to the DB collection, which is ready from the first call. */
+  show(ids: ServiceIds): void {
+    this.shown = this.visible(ids);
+    this.write(this.shown);
+  }
+
+  /** Writes the difference from what the collection holds, by reference, as one sync transaction. */
+  private write(next: ReadonlyMap<string, T>): void {
+    const current = this.feed;
+    if (!current) return;
+    const { feed, written } = current;
+    if (next !== written) {
+      feed.begin();
+      for (const [key, row] of next) {
+        const old = written.get(key);
+        if (old === undefined) feed.write({ type: "insert", value: row });
+        else if (old !== row) feed.write({ type: "update", value: row });
+      }
+      for (const key of written.keys()) if (!next.has(key)) feed.write({ type: "delete", key });
+      // accepted at once and always applied; while a save is unanswered it shows when that save settles
+      void feed.commit();
+      current.written = next;
+    }
+    // a second call does nothing
+    feed.markReady();
+  }
+
+  /**
+   * Drops every row from memory. The screens that still read the collection at this moment (a lock runs before React
+   * lets go of them) are cleaned up with it, and a sync started later stays empty.
+   */
+  close(): void {
+    this.shown = null;
+    void this.collection.cleanup({ dependents: true });
+  }
+
+  /** Inside a save's transaction: shows `row` as saved. Rows are whole, so every field is assigned. */
+  put(row: T): void {
+    const key = this.key(row);
+    if (this.collection.has(key)) {
+      this.collection.update(key, (draft) => {
+        Object.assign(draft, row);
+      });
+    } else this.collection.insert(row);
+  }
+
+  /** Inside a save's transaction: hides the row, when shown. */
+  drop(key: string): void {
+    if (this.collection.has(key)) this.collection.delete(key);
+  }
+
+  /** The `changed` a save must beat: of the shown copy (which may be an unanswered save) or the confirmed one. */
+  changedOf(key: string): number | undefined {
+    const shown = this.collection.get(key)?.changed;
+    const confirmed = this.rows.get(key)?.changed;
+    const values = [shown, confirmed].filter((v): v is number => typeof v === "number");
+    return values.length > 0 ? Math.max(...values) : undefined;
   }
 
   key(row: T): string {
@@ -213,6 +328,12 @@ class Table<T extends Row> {
   /** Ends a batch. True when rows changed. */
   commit(): boolean {
     if (!this.draft) return false;
+    // a place is given once and kept, so the collection's sort order never changes under a row it holds
+    if (this.serverOrder) {
+      for (const key of this.draft.keys()) {
+        if (!this.places.has(key)) this.places.set(key, this.places.size);
+      }
+    }
     this.rows = this.draft;
     this.draft = null;
     this.listCache = null;
@@ -227,42 +348,6 @@ class Table<T extends Row> {
   clear(): void {
     this.draft = new Map();
   }
-
-  remember(save: object, keys: readonly string[]): void {
-    if (keys.length === 0) return;
-    this.befores.set(save, new Map(keys.map((key) => [key, this.current().get(key)])));
-  }
-
-  before(save: object, key: string): T | undefined {
-    return this.befores.get(save)?.get(key);
-  }
-
-  /** A server answer brought this copy (undefined = a tombstone): it is what unanswered saves of the row roll back to. */
-  serverCopy(key: string, row: T | undefined): void {
-    for (const copies of this.befores.values()) if (copies.has(key)) copies.set(key, row);
-  }
-
-  /**
-   * Puts rows back as they were before `save` (or as a pull meanwhile brought them). Other unanswered saves of the
-   * same rows would themselves roll back to that copy, not to the rejected one.
-   */
-  restore(save: object, keys: readonly string[]): void {
-    const copies = this.befores.get(save);
-    if (!copies) return;
-    for (const key of keys) {
-      if (!copies.has(key)) continue;
-      const old = copies.get(key);
-      if (old) this.writable().set(key, old);
-      else this.remove(key);
-      for (const [other, otherCopies] of this.befores) {
-        if (other !== save && otherCopies.has(key)) otherCopies.set(key, old);
-      }
-    }
-  }
-
-  forget(save: object): void {
-    this.befores.delete(save);
-  }
 }
 
 type Tables = { [K in EntityName]: Table<Entities[K]> };
@@ -270,7 +355,6 @@ type Tables = { [K in EntityName]: Table<Entities[K]> };
 type Slice<K extends PayloadKey> = { [P in K]?: Entities[P][] };
 type ReadonlySlice<K extends PayloadKey> = { readonly [P in K]?: readonly Entities[P][] };
 type ListSlice<K extends EntityName> = { [P in K]?: readonly Entities[P][] };
-type PublishedSlice<K extends EntityName> = { [P in K]?: Collection<Entities[P]> };
 
 interface RowRef {
   readonly object: EntityName;
@@ -290,19 +374,35 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
     instrument: new Table("instrument"),
     country: new Table("country"),
     company: new Table("company"),
-    user: new Table("user"),
-    account: new Table<Account>("account", isHiddenAccount),
+    // the signed-in user comes first; family members, if any, follow
+    user: new Table("user", { serverOrder: true }),
+    account: new Table<Account>("account", { hide: isHiddenAccount }),
     tag: new Table("tag"),
     merchant: new Table("merchant"),
     budget: new Table("budget"),
-    reminder: new Table<Reminder>("reminder", isHiddenReminder),
-    reminderMarker: new Table<ReminderMarker>("reminderMarker", isHiddenMarker),
+    reminder: new Table<Reminder>("reminder", { hide: isHiddenReminder }),
+    reminderMarker: new Table<ReminderMarker>("reminderMarker", { hide: isHiddenMarker }),
     transaction: new Table("transaction"),
+  };
+  const collections: Collections = {
+    instrument: tables.instrument.collection,
+    country: tables.country.collection,
+    company: tables.company.collection,
+    user: tables.user.collection,
+    account: tables.account.collection,
+    tag: tables.tag.collection,
+    merchant: tables.merchant.collection,
+    budget: tables.budget.collection,
+    reminder: tables.reminder.collection,
+    reminderMarker: tables.reminderMarker.collection,
+    transaction: tables.transaction.collection,
   };
   let cursor = 0;
   let status: SyncStatus = IDLE_STATUS;
   let persist = options.persist;
   let disposed = false;
+  /** Until the cache or the first sync filled the replica, nothing is shown and the collections are not ready. */
+  let filled = false;
   /** Changed since the last successful persist. */
   const unpersisted = new Set<EntityName>();
   let hidden: { reminders: object; accounts: object; ids: ServiceIds } | null = null;
@@ -321,24 +421,18 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
     return hidden.ids;
   }
 
+  /** Shows the collections that changed; the first time, all of them, which makes them ready. */
   function publish(names: ReadonlySet<EntityName>): void {
-    if (disposed || names.size === 0 || !options.onPublish) return;
-    const out: Published = {};
+    if (disposed) return;
+    let shown: Iterable<EntityName> = names;
+    if (!filled) shown = ENTITY_NAMES;
     // the hidden set depends on reminders and accounts, so a change there can change what the other two show
-    const all = SERVICE_SENSITIVE.some((name) => names.has(name))
-      ? new Set([...names, ...SERVICE_SENSITIVE])
-      : names;
+    else if (SERVICE_SENSITIVE.some((name) => names.has(name))) {
+      shown = new Set([...names, ...SERVICE_SENSITIVE]);
+    }
+    filled = true;
     const ids = serviceIdsNow();
-    for (const name of all) publishOne(out, name, ids);
-    options.onPublish(out);
-  }
-
-  function publishOne<K extends EntityName>(
-    out: PublishedSlice<K>,
-    name: K,
-    ids: ServiceIds,
-  ): void {
-    out[name] = tables[name].visible(ids);
+    for (const name of shown) tables[name].show(ids);
   }
 
   /** Upserts rows and removes tombstones. Returns the names of the collections that changed. */
@@ -374,24 +468,20 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
   // The read boundary is exclusive and same-second writes can be missed, so re-read one second.
   const readFrom = () => (cursor > 0 ? cursor - 1 : 0);
 
-  // Saves applied locally but not yet answered by the server. A pull that lands meanwhile may carry older copies of
-  // those rows, so they are re-applied on top of every server answer until their own push is answered; the server
-  // copy it brings becomes the rollback copy (Table.serverCopy).
-  const pending = new Set<DiffPayload>();
-
   function snapshotOf(names: Iterable<EntityName>): Snapshot {
-    const collections: ListSlice<EntityName> = {};
-    for (const name of names) listInto(collections, name);
-    return { cursor, collections };
+    const out: ListSlice<EntityName> = {};
+    for (const name of names) listInto(out, name);
+    return { cursor, collections: out };
   }
 
   function listInto<K extends EntityName>(out: ListSlice<K>, name: K): void {
     out[name] = tables[name].list();
   }
 
+  // The tables hold only what the server confirmed, so they can be written at any time: an unanswered save is never
+  // in the cache.
   async function persistChanges(): Promise<void> {
-    // not while saves are unanswered: the cache would keep edits the server may never get (tab closed mid-push)
-    if (!persist || disposed || pending.size > 0 || unpersisted.size === 0) return;
+    if (!persist || disposed || unpersisted.size === 0) return;
     const names = [...unpersisted];
     unpersisted.clear();
     try {
@@ -403,20 +493,8 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
     }
   }
 
-  function serverCopies<K extends EntityName>(res: ReadonlySlice<K>, name: K): void {
-    const table: Table<Entities[K]> = tables[name];
-    for (const row of res[name] ?? []) table.serverCopy(table.key(row), row);
-  }
-
   async function received(res: DiffResponse, changedLocally: boolean): Promise<void> {
     const changed = apply(res);
-    if (pending.size > 0) {
-      for (const name of ENTITY_NAMES) serverCopies(res, name);
-      for (const d of res.deletion ?? []) {
-        if (isEntityName(d.object)) tables[d.object].serverCopy(d.id, undefined);
-      }
-      for (const p of pending) for (const name of apply(p)) changed.add(name);
-    }
     cursor = res.serverTimestamp;
     publish(changed);
     setStatus({ syncing: false, lastSync: Date.now(), error: null });
@@ -432,48 +510,71 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
     const table: Table<Entities[K]> = tables[name];
     // the server drops a write whose `changed` is not newer than its own (same second, or its clock ahead of ours)
     out[name] = rows.map((row) => {
-      const local = table.current().get(table.key(row))?.changed;
-      return { ...row, changed: Math.max(now, typeof local === "number" ? local + 1 : 0) };
+      const local = table.changedOf(table.key(row));
+      return {
+        ...withoutVirtual(row),
+        changed: Math.max(now, local === undefined ? 0 : local + 1),
+      };
     });
   }
 
-  function keysOf<K extends EntityName>(payload: Slice<K>, name: K): RowRef[] {
+  function putAll<K extends EntityName>(payload: Slice<K>, name: K): void {
     const table: Table<Entities[K]> = tables[name];
-    return (payload[name] ?? []).map((row) => ({ object: name, key: table.key(row) }));
+    for (const row of payload[name] ?? []) table.put(row);
   }
 
-  function rememberBefores(save: DiffPayload, refs: readonly RowRef[]): void {
-    for (const name of ENTITY_NAMES) {
-      tables[name].remember(
-        save,
-        refs.filter((r) => r.object === name).map((r) => r.key),
-      );
+  /** Shows a stamped save; called inside its transaction. */
+  function showSave(stamped: DiffPayload): void {
+    for (const name of ENTITY_NAMES) putAll(stamped, name);
+    for (const d of stamped.deletion ?? []) {
+      if (!isEntityName(d.object)) continue;
+      tables[d.object].drop(d.id);
+      // a category deletion also drops its budgets (see apply)
+      if (d.object === "tag") {
+        for (const [key, b] of tables.budget.collection.entries())
+          if (b.tag === d.id) tables.budget.drop(key);
+      }
     }
   }
 
-  /** Rolls back rows of a finished save and re-applies the saves still waiting on top. */
-  function restore(save: DiffPayload, refs: readonly RowRef[]): Set<EntityName> {
-    for (const name of ENTITY_NAMES) {
-      tables[name].restore(
-        save,
-        refs.filter((r) => r.object === name).map((r) => r.key),
-      );
-    }
-    const changed = new Set<EntityName>();
-    for (const name of ENTITY_NAMES) if (tables[name].commit()) changed.add(name);
-    for (const name of changed) unpersisted.add(name);
-    for (const later of pending) for (const name of apply(later)) changed.add(name);
-    return changed;
-  }
-
-  function finish(save: DiffPayload): void {
-    for (const name of ENTITY_NAMES) tables[name].forget(save);
+  /** Pushes a stamped save in its turn and applies the answer. Throws when any of it did not land. */
+  function push(stamped: DiffPayload): Promise<void> {
+    return enqueue(async () => {
+      setStatus({ syncing: true });
+      let res: DiffResponse;
+      let partial: PartialPushError | undefined;
+      try {
+        res = await source.push(stamped, readFrom());
+      } catch (error) {
+        if (!(error instanceof PartialPushError)) {
+          setStatus({ syncing: false, error: toSyncError(error) });
+          throw error;
+        }
+        // a split push failed midway: the chunks already accepted are applied, the rest stops showing
+        partial = error;
+        res = error.response;
+      }
+      // The server echoes rows it accepted (verified on a test account); a row it dropped silently (stale `changed`,
+      // reused deleted id) is missing from the echo.
+      const dropped: RowRef[] = [];
+      for (const name of ENTITY_NAMES) dropped.push(...missingFromEcho(stamped, res, name));
+      await received(res, true);
+      if (partial) {
+        setStatus({ error: toSyncError(partial) });
+        throw partial;
+      }
+      if (dropped.length > 0) {
+        const error = new NotAcceptedError(dropped);
+        setStatus({ error: toSyncError(error) });
+        throw error;
+      }
+    });
   }
 
   const replica: Replica = {
+    collections,
     get: (name) => tables[name].rows,
     list: (name) => tables[name].list(),
-    visible: (name) => tables[name].visible(serviceIdsNow()),
     status: () => status,
     sync() {
       running ??= enqueue(async () => {
@@ -489,85 +590,22 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
       });
       return running;
     },
-    save(changes) {
-      try {
-        assertNoServiceWrite(changes, serviceIdsNow(), tables.reminderMarker.rows);
-      } catch (error) {
-        return Promise.reject(error);
-      }
+    async save(changes) {
+      assertNoServiceWrite(changes, serviceIdsNow(), tables.reminderMarker.rows);
       const now = Math.floor(Date.now() / 1000);
       const stamped: DiffPayload = {};
       for (const name of ENTITY_NAMES) stamp(stamped, changes, name, now);
       if (changes.deletion) stamped.deletion = changes.deletion.map((d) => ({ ...d, stamp: now }));
 
-      // a category deletion also drops its budgets locally (see apply), so they roll back with it
-      const budgetsOf = (tag: string): RowRef[] =>
-        [...tables.budget.current()]
-          .filter(([, b]) => b.tag === tag)
-          .map(([key]) => ({ object: "budget", key }));
-      const refs: RowRef[] = [
-        ...ENTITY_NAMES.flatMap((name) => keysOf(stamped, name)),
-        ...(stamped.deletion ?? []).flatMap((d): RowRef[] =>
-          isEntityName(d.object)
-            ? [{ object: d.object, key: d.id }, ...(d.object === "tag" ? budgetsOf(d.id) : [])]
-            : [],
-        ),
-      ];
-      rememberBefores(stamped, refs);
-      // optimistic: visible at once, even while a sync is in flight; the push itself waits its turn
-      const applied = apply(stamped);
-      pending.add(stamped);
-      publish(applied);
-
-      return enqueue(async () => {
-        setStatus({ syncing: true });
-        let res: DiffResponse;
-        let partial: PartialPushError | undefined;
-        try {
-          res = await source.push(stamped, readFrom());
-        } catch (error) {
-          pending.delete(stamped);
-          if (!(error instanceof PartialPushError)) {
-            const changed = restore(stamped, refs);
-            finish(stamped);
-            publish(changed);
-            setStatus({ syncing: false, error: toSyncError(error) });
-            throw error;
-          }
-          // a split push failed midway: the chunks already accepted stay, only the unsent rows roll back
-          partial = error;
-          res = error.response;
-        }
-        pending.delete(stamped);
-        // The server echoes rows it accepted (verified on a test account); a row it dropped silently (stale `changed`,
-        // reused deleted id) is missing from the echo, so put back what we had before.
-        const dropped: RowRef[] = [];
-        for (const name of ENTITY_NAMES) dropped.push(...missingFromEcho(stamped, res, name));
-        const unsent = new Set((partial?.unsent.deletion ?? []).map((d) => `${d.object}\0${d.id}`));
-        for (const ref of refs) {
-          const tagOfBudget =
-            ref.object === "budget" ? tables.budget.before(stamped, ref.key)?.tag : undefined;
-          if (
-            unsent.has(`${ref.object}\0${ref.key}`) ||
-            (tagOfBudget != null && unsent.has(`tag\0${tagOfBudget}`))
-          ) {
-            dropped.push(ref);
-          }
-        }
-        const restored = dropped.length > 0 ? restore(stamped, dropped) : new Set<EntityName>();
-        finish(stamped);
-        publish(restored);
-        await received(res, true);
-        if (partial) {
-          setStatus({ error: toSyncError(partial) });
-          throw partial;
-        }
-        if (dropped.length > 0) {
-          const error = new NotAcceptedError(dropped);
-          setStatus({ error: toSyncError(error) });
-          throw error;
-        }
-      });
+      // The transaction's optimistic state is the save as shown; DB drops it when the push settles, by then replaced
+      // by the server's answer, or by the confirmed rows when the push failed.
+      const transaction = createTransaction({ autoCommit: false, mutationFn: () => push(stamped) });
+      transaction.mutate(() => showSave(stamped));
+      // With nothing to show (a deletion of rows the app never saw), DB completes the transaction without its
+      // mutation function, so the push runs on its own.
+      const empty = transaction.mutations.length === 0;
+      await transaction.commit();
+      if (empty) await push(stamped);
     },
     load(snapshot) {
       for (const name of ENTITY_NAMES) tables[name].clear();
@@ -595,6 +633,7 @@ export function createReplica(source: SyncSource, options: ReplicaOptions = {}):
     dispose() {
       disposed = true;
       persist = undefined;
+      for (const name of ENTITY_NAMES) tables[name].close();
     },
   };
 

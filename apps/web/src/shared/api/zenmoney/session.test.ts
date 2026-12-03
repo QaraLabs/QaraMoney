@@ -5,8 +5,8 @@ import { z } from "zod";
 import { ZenMoneyError } from "./client";
 import { demoDiff, demoIds } from "./fixture";
 import { demoReceipt } from "./receipts";
-import { collectionQuery, syncStatusQuery, zenmoneyKeys } from "./keys";
-import type { DiffPayload, DiffResponse } from "./schema";
+import { syncStatusQuery, zenmoneyKeys } from "./keys";
+import type { DiffPayload, DiffResponse, EntityName } from "./schema";
 import {
   InvalidTokenError,
   NoSessionError,
@@ -103,8 +103,8 @@ function setup(shared?: {
   const session = sessionFor(queryClient, deps);
   sessions.push(session);
   const state = () => queryClient.getQueryData(session.stateQuery.queryKey);
-  const collection = <K extends Parameters<typeof collectionQuery>[0]>(name: K) =>
-    queryClient.getQueryData(collectionQuery(name).queryKey);
+  /** The open session's collection, as the entity hooks read it. */
+  const collection = <K extends EntityName>(name: K) => session.collectionsAtom.get()?.[name];
   return { storage, server, demoFlag, queryClient, session, state, collection };
 }
 
@@ -112,13 +112,13 @@ afterEach(() => {
   for (const s of sessions.splice(0)) s.dispose();
 });
 
-/** How many pulls the server had answered when the transactions were first published. */
-function pullsWhenPublished(queryClient: QueryClient, pulls: () => number) {
+/** How many pulls the server had answered when the transactions were first shown. */
+function pullsWhenShown(session: Session, pulls: () => number) {
   let seen: number | undefined;
-  queryClient.getQueryCache().subscribe(() => {
-    if (seen === undefined && queryClient.getQueryData(collectionQuery("transaction").queryKey)) {
-      seen = pulls();
-    }
+  session.collectionsAtom.subscribe((collections) => {
+    collections?.transaction.onFirstReady(() => {
+      seen ??= pulls();
+    });
   });
   return () => seen;
 }
@@ -147,17 +147,17 @@ describe("session", () => {
     expect(() => session.replica()).toThrow(NoSessionError);
   });
 
-  it("connect syncs, seals the token and the replica, and publishes visible collections", async () => {
+  it("connect syncs, seals the token and the replica, and shows the visible rows", async () => {
     freshChannel();
     const { session, storage, state, collection, queryClient } = setup();
     await session.connect({ token: "good-token", passphrase: "p" });
     expect(state()).toBe("unlocked");
-    expect(collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0);
+    expect(collection("transaction")?.size).toBe(d.transaction?.length ?? 0);
     const accounts = collection("account");
-    expect(accounts?.byId.has(demoIds.account.wallet)).toBe(true);
-    expect(accounts?.byId.has(demoIds.account.service)).toBe(false);
-    expect(collection("reminder")?.byId.has(demoIds.reminder.service)).toBe(false);
-    expect(collection("reminderMarker")?.byId.has(demoIds.marker.service)).toBe(false);
+    expect(accounts?.has(demoIds.account.wallet)).toBe(true);
+    expect(accounts?.has(demoIds.account.service)).toBe(false);
+    expect(collection("reminder")?.has(demoIds.reminder.service)).toBe(false);
+    expect(collection("reminderMarker")?.has(demoIds.marker.service)).toBe(false);
     expect(queryClient.getQueryData(syncStatusQuery().queryKey)).toMatchObject({
       syncing: false,
       error: null,
@@ -167,27 +167,26 @@ describe("session", () => {
     );
   });
 
-  it("a save is published at once; untouched collections keep their references", async () => {
+  it("a save shows at once and stays once confirmed", async () => {
     freshChannel();
     const { session, collection } = setup();
     await session.connect({ token: "good-token", passphrase: "p" });
-    const tags = collection("tag");
-    const t = collection("transaction")?.list[0];
-    if (!t) throw new Error("published transactions");
+    const t = collection("transaction")?.toArray[0];
+    if (!t) throw new Error("shown transactions");
     const saving = session.replica().save({ transaction: [{ ...t, comment: "now" }] });
-    expect(collection("transaction")?.byId.get(t.id)?.comment).toBe("now");
+    expect(collection("transaction")?.get(t.id)?.comment).toBe("now");
     await saving;
-    expect(collection("transaction")?.byId.get(t.id)?.comment).toBe("now");
-    expect(collection("tag")).toBe(tags);
+    expect(collection("transaction")?.get(t.id)?.comment).toBe("now");
   });
 
-  it("lock drops the replica from memory; unlock opens at once, publishes the cache before any network, then syncs", async () => {
+  it("lock drops the replica from memory; unlock opens at once, shows the cache before any network, then syncs", async () => {
     freshChannel();
     const { session, state, collection, queryClient, server } = setup();
     await session.connect({ token: "good-token", passphrase: "p" });
     await session.lock();
     expect(state()).toBe("locked");
     expect(queryClient.getQueryCache().findAll({ queryKey: zenmoneyKeys.all })).toHaveLength(0);
+    expect(collection("transaction")).toBeUndefined();
     expect(() => session.replica()).toThrow(NoSessionError);
 
     await expect(session.unlock({ passphrase: "wrong" })).rejects.toBeInstanceOf(
@@ -195,13 +194,13 @@ describe("session", () => {
     );
     expect(state()).toBe("locked");
     const pullsBefore = server.pulls();
-    const pullsAtPublish = pullsWhenPublished(queryClient, server.pulls);
+    const pullsAtShow = pullsWhenShown(session, server.pulls);
     await session.unlock({ passphrase: "p" });
     expect(state()).toBe("unlocked");
     await vi.waitFor(() =>
-      expect(collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0),
+      expect(collection("transaction")?.size).toBe(d.transaction?.length ?? 0),
     );
-    expect(pullsAtPublish()).toBe(pullsBefore);
+    expect(pullsAtShow()).toBe(pullsBefore);
     // the background sync is incremental, from the cached cursor
     await vi.waitFor(() => expect(server.pulls()).toBe(pullsBefore + 1));
   });
@@ -211,7 +210,7 @@ describe("session", () => {
     const { session, storage, state, collection } = setup();
     await session.startDemo();
     expect(state()).toBe("demo");
-    expect(collection("account")?.byId.has(demoIds.account.service)).toBe(false);
+    expect(collection("account")?.has(demoIds.account.service)).toBe(false);
     expect(storage.records.size).toBe(0);
     await session.lock();
     expect(state()).toBe("empty");
@@ -251,12 +250,12 @@ describe("session across tabs", () => {
     await a.session.connect({ token: "good-token", passphrase: "p" });
     await vi.waitFor(() => expect(b.state()).toBe("unlocked"));
 
-    const t = a.collection("transaction")?.list[0];
-    if (!t) throw new Error("published transactions");
+    const t = a.collection("transaction")?.toArray[0];
+    if (!t) throw new Error("shown transactions");
     await a.session.replica().save({ transaction: [{ ...t, comment: "from tab A" }] });
     // B hears "synced" and pulls incrementally
     await vi.waitFor(() =>
-      expect(b.collection("transaction")?.byId.get(t.id)?.comment).toBe("from tab A"),
+      expect(b.collection("transaction")?.get(t.id)?.comment).toBe("from tab A"),
     );
 
     // B's key is stale; it reopens with the new remembered one
@@ -325,15 +324,15 @@ describe("session across reloads", () => {
     const next = reload(tab);
     const seen = states(next);
     const pullsBefore = tab.server.pulls();
-    const pullsAtPublish = pullsWhenPublished(next.queryClient, tab.server.pulls);
+    const pullsAtShow = pullsWhenShown(next.session, tab.server.pulls);
     // the session opens with the key, before the cache is read; the cache follows, before any network
     expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("unlocked");
     expect(seen).toEqual(["unlocked"]);
     expect(() => next.session.replica()).not.toThrow();
     await vi.waitFor(() =>
-      expect(next.collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0),
+      expect(next.collection("transaction")?.size).toBe(d.transaction?.length ?? 0),
     );
-    expect(pullsAtPublish()).toBe(pullsBefore);
+    expect(pullsAtShow()).toBe(pullsBefore);
     await vi.waitFor(() => expect(tab.server.pulls()).toBe(pullsBefore + 1));
   });
 
@@ -429,7 +428,9 @@ describe("session across reloads", () => {
     const seen = states(next);
     expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("demo");
     expect(seen).toEqual(["demo"]);
-    expect(next.collection("account")?.byId.has(demoIds.account.wallet)).toBe(true);
+    await vi.waitFor(() =>
+      expect(next.collection("account")?.has(demoIds.account.wallet)).toBe(true),
+    );
     // nothing of the demo is stored on the device
     expect(next.storage.records.size).toBe(0);
     expect(next.storage.deviceRecords.size).toBe(0);

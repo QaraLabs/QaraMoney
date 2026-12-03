@@ -212,12 +212,13 @@ describe("the write path", () => {
     const replica = createReplica(zenmoneySource("token", { fetch, retries: 0 }));
     await replica.sync();
 
+    const { tag: shownTags, budget, transaction } = replica.collections;
     const plan = planTagMerge(
       tag(T.taxi),
       tag(T.fuel),
       tags,
-      referrersOf(replica),
-      replica.visible("budget").list,
+      referrersOf(replica.collections),
+      budget.toArray,
     );
     await replica.save(plan);
     const push = bodies[1];
@@ -231,12 +232,22 @@ describe("the write path", () => {
     expect(replica.get("tag").has(T.taxi)).toBe(false);
     expect(replica.list("budget").some((b) => b.tag === T.taxi)).toBe(false);
     expect(tagged(live(replica.list("transaction")), T.taxi)).toEqual([]);
+    expect(tagged(live(transaction.toArray), T.taxi)).toEqual([]);
 
     refuse = true;
-    const before = live(replica.list("transaction"));
-    const deletion = planTagDeletion(tag(T.fuel), replica.list("tag"), referrersOf(replica));
-    await expect(replica.save(deletion)).rejects.toThrow();
+    const before = live(transaction.toArray);
+    const deletion = planTagDeletion(
+      tag(T.fuel),
+      shownTags.toArray,
+      referrersOf(replica.collections),
+    );
+    const refused = replica.save(deletion);
+    // shown at once, as one change
+    expect(shownTags.has(T.fuel)).toBe(false);
+    expect(tagged(live(transaction.toArray), T.fuel)).toEqual([]);
+    await expect(refused).rejects.toThrow();
     expect(replica.get("tag").has(T.fuel)).toBe(true);
-    expect(live(replica.list("transaction"))).toEqual(before);
+    expect(shownTags.has(T.fuel)).toBe(true);
+    expect(live(transaction.toArray)).toEqual(before);
   });
 });

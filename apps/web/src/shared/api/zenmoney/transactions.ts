@@ -1,14 +1,21 @@
 // Transactions: list and detail reads, saves, soft deletes, and the builder for a new row.
+import {
+  eq,
+  gte,
+  lt,
+  or,
+  useLiveQuery,
+  type Collection,
+  type InitialQueryBuilder,
+} from "@tanstack/react-db";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
 
 import { fromUnits, type Money } from "#/lib/money";
 
 import { zenmoneyKeys } from "./keys";
 import { ReceiptUnavailableError } from "./receipts";
-import type { Collection } from "./replica";
 import type { Account, Transaction } from "./schema";
-import { sessionFor, toRows, useCollection, useReplica } from "./session";
+import { liveResult, sessionFor, toRows, useCollections, useReplica } from "./session";
 
 export type { Transaction };
 
@@ -23,38 +30,45 @@ export interface TransactionFilter {
   readonly includeDeleted?: boolean;
 }
 
-/** Newest first: by date, then by creation time. */
-export function filterTransactions(
-  list: readonly Transaction[],
+/** The live query for `filter`, newest first: by date, then by creation time. */
+export function transactionsQuery(
+  q: InitialQueryBuilder,
+  transactions: Collection<Transaction, string>,
   { account, from, to, includeDeleted = false }: TransactionFilter,
-): Transaction[] {
-  return list
-    .filter(
-      (t) =>
-        (includeDeleted || !t.deleted) &&
-        (account === undefined || t.incomeAccount === account || t.outcomeAccount === account) &&
-        (from === undefined || t.date >= from) &&
-        (to === undefined || t.date < to),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+) {
+  let query = q.from({ t: transactions });
+  if (!includeDeleted) query = query.where(({ t }) => eq(t.deleted, false));
+  if (account !== undefined) {
+    query = query.where(({ t }) => or(eq(t.incomeAccount, account), eq(t.outcomeAccount, account)));
+  }
+  if (from !== undefined) query = query.where(({ t }) => gte(t.date, from));
+  if (to !== undefined) query = query.where(({ t }) => lt(t.date, to));
+  return query.orderBy(({ t }) => t.date, "desc").orderBy(({ t }) => t.created, "desc");
 }
 
 export function useTransactions(filter: TransactionFilter = {}) {
-  const { account, from, to, includeDeleted } = filter;
-  const select = useCallback(
-    (c: Collection<Transaction>) =>
-      filterTransactions(c.list, { account, from, to, includeDeleted }),
-    [account, from, to, includeDeleted],
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) =>
+        collections ? transactionsQuery(q, collections.transaction, filter) : undefined,
+    }),
   );
-  return useCollection("transaction", select);
 }
 
 export function useTransaction(id: string | undefined) {
-  const select = useCallback(
-    (c: Collection<Transaction>) => (id === undefined ? undefined : c.byId.get(id)),
-    [id],
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) =>
+        collections && id !== undefined
+          ? q
+              .from({ t: collections.transaction })
+              .where(({ t }) => eq(t.id, id))
+              .findOne()
+          : undefined,
+    }),
   );
-  return useCollection("transaction", select);
 }
 
 /**

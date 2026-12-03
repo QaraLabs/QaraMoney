@@ -1,19 +1,23 @@
 // Categories (ZenMoney tags). At most one parent level.
+import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 
 import { fromUnits, toUnits } from "#/lib/money";
 
 import { referrersOf, rewriteReferences, type Referrers } from "./references";
-import { deletionRow, type Collection } from "./replica";
+import { deletionRow } from "./replica";
 import type { Budget, DiffPayload, Tag } from "./schema";
-import { toRows, useCollection, useReplica } from "./session";
+import { liveResult, toRows, useCollections, useReplica } from "./session";
 
 export type { Tag };
 
-const selectTags = (c: Collection<Tag>) => c.list;
-
 export function useTags() {
-  return useCollection("tag", selectTags);
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) => (collections ? q.from({ t: collections.tag }) : undefined),
+    }),
+  );
 }
 
 export function useSaveTag() {
@@ -33,7 +37,7 @@ export function useDeleteTag() {
   return useMutation({
     mutationFn: (tag: Tag) => {
       const r = replica();
-      return r.save(planTagDeletion(tag, r.visible("tag").list, referrersOf(r)));
+      return r.save(planTagDeletion(tag, r.collections.tag.toArray, referrersOf(r.collections)));
     },
   });
 }
@@ -44,14 +48,9 @@ export function useMergeTag() {
   return useMutation({
     mutationFn: ({ source, target }: { readonly source: Tag; readonly target: Tag }) => {
       const r = replica();
+      const { tag, budget } = r.collections;
       return r.save(
-        planTagMerge(
-          source,
-          target,
-          r.visible("tag").list,
-          referrersOf(r),
-          r.visible("budget").list,
-        ),
+        planTagMerge(source, target, tag.toArray, referrersOf(r.collections), budget.toArray),
       );
     },
   });

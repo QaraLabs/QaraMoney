@@ -1,17 +1,21 @@
 // Payees ZenMoney knows by id.
+import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 
 import { referrersOf, rewriteReferences, type Referrers } from "./references";
-import { deletionRow, type Collection } from "./replica";
+import { deletionRow } from "./replica";
 import type { DiffPayload, Merchant } from "./schema";
-import { toRows, useCollection, useReplica } from "./session";
+import { liveResult, toRows, useCollections, useReplica } from "./session";
 
 export type { Merchant };
 
-const selectMerchants = (c: Collection<Merchant>) => c.list;
-
 export function useMerchants() {
-  return useCollection("merchant", selectMerchants);
+  const collections = useCollections();
+  return liveResult(
+    useLiveQuery({
+      query: (q) => (collections ? q.from({ m: collections.merchant }) : undefined),
+    }),
+  );
 }
 
 export function useSaveMerchant() {
@@ -31,7 +35,7 @@ export function useDeleteMerchant() {
   return useMutation({
     mutationFn: (merchant: Merchant) => {
       const r = replica();
-      return r.save(planMerchantDeletion(merchant, referrersOf(r)));
+      return r.save(planMerchantDeletion(merchant, referrersOf(r.collections)));
     },
   });
 }
@@ -42,7 +46,7 @@ export function useMergeMerchant() {
   return useMutation({
     mutationFn: ({ source, target }: { readonly source: Merchant; readonly target: Merchant }) => {
       const r = replica();
-      return r.save(planMerchantMerge(source, target, referrersOf(r)));
+      return r.save(planMerchantMerge(source, target, referrersOf(r.collections)));
     },
   });
 }

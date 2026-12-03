@@ -1,7 +1,7 @@
 // The rows that point at a category or a payee by id: transactions, planned-operation rules (reminders) and their
 // occurrences (markers). Deleting or merging a category or a payee rewrites them in the same save as the deletion,
 // so no live row is left pointing at an id that no longer exists, and a refused save rolls all of it back together.
-import type { Replica } from "./replica";
+import type { Collections } from "./replica";
 import type { DiffPayload, Reminder, ReminderMarker, Transaction } from "./schema";
 
 export interface Referrers {
@@ -10,12 +10,17 @@ export interface Referrers {
   readonly reminderMarker: readonly ReminderMarker[];
 }
 
-/** What the app may see now: another client's service reminders and their markers are never among them. */
-export function referrersOf(replica: Pick<Replica, "visible">): Referrers {
+/**
+ * What the app shows now, unanswered saves included: another client's service reminders and their markers are never
+ * among them.
+ */
+export function referrersOf(
+  collections: Pick<Collections, "transaction" | "reminder" | "reminderMarker">,
+): Referrers {
   return {
-    transaction: replica.visible("transaction").list,
-    reminder: replica.visible("reminder").list,
-    reminderMarker: replica.visible("reminderMarker").list,
+    transaction: collections.transaction.toArray,
+    reminder: collections.reminder.toArray,
+    reminderMarker: collections.reminderMarker.toArray,
   };
 }
 

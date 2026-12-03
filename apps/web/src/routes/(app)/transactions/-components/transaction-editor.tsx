@@ -373,28 +373,21 @@ function EditorForm({
                   />
                   {error ? (
                     <FieldError>{error}</FieldError>
-                  ) : (
+                  ) : isExpression && evaluated !== null && amountCurrency.info ? (
                     <FieldDescription id="editor-amount-hint">
-                      {isExpression && evaluated !== null && amountCurrency.info ? (
-                        <>
-                          ={" "}
-                          <Amount
-                            value={{
-                              units: evaluated,
-                              instrument:
-                                ledger.accountsById.get(amountAccount)?.instrument ??
-                                ledger.currency,
-                            }}
-                            currency={amountCurrency.info}
-                            tone="muted"
-                            size="label"
-                          />
-                        </>
-                      ) : (
-                        m.editor_amount_hint()
-                      )}
+                      ={" "}
+                      <Amount
+                        value={{
+                          units: evaluated,
+                          instrument:
+                            ledger.accountsById.get(amountAccount)?.instrument ?? ledger.currency,
+                        }}
+                        currency={amountCurrency.info}
+                        tone="muted"
+                        size="label"
+                      />
                     </FieldDescription>
-                  )}
+                  ) : null}
                 </Field>
               );
             }}
@@ -449,11 +442,7 @@ function EditorForm({
                           onBlur={field.handleBlur}
                           aria-invalid={error ? true : undefined}
                         />
-                        {error ? (
-                          <FieldError>{error}</FieldError>
-                        ) : (
-                          <FieldDescription>{m.editor_received_hint()}</FieldDescription>
-                        )}
+                        {error ? <FieldError>{error}</FieldError> : null}
                       </Field>
                     );
                   }}

@@ -175,7 +175,8 @@ Three zones, left to right:
   person with the plain name and the amount. Each row marks the account in a 32px slot: the
   bank's logo when ZenMoney has one for the account's company (ZenMoney's artwork, used with its
   permission, `NOTICE.md`), drawn bare at its own shape and 28px, with no circle or backing behind
-  it and nothing cut away; cash, an account without a logo, a logo that fails to load and a person
+  it and nothing cut away (on the dark surface the few near-black logos take a fine light
+  outline, `--logo-halo`, so they read); cash, an account without a logo, a logo that fails to load and a person
   in Debts show a glyph by type, bare in muted ink (savings in the savings colour), with no chip.
   The same mark stands for an account wherever it is listed. Then the name, and the native
   balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main

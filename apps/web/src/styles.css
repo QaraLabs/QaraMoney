@@ -217,6 +217,10 @@
   --brand: #e9b949;
   --on-brand: #0b0b0c;
 
+  /* A fine outline around the few bank logos drawn in near-black (account-glyph.tsx), so they
+     read on the dark surface; nothing in the light theme. Not a backing: the logo stays bare. */
+  --logo-halo: transparent;
+
   /* Colours for ZenMoney categories that have none of their own (DESIGN.md, Color), picked by
      the category's id, so a category keeps its colour. Only for the icon chip and the dot of a
      ranked list, never for a row or an amount. */
@@ -273,6 +277,7 @@
     --savings: #e9b949;
     --transfer: #6fa8dc;
     --scrim: rgb(0 0 0 / 0.64);
+    --logo-halo: rgb(255 255 255 / 0.8);
     --wash: rgb(255 255 255 / 0.06);
 
     --category-1: #5bc489;

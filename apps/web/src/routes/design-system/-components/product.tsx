@@ -32,6 +32,7 @@ import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
+import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
@@ -58,7 +59,9 @@ import { categoryIconAsset } from "#/lib/category-icon.ts";
 import { currencyFormat } from "#/lib/device-preferences.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
-import { currentMonth, type Month } from "#/lib/month.ts";
+import { currentMonth, isoDate, type Month } from "#/lib/month.ts";
+import { resolvePeriod, type Period } from "#/lib/period.ts";
+import { shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 
 import { KZT, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
@@ -445,6 +448,7 @@ function Controls() {
             ))}
           </SegmentedControl>
         </Example>
+        <PeriodPickers />
         <Example title="Filter chips">
           <FilterChip>
             <FilterChipLabel>Kaspi Gold</FilterChipLabel>
@@ -469,6 +473,38 @@ function Controls() {
         </Example>
       </div>
     </Section>
+  );
+}
+
+// A preset, and days picked; the data starts two years back.
+function PeriodPickers() {
+  const today = isoDate(new Date());
+  const first = shiftDate(today, -730);
+  const [preset, setPreset] = useState<Period>("1y");
+  const [days, setDays] = useState<Period>({
+    first: shiftDate(today, -40),
+    last: shiftDate(today, -10),
+  });
+  return (
+    <Example
+      title="Period picker"
+      caption="The screen's presets beside a range calendar: a preset applies at once, two days make a custom range."
+    >
+      {[
+        { period: preset, set: setPreset },
+        { period: days, set: setDays },
+      ].map(({ period, set }, index) => (
+        <PeriodPicker
+          key={index}
+          period={period}
+          range={resolvePeriod(period, { today, first })}
+          presets={["1m", "3m", "ytd", "1y", "last-year", "all"]}
+          first={first}
+          today={today}
+          onPeriodChange={set}
+        />
+      ))}
+    </Example>
   );
 }
 

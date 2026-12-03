@@ -1,5 +1,6 @@
 interface ImportMetaEnv {
-  /** The app's version from package.json, set at build time in vite.config.ts. */
+  /** The build's version, the last release plus the commits on top (`1.0.0+3.ab12cd3`), set at
+   * build time in vite.config.ts. */
   readonly APP_VERSION: string;
 }
 

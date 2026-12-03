@@ -23,6 +23,28 @@ vp run ready      # check, test and build everything
 - Try your change on the demo (**Try the demo** on the landing page). Its data is synthetic and
   lives in `apps/web/src/shared/api/zenmoney/fixture.ts`.
 
+## Releases
+
+One package, one version: `@qaramoney/web` is the app, released with
+[Changesets](https://github.com/changesets/changesets).
+
+- A change a user would notice comes with a changeset: run `vp exec changeset`, pick `patch`,
+  `minor` or `major`, and write one line for users. Commit it with the change.
+- To release, on an up-to-date `main`:
+
+  ```bash
+  vp exec changeset version   # bump apps/web/package.json, write apps/web/CHANGELOG.md
+  vp check --fix
+  git commit -am "chore: release x.y.z"
+  vp exec changeset git-tag   # tag @qaramoney/web@x.y.z
+  git push && git push --tags
+  ```
+
+  The tag publishes a GitHub release with that version's changelog (`.github/workflows/release.yml`).
+
+- `main` deploys on every push, release or not. A build names itself after the last release and the
+  commits on top of it, `1.0.0+3.ab12cd3`; Settings and the Cloudflare deployment show it.
+
 ## One problem per PR
 
 - Each PR solves one underlying problem. Count problems, not files. One fix may touch a package,

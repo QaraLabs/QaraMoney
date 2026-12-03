@@ -8,6 +8,7 @@
     "ready": "vp check && vp run -r test && vp run -r build"
   },
   "devDependencies": {
+    "@changesets/cli": "catalog:",
     "@tanstack/intent": "catalog:",
     "vite-plus": "catalog:"
   },

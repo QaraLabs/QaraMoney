@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -81,10 +82,26 @@ function screenPreloadScript(): string {
 })();</script>`;
 }
 
-// Settings shows the version of the build.
-const { version } = z
+// The version of the build, shown in Settings: the last release (a `@qaramoney/web@x.y.z` tag made
+// by Changesets) and, past it, the commits on top as build metadata, `1.0.0+3.ab12cd3`. Without
+// the tags (a shallow clone, a source download) it is the version in package.json.
+const { version: released } = z
   .object({ version: z.string() })
   .parse(JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8")));
+function buildVersion() {
+  try {
+    const described = execFileSync("git", ["describe", "--tags", "--match", "@qaramoney/web@*"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const [, tag = released, commits, sha] =
+      /^@qaramoney\/web@(.+?)(?:-(\d+)-g([0-9a-f]+))?$/.exec(described) ?? [];
+    return commits ? `${tag}+${commits}.${sha}` : tag;
+  } catch {
+    return released;
+  }
+}
+const version = buildVersion();
 
 const config = defineConfig({
   define: { "import.meta.env.APP_VERSION": JSON.stringify(version) },

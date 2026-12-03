@@ -16,7 +16,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # The whole history with its tags: the build names its version from the last release tag
+      # and the commits since (vite.config.ts).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: "24"
@@ -38,7 +42,7 @@ jobs:
             apps/web/dist
             apps/web/.wrangler/deploy/config.json
 
-  # Cloudflare, set up as README "Deploying your own" describes. Without the CLOUDFLARE_API_TOKEN
+  # Cloudflare, set up as DEPLOYMENT.md describes. Without the CLOUDFLARE_API_TOKEN
   # secret (a fork that has not set one up) this job does nothing.
   deploy:
     if: github.event_name == 'push'
@@ -50,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          fetch-depth: 0
       - uses: voidzero-dev/setup-vp@v1.22.0
         if: env.CLOUDFLARE_API_TOKEN != ''
         with:
@@ -71,7 +77,12 @@ jobs:
         working-directory: apps/web
         env:
           APP_DOMAIN: ${{ vars.APP_DOMAIN }}
-        run: vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"}
+        # Cloudflare lists the deployment as the build's version, as the build names it
+        # (vite.config.ts): the last release, plus the commits on top past it.
+        run: |
+          version=$(git describe --tags --match '@qaramoney/web@*' 2>/dev/null \
+            | sed -E 's|^@qaramoney/web@||; s|-([0-9]+)-g([0-9a-f]+)$|+\1.\2|')
+          vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"} --message "${version:-${GITHUB_SHA::7}}"
       # any other branch: a version with a preview URL, <branch>-<worker>.<subdomain>.workers.dev,
       # that production does not serve
       - name: Preview

@@ -177,7 +177,7 @@ function entryOf(t: Transaction, flow: SavingsEntry["flow"], rates: RateTable): 
 const inPeriod = (t: Transaction, period: Period) => t.date >= period.from && t.date < period.to;
 
 /** Every live transaction of the period that touches the set, valued; internal transfers apart. */
-function classify(input: SavingsInput): {
+export function classify(input: SavingsInput): {
   entries: SavingsEntry[];
   internal: Transaction[];
 } {
@@ -432,7 +432,8 @@ export interface SavingsWaterfall {
   readonly internalIds: readonly string[];
 }
 
-const BUCKET: Record<SavingsEntry["flow"], WaterfallKind> = {
+/** The waterfall bar each kind of entry counts in. */
+export const BUCKET: Record<SavingsEntry["flow"], WaterfallKind> = {
   contribution: "contributions",
   withdrawal: "withdrawals",
   interest: "interest",

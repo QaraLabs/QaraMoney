@@ -136,46 +136,46 @@ export function TransactionList({
                 <DayHeader group={item.group} currency={main} />
               ) : (
                 <RowMenu transaction={item.transaction} ledger={ledger}>
-                <div className="group/item relative">
-                  <TransactionRow
-                    transaction={item.transaction}
-                    ledger={ledger}
-                    selected={open === item.key || selection.has(item.key)}
-                    aria-current={open === item.key ? "true" : undefined}
-                    render={
-                      <Link
-                        to="/transactions"
-                        search={(prev) => ({ ...prev, open: item.key, copy: undefined })}
+                  <div className="group/item relative">
+                    <TransactionRow
+                      transaction={item.transaction}
+                      ledger={ledger}
+                      selected={open === item.key || selection.has(item.key)}
+                      aria-current={open === item.key ? "true" : undefined}
+                      render={
+                        <Link
+                          to="/transactions"
+                          search={(prev) => ({ ...prev, open: item.key, copy: undefined })}
+                          tabIndex={current === item.key ? 0 : -1}
+                          onFocus={() => setCursor(item.key)}
+                          onClick={(event) => {
+                            // Shift ticks a range instead of opening a new window
+                            if (!event.shiftKey) return;
+                            event.preventDefault();
+                            onToggle(item.key, true);
+                          }}
+                        />
+                      }
+                    />
+                    {/* A sibling of the link, not inside it, covering the chip in a neutral one. */}
+                    <span
+                      data-shown={selection.size > 0 || undefined}
+                      className="pointer-events-none absolute top-1/2 left-3 grid size-chip -translate-y-1/2 place-items-center rounded-full bg-surface-raised opacity-0 transition-opacity duration-100 group-focus-within/item:pointer-events-auto group-focus-within/item:opacity-100 group-hover/item:pointer-events-auto group-hover/item:opacity-100 data-shown:pointer-events-auto data-shown:opacity-100"
+                    >
+                      <Checkbox
+                        checked={selection.has(item.key)}
+                        onCheckedChange={(_, details) =>
+                          onToggle(
+                            item.key,
+                            details.event instanceof MouseEvent && details.event.shiftKey,
+                          )
+                        }
+                        aria-label={m.tx_select()}
                         tabIndex={current === item.key ? 0 : -1}
                         onFocus={() => setCursor(item.key)}
-                        onClick={(event) => {
-                          // Shift ticks a range instead of opening a new window
-                          if (!event.shiftKey) return;
-                          event.preventDefault();
-                          onToggle(item.key, true);
-                        }}
                       />
-                    }
-                  />
-                  {/* A sibling of the link, not inside it, covering the chip in a neutral one. */}
-                  <span
-                    data-shown={selection.size > 0 || undefined}
-                    className="pointer-events-none absolute top-1/2 left-3 grid size-chip -translate-y-1/2 place-items-center rounded-full bg-surface-raised opacity-0 transition-opacity duration-100 group-focus-within/item:pointer-events-auto group-focus-within/item:opacity-100 group-hover/item:pointer-events-auto group-hover/item:opacity-100 data-shown:pointer-events-auto data-shown:opacity-100"
-                  >
-                    <Checkbox
-                      checked={selection.has(item.key)}
-                      onCheckedChange={(_, details) =>
-                        onToggle(
-                          item.key,
-                          details.event instanceof MouseEvent && details.event.shiftKey,
-                        )
-                      }
-                      aria-label={m.tx_select()}
-                      tabIndex={current === item.key ? 0 : -1}
-                      onFocus={() => setCursor(item.key)}
-                    />
-                  </span>
-                </div>
+                    </span>
+                  </div>
                 </RowMenu>
               )}
             </div>

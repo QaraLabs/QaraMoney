@@ -4,6 +4,7 @@ import { useSelector } from "@tanstack/react-store";
 import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
 import { useMemo, useRef } from "react";
 
+import { ScrollRow } from "#/components/scroll-row.tsx";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
 import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
@@ -177,14 +178,15 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      {/* The filters, then the month's totals: beside them from `sm`, a row of three under them
-          on a phone. The month picker fills its row on a phone, beside a filter chip if one fits. */}
-      <PageToolbar className="gap-x-4">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+      {/* The filters on one line, then the month's totals on one line under them (a row of three
+          on a phone). Neither wraps: a line that does not fit scrolls sideways, so a filter chip
+          coming or going, or the editor opening beside the list, never moves the list. The month
+          picker fills its row on a phone, beside a filter chip if one fits. */}
+      <PageToolbar className="flex-col flex-nowrap items-stretch">
+        <ScrollRow wrap={false}>
           {month === "all" ? (
             <Button
               variant="outline"
-              size="sm"
               className="max-sm:flex-1"
               onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
             >
@@ -211,33 +213,35 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               />
             </FilterChip>
           )}
-        </div>
-        {/* three equal columns, label over figure, on a phone; one line beside the filters above */}
-        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3 sm:pr-1">
-          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-            <dt>{m.tx_total_income()}</dt>
-            <dd>
-              <ConvertedAmount total={flows.income} currency={main} tone="income" size="label" />
-            </dd>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-            <dt>{m.tx_total_expenses()}</dt>
-            <dd>
-              <ConvertedAmount total={flows.expenses} currency={main} size="label" />
-            </dd>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
-            <dt>{m.tx_total_transfers()}</dt>
-            <dd>
-              <ConvertedAmount
-                total={flows.transfers}
-                currency={main}
-                tone="transfer"
-                size="label"
-              />
-            </dd>
-          </div>
-        </dl>
+        </ScrollRow>
+        {/* three equal columns, label over figure, on a phone; one line from `sm` */}
+        <ScrollRow wrap={false} className="max-sm:contents">
+          <dl className="flex items-center gap-x-5 type-label font-normal text-muted-foreground max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-3">
+            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
+              <dt>{m.tx_total_income()}</dt>
+              <dd>
+                <ConvertedAmount total={flows.income} currency={main} tone="income" size="label" />
+              </dd>
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
+              <dt>{m.tx_total_expenses()}</dt>
+              <dd>
+                <ConvertedAmount total={flows.expenses} currency={main} size="label" />
+              </dd>
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
+              <dt>{m.tx_total_transfers()}</dt>
+              <dd>
+                <ConvertedAmount
+                  total={flows.transfers}
+                  currency={main}
+                  tone="transfer"
+                  size="label"
+                />
+              </dd>
+            </div>
+          </dl>
+        </ScrollRow>
       </PageToolbar>
       <Card className="min-h-0 flex-1 gap-0 py-0">
         {all === undefined ? (

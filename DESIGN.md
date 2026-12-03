@@ -405,7 +405,9 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable 36px chips on `surface-raised` above a list; each maps to a URL
-  search param.
+  search param. On Transactions the filters are one line and the month's totals one line under
+  them; neither wraps (a line that does not fit scrolls sideways), so a chip coming or going, or
+  the editor pane opening, never moves the list.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
@@ -467,7 +469,8 @@ TanStack Charts. Load its Intent skills before building one.
   subcategory row; hovering or focusing a row lights its marks. The rest dims. The donut's centre
   shows the hovered item's name, amount and share of the month, or the total when nothing is
   hovered. Income gets the same block as expenses.
-- Analytics adds three alternative chart types for the same breakdown: Trend (bars stacked by
+- Analytics adds three alternative chart types for the same breakdown, each 300px tall, the donut
+  included, so switching between them moves nothing: Trend (bars stacked by
   category across months, with an average line), Tiles (treemap, a split category's tile divided
   into its subcategories in the donut's tints) and Bubbles (circles whose area is the amount,
   packed into a wide cluster; categories only). Tiles and Bubbles fill at 42% of the line's colour

@@ -142,7 +142,9 @@ export function BreakdownTab({ ledger, base }: { ledger: Ledger; base: Instrumen
                 title={title}
                 detail={formatMonth(month, locale)}
                 chart={chart === "trend" ? "donut" : chart}
-                donutSize={264}
+                // as tall as the trend, tiles and bubbles (300px), so switching the chart type
+                // leaves the card's height, and the cards under it, where they were
+                donutSize={300}
                 showChange
                 replacement={
                   chart === "trend" ? (

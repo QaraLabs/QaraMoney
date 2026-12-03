@@ -10,7 +10,13 @@ import { useMemo } from "react";
 
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
-import { chartTheme, grid, money, tickLabels } from "#/components/charts/chart-theme.ts";
+import {
+  chartTheme,
+  grid,
+  money,
+  plotMargin,
+  tickLabels,
+} from "#/components/charts/chart-theme.ts";
 import {
   ChartTooltip,
   ChartTooltipLabel,
@@ -173,6 +179,7 @@ export function WhatChanged({
             },
           },
         },
+        margin: plotMargin,
         theme: chartTheme,
         focusRing: false,
         tooltip: { use: tooltip, portal, anchor: "point", placement: ["top", "bottom"] },

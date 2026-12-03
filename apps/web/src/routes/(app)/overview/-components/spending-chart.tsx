@@ -29,6 +29,7 @@ import {
   grid,
   LINE_WIDTH,
   money,
+  plotMargin,
   tickLabels,
 } from "#/components/charts/chart-theme.ts";
 import {
@@ -248,6 +249,7 @@ export function SpendingChart({
           },
         },
       },
+      margin: plotMargin,
       theme: chartTheme,
       focus: "nearest-x",
       maxFocusDistance: Number.POSITIVE_INFINITY,

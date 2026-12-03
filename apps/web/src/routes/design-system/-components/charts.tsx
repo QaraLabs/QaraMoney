@@ -15,6 +15,7 @@ import {
   grid,
   LINE_WIDTH,
   money as paint,
+  plotMargin,
   tickLabels,
 } from "#/components/charts/chart-theme.ts";
 import {
@@ -73,6 +74,7 @@ export function Charts() {
             axis: { line: false, ticks: { size: 0, count: 4 }, tickLabels },
           },
         },
+        margin: plotMargin,
         theme: chartTheme,
         focus: "nearest-x",
         maxFocusDistance: Number.POSITIVE_INFINITY,

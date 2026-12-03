@@ -10,7 +10,13 @@ import { useMemo } from "react";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { ChartLegend, ChartLegendItem } from "#/components/charts/chart-legend.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
-import { chartTheme, grid, money, tickLabels } from "#/components/charts/chart-theme.ts";
+import {
+  chartTheme,
+  grid,
+  money,
+  plotMargin,
+  tickLabels,
+} from "#/components/charts/chart-theme.ts";
 import {
   ChartTooltip,
   ChartTooltipLabel,
@@ -96,7 +102,10 @@ export function NetWorthChart({
       ],
       scales: {
         x: {
-          scale: () => scaleBand<string>().padding(many ? 0.12 : 0.22),
+          // every month of the range, whichever groups are drawn
+          scale: scaleBand<string>()
+            .domain(worth.map((w) => w.month))
+            .padding(many ? 0.12 : 0.22),
           axis: {
             line: false,
             ticks: {
@@ -122,6 +131,7 @@ export function NetWorthChart({
           },
         },
       },
+      margin: plotMargin,
       theme: chartTheme,
       focus: "group-x",
       focusRing: false,

@@ -482,6 +482,13 @@ TanStack Charts. Load its Intent skills before building one.
 - Every chart has a text equivalent beside it (the ranked list, the accounts table, the waterfall
   list) or a name that says what it compares, and is reachable by keyboard: arrows move through
   points, Enter selects.
+- Every chart with axes has the same fixed frame around its plot (`plotMargin` in
+  `components/charts`): a 64px gutter on the left for the y labels, right-aligned in tabular
+  numerals, which holds the longest compact label either language writes ("−750 тыс."), a 24px
+  band under the plot for the x labels, 8px above and 12px on the right. The x axis always spans
+  the whole period. So turning a series off, another period, currency or language, or hidden
+  figures never move the plot or its bars sideways. Axis labels are compact, up to four
+  significant digits, so a narrow range still has distinct ticks.
 - Legends are chips that toggle series, on one line at every width: when the chips do not fit,
   the line scrolls sideways (trackpad, a mouse wheel, a mouse drag, Tab), and an end with more
   beyond it fades. So a legend is always one control tall, and neither its chips nor a hidden

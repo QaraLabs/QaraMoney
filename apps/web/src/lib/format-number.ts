@@ -3,9 +3,13 @@ import { dateLocale } from "./format-date.ts";
 // Short forms for chart axes, where an exact amount would crowd the labels. The exact figure is in
 // the tooltip; an axis label only places the grid.
 
-/** A magnitude in a few characters in the reader's language: 8.4M, 450K; 8,4 млн, 450 тыс. */
+/**
+ * A magnitude in a few characters in the reader's language: 8.4M, 450K; 8,4 млн, 450 тыс. Up to
+ * four significant digits, so the round ticks of a narrow range stay apart (2.75M beside 2.8M, not
+ * 2.8M twice) while a wide one still reads 1.5M.
+ */
 export function formatCompact(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 })
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 4 })
     .format(value)
     .replace("-", "−");
 }

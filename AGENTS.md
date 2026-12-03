@@ -283,6 +283,22 @@ This app handles personal finance data. These rules are requirements.
 - `/ui-kit` renders every primitive and product component. Add a new one there with its
   states.
 
+## Pull requests
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) is binding. These rules are the ones PRs most often break:
+
+- The description uses the template's `## Problem`, `## Change` and `## Verification` headings,
+  in short, plain sentences. With bstack, the commit body is the description, so write it there.
+- A PR that changes what a person sees carries images: before and after screenshots from the demo,
+  in light and dark when both change, uploaded to the PR and never committed. Show the change in
+  the branch's preview (below) or a local build. Without images, say why in Verification.
+- Every pushed branch gets a Cloudflare preview at
+  `https://<branch>-qaramoney.daca-service.workers.dev`; the PR links it as its deployment. Check
+  the change there before asking for review.
+- No AI attribution, "Created with…" line, or co-author trailer, even when a tool adds one by
+  default.
+- Fix a description that breaks these rules when you push to the PR again.
+
 ## Verification
 
 Start with the narrowest relevant check and expand with risk. From the repository root:

@@ -44,10 +44,16 @@ jobs:
 
   # Cloudflare, set up as DEPLOYMENT.md describes. Without the CLOUDFLARE_API_TOKEN
   # secret (a fork that has not set one up) this job does nothing.
+  # A branch only: a release tag is the commit `main` already deployed.
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_type == 'branch'
     needs: check
     runs-on: ubuntu-latest
+    # A GitHub deployment with the URL it serves, so a PR shows "View deployment" for its branch's
+    # preview.
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      url: ${{ steps.deploy.outputs.url || steps.preview.outputs.url }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -73,6 +79,7 @@ jobs:
       # Wrangler, run in apps/web, follows .wrangler/deploy/config.json to the built config. No
       # `--config`: that would deploy the source wrangler.jsonc instead of the build.
       - name: Deploy
+        id: deploy
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
         working-directory: apps/web
         env:
@@ -80,16 +87,22 @@ jobs:
         # Cloudflare lists the deployment as the build's version, as the build names it
         # (vite.config.ts): the last release, plus the commits on top past it.
         run: |
+          set -o pipefail
           version=$(git describe --tags --match '@qaramoney/web@*' 2>/dev/null \
             | sed -E 's|^@qaramoney/web@||; s|-([0-9]+)-g([0-9a-f]+)$|+\1.\2|')
-          vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"} --message "${version:-${GITHUB_SHA::7}}"
+          vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"} --message "${version:-${GITHUB_SHA::7}}" | tee deploy.log
+          url=${APP_DOMAIN:+https://$APP_DOMAIN}
+          echo "url=${url:-$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -1)}" >> "$GITHUB_OUTPUT"
       # any other branch: a version with a preview URL, <branch>-<worker>.<subdomain>.workers.dev,
       # that production does not serve
       - name: Preview
+        id: preview
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref != 'refs/heads/main'
         working-directory: apps/web
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
+          set -o pipefail
           name=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
-          vp exec wrangler versions upload --preview-alias "$name" --message "$BRANCH ${GITHUB_SHA::7}"
+          vp exec wrangler versions upload --preview-alias "$name" --message "$BRANCH ${GITHUB_SHA::7}" | tee upload.log
+          echo "url=$(grep -oE 'Alias URL: https://[^ ]+' upload.log | cut -d' ' -f3)" >> "$GITHUB_OUTPUT"

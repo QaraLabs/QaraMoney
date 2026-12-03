@@ -105,6 +105,8 @@ bstack the commit body is the PR description, so write it the same way.
   a simple one.
 - UI changes need before and after screenshots, in light and dark when both are affected. Add a
   short video when the change is about motion or timing.
+- Every pushed branch is uploaded to Cloudflare as a preview, `<branch>-qaramoney.<subdomain>.workers.dev`,
+  and the PR shows it as the branch's deployment. Take screenshots there or from a local build.
 - Take screenshots from the demo account. Never show a real account's data.
 - Upload evidence to the PR. Do not commit it.
 - Never write to a real ZenMoney account to verify a change unless the task explicitly calls for

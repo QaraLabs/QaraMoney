@@ -83,55 +83,36 @@ export function TransactionsPage() {
 }
 
 function Header() {
-  const { q } = route.useSearch();
+  const { month: chosen } = route.useSearch();
   const navigate = route.useNavigate();
   const caps = useShortcutCaps();
-  const searchRef = useRef<HTMLInputElement>(null);
-  const searchCaps = caps(shortcuts.search);
-
-  useHotkey(shortcuts.search, () => searchRef.current?.focus());
+  const month = chosen ?? currentMonth();
 
   return (
-    // a container, so the search can see how wide the header is (below)
-    <PageHeader className="@container">
+    <PageHeader>
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
-      {/* On a phone the search takes a row of its own under the title and New. Wider, it grows
-          into the room between them but never under 12rem; where the title, the search and New
-          do not fit on one line (a narrow main zone, the editor open), the search takes a row of
-          its own under them, so New stays beside the title. */}
-      <PageHeaderControls className="sm:min-w-48 sm:flex-1 @max-lg:order-last @max-lg:basis-full">
-        <search className="w-full sm:max-w-80 sm:min-w-48">
-          <InputGroup className="w-full">
-            <InputGroupAddon>
-              <MagnifyingGlassIcon />
-            </InputGroupAddon>
-            <InputGroupInput
-              ref={searchRef}
-              type="search"
-              aria-label={m.tx_search_label()}
-              placeholder={m.tx_search_placeholder()}
-              value={q ?? ""}
-              onChange={(event) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, q: event.target.value || undefined }),
-                  replace: true,
-                })
-              }
-              onKeyDown={(event) => {
-                // Escape in the search clears it first, then leaves it
-                if (event.key === "Escape" && q) {
-                  event.preventDefault();
-                  void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
-                } else if (event.key === "Escape") event.currentTarget.blur();
-              }}
-            />
-            {searchCaps && (
-              <InputGroupAddon align="inline-end">
-                <ShortcutKeys keys={searchCaps} />
-              </InputGroupAddon>
-            )}
-          </InputGroup>
-        </search>
+      {/* the month sits where every screen keeps its period; on a phone it takes its own row */}
+      <PageHeaderControls>
+        {month === "all" ? (
+          <Button
+            variant="outline"
+            className="max-sm:w-full"
+            onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
+          >
+            <PlusIcon data-icon="inline-start" />
+            {m.tx_filter_month()}
+          </Button>
+        ) : (
+          <MonthPicker
+            month={month}
+            onMonthChange={(next) =>
+              void navigate({ search: (prev) => ({ ...prev, month: next }) })
+            }
+            className="max-sm:w-full"
+            clearLabel={m.tx_filter_remove_month()}
+            onClear={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
+          />
+        )}
       </PageHeaderControls>
       <PageHeaderActions>
         <Button
@@ -149,6 +130,52 @@ function Header() {
         </Button>
       </PageHeaderActions>
     </PageHeader>
+  );
+}
+
+/** The list's search, first in the filters' row. `/` focuses it; Esc clears it, then leaves it. */
+function Search() {
+  const { q } = route.useSearch();
+  const navigate = route.useNavigate();
+  const caps = useShortcutCaps();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const searchCaps = caps(shortcuts.search);
+
+  useHotkey(shortcuts.search, () => searchRef.current?.focus());
+
+  return (
+    <search className="w-full shrink-0 sm:w-80">
+      <InputGroup className="w-full">
+        <InputGroupAddon>
+          <MagnifyingGlassIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          ref={searchRef}
+          type="search"
+          aria-label={m.tx_search_label()}
+          placeholder={m.tx_search_placeholder()}
+          value={q ?? ""}
+          onChange={(event) =>
+            void navigate({
+              search: (prev) => ({ ...prev, q: event.target.value || undefined }),
+              replace: true,
+            })
+          }
+          onKeyDown={(event) => {
+            // Escape in the search clears it first, then leaves it
+            if (event.key === "Escape" && q) {
+              event.preventDefault();
+              void navigate({ search: (prev) => ({ ...prev, q: undefined }), replace: true });
+            } else if (event.key === "Escape") event.currentTarget.blur();
+          }}
+        />
+        {searchCaps && (
+          <InputGroupAddon align="inline-end">
+            <ShortcutKeys keys={searchCaps} />
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+    </search>
   );
 }
 
@@ -186,30 +213,13 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      {/* The filters on one line, then the month's totals on one line under them (a row of three
-          on a phone). Neither wraps: a line that does not fit scrolls sideways, so a filter chip
-          coming or going, or the editor opening beside the list, never moves the list. The month
-          picker fills its row on a phone, beside a filter chip if one fits. */}
+      {/* The search and the filter chips on one line, then the month's totals on one line under
+          them (a row of three on a phone). Neither wraps: a line that does not fit scrolls
+          sideways, so a filter chip coming or going, or the editor opening beside the list, never
+          moves the list. */}
       <PageToolbar className="flex-col flex-nowrap items-stretch">
         <ScrollRow wrap={false}>
-          {month === "all" ? (
-            <Button
-              variant="outline"
-              className="max-sm:flex-1"
-              onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
-            >
-              <PlusIcon data-icon="inline-start" />
-              {m.tx_filter_month()}
-            </Button>
-          ) : (
-            <MonthPicker
-              month={month}
-              onMonthChange={show}
-              className="max-sm:flex-1"
-              clearLabel={m.tx_filter_remove_month()}
-              onClear={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
-            />
-          )}
+          <Search />
           {account && (
             <FilterChip>
               <FilterChipLabel>{account.title}</FilterChipLabel>

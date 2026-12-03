@@ -505,8 +505,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
-  maps to a URL search param. On Transactions the filters are one line and the month's totals one
-  line under them; neither wraps (a line that does not fit scrolls sideways), so a chip coming or
+  maps to a URL search param. On Transactions the search leads the filters' line (the month is in
+  the page header, as on every screen) and the month's totals are one line under it; neither wraps (a line that does not fit scrolls sideways), so a chip coming or
   going, or the editor pane opening, never moves the list.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the

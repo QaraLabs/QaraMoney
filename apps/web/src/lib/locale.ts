@@ -8,7 +8,7 @@ import { getLocale, setLocale, type Locale } from "#/shared/i18n/runtime.js";
 export const localeAtom = createAtom<Locale>(getLocale());
 
 export function changeLocale(locale: Locale) {
-  // Stores the choice in localStorage. `reload: false` keeps the page, and with it any unsaved
+  // Stores the choice in a cookie. `reload: false` keeps the page, and with it any unsaved
   // work, instead of Paraglide's default full reload.
   void setLocale(locale, { reload: false });
   localeAtom.set(locale);

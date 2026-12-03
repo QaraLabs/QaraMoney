@@ -3,6 +3,26 @@
 How changes reach `main`, for people and agents alike. Coding rules live in
 [AGENTS.md](AGENTS.md). Visual rules live in [DESIGN.md](DESIGN.md).
 
+## Development
+
+The repository is a [Vite+](https://viteplus.dev) monorepo. Install the `vp` CLI, then:
+
+```bash
+vp install        # install dependencies
+vp run dev        # start the web app on http://localhost:3000
+vp check          # format, lint and type-check
+vp run ready      # check, test and build everything
+```
+
+- `apps/web` is the TanStack Start application, one Cloudflare Worker. The build prerenders a
+  single HTML shell into `apps/web/dist/client`, which Cloudflare serves for every page; the
+  worker (`apps/web/dist/server`) only answers `/api/receipt`. `vp run dev` and
+  `vp -C apps/web preview` run it in the Workers runtime locally.
+- `design/` holds the pen.dev design source, its exported previews, and the English dark demo
+  screenshots it uses in `design/screens/`.
+- Try your change on the demo (**Try the demo** on the landing page). Its data is synthetic and
+  lives in `apps/web/src/shared/api/zenmoney/fixture.ts`.
+
 ## One problem per PR
 
 - Each PR solves one underlying problem. Count problems, not files. One fix may touch a package,

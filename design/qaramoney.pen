@@ -943,7 +943,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -952,7 +953,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -961,7 +963,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1027,7 +1030,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1036,7 +1040,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1045,7 +1050,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1108,7 +1114,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1117,7 +1124,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1183,7 +1191,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1192,7 +1201,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1201,7 +1211,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1351,7 +1362,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1360,7 +1372,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1426,7 +1439,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1435,7 +1449,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1501,7 +1516,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1510,7 +1526,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1573,7 +1590,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1582,7 +1600,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -1710,7 +1729,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -1719,7 +1739,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -4861,7 +4882,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -4870,7 +4892,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -4879,7 +4902,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -4945,7 +4969,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -4954,7 +4979,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -4963,7 +4989,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5026,7 +5053,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5035,7 +5063,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5101,7 +5130,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5110,7 +5140,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5119,7 +5150,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5269,7 +5301,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5278,7 +5311,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5344,7 +5378,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5353,7 +5388,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5419,7 +5455,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5428,7 +5465,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5491,7 +5529,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5500,7 +5539,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -5628,7 +5668,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -5637,7 +5678,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8674,7 +8716,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8683,7 +8726,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8692,7 +8736,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8758,7 +8803,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8767,7 +8813,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8776,7 +8823,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8839,7 +8887,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8848,7 +8897,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8914,7 +8964,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8923,7 +8974,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -8932,7 +8984,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -9082,7 +9135,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "••••",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -9091,7 +9145,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -9157,7 +9212,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "••••",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -9166,7 +9222,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -9232,7 +9289,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "••••",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -9241,7 +9299,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -9304,7 +9363,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "••••",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -9313,7 +9373,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -9441,7 +9502,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -9450,7 +9512,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12074,7 +12137,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12083,7 +12147,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12092,7 +12157,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12158,7 +12224,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12167,7 +12234,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12176,7 +12244,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12239,7 +12308,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12248,7 +12318,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12314,7 +12385,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12323,7 +12395,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12332,7 +12405,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12482,7 +12556,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12491,7 +12566,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12557,7 +12633,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12566,7 +12643,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12632,7 +12710,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12641,7 +12720,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12704,7 +12784,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12713,7 +12794,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12841,7 +12923,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -12850,7 +12933,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -14593,7 +14677,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Contributions",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -14604,7 +14689,8 @@
                                       "fill": "$on-surface",
                                       "content": "+1 440 000 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -14639,7 +14725,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Withdrawals",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -14650,7 +14737,8 @@
                                       "fill": "$on-surface",
                                       "content": "−580 000 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -14685,7 +14773,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Interest",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -14696,7 +14785,8 @@
                                       "fill": "$on-surface",
                                       "content": "+365 680 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -14731,7 +14821,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Exchange rates",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -14742,7 +14833,8 @@
                                       "fill": "$on-surface",
                                       "content": "+139 360 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -17156,7 +17248,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17165,7 +17258,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17174,7 +17268,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17240,7 +17335,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17249,7 +17345,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17258,7 +17355,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17321,7 +17419,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17330,7 +17429,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17396,7 +17496,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17405,7 +17506,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17414,7 +17516,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17564,7 +17667,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17573,7 +17677,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17639,7 +17744,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17648,7 +17754,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17714,7 +17821,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17723,7 +17831,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17786,7 +17895,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17795,7 +17905,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -17923,7 +18034,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -17932,7 +18044,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -19675,7 +19788,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Contributions",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -19686,7 +19800,8 @@
                                       "fill": "$on-surface",
                                       "content": "+1 440 000 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -19721,7 +19836,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Withdrawals",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -19732,7 +19848,8 @@
                                       "fill": "$on-surface",
                                       "content": "−580 000 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -19767,7 +19884,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Interest",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -19778,7 +19896,8 @@
                                       "fill": "$on-surface",
                                       "content": "+365 680 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -19813,7 +19932,8 @@
                                           "fill": "$on-surface-variant",
                                           "content": "Exchange rates",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
@@ -19824,7 +19944,8 @@
                                       "fill": "$on-surface",
                                       "content": "+139 360 ₸",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -22248,7 +22369,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22257,7 +22379,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22266,7 +22389,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22332,7 +22456,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22341,7 +22466,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22350,7 +22476,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22413,7 +22540,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22422,7 +22550,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22488,7 +22617,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22497,7 +22627,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22506,7 +22637,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22656,7 +22788,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22665,7 +22798,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22731,7 +22865,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22740,7 +22875,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22806,7 +22942,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22815,7 +22952,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -22878,7 +23016,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -22887,7 +23026,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -23015,7 +23155,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -23024,7 +23165,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -23866,7 +24008,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Jan",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -23895,7 +24038,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Feb",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -23924,7 +24068,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Mar",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -23953,7 +24098,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Apr",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -23982,7 +24128,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "May",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24011,7 +24158,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Jun",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24040,7 +24188,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Jul",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24069,7 +24218,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Aug",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24098,7 +24248,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Sep",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24157,7 +24308,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Nov",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -24186,7 +24338,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Dec",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -26176,7 +26329,8 @@
                                   "fill": "$on-surface",
                                   "content": "73 688",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26185,7 +26339,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",00",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26194,7 +26349,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26260,7 +26416,8 @@
                                   "fill": "$on-surface",
                                   "content": "24 592",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26269,7 +26426,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",20",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26278,7 +26436,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26341,7 +26500,8 @@
                                   "fill": "$on-surface",
                                   "content": "16 800",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26350,7 +26510,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26416,7 +26577,8 @@
                                   "fill": "$on-surface",
                                   "content": "104",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26425,7 +26587,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": ",96",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26434,7 +26597,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26584,7 +26748,8 @@
                                   "fill": "$on-surface",
                                   "content": "3 940 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26593,7 +26758,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26659,7 +26825,8 @@
                                   "fill": "$on-surface",
                                   "content": "5 680",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26668,7 +26835,8 @@
                                   "fill": "$on-surface",
                                   "content": " USDT",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26734,7 +26902,8 @@
                                   "fill": "$on-surface",
                                   "content": "960 000",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26743,7 +26912,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26806,7 +26976,8 @@
                                   "fill": "$on-surface",
                                   "content": "1 280",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26815,7 +26986,8 @@
                                   "fill": "$on-surface",
                                   "content": " $",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -26943,7 +27115,8 @@
                                   "fill": "$on-surface",
                                   "content": "7 200",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -26952,7 +27125,8 @@
                                   "fill": "$on-surface",
                                   "content": " ₸",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -27554,7 +27728,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Jan",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -27622,7 +27797,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Feb",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -27690,7 +27866,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Mar",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -27758,7 +27935,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Apr",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -27826,7 +28004,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "May",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -27894,7 +28073,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Jun",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -28030,7 +28210,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Aug",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -28098,7 +28279,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Sep",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -28166,7 +28348,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Oct",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -28234,7 +28417,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Nov",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -28302,7 +28486,8 @@
                                       "fill": "$on-surface-faint",
                                       "content": "Dec",
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -30051,7 +30236,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Kaspi Gold",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30134,7 +30320,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Halyk",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30217,7 +30404,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Binance Funding",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30410,7 +30598,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Halyk deposit",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30493,7 +30682,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Binance Earn",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30576,7 +30766,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Freedom deposit",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30659,7 +30850,8 @@
                                   "fill": "$on-surface-variant",
                                   "content": "Safe USD",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "text",
@@ -30860,7 +31052,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Jan",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -30948,7 +31141,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Feb",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31036,7 +31230,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Mar",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31124,7 +31319,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Apr",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31212,7 +31408,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "May",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31300,7 +31497,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Jun",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31388,7 +31586,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Jul",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31476,7 +31675,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Aug",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31564,7 +31764,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Sep",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31740,7 +31941,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Nov",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -31828,7 +32030,8 @@
                                   "fill": "$on-surface-faint",
                                   "content": "Dec",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 11
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -33675,7 +33878,8 @@
                               "fill": "$on-surface-variant",
                               "content": "Balance",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -33839,7 +34043,8 @@
                                   "fill": "$on-surface",
                                   "content": "Kaspi Gold",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -33850,7 +34055,8 @@
                               "fill": "$on-surface",
                               "content": "184 250 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -33907,7 +34113,8 @@
                                   "fill": "$on-surface",
                                   "content": "Halyk",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -33918,7 +34125,8 @@
                               "fill": "$on-surface",
                               "content": "96 480.50 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -33975,7 +34183,8 @@
                                   "fill": "$on-surface",
                                   "content": "Cash",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -33986,7 +34195,8 @@
                               "fill": "$on-surface",
                               "content": "38 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34043,7 +34253,8 @@
                                   "fill": "$on-surface",
                                   "content": "Binance Funding",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -34054,7 +34265,8 @@
                               "fill": "$on-surface",
                               "content": "212.40 USDT",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -34196,7 +34408,8 @@
                                   "fill": "$on-surface",
                                   "content": "Halyk deposit",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -34207,7 +34420,8 @@
                               "fill": "$on-surface",
                               "content": "3 150 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34264,7 +34478,8 @@
                                   "fill": "$on-surface",
                                   "content": "Binance Earn",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -34275,7 +34490,8 @@
                               "fill": "$on-surface",
                               "content": "4 120 USDT",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34332,7 +34548,8 @@
                                   "fill": "$on-surface",
                                   "content": "Safe USD",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -34343,7 +34560,8 @@
                               "fill": "$on-surface",
                               "content": "2 300 $",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -34474,7 +34692,8 @@
                                   "fill": "$on-surface",
                                   "content": "Arman owes me",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -34485,7 +34704,8 @@
                               "fill": "$on-surface",
                               "content": "15 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -34662,7 +34882,8 @@
                                       "fill": "$on-surface",
                                       "content": "Groceries",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -34671,7 +34892,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · Magnum",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -34684,7 +34906,8 @@
                               "fill": "$on-surface",
                               "content": "8 640 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34747,7 +34970,8 @@
                                       "fill": "$on-surface",
                                       "content": "Salary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -34756,7 +34980,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Northwind",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -34769,7 +34994,8 @@
                               "fill": "$income",
                               "content": "+480 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34832,7 +35058,8 @@
                                       "fill": "$on-surface",
                                       "content": "Kaspi Gold → Halyk deposit",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -34841,7 +35068,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Transfer to savings",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -34854,7 +35082,8 @@
                               "fill": "$savings",
                               "content": "120 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -34917,7 +35146,8 @@
                                       "fill": "$on-surface",
                                       "content": "Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -34926,7 +35156,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · City Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -34939,7 +35170,8 @@
                               "fill": "$on-surface",
                               "content": "2 150 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -35002,7 +35234,8 @@
                                       "fill": "$on-surface",
                                       "content": "Restaurants",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -35011,7 +35244,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Del Papa",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -35024,7 +35258,8 @@
                               "fill": "$on-surface",
                               "content": "11 900 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -35863,7 +36098,8 @@
                                       "fill": "$on-surface",
                                       "content": "Groceries",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -35872,7 +36108,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · Magnum",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -35885,7 +36122,8 @@
                               "fill": "$on-surface",
                               "content": "8 640 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -35948,7 +36186,8 @@
                                       "fill": "$on-surface",
                                       "content": "Salary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -35957,7 +36196,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Northwind",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -35970,7 +36210,8 @@
                               "fill": "$income",
                               "content": "+480 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -36033,7 +36274,8 @@
                                       "fill": "$on-surface",
                                       "content": "Kaspi Gold → Halyk deposit",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -36042,7 +36284,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Transfer to savings",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -36055,7 +36298,8 @@
                               "fill": "$savings",
                               "content": "120 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -36118,7 +36362,8 @@
                                       "fill": "$on-surface",
                                       "content": "Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -36127,7 +36372,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · City Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -36140,7 +36386,8 @@
                               "fill": "$on-surface",
                               "content": "2 150 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -36203,7 +36450,8 @@
                                       "fill": "$on-surface",
                                       "content": "Restaurants",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -36212,7 +36460,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Del Papa",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -36225,7 +36474,8 @@
                               "fill": "$on-surface",
                               "content": "11 900 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -37064,7 +37314,8 @@
                                       "fill": "$on-surface",
                                       "content": "Groceries",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -37073,7 +37324,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · Magnum",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -37086,7 +37338,8 @@
                               "fill": "$on-surface",
                               "content": "8 640 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -37149,7 +37402,8 @@
                                       "fill": "$on-surface",
                                       "content": "Salary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -37158,7 +37412,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Northwind",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -37171,7 +37426,8 @@
                               "fill": "$income",
                               "content": "+480 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -37234,7 +37490,8 @@
                                       "fill": "$on-surface",
                                       "content": "Kaspi Gold → Halyk deposit",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -37243,7 +37500,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Transfer to savings",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -37256,7 +37514,8 @@
                               "fill": "$savings",
                               "content": "120 000 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -37319,7 +37578,8 @@
                                       "fill": "$on-surface",
                                       "content": "Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -37328,7 +37588,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Kaspi Gold · City Taxi",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -37341,7 +37602,8 @@
                               "fill": "$on-surface",
                               "content": "2 150 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -37404,7 +37666,8 @@
                                       "fill": "$on-surface",
                                       "content": "Restaurants",
                                       "fontFamily": "Inter",
-                                      "fontSize": 15
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
                                     },
                                     {
                                       "type": "text",
@@ -37413,7 +37676,8 @@
                                       "fill": "$on-surface-variant",
                                       "content": "Halyk · Del Papa",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -37426,7 +37690,8 @@
                               "fill": "$on-surface",
                               "content": "11 900 ₸",
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -37478,7 +37743,8 @@
                           "fill": "$on-surface",
                           "content": "212.40 USDT",
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -37497,7 +37763,8 @@
                           "fill": "$on-surface-variant",
                           "content": "In ₸ · rate of 1 Dec",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "text",
@@ -37506,7 +37773,831 @@
                           "fill": "$on-surface-variant",
                           "content": "108 750 ₸",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "A8q2p",
+          "x": 0,
+          "y": 7732,
+          "name": "Track · Landing",
+          "gap": 120,
+          "children": [
+            {
+              "type": "frame",
+              "id": "vibC1",
+              "name": "Landing",
+              "theme": {
+                "mode": "dark"
+              },
+              "clip": true,
+              "width": 1440,
+              "fill": "$background",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qM5Qi",
+                  "name": "Nav",
+                  "width": "fill_container",
+                  "padding": [
+                    20,
+                    120
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "O3jTz",
+                      "name": "Brand",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "j6zHv",
+                          "name": "Logo mark",
+                          "width": 47,
+                          "height": 22,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "d1y72",
+                              "x": 0,
+                              "y": 0.0483565510459276,
+                              "name": "Mark shape",
+                              "geometry": "M22.89097 0c6.24316 0.0042 11.83106 2.11961 16.39835 6.3933 4.19511 3.94583 6.64961 9.39764 6.82274 15.15445 0.21748 5.77743-1.85947 11.4062-5.77743 15.65743 2.69033 3.38583 4.12978 6.7906 5.33408 10.88858l-10.76826 0.0041c-0.31602-1.12558-1.68867-4.55711-2.59668-5.25394-2.6043 1.09482-5.38448 1.71137-8.20733 1.82017-20.18114 0.77223-31.9081-22.08675-18.10703-37.38498 4.34834-4.82012 10.48819-7.04589 16.90156-7.27911z",
+                              "fill": "#E9B949",
+                              "width": 21.05133741483512,
+                              "height": 21.95052683957107
+                            },
+                            {
+                              "type": "path",
+                              "id": "M5TYR",
+                              "x": 4.549707725737213,
+                              "y": 4.262494067166163,
+                              "name": "Mark shape",
+                              "geometry": "M11.54008 0.09586c7.19405-0.86873 13.72842 4.26402 14.58906 11.45962 0.86055 7.19561-4.27901 13.72485-11.475 14.57746-7.18467 0.85134-13.70078-4.27876-14.56006-11.46314-0.85928-7.18427 4.26328-13.70668 11.446-14.57394z",
+                              "fill": "$background",
+                              "width": 11.96752988008707,
+                              "height": 11.968488260938692
+                            },
+                            {
+                              "type": "path",
+                              "id": "L6bTFt",
+                              "x": 20.796271196754166,
+                              "y": 0.011116609383008721,
+                              "name": "Mark shape",
+                              "geometry": "M29.1984 5.11156c0.25976-0.29134 0.52539-0.57799 0.79591-0.85964 2.78906-2.86108 6.42577-4.17525 10.36425-4.24869 7.63477-0.1423 13.88086 4.42507 15.3418 12.04815 0.86816 4.52811 0.57422 9.14059 0.57129 13.7642l0.03515 17.91523-9.75488 0.00615 0.01758-17.75408c0-3.43368 0.17383-7.13808-0.2793-10.53885-0.45898-3.43964-2.90918-5.91542-6.49707-5.89784-7.92285 0.03877-6.80371 9.03726-6.80176 14.48546l0.00586 14.04557-0.00391 5.65252-9.67481 0.00644-0.00878-17.89287c0.00293-0.97878 0.01465-1.93492 0.00488-2.94349-0.0498-5.172 0.88087-12.78962-6.32128-13.32765-1.49512-0.11172-3.17189 0.26477-4.3877 1.18183-3.05078 2.30116-2.8457 6.67984-2.83984 10.09761 0.00292 1.6844 0.00196 3.21168 0.00292 4.81727l0.00293 18.06701-9.7624 0.004-0.00038-6.69839c-0.00157-1.08593-0.04981-2.65461 0.09638-3.69709 0.09092-0.64878 0.79424-1.98424 1.05917-2.73215 0.94961-2.63293 1.42559-5.41323 1.40606-8.21219 0.01758-2.87543-0.46015-5.7325-1.4124-8.44571-0.21474-0.62613-0.93945-2.02165-1.00986-2.513-0.15371-1.07186-0.09687-2.7011-0.09326-3.8093 0.01787-2.1531 0.01729-4.3063-0.00186-6.45941 2.94903-0.02168 5.89825-0.01533 8.84747 0.01895 0.01366 1.1958 0.03711 2.3915 0.07226 3.58692l0.29101-0.37991c2.10448-2.72327 4.28613-3.89114 7.68555-4.32634 0.41895-0.05879 1.50293-0.08652 1.92871-0.05674 4.69434 0.32806 7.24902 1.82436 10.32031 5.09603z",
+                              "fill": "$on-surface",
+                              "width": 25.70372880324583,
+                              "height": 19.961658386543995
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kbYYV",
+                          "name": "Brand Name",
+                          "fill": "$on-surface",
+                          "content": "QaraMoney",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kUn0n",
+                      "name": "Nav Actions",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KAotv",
+                          "name": "Nav Links",
+                          "gap": 24,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZPs0T",
+                              "name": "Language Menu",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "mIGHY",
+                                  "name": "Language Menu Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "globe",
+                                  "library": "phosphor",
+                                  "fill": "$on-surface-variant"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "GNHNR",
+                                  "name": "Language Menu Label",
+                                  "fill": "$on-surface-variant",
+                                  "content": "English",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "aBxwg",
+                                  "name": "Language Menu Chevron",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "caret-down",
+                                  "library": "phosphor",
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "r2f91",
+                              "name": "Theme Menu",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "v4R4Y3",
+                                  "name": "Theme Menu Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "monitor",
+                                  "library": "phosphor",
+                                  "fill": "$on-surface-variant"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "vHYUi",
+                                  "name": "Theme Menu Label",
+                                  "fill": "$on-surface-variant",
+                                  "content": "System",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "QYd78",
+                                  "name": "Theme Menu Chevron",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "caret-down",
+                                  "library": "phosphor",
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e39JA",
+                              "name": "GitHub Star",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "eZ6il",
+                                  "name": "GitHub Star Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "star",
+                                  "library": "phosphor",
+                                  "fill": "$savings"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UPBFR",
+                                  "name": "GitHub Star Label",
+                                  "fill": "$on-surface-variant",
+                                  "content": "Star on GitHub",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "k6Mse",
+                  "name": "Hero",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 64,
+                  "padding": [
+                    96,
+                    120,
+                    0,
+                    120
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KmAP4",
+                      "name": "Hero Copy",
+                      "width": 760,
+                      "layout": "vertical",
+                      "gap": 24,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dIeC1",
+                          "name": "Hero Title",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Your ZenMoney,\nseen clearly",
+                          "lineHeight": 1.02,
+                          "fontFamily": "Inter",
+                          "fontSize": 72,
+                          "fontWeight": "500",
+                          "letterSpacing": -2.6
+                        },
+                        {
+                          "type": "text",
+                          "id": "DEDZT",
+                          "name": "Hero Lead",
+                          "fill": "$on-surface-variant",
+                          "textGrowth": "fixed-width",
+                          "width": 640,
+                          "content": "An open-source web client for ZenMoney. Accounts, budgets and savings on a big screen.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 19,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aCxmn",
+                          "name": "Hero Actions",
+                          "gap": 12,
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "mtVvZ",
+                              "name": "Connect ZenMoney Button",
+                              "fill": "$primary",
+                              "cornerRadius": 10,
+                              "gap": 8,
+                              "padding": [
+                                12,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ia1xn",
+                                  "name": "Connect ZenMoney Label",
+                                  "fill": "$on-primary",
+                                  "content": "Connect ZenMoney",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IEQET",
+                              "name": "Try the demo Button",
+                              "fill": "$surface-raised",
+                              "cornerRadius": 10,
+                              "gap": 8,
+                              "padding": [
+                                12,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e0WCW3",
+                                  "name": "Try the demo Label",
+                                  "fill": "$on-surface",
+                                  "content": "Try the demo",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qskre",
+                      "name": "Hero Showcase",
+                      "width": "fill_container",
+                      "height": 760,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "G3PVC",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Desktop Shot",
+                          "clip": true,
+                          "width": 1056,
+                          "height": 660,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "screens/overview.png",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 14,
+                          "stroke": "$outline",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "outer",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#00000066",
+                            "offset": {
+                              "x": 0,
+                              "y": 24
+                            },
+                            "blur": 64
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rp2tB",
+                          "x": 900,
+                          "y": 96,
+                          "name": "Phone",
+                          "width": 300,
+                          "height": 648,
+                          "fill": "#1B1B1E",
+                          "cornerRadius": 42,
+                          "stroke": "#3A3A40",
+                          "strokeWidth": 1,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#000000AA",
+                            "offset": {
+                              "x": 0,
+                              "y": 24
+                            },
+                            "blur": 60
+                          },
+                          "padding": 7,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EDjAZ",
+                              "name": "Phone Screen",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "$background",
+                              "cornerRadius": 35,
+                              "layout": "vertical",
+                              "padding": [
+                                32,
+                                0,
+                                16,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Qjv6M",
+                                  "name": "Phone Shot",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "screens/overview-mobile.png",
+                                    "mode": "cover",
+                                    "transform": [
+                                      1,
+                                      0,
+                                      0,
+                                      1,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a8TGho",
+                  "name": "Features",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 128,
+                  "padding": [
+                    160,
+                    120,
+                    0,
+                    120
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gWRE7",
+                      "name": "Savings Feature",
+                      "width": "fill_container",
+                      "gap": 64,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bLeln",
+                          "name": "Savings Copy",
+                          "width": 357,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uYoGR",
+                              "name": "Savings Title",
+                              "fill": "$on-surface",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Savings",
+                              "lineHeight": 1.2,
+                              "fontFamily": "Inter",
+                              "fontSize": 24,
+                              "fontWeight": "500",
+                              "letterSpacing": -0.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "aH74B",
+                              "name": "Savings Text",
+                              "fill": "$on-surface-variant",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "What you put in, what it earned, and what the exchange rate took.",
+                              "lineHeight": 1.6,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S6L5qR",
+                          "name": "Savings Shot",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 386,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "screens/savings.png",
+                            "mode": "cover",
+                            "transform": [
+                              1.4007564084605688,
+                              0,
+                              0,
+                              1.6852039096730707,
+                              -0.40075640846056876,
+                              -0.14223120997640717
+                            ]
+                          },
+                          "cornerRadius": 12,
+                          "stroke": "$outline"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hPrjO",
+                      "name": "Where it went Feature",
+                      "width": "fill_container",
+                      "gap": 64,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "m27Iy",
+                          "name": "Savings Shot",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 381,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "screens/breakdown.png",
+                            "mode": "cover",
+                            "transform": [
+                              1.4007564084605688,
+                              0,
+                              0,
+                              1.7442874585731731,
+                              -0.40075640846056876,
+                              -0.48072562358276655
+                            ]
+                          },
+                          "cornerRadius": 12,
+                          "stroke": "$outline"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h53Jc4",
+                          "name": "Savings Copy",
+                          "width": 357,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cxuXU",
+                              "name": "Savings Title",
+                              "fill": "$on-surface",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Spending breakdown",
+                              "lineHeight": 1.2,
+                              "fontFamily": "Inter",
+                              "fontSize": 24,
+                              "fontWeight": "500",
+                              "letterSpacing": -0.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "UZxGR",
+                              "name": "Savings Text",
+                              "fill": "$on-surface-variant",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Categories and subcategories, against last month.",
+                              "lineHeight": 1.6,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NfsHU",
+                      "name": "Net worth Feature",
+                      "width": "fill_container",
+                      "gap": 64,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "z2gbpO",
+                          "name": "Savings Copy",
+                          "width": 357,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Tev1u",
+                              "name": "Savings Title",
+                              "fill": "$on-surface",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Net worth",
+                              "lineHeight": 1.2,
+                              "fontFamily": "Inter",
+                              "fontSize": 24,
+                              "fontWeight": "500",
+                              "letterSpacing": -0.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "y5J8tr",
+                              "name": "Savings Text",
+                              "fill": "$on-surface-variant",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A year of cards, savings, debts and loans.",
+                              "lineHeight": 1.6,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MiZPW",
+                          "name": "Savings Shot",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 356,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "screens/trends.png",
+                            "mode": "cover",
+                            "transform": [
+                              1.4007564084605688,
+                              0,
+                              0,
+                              1.8670649738610905,
+                              -0.40075640846056876,
+                              -0.15758028379387604
+                            ]
+                          },
+                          "cornerRadius": 12,
+                          "stroke": "$outline"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A8oH7",
+                      "name": "Transactions Feature",
+                      "width": "fill_container",
+                      "gap": 64,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ihQp8",
+                          "name": "Savings Shot",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 665,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "screens/transactions.png",
+                            "mode": "cover",
+                            "transform": [
+                              1.4007564084605688,
+                              0,
+                              0,
+                              1,
+                              -0.40075640846056876,
+                              0
+                            ]
+                          },
+                          "cornerRadius": 12,
+                          "stroke": "$outline"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vIoFF",
+                          "name": "Savings Copy",
+                          "width": 357,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n3Ldxd",
+                              "name": "Savings Title",
+                              "fill": "$on-surface",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Transactions",
+                              "lineHeight": 1.2,
+                              "fontFamily": "Inter",
+                              "fontSize": 24,
+                              "fontWeight": "500",
+                              "letterSpacing": -0.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "FtSkW",
+                              "name": "Savings Text",
+                              "fill": "$on-surface-variant",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Search, edit in place, and every item of a scanned receipt.",
+                              "lineHeight": 1.6,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bgGBp",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "stroke": "$outline",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "padding": [
+                    32,
+                    120,
+                    48,
+                    120
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "da4xV",
+                      "name": "Footer Left",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l08nE",
+                          "name": "Footer Name",
+                          "fill": "$on-surface",
+                          "content": "QaraMoney",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "IHqOM",
+                          "name": "Footer Note",
+                          "fill": "$on-surface-faint",
+                          "content": "Not affiliated with ZenMoney. MIT licence.",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     }

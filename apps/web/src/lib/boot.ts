@@ -1,25 +1,45 @@
-// Which screen the prerendered page prepares for before the app's scripts have loaded: the app for
-// a reader who was let in last time (a stored token or the demo), else the connect screen. It picks the skeleton shown first and the screen's code the page starts loading at once
-// (vite.config.ts). The hint is one word in localStorage and says nothing about the data; a wrong
-// guess only shows the other skeleton and loads the other screen's code.
+// Which screen a page prepares for before the app's scripts have loaded: the app for a reader who
+// will be let in (a token stored on this device, or this tab's demo), else the connect screen. In
+// the app's shell it picks the skeleton shown first and the screen's code the page starts loading
+// at once (vite.config.ts); on the prerendered landing page it sends that reader on to the app.
+// The hint is one word in localStorage and says nothing about the data; a wrong guess only shows
+// the other skeleton and loads the other screen's code, or the landing page.
 
 const STORAGE_KEY = "qaramoney-boot";
 
+/** "The demo is on" in this tab's sessionStorage; the session sets it, and a reload re-enters it. */
+export const DEMO_FLAG_KEY = "qaramoney-demo";
+
 export type BootScreen = "app" | "connect";
 
+const pickScreen = `var screen = "connect";
+  try {
+    if (localStorage.getItem(${JSON.stringify(STORAGE_KEY)}) === "app") screen = "app";
+    if (sessionStorage.getItem(${JSON.stringify(DEMO_FLAG_KEY)}) === "on") screen = "app";
+  } catch (e) {}`;
+
 /**
- * Runs as an inline script in the document head, before the first paint of the prerendered
- * shell. It sets `data-boot` on <html>, which the boot skeleton's classes and the route preloads
- * of the built page read.
+ * Runs as an inline script in the document head, before the first paint. It sets `data-boot` on
+ * <html>, which the boot skeleton's classes and the route preloads of the built shell read.
  */
 export const bootScript = `(function () {
-  var screen = "connect";
-  try { screen = localStorage.getItem(${JSON.stringify(STORAGE_KEY)}) || screen; } catch (e) {}
-  if (screen !== "app") screen = "connect";
+  ${pickScreen}
   document.documentElement.dataset.boot = screen;
 })();`;
 
-/** Called by the session gates with the screen they let the reader into. */
+/**
+ * Runs as an inline script in the landing page's head: a reader the app will let in goes to it
+ * before the landing page paints.
+ */
+export const landingRedirectScript = `(function () {
+  ${pickScreen}
+  if (screen === "app") location.replace("/overview");
+})();`;
+
+/**
+ * Called by the session gates with the screen they let the reader into: "app" only for a stored
+ * token, since the demo is remembered by its own flag and only in its tab.
+ */
 export function rememberBootScreen(screen: BootScreen) {
   try {
     localStorage.setItem(STORAGE_KEY, screen);

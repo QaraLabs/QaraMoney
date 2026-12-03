@@ -9,8 +9,8 @@ import { ensureSessionState, useSession } from "#/shared/api/zenmoney/session.ts
 import { AuthLayout } from "./-components/auth-layout.tsx";
 import { returnToSchema } from "./-lib/return-to.ts";
 
-// Connect: the screen for a reader without an open session. The session lives in IndexedDB, so it
-// renders in the browser only.
+// Connect: the screen for a reader without an open session, or with a token ZenMoney no longer
+// accepts. The session lives in IndexedDB, so it renders in the browser only.
 export const Route = createFileRoute("/(auth)")({
   ssr: false,
   validateSearch: z.object({ redirect: returnToSchema }),

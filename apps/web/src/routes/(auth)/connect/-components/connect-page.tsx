@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { EyeIcon, EyeSlashIcon, KeyIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -20,16 +21,17 @@ import {
 } from "#/components/ui/input-group.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { shownError } from "#/lib/field-error.ts";
-import { useConnect, useStartDemo } from "#/shared/api/zenmoney/session.ts";
+import { useConnect } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { sessionErrorMessage } from "../../-lib/error-message.ts";
 
 const TOKEN_PAGE = "https://zerro.app/token";
+const authRoute = getRouteApi("/(auth)");
 
 export function ConnectPage() {
   const connect = useConnect();
-  const demo = useStartDemo();
+  const { redirect: returnTo } = authRoute.useSearch();
   const [showToken, setShowToken] = useState(false);
 
   const form = useForm({
@@ -39,9 +41,6 @@ export function ConnectPage() {
       await connect.mutateAsync({ token: value.token.trim() }).catch(() => {});
     },
   });
-
-  const busy = connect.isPending || demo.isPending;
-  const failure = connect.error ?? demo.error;
 
   return (
     <>
@@ -83,7 +82,7 @@ export function ConnectPage() {
                           onChange={(event) => field.handleChange(event.target.value)}
                           onBlur={field.handleBlur}
                           aria-invalid={error ? true : undefined}
-                          disabled={busy}
+                          disabled={connect.isPending}
                         />
                         <InputGroupAddon align="inline-end">
                           <InputGroupButton
@@ -111,14 +110,14 @@ export function ConnectPage() {
                   );
                 }}
               </form.Field>
-              {failure && (
+              {connect.error && (
                 <Alert variant="destructive" role="alert">
                   <WarningIcon />
                   <AlertTitle>{m.connect_failed()}</AlertTitle>
-                  <AlertDescription>{sessionErrorMessage(failure)}</AlertDescription>
+                  <AlertDescription>{sessionErrorMessage(connect.error)}</AlertDescription>
                 </Alert>
               )}
-              <Button type="submit" size="lg" disabled={busy}>
+              <Button type="submit" size="lg" disabled={connect.isPending}>
                 {connect.isPending && <Spinner data-icon="inline-start" />}
                 {connect.isPending ? m.connect_submitting() : m.connect_submit()}
               </Button>
@@ -130,8 +129,12 @@ export function ConnectPage() {
       <Card size="sm">
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>{m.connect_demo_title()}</CardTitle>
-          <Button variant="secondary" disabled={busy} onClick={() => demo.mutate()}>
-            {demo.isPending && <Spinner data-icon="inline-start" />}
+          {/* the demo goes where connecting would have */}
+          <Button
+            variant="secondary"
+            render={<Link to="/demo" search={{ redirect: returnTo }} />}
+            nativeButton={false}
+          >
             {m.connect_demo()}
           </Button>
         </CardContent>

@@ -26,6 +26,8 @@ function fakeServer() {
   const pushes: { ts: number; payload: DiffPayload }[] = [];
   let clock = T0;
   let pulls = 0;
+  /** ZenMoney refuses the token (revoked or expired). */
+  let refused = false;
   const since = (ts: number): DiffResponse => {
     const merged: DiffResponse = { serverTimestamp: clock };
     for (const p of pushes) {
@@ -36,6 +38,7 @@ function fakeServer() {
   };
   const source: DataSource = {
     pull: async (ts) => {
+      if (refused) throw new ZenMoneyError(401, null);
       pulls++;
       if (ts === 0) {
         const full = structuredClone(d);
@@ -56,7 +59,7 @@ function fakeServer() {
     },
     receipt: async (code) => demoReceipt(code),
   };
-  return { source, pulls: () => pulls };
+  return { source, pulls: () => pulls, refuse: (on: boolean) => void (refused = on) };
 }
 
 const sessions: Session[] = [];
@@ -176,6 +179,24 @@ describe("session", () => {
     expect(collection("transaction")?.get(t.id)?.comment).toBe("now");
     await saving;
     expect(collection("transaction")?.get(t.id)?.comment).toBe("now");
+  });
+
+  it("a token ZenMoney stops accepting expires the session but keeps the data shown", async () => {
+    freshChannel();
+    const { session, server, state, collection } = setup();
+    await session.connect({ token: "good-token" });
+    const shown = collection("transaction")?.size;
+
+    server.refuse(true);
+    await expect(session.replica().sync()).rejects.toBeInstanceOf(ZenMoneyError);
+    expect(state()).toBe("expired");
+    expect(collection("transaction")?.size).toBe(shown);
+    expect(await session.token()).toBe("good-token");
+
+    // a sync that goes through after all reopens it
+    server.refuse(false);
+    await session.replica().sync();
+    expect(state()).toBe("ready");
   });
 
   it("the demo stores nothing, has no token, and signing out only ends it", async () => {

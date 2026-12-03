@@ -16,10 +16,9 @@ import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { hiddenGroups, setGroupHidden, panelCollapsed } from "#/lib/device-preferences.ts";
 import { useOverlay } from "#/lib/navigation.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
-import { useSession } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { DemoBanner } from "./demo-banner.tsx";
+import { SessionBanner } from "./session-banner.tsx";
 
 // The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
 // the `lg` breakpoint and collapses to a strip of account chips, with its toggle inside it;
@@ -30,7 +29,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const { account } = useSearch({ strict: false });
   const newTransaction = useNewTransaction();
-  const session = useSession();
   const wide = useMediaQuery("(min-width: 1024px)");
   const collapsed = useSelector(panelCollapsed.atom);
   const hidden = useSelector(hiddenGroups.atom);
@@ -121,7 +119,7 @@ export function AppShell() {
           </aside>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
-          {session === "demo" && <DemoBanner />}
+          <SessionBanner />
           <Outlet />
         </div>
       </div>

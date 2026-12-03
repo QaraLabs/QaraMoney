@@ -98,17 +98,20 @@ const config = defineConfig({
     // which the `prepare` compile reads too.
     paraglideVitePlugin({ project: "./project.inlang" }),
     tailwindcss(),
-    // One Cloudflare Worker, `qaramoney` (wrangler.jsonc), serves the app. Its pages are static:
-    // the build prerenders one HTML shell, and every route renders in the browser, so finance
-    // data never passes through server rendering. Cloudflare serves the shell as an asset for
-    // every page (`not_found_handling`), for free and without running the worker, so a deep link
-    // boots the app like `/` does. The worker runs only for what is not a file or a page: the
-    // receipt call (routes/api/receipt), the one request a browser cannot make itself. Tests run
-    // in Node, not in the Workers runtime the plugin starts.
+    // One Cloudflare Worker, `qaramoney` (wrangler.jsonc, src/server.ts), serves the app. Its
+    // app pages are static: the build prerenders one HTML shell, and every app route renders in
+    // the browser, so finance data never passes through server rendering. Cloudflare serves the
+    // shell as an asset for every page (`not_found_handling`), for free and without running the
+    // worker, so a deep link boots the app. The worker runs for the landing page (`/`), which
+    // it renders in the reader's language, and for the receipt call (routes/api/receipt), the one
+    // request a browser cannot make itself. Tests run in Node, not in the Workers runtime the
+    // plugin starts.
     !process.env.VITEST && cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart({
       spa: {
         enabled: true,
+        // Rendered for a path no route renders on the server; `/` is the landing page.
+        maskPath: "/_shell",
         prerender: {
           outputPath: "/index",
           onSuccess: async ({ html }) => {

@@ -1,16 +1,17 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { ensureSessionState } from "#/shared/api/zenmoney/session.ts";
+import { landingRedirectScript } from "#/lib/boot.ts";
+import { m } from "#/shared/i18n/messages.js";
 
 import { LandingPage } from "./-components/landing-page.tsx";
 
-// A reader with nothing on this device gets the landing page. One with a stored token or the demo
-// on goes to the month overview.
+// The landing page, the one page the build renders (vite.config.ts): it reads nothing from this
+// device, so it is the same for every reader. A reader the app will let in (a stored token, or
+// this tab's demo) is sent to the month overview by a head script, before the page paints.
 export const Route = createFileRoute("/")({
-  ssr: false,
-  beforeLoad: async ({ context }) => {
-    const state = await ensureSessionState(context.queryClient).catch(() => "empty" as const);
-    if (state !== "empty") throw redirect({ to: "/overview", replace: true });
-  },
+  head: () => ({
+    meta: [{ name: "description", content: m.landing_lead() }],
+    scripts: [{ children: landingRedirectScript }],
+  }),
   component: LandingPage,
 });

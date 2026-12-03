@@ -864,6 +864,19 @@ The token is read from storage only when shown and is dropped when hidden, when 
 and when the tab is hidden; it never enters the URL, the title, history state or a log. In the demo
 the card says there is no token instead of offering one.
 
+### Landing
+
+`/` is the page for a reader with nothing on this device (design: `Track · Landing`). It shows the
+app instead of describing it: a header (mark and name; the language and theme menus, then Star on GitHub with a filled
+`savings` star at the right edge), a
+display title with one line under it and the two actions, the Overview on a laptop with the phone
+overlapping its right edge (the phone alone on a phone screen), then four features in rows that swap sides, each a name, one
+line and a screenshot of one whole card of the app (Savings, Breakdown, Trends, and Transactions with a
+receipt open in the editor), and a footer with the name and a one-line note. Screenshots are the demo in the reader's
+language and theme, taken from the running demo into `apps/web/public/landing/`; never a card
+cut through its content, and no border of their own. No eyebrows, FAQ or marketing copy, no entrance animations; the page
+holds still.
+
 ## Motion
 
 The preset's own transitions, kept restrained: popovers, menus and tooltips fade and zoom in about

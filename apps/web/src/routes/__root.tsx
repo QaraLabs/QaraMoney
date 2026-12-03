@@ -5,6 +5,7 @@ import {
   ScriptOnce,
   Scripts,
   createRootRouteWithContext,
+  useMatch,
 } from "@tanstack/react-router";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -23,7 +24,7 @@ import { focusModalityScript } from "#/lib/focus-modality.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { themeScript } from "#/lib/theme.ts";
 import { m } from "#/shared/i18n/messages.js";
-import { baseLocale } from "#/shared/i18n/runtime.js";
+import { getLocale } from "#/shared/i18n/runtime.js";
 
 import appCss from "../styles.css?url";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
@@ -73,13 +74,17 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: RootComponent,
 });
 
-// The build prerenders only this document as a static shell, and every route renders in the
+// The build prerenders only this document as a static shell, and every app route renders in the
 // browser. Holding the outlet until hydration keeps the client's first render identical to the
-// shell, so React hydrates without a mismatch and no route content is ever prerendered. Until
-// then the shell shows the boot skeleton, so the page is never blank while the scripts load.
+// shell, so React hydrates without a mismatch and no finance screen is ever rendered on a server.
+// Until then the shell shows the boot skeleton, so the page is never blank while the scripts load.
+// The landing page is the exception: the worker renders it for each request (src/server.ts), so
+// its outlet is not held back.
 function RootComponent() {
   const locale = useSelector(localeAtom);
   const characterKeys = useSelector(characterKeyShortcuts.atom);
+  const landing = useMatch({ from: "/", shouldThrow: false });
+  const outlet = <Outlet key={locale} />;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -91,19 +96,18 @@ function RootComponent() {
   // Single-key shortcuts (N, /, J, K, [ and ]) can be turned off in Settings (WCAG 2.1.4).
   return (
     <HotkeysProvider suspendCharacterKeys={!characterKeys}>
-      <ClientOnly fallback={<BootSkeleton />}>
-        <Outlet key={locale} />
-      </ClientOnly>
+      {landing ? outlet : <ClientOnly fallback={<BootSkeleton />}>{outlet}</ClientOnly>}
     </HotkeysProvider>
   );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // The shell is prerendered once, in the base locale. RootComponent sets the reader's
-    // locale after hydration. The theme and boot scripts set the `dark` class and `data-boot`
-    // before first paint, so <html> differs from the prerendered markup on purpose.
-    <html lang={baseLocale} suppressHydrationWarning>
+    // The shell is prerendered once, in the base locale, and RootComponent sets the reader's
+    // locale after hydration; the landing page is rendered in it. The theme and boot scripts set
+    // the `dark` class and `data-boot` before first paint, so <html> differs from the rendered
+    // markup on purpose.
+    <html lang={getLocale()} suppressHydrationWarning>
       <head>
         <HeadContent />
         <ScriptOnce children={themeScript} />

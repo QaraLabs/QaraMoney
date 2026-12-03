@@ -1,4 +1,5 @@
-// Session lifecycle: nothing stored, ready (a token on this device), or the demo. The engine lives outside React, one
+// Session lifecycle: nothing stored, ready (a token on this device), expired (a token ZenMoney no longer accepts), or
+// the demo. The engine lives outside React, one
 // per QueryClient. The open replica's TanStack DB collections are in `collectionsAtom`; the entity modules read them
 // with live queries through `useCollections()`, and get null while no session is open.
 //
@@ -10,9 +11,11 @@
 //   The token and the data are in IndexedDB (see storage.ts), so the session state is only known in the browser; on
 //   the server `useSession()` stays 'loading'.
 // - Gate routes on `useSession()` / `ensureSessionState()`: 'empty' -> connect screen (a token, or "try the demo"
-//   calling `useStartDemo()`), 'ready' or 'demo' -> the app. A stored token reopens on load: the cache shows first,
-//   then a background sync.
-// - Demo mode: `useStartDemo().mutate()` loads the synthetic dataset in memory. Only "the demo is on" is kept, in
+//   linking to `/demo`, whose route calls `startDemo()`), 'ready', 'expired' or 'demo' -> the app. A stored token reopens on load: the cache
+//   shows first, then a background sync.
+// - Expired: a sync answered 401/403. The cached data stays open, auto-sync stops, and the app asks the reader to
+//   connect again, which replaces the token and the data. A later sync that succeeds (a manual one) makes it ready.
+// - Demo mode: `startDemo(queryClient)` (the `/demo` route) loads the synthetic dataset in memory. Only "the demo is on" is kept, in
 //   this tab's sessionStorage, so a reload re-enters the demo with a fresh dataset (edits made in it are lost);
 //   `useSignOut()` ends it.
 // - Signing out deletes the token and every cached row from this device and signs out every tab.
@@ -27,6 +30,8 @@ import {
 } from "@tanstack/react-query";
 import { createAtom, useSelector } from "@tanstack/react-store";
 import { z } from "zod";
+
+import { DEMO_FLAG_KEY } from "#/lib/boot.ts";
 
 import { ZenMoneyError } from "./client";
 import { sessionKeys, syncStatusQuery, zenmoneyKeys } from "./keys";
@@ -43,7 +48,7 @@ import type { ReceiptDetails } from "./receipts";
 import { demoSource, zenmoneySource, type DataSource } from "./source";
 import { deleteEncryptedVault, indexedDbStorage, LocalData, type DataStorage } from "./storage";
 
-export type SessionState = "loading" | "empty" | "ready" | "demo";
+export type SessionState = "loading" | "empty" | "ready" | "expired" | "demo";
 type KnownState = Exclude<SessionState, "loading">;
 
 /** ZenMoney refused the token (HTTP 401/403). Nothing was stored. */
@@ -91,7 +96,7 @@ const messageSchema = z.discriminatedUnion("type", [
 type Message = z.infer<typeof messageSchema>;
 
 interface Active {
-  readonly mode: "ready" | "demo";
+  readonly mode: "ready" | "expired" | "demo";
   readonly replica: Replica;
   /** Holds the token; the session keeps it nowhere else. */
   readonly source: DataSource;
@@ -212,7 +217,7 @@ export class Session {
   }
 
   /** Reopens without asking: this tab's demo, or the token stored on this device. */
-  private async resume(): Promise<Active["mode"] | null> {
+  private async resume(): Promise<"ready" | "demo" | null> {
     const generation = this.generation;
     if (this.deps.demoFlag.get()) {
       const source = this.deps.demoSource();
@@ -256,22 +261,47 @@ export class Session {
   private publishing(): Pick<ReplicaOptions, "onStatus" | "onChanged"> {
     const client = this.queryClient;
     return {
-      onStatus: (status) => client.setQueryData(syncStatusQuery().queryKey, status),
+      onStatus: (status) => {
+        client.setQueryData(syncStatusQuery().queryKey, status);
+        if (status.syncing) return;
+        if (status.error?.code === "unauthorized") this.expire();
+        else if (!status.error) this.unexpire();
+      },
       onChanged: () => {
         if (this.active?.mode === "ready") this.post({ type: "synced" });
       },
     };
   }
 
-  private activate(mode: Active["mode"], replica: Replica, source: DataSource, sync: boolean) {
-    const autoSync = this.deps.autoSync;
-    const stop = autoSync ? startAutoSync(() => replica.sync(), autoSync) : () => {};
-    this.active = { mode, replica, source, stop };
+  private activate(mode: "ready" | "demo", replica: Replica, source: DataSource, sync: boolean) {
+    this.active = { mode, replica, source, stop: this.startAutoSync(replica) };
     this.collectionsAtom.set(replica.collections);
     if (mode === "demo") this.deps.demoFlag.set(true);
     this.setState(mode);
     // the error lands in the sync status
     if (sync) replica.sync().catch(() => {});
+  }
+
+  private startAutoSync(replica: Replica): () => void {
+    const autoSync = this.deps.autoSync;
+    return autoSync ? startAutoSync(() => replica.sync(), autoSync) : () => {};
+  }
+
+  /** ZenMoney refused the stored token: keep what is open, stop syncing on its own. */
+  private expire(): void {
+    const active = this.active;
+    if (active?.mode !== "ready") return;
+    active.stop();
+    this.active = { ...active, mode: "expired", stop: () => {} };
+    this.setState("expired");
+  }
+
+  /** A sync went through after all (the token works again): back to syncing on its own. */
+  private unexpire(): void {
+    const active = this.active;
+    if (active?.mode !== "expired") return;
+    this.active = { ...active, mode: "ready", stop: this.startAutoSync(active.replica) };
+    this.setState("ready");
   }
 
   private assertCurrent(generation: number, replica: Replica): void {
@@ -322,8 +352,6 @@ export class Session {
   }
 }
 
-const DEMO_FLAG = "qaramoney-demo";
-
 function defaultDeps(): SessionDeps {
   const browser = typeof window !== "undefined";
   // the encrypted vault of earlier versions is not migrated; connecting again rebuilds the data
@@ -341,15 +369,15 @@ function defaultDeps(): SessionDeps {
       // sessionStorage is per tab and gone with it; blocked storage (or the server) means no demo to reopen
       get: () => {
         try {
-          return sessionStorage.getItem(DEMO_FLAG) === "on";
+          return sessionStorage.getItem(DEMO_FLAG_KEY) === "on";
         } catch {
           return false;
         }
       },
       set: (on) => {
         try {
-          if (on) sessionStorage.setItem(DEMO_FLAG, "on");
-          else sessionStorage.removeItem(DEMO_FLAG);
+          if (on) sessionStorage.setItem(DEMO_FLAG_KEY, "on");
+          else sessionStorage.removeItem(DEMO_FLAG_KEY);
         } catch {
           // not remembered: a reload leaves the demo
         }
@@ -376,6 +404,10 @@ export const ensureSessionState = (queryClient: QueryClient): Promise<KnownState
   return queryClient.ensureQueryData(session.stateQuery);
 };
 
+/** Opens the demo, closing whatever session this tab has open; for the `/demo` route. */
+export const startDemo = (queryClient: QueryClient): Promise<void> =>
+  sessionFor(queryClient).startDemo();
+
 // ---- hooks ----
 
 export function useSession(): SessionState {
@@ -390,11 +422,6 @@ export function useSession(): SessionState {
 export function useConnect() {
   const session = sessionFor(useQueryClient());
   return useMutation({ mutationFn: (input: { token: string }) => session.connect(input) });
-}
-
-export function useStartDemo() {
-  const session = sessionFor(useQueryClient());
-  return useMutation({ mutationFn: () => session.startDemo() });
 }
 
 /** Signs out, deleting everything this device stored; in the demo, ends the demo. */

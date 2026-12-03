@@ -6,7 +6,7 @@ export default defineConfig({
   outdir: "./src/shared/i18n",
   outputStructure: "message-modules",
   emitTsDeclarations: true,
-  // There is no server and no locale in the URL. A stored choice wins, then the browser's
-  // languages, then English.
-  strategy: ["localStorage", "preferredLanguage", "baseLocale"],
+  // No locale in the URL. A stored choice wins, then the browser's languages, then English. The
+  // choice is a cookie so the server, which renders the landing page, reads it too (src/server.ts).
+  strategy: ["cookie", "preferredLanguage", "baseLocale"],
 });

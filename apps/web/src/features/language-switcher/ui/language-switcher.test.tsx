@@ -10,7 +10,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 afterEach(() => {
   document.body.replaceChildren();
-  localStorage.clear();
+  document.cookie = "PARAGLIDE_LOCALE=; max-age=0; path=/";
 });
 
 test("switching to Russian re-renders messages without reloading the page", async () => {
@@ -35,7 +35,7 @@ test("switching to Russian re-renders messages without reloading the page", asyn
 
   expect(title()).toBe("Язык");
   expect(russian.getAttribute("aria-pressed")).toBe("true");
-  expect(localStorage.getItem("PARAGLIDE_LOCALE")).toBe("ru");
+  expect(document.cookie).toContain("PARAGLIDE_LOCALE=ru");
   expect(reload).not.toHaveBeenCalled();
 
   await act(async () => {

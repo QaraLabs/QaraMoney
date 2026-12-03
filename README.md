@@ -1,24 +1,29 @@
 # QaraMoney
 
-Open-source personal finance web app for [ZenMoney](https://zenmoney.ru) users: accounts, transactions with receipt items, planned operations, budgets and analytics.
-Everything runs in your browser: the app syncs with the ZenMoney API directly and keeps your token and its copy of your data in this browser's storage, unencrypted, where they stay until you sign out. One thing a browser cannot do is read a receipt's items, because ZenMoney's receipt endpoint does not allow calls from websites; the app's own server makes that one call and keeps nothing.
+See where your money went and what you have kept. QaraMoney is an independent, open-source web app
+for [ZenMoney](https://zenmoney.ru) that puts your accounts, transactions, budgets and savings on a
+big screen. Try the demo from the landing page or connect your ZenMoney account.
 
-Live at [qaramoney.romanv.dev](https://qaramoney.romanv.dev).
+- See every account and currency in one balance, the month at a glance, and receipts down to the
+  line.
+- Follow your savings: what you put in, the interest it earned and what exchange rates did to it.
+- Add and edit transactions, plans and budgets. Changes sync back to ZenMoney, so your phone sees
+  them too.
 
-## Development
+[Open QaraMoney](https://qaramoney.romanv.dev) · [Deploy your own](#deploying-your-own) ·
+[Report a bug](https://github.com/QaraLabs/QaraMoney/issues)
 
-The repository is a [Vite+](https://viteplus.dev) monorepo. Install the `vp` CLI, then:
+![QaraMoney's month overview on a laptop and a phone, showing the demo data](.github/assets/qaramoney.png)
 
-```bash
-vp install        # install dependencies
-vp run dev        # start the web app on http://localhost:3000
-vp check          # format, lint and type-check
-vp run ready      # check, test and build everything
-```
+## Privacy
 
-- `apps/web` is the TanStack Start application, one Cloudflare Worker. The build prerenders a single HTML shell into `apps/web/dist/client`, which Cloudflare serves for every page; the worker (`apps/web/dist/server`) only answers `/api/receipt`. `vp run dev` and `vp -C apps/web preview` run it in the Workers runtime locally.
-- `design/` holds the pen.dev design source and exported previews.
-- [`DESIGN.md`](DESIGN.md) is the design system. [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) cover how to work in the repository.
+QaraMoney runs in your browser and syncs with the ZenMoney API directly. It keeps your token and its
+copy of your data in this browser's storage, unencrypted, until you sign out. There is nothing to sign
+up for and no analytics.
+
+A browser cannot read a receipt's items, because ZenMoney's receipt endpoint does not allow calls
+from websites. For that one call, the app's own server forwards your token and the receipt's QR
+text to ZenMoney and keeps nothing.
 
 ## Deploying your own
 
@@ -38,18 +43,18 @@ The app runs on Cloudflare's free plan as one Worker, `qaramoney`. CI (`.github/
 
 By hand: `vp run @qaramoney/web#deploy` builds and runs `wrangler deploy` (add `--domain` for a custom domain). Wrangler deploys the built config, `apps/web/dist/server/wrangler.json`, which the build points it to.
 
-### Free plan limits
+## Contributing
 
-| What               | Limit                                                          | What it means here                                                                                                                                                          |
-| ------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pages and files    | Unlimited (static assets are free)                             | Every page is the static shell, so serving the app costs nothing and runs no code, however many people use it.                                                              |
-| Files              | 20,000 per version, 25 MiB each                                | The build is about 730 files.                                                                                                                                               |
-| Worker requests    | 100,000 a day per account, reset at 00:00 UTC                  | Only reading a receipt runs the worker: one request per receipt, read once per session. Past the limit receipts fail until midnight UTC; the rest of the app is unaffected. |
-| Worker CPU time    | 10 ms per request                                              | The receipt call only forwards; waiting for ZenMoney does not count.                                                                                                        |
-| Receipt rate limit | 30 requests a minute per IP (set in `apps/web/wrangler.jsonc`) | Keeps one visitor from spending the daily quota.                                                                                                                            |
-| Worker size        | 3 MiB compressed                                               | The worker is about 1.2 MiB compressed.                                                                                                                                     |
-| Preview versions   | Kept per Cloudflare's version retention                        | One per pushed branch.                                                                                                                                                      |
+QaraMoney is a small project with limited review time. Small, focused fixes are the most likely to
+be merged. Open an issue before you start on a feature.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+- Report bugs and suggest features in [Issues](https://github.com/QaraLabs/QaraMoney/issues).
+- Build from source with the [development setup](CONTRIBUTING.md#development).
+  [AGENTS.md](AGENTS.md) covers the code and [DESIGN.md](DESIGN.md) the design system.
 
 ## License
 
-The code is MIT. The bank logos and category icons in `apps/web/src/shared/zenmoney-assets/` are ZenMoney's artwork, used with ZenMoney's permission and not covered by the MIT licence; see [`NOTICE.md`](NOTICE.md).
+The source code in this repository is licensed under the [MIT License](LICENSE). The bank logos and
+category icons in `apps/web/src/shared/zenmoney-assets/` are ZenMoney's artwork, used with
+ZenMoney's permission and not covered by the MIT License. See [NOTICE.md](NOTICE.md).

@@ -15,13 +15,13 @@ import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { dateOf, isoDate } from "#/lib/month.ts";
 import {
-  formatDateRange,
   isPreset,
   rangeDays,
   type DateRange,
   type Period,
   type PeriodPreset,
 } from "#/lib/period.ts";
+import { periodLabel, presetLabel } from "#/lib/period-label.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The span a screen covers (DESIGN.md, Period picker): one outlined control in the page header
@@ -38,30 +38,6 @@ import { m } from "#/shared/i18n/messages.js";
 //     onPeriodChange={(period) => navigate({ search: periodToSearch(period, "1y") })} />
 
 const CUSTOM = "custom";
-
-function presetLabel(preset: PeriodPreset, today: string): string {
-  switch (preset) {
-    case "1m":
-      return m.period_1m();
-    case "3m":
-      return m.period_3m();
-    case "ytd":
-      return m.period_ytd();
-    case "1y":
-      return m.period_1y();
-    case "last-year":
-      return m.period_year({ year: String(Number(today.slice(0, 4)) - 1) });
-    case "3y":
-      return m.period_3y();
-    case "all":
-      return m.period_all();
-  }
-}
-
-/** The label a period shows: its preset's name, or the picked days written out. */
-function periodLabel(period: Period, range: DateRange, today: string, locale: string): string {
-  return isPreset(period) ? presetLabel(period, today) : formatDateRange(range, locale);
-}
 
 interface PeriodPickerProps {
   period: Period;

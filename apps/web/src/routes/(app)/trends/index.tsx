@@ -1,27 +1,46 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { documentTitle } from "#/lib/document-title.ts";
+import { isoDate } from "#/lib/month.ts";
+import { periodFromSearch, periodSearchSchema, resolvePeriod } from "#/lib/period.ts";
+import { periodLabel } from "#/lib/period-label.ts";
+import { getLocale } from "#/shared/i18n/runtime.js";
 import { m } from "#/shared/i18n/messages.js";
 
 import { TrendsPage } from "./-components/trends-page.tsx";
-import { TREND_RANGES } from "./-lib/view.ts";
+import { TREND_RANGES, TRENDS_DEFAULT_PERIOD, TRENDS_PRESETS } from "./-lib/view.ts";
 
-// Trends (DESIGN.md, Trends): the range is in the URL, so a view can be shared and comes back on
-// reload. Without it: a year.
+// Trends (DESIGN.md, Trends): the period (a preset, or the first and last day: `lib/period.ts`) is
+// in the URL, so a view can be shared and comes back on reload. Without it: the past 12 months.
+// A link from before the picker says `range=1Y|3Y|All`; it opens the same preset.
 export const Route = createFileRoute("/(app)/trends/")({
   validateSearch: z.object({
+    ...periodSearchSchema,
     range: z.enum(TREND_RANGES).optional().catch(undefined),
   }),
-  head: ({ match: { search } }) => ({
-    meta: [
-      {
-        title: documentTitle(
-          m.nav_trends(),
-          { "1Y": m.period_1y, "3Y": m.period_3y, All: m.period_all }[search.range ?? "1Y"](),
-        ),
-      },
-    ],
-  }),
+  beforeLoad: ({ search }) => {
+    if (search.range === undefined) return;
+    const period = ({ "1Y": undefined, "3Y": "3y", All: "all" } as const)[search.range];
+    throw redirect({
+      to: "/trends",
+      search: { ...search, range: undefined, period },
+      replace: true,
+    });
+  },
+  head: ({ match: { search } }) => {
+    const today = isoDate(new Date());
+    const period = periodFromSearch(search, {
+      presets: TRENDS_PRESETS,
+      fallback: TRENDS_DEFAULT_PERIOD,
+      today,
+    });
+    const range = resolvePeriod(period, { today, first: null, unit: "month" });
+    return {
+      meta: [
+        { title: documentTitle(m.nav_trends(), periodLabel(period, range, today, getLocale())) },
+      ],
+    };
+  },
   component: TrendsPage,
 });

@@ -15,7 +15,6 @@ import {
   savingsFlowOf,
   savingsHeadline,
   savingsMovements,
-  savingsPeriod,
   savingsSampling,
   savingsSeries,
   savingsWaterfall,
@@ -368,36 +367,29 @@ describe("savings series, headline and accounts", () => {
   });
 });
 
-describe("savings periods", () => {
-  it("opens the day after the same date months back, so the opening balance is that date's", () => {
-    expect(savingsPeriod("1Y", "2026-12-02", null)).toEqual({
-      from: "2025-12-03",
-      to: "2026-12-03",
-    });
-    expect(savingsPeriod("3M", "2026-12-02", null)).toEqual({
-      from: "2026-09-03",
-      to: "2026-12-03",
-    });
-    expect(savingsPeriod("1M", "2026-01-15", null)).toEqual({
-      from: "2025-12-16",
-      to: "2026-01-16",
-    });
+describe("savings periods of any length", () => {
+  it("reads a single day from the balance the evening before to that evening's", () => {
+    const day = { from: "2026-01-05", to: "2026-01-06" };
+    expect(savingsSampling(day)).toEqual({ dates: ["2026-01-04", "2026-01-05"], step: 1 });
+    const w = savingsWaterfall(input({ period: day }));
+    expect(w.opening.date).toBe("2026-01-04");
+    expect(w.closing.date).toBe("2026-01-05");
   });
 
-  it("clamps to the shorter month and starts YTD on 1 January", () => {
-    expect(savingsPeriod("1M", "2026-03-31", null).from).toBe("2026-03-01");
-    expect(savingsPeriod("YTD", "2026-12-02", null)).toEqual({
-      from: "2026-01-01",
-      to: "2026-12-03",
-    });
-  });
-
-  it("starts All on the first day anything touched the set, else today", () => {
-    expect(savingsPeriod("All", "2026-12-02", "2024-05-10").from).toBe("2024-05-10");
-    expect(savingsPeriod("All", "2026-12-02", null)).toEqual({
-      from: "2026-12-02",
-      to: "2026-12-03",
-    });
+  it("adds up over a week across the new year and over many years", () => {
+    for (const period of [
+      { from: "2025-12-28", to: "2026-01-04" },
+      { from: "2015-01-01", to: "2026-12-03" },
+    ]) {
+      const w = savingsWaterfall(input({ period }));
+      const sum = sumMoney(KZT, [w.opening.value, ...w.buckets.map((b) => b.value)]);
+      expect(sum).toEqual(w.closing.value);
+      const series = savingsSeries(input({ period }));
+      expect(series.points[0]?.total).toEqual(w.opening.value);
+      expect(series.points.at(-1)?.total).toEqual(w.closing.value);
+      // a long span is sampled, never drawn day by day
+      expect(series.points.length).toBeLessThanOrEqual(62);
+    }
   });
 });
 

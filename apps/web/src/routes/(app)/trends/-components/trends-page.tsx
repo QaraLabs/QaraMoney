@@ -7,12 +7,11 @@ import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
-import { SegmentedControl } from "#/components/segmented-control.tsx";
+import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
-import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
@@ -21,7 +20,8 @@ import { formatDate } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { ratio, subtractMoney, sumMoney } from "#/lib/money.ts";
-import { currentMonth, isoDate, monthOf, monthRange } from "#/lib/month.ts";
+import { currentMonth, isoDate, monthOf } from "#/lib/month.ts";
+import { periodFromSearch, periodToSearch, resolvePeriod, type DateRange } from "#/lib/period.ts";
 import { shiftDate } from "#/lib/rates.ts";
 import { ACCOUNT_GROUPS, type AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
@@ -33,18 +33,19 @@ import { m } from "#/shared/i18n/messages.js";
 import {
   balanceHistoryRows,
   cashflowByMonth,
+  monthsBetween,
   netWorthByMonth,
-  trendMonths,
 } from "../-lib/trends.ts";
 import { loanProgress } from "../-lib/loans.ts";
-import { TREND_RANGES, type TrendRange } from "../-lib/view.ts";
+import { TRENDS_DEFAULT_PERIOD, TRENDS_PRESETS } from "../-lib/view.ts";
 import { BalanceHistory } from "./balance-history.tsx";
 import { CashflowChart } from "./cashflow-chart.tsx";
 import { LoansCard } from "./loans-card.tsx";
 import { NetWorthChart } from "./net-worth-chart.tsx";
 
 // Trends (DESIGN.md, Trends): net worth by month, income against expenses with the amount kept,
-// and balance history, over the range in the URL. The range is the page's one switch.
+// and balance history, over the period in the URL. The period is the page's one switch; the charts
+// draw the calendar months it touches, and count only its days.
 
 const route = getRouteApi("/(app)/trends/");
 
@@ -53,7 +54,15 @@ export function TrendsPage() {
   const navigate = route.useNavigate();
   const state = useLedger();
   const syncNow = useSyncNow();
-  const range = search.range ?? "1Y";
+  const today = isoDate(new Date());
+  const period = periodFromSearch(search, {
+    presets: TRENDS_PRESETS,
+    fallback: TRENDS_DEFAULT_PERIOD,
+    today,
+  });
+  // the first day anything happened, where the calendar starts and All opens: newest first
+  const oldest = useTransactions().data?.at(-1)?.date ?? null;
+  const range = resolvePeriod(period, { today, first: oldest, unit: "month" });
   // everything is valued in the main currency, which always has its instrument row
   const base = state.ledger?.instruments.get(state.ledger.currency);
 
@@ -62,22 +71,20 @@ export function TrendsPage() {
       <PageHeader>
         <PageHeaderTitle>{m.nav_trends()}</PageHeaderTitle>
         <PageHeaderControls>
-          <SegmentedControl
-            aria-label={m.analytics_range()}
+          <PeriodPicker
             className="max-sm:w-full"
-            values={TREND_RANGES}
-            value={range}
-            onValueChange={(next) =>
+            period={period}
+            range={range}
+            presets={TRENDS_PRESETS}
+            first={oldest}
+            today={today}
+            onPeriodChange={(next) =>
               void navigate({
-                search: (prev) => ({ ...prev, range: next === "1Y" ? undefined : next }),
+                search: (prev) => ({ ...prev, ...periodToSearch(next, TRENDS_DEFAULT_PERIOD) }),
                 replace: true,
               })
             }
-          >
-            <ToggleGroupItem value="1Y">1Y</ToggleGroupItem>
-            <ToggleGroupItem value="3Y">3Y</ToggleGroupItem>
-            <ToggleGroupItem value="All">{m.period_all_short()}</ToggleGroupItem>
-          </SegmentedControl>
+          />
         </PageHeaderControls>
       </PageHeader>
       {base && state.status === "ready" ? (
@@ -137,7 +144,7 @@ function TrendsContent({
 }: {
   ledger: Ledger;
   base: Instrument;
-  range: TrendRange;
+  range: DateRange;
 }) {
   const locale = useSelector(localeAtom);
   // the groups whose balances are hidden on this device (DESIGN.md, Hiding balances)
@@ -154,26 +161,25 @@ function TrendsContent({
   const everything = useTransactions().data;
   const markers = useReminderMarkers({ from: today }).data;
   const loansHidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("loans"));
-  // the first month anything happened, for All: the list is newest first
-  const oldest = everything?.at(-1)?.date;
-  const firstMonth = oldest === undefined ? null : monthOf(oldest);
-  const months = useMemo(() => trendMonths(range, now, firstMonth), [range, now, firstMonth]);
+  const { from, to } = range;
+  // the period's last day, today at the latest: the last month's balance is read on it
+  const end = shiftDate(to, -1);
+  const months = useMemo(() => monthsBetween(monthOf(from), monthOf(end)), [from, end]);
   const first = months[0] ?? now;
-  const { transactions, ctx } = useAnalyticsData(ledger, base, first, now, today);
+  const { transactions, ctx } = useAnalyticsData(ledger, base, first, months.at(-1) ?? now, today);
 
   const data = useMemo(() => {
     if (!transactions) return null;
+    const inPeriod = transactions.filter((t) => t.date >= from && t.date < to);
+    // the change is counted from the evening before the first day, so a week shows that week's
+    const before = shiftDate(from, -1);
     return {
-      worth: netWorthByMonth(all, transactions, months, ctx.rates, today),
-      flows: cashflowByMonth(transactions, months, ctx),
-      history: balanceHistoryRows(
-        all,
-        transactions,
-        { from: monthRange(first).from, to: shiftDate(today, 1) },
-        ctx.rates,
-      ),
+      opening: netWorthByMonth(all, transactions, [monthOf(before)], ctx.rates, before)[0],
+      worth: netWorthByMonth(all, transactions, months, ctx.rates, end),
+      flows: cashflowByMonth(inPeriod, months, ctx),
+      history: balanceHistoryRows(all, transactions, { from, to }, ctx.rates),
     };
-  }, [transactions, all, months, ctx, today, first]);
+  }, [transactions, all, months, ctx, from, to, end]);
 
   const loans = useMemo(
     () => (everything && markers ? loanProgress(all, everything, markers, today) : []),
@@ -183,8 +189,8 @@ function TrendsContent({
   if (!data) return <TrendsSkeleton />;
   const currency = ledger.currencyOf(base.id);
   const lastWorth = data.worth.at(-1);
-  const firstWorth = data.worth[0];
-  const change = lastWorth && firstWorth ? subtractMoney(lastWorth.total, firstWorth.total) : null;
+  const change =
+    lastWorth && data.opening ? subtractMoney(lastWorth.total, data.opening.total) : null;
   const income = sumMoney(
     base.id,
     data.flows.map((f) => f.income),

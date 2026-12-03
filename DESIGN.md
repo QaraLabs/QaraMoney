@@ -233,7 +233,7 @@ Three zones, left to right:
   apart. Controls never sit beside the title on a phone (`PageHeaderControls`): they take
   full-width rows under it, so a header has the same shape in every language. A row's main
   control fills it: the month picker, the search, a tab switch whose segments share the width;
-  the Savings periods share their row with the currency select, which keeps its width. A row of
+  the Savings period picker shares its row with the currency select, which keeps its width. A row of
   switches that does not fit scrolls sideways instead of wrapping (`ScrollRow`): it starts on the
   edge, bleeds to the screen's or the card's edge so the next switch peeks in, fades over that
   bleed, snaps to a switch and draws no scrollbar. Chart legends scroll the same way inside their
@@ -491,7 +491,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
 - **Stat.** Label in muted body, value in `headline`, optional delta. No card of its own when several sit in a row;
   they share one surface and are separated by spacing.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
-- **Segmented control.** Periods (`1M 3M YTD 1Y All`), view switches, theme and language.
+- **Segmented control.** View switches, theme and language.
   `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
   segments, the chosen one on `selected`.
 - **Switches above the content.** Prefer a separate page to a tab switch, and a compact menu to a
@@ -514,6 +514,14 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   month can be picked, with data or without, and arrows move through the grid. It writes the same
   `month` search param as the arrows and `[` `]`. On Transactions it is a filter and ends with a
   remove button that shows every month.
+- **Period picker.** The span Savings and Trends cover, as one outlined control in the page header
+  naming it ("Past 12 months", "1 Jan – 30 Jun 2026") with a calendar icon, at least as wide as
+  the longest preset so switching presets moves nothing. It opens the screen's presets in a list
+  beside a range calendar (two months from `lg`, one below; a sheet from the bottom on a phone,
+  the presets in two columns over the month): a preset applies at once; on the calendar the first press
+  picks the first day and the second the last, which applies. The calendar offers the first date
+  with data to today, Monday first. The chosen preset is pressed, a picked range shows as Custom.
+  The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included.
 - **Editor.** A tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
   edited as the transfer it is). The amount field is first, large, and accepts math
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
@@ -721,17 +729,20 @@ was open), each with its overall row, then a row per account, largest first, eac
 starting with its glyph or bank logo as in the accounts panel. An account that held
 nothing all period is left out; an archived one that held something is marked Archived. Savings
 rows are in the savings colour, loans in the negative one. Each card has its own crosshair:
-hovering a row moves it across that card's rows only, and they read out that day. The range (1Y
-3Y All) is the page's one switch, at the end of the title row, and on a phone the row under the
-title. Year in review is not designed yet.
+hovering a row moves it across that card's rows only, and they read out that day. The period
+picker (year to date, past 12 months, last year, past 3 years, all time, or days picked) is the
+page's one switch, at the end of the title row, and on a phone the row under the title. The charts
+draw the calendar months the period touches and count only its days; the change in net worth runs
+from the evening before its first day. Year in review is not designed yet.
 
 ### Savings
 
 The savings set is every account marked as savings or of type deposit, editable by the user.
 Everything is shown in one display currency with daily historical rates.
 
-1. **Headline.** Total savings, change over the period as a delta pill, period and currency
-   controls.
+1. **Headline.** Total savings, change over the period as a delta pill, the period picker (past
+   month, 3 months, year to date, past 12 months, last year, all time, or days picked) and the
+   currency.
 2. **Growth chart.** The value line in `savings` over a dashed net-contributions line. The gap
    between them is growth that the user did not deposit: interest and exchange-rate change. Hover
    shows the date, the total, each account, and contributions to date. A switch at the end of the legend's row stacks the area by

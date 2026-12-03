@@ -10,6 +10,7 @@ import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
+import { PeriodPicker } from "#/components/period-picker.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Stat, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
@@ -43,6 +44,7 @@ import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { sumMoney } from "#/lib/money.ts";
 import { isoDate } from "#/lib/month.ts";
+import { periodFromSearch, periodToSearch, resolvePeriod, type DateRange } from "#/lib/period.ts";
 import { ratesKeys, useRateTable } from "#/shared/api/rates/queries.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
@@ -57,17 +59,15 @@ import {
   savingsAccounts,
   savingsHeadline,
   savingsMovements,
-  savingsPeriod,
   savingsSampling,
   savingsSeries,
   savingsWaterfall,
 } from "../-lib/savings.ts";
 import {
   GROWTH_VIEWS,
-  periodLabel,
-  SAVINGS_PERIODS,
+  SAVINGS_DEFAULT_PERIOD,
+  SAVINGS_PRESETS,
   type GrowthView,
-  type SavingsPeriod,
   type WaterfallKind,
 } from "../-lib/view.ts";
 import { BucketSheetBody } from "./bucket-sheet.tsx";
@@ -121,7 +121,12 @@ function Savings({ ledger }: { ledger: Ledger }) {
   const chosen = useSelector(savingsSet.atom);
   const [editing, setEditing] = useState(false);
 
-  const periodKey = search.period ?? "1Y";
+  const today = isoDate(new Date());
+  const period = periodFromSearch(search, {
+    presets: SAVINGS_PRESETS,
+    fallback: SAVINGS_DEFAULT_PERIOD,
+    today,
+  });
   const view: GrowthView = search.view ?? "total";
   const accounts = useMemo(() => [...ledger.accountsById.values()], [ledger]);
   const savingsIds = useMemo(
@@ -141,6 +146,13 @@ function Savings({ ledger }: { ledger: Ledger }) {
     // only currencies with an instrument row can be a rate table's base
     return ids.filter((id) => ledger.instruments.has(id));
   }, [ledger, savingsIds]);
+  // the calendar starts, and All opens, on the first day anything touched the set
+  const transactions = useTransactions().data;
+  const first = useMemo(
+    () => (transactions ? firstSavingsDate(transactions, savingsIds) : null),
+    [transactions, savingsIds],
+  );
+  const range = resolvePeriod(period, { today, first });
   const currencyId =
     currencyIds.find((id) => ledger.currencyOf(id).shortTitle === search.currency) ??
     ledger.currency;
@@ -153,21 +165,17 @@ function Savings({ ledger }: { ledger: Ledger }) {
   const header = (
     <PageHeader>
       <PageHeaderTitle>{m.nav_savings()}</PageHeaderTitle>
-      {/* on a phone one row under the title: the periods share what the currency leaves */}
+      {/* on a phone one row under the title: the period takes what the currency leaves */}
       <PageHeaderControls className="max-sm:flex-nowrap">
-        <SegmentedControl
-          aria-label={m.savings_period()}
+        <PeriodPicker
           className="max-sm:min-w-0 max-sm:flex-1"
-          values={SAVINGS_PERIODS}
-          value={periodKey}
-          onValueChange={(period) => set({ period: period === "1Y" ? undefined : period })}
-        >
-          {SAVINGS_PERIODS.map((p) => (
-            <ToggleGroupItem key={p} value={p} aria-label={periodLabel(p)}>
-              {p === "All" ? m.period_all_short() : p}
-            </ToggleGroupItem>
-          ))}
-        </SegmentedControl>
+          period={period}
+          range={range}
+          presets={SAVINGS_PRESETS}
+          first={first}
+          today={today}
+          onPeriodChange={(next) => set(periodToSearch(next, SAVINGS_DEFAULT_PERIOD))}
+        />
         {currencyIds.length > 1 && (
           <Select
             items={currencyIds.map((id) => ({
@@ -245,7 +253,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
     <SavingsBody
       ledger={ledger}
       base={base}
-      periodKey={periodKey}
+      period={range}
       view={view}
       openBucket={search.bucket}
       savingsIds={savingsIds}
@@ -262,7 +270,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
 function SavingsBody({
   ledger,
   base,
-  periodKey,
+  period,
   view,
   openBucket,
   savingsIds,
@@ -274,7 +282,7 @@ function SavingsBody({
 }: {
   ledger: Ledger;
   base: Instrument;
-  periodKey: SavingsPeriod;
+  period: DateRange;
   view: GrowthView;
   openBucket: WaterfallKind | undefined;
   savingsIds: ReadonlySet<string>;
@@ -292,11 +300,7 @@ function SavingsBody({
   const currencyId = base.id;
   const currency = ledger.currencyOf(currencyId);
   const today = isoDate(new Date());
-  const first = useMemo(
-    () => (transactions ? firstSavingsDate(transactions, savingsIds) : null),
-    [transactions, savingsIds],
-  );
-  const { from, to } = savingsPeriod(periodKey, today, first);
+  const { from, to } = period;
   const sampling = useMemo(() => savingsSampling({ from, to }), [from, to]);
   const rates = useRateTable({
     base,
@@ -557,7 +561,6 @@ function SavingsBody({
         rows={data.accounts}
         ledger={ledger}
         currency={currency}
-        periodLabel={periodKey === "All" ? m.period_all_short() : periodKey}
         hidden={hidden}
         onEdit={onEdit}
       />

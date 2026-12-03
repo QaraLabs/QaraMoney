@@ -20,8 +20,6 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import { monthEnd, type AnalyticsContext } from "#/lib/breakdown.ts";
 
-import type { TrendRange } from "./view.ts";
-
 // Trends (DESIGN.md, Trends): net worth by month stacked by account group, income against
 // expenses per month with the amount kept, and balance history by day. Balances are rebuilt backwards from today's
 // (`balanceHistory`, which documents the limits) and converted at the rate of their own date.
@@ -48,18 +46,19 @@ export interface NetWorthMonth {
 /**
  * Net worth at each month's end, by account group (`accountGroup`: Cards and accounts, Savings, Debts, Loans).
  * Pass every account but service ones, archived too: an archived account still held money in the past.
+ * `end` is the last day read, today or a period's earlier last day: a month running past it is read on it.
  */
 export function netWorthByMonth(
   accounts: readonly Account[],
   transactions: readonly Transaction[],
   months: readonly Month[],
   rates: RateTable,
-  today: string,
+  end: string,
 ): NetWorthMonth[] {
-  const dates = months.map((m) => monthEnd(m, today));
+  const dates = months.map((m) => monthEnd(m, end));
   const history = balanceHistory(accounts, transactions, dates);
   return months.map((month, i) => {
-    const date = dates[i] ?? today;
+    const date = dates[i] ?? end;
     const byGroup = new Map<AccountGroup, Money>(
       ACCOUNT_GROUPS.map((g) => [g, { units: 0, instrument: rates.base }]),
     );
@@ -231,18 +230,4 @@ export function balanceHistoryRows(
     return [{ group, overall, accounts: members }];
   });
   return { dates, blocks };
-}
-
-/**
- * The months a range covers, ending with `last` (the current month): 12 or 36 of them, or every
- * month from the first one with a transaction. Never fewer than one.
- */
-export function trendMonths(range: TrendRange, last: Month, first: Month | null): Month[] {
-  const start =
-    range === "All"
-      ? first !== null && first < last
-        ? first
-        : last
-      : shiftMonth(last, range === "1Y" ? -11 : -35);
-  return monthsBetween(start, last);
 }

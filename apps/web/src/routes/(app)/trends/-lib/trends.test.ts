@@ -17,13 +17,7 @@ import {
   monthStrip,
   type AnalyticsContext,
 } from "#/lib/breakdown.ts";
-import {
-  balanceHistoryRows,
-  cashflowByMonth,
-  monthsBetween,
-  netWorthByMonth,
-  trendMonths,
-} from "./trends";
+import { balanceHistoryRows, cashflowByMonth, monthsBetween, netWorthByMonth } from "./trends";
 
 const USD = 1;
 const RUB = 2;
@@ -310,16 +304,6 @@ describe("folding the tail", () => {
     const folded = foldGroups(b, 2);
     expect(folded.top.map((g) => g.key)).toEqual(["green market"]);
     expect(folded.rest).toEqual({ total: kzt(13500), share: 13500 / 26500, count: 2 });
-  });
-});
-
-describe("trend ranges", () => {
-  it("ends with the current month and starts 12 or 36 months back, or at the first", () => {
-    expect(trendMonths("1Y", FEB, null)).toHaveLength(12);
-    expect(trendMonths("1Y", FEB, null)[0]).toBe("2025-03");
-    expect(trendMonths("3Y", FEB, null)).toHaveLength(36);
-    expect(trendMonths("All", FEB, JAN)).toEqual(["2026-01", "2026-02"]);
-    expect(trendMonths("All", FEB, null)).toEqual(["2026-02"]);
   });
 });
 

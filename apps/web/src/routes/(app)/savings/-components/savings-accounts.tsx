@@ -28,7 +28,7 @@ import { m } from "#/shared/i18n/messages.js";
 import type { SavingsAccountRow } from "../-lib/savings.ts";
 
 // Accounts (DESIGN.md, Savings 5): one row per savings account with its native balance, its value
-// in the display currency, its share of the total, its change over the period and its trend. A
+// in the display currency, its share of the total, its change over the period in the header and its trend. A
 // card too narrow for the table (a phone, a narrow window) shows a two-line row per account
 // instead of squeezing the figures.
 
@@ -36,14 +36,12 @@ export function SavingsAccounts({
   rows,
   ledger,
   currency,
-  periodLabel,
   hidden,
   onEdit,
 }: {
   rows: readonly SavingsAccountRow[];
   ledger: Ledger;
   currency: CurrencyInfo;
-  periodLabel: string;
   hidden: boolean;
   onEdit: () => void;
 }) {
@@ -119,7 +117,7 @@ export function SavingsAccounts({
                 <th>{m.savings_col_balance()}</th>
                 <th>{m.savings_col_in({ currency: currency.shortTitle })}</th>
                 <th>{m.savings_col_share()}</th>
-                <th>{m.savings_col_change({ period: periodLabel })}</th>
+                <th>{m.savings_col_change()}</th>
                 <th>
                   <span className="sr-only">{m.savings_col_trend()}</span>
                 </th>

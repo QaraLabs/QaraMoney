@@ -210,8 +210,6 @@
   "editor_save_failed": "Could not save",
   "editor_delete_failed": "Could not delete",
   "editor_undone": "ZenMoney did not take the change, so it was undone here.",
-  "editor_gone_title": "This transaction is gone",
-  "editor_gone_description": "It was deleted, maybe on another device.",
   "editor_problem_amount_invalid": "Type an amount, like 1200 or 1200+350.",
   "editor_problem_amount_not_positive": "The amount must be more than zero.",
   "editor_problem_currency_mismatch": "The amount is not in the account's currency.",
@@ -408,5 +406,8 @@
   "overview_today": "Today",
   "overview_vs": "{change} vs {month}",
   "demo_banner_short": "Demo data",
-  "demo_leave_short": "Leave"
+  "demo_leave_short": "Leave",
+  "not_found_title": "Page not found",
+  "not_found_description": "Nothing lives at this address. The link may be mistyped, or the page has moved.",
+  "not_found_home": "Go to Overview"
 }

@@ -2,8 +2,8 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { CopyIcon, MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { CopyIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
@@ -31,14 +31,6 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "#/components/ui/combobox.tsx";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "#/components/ui/empty.tsx";
 import {
   Field,
   FieldDescription,
@@ -151,23 +143,12 @@ export function TransactionEditor({
   );
 }
 
+// A transaction that is not there (an old link, or one deleted here or on another device while it
+// was open) closes quietly: the list it belongs to is what the reader sees next.
 function Gone({ onClose }: { onClose: () => void }) {
-  return (
-    <Empty className="flex-1">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <MagnifyingGlassIcon />
-        </EmptyMedia>
-        <EmptyTitle>{m.editor_gone_title()}</EmptyTitle>
-        <EmptyDescription>{m.editor_gone_description()}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="secondary" onClick={onClose}>
-          {m.close()}
-        </Button>
-      </EmptyContent>
-    </Empty>
-  );
+  // once, when it is found missing; the close handler is a new function on every render
+  useEffect(() => onClose(), []);
+  return null;
 }
 
 function EditorForm({

@@ -210,8 +210,6 @@
   "editor_save_failed": "Не удалось сохранить",
   "editor_delete_failed": "Не удалось удалить",
   "editor_undone": "ZenMoney не принял изменение, поэтому оно отменено и здесь.",
-  "editor_gone_title": "Этой операции больше нет",
-  "editor_gone_description": "Её удалили, возможно, на другом устройстве.",
   "editor_problem_amount_invalid": "Введите сумму, например 1200 или 1200+350.",
   "editor_problem_amount_not_positive": "Сумма должна быть больше нуля.",
   "editor_problem_currency_mismatch": "Сумма не в валюте счёта.",
@@ -412,5 +410,8 @@
   "overview_today": "Сегодня",
   "overview_vs": "{change} против {month}",
   "demo_banner_short": "Демо-данные",
-  "demo_leave_short": "Выйти"
+  "demo_leave_short": "Выйти",
+  "not_found_title": "Страница не найдена",
+  "not_found_description": "По этому адресу ничего нет. Возможно, в ссылке опечатка или страница переехала.",
+  "not_found_home": "Перейти к обзору"
 }

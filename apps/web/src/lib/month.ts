@@ -32,6 +32,8 @@ export const monthOf = (date: string): Month => monthSchema.parse(date.slice(0, 
 
 export const currentMonth = (now: Date = new Date()): Month => monthOf(isoDate(now));
 
+export const currentYear = (now: Date = new Date()): number => now.getFullYear();
+
 function parts(month: Month): [number, number] {
   const [year = 0, m = 1] = month.split("-").map(Number);
   return [year, m];

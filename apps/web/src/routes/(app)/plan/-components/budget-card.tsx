@@ -1,31 +1,27 @@
-import { useSelector } from "@tanstack/react-store";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
-import { Input } from "#/components/ui/input.tsx";
 import { Progress } from "#/components/ui/progress.tsx";
-import { toast } from "#/components/ui/toast.tsx";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, type BreakdownKind } from "#/lib/breakdown.ts";
 import { categoryColor } from "#/lib/category.ts";
-import { localeAtom } from "#/lib/locale.ts";
-import { amountInputText, evaluateAmount, subtractMoney } from "#/lib/money.ts";
+import { subtractMoney } from "#/lib/money.ts";
 import { isoDate, type Month } from "#/lib/month.ts";
-import { useBudgets, useSaveBudget } from "#/shared/api/zenmoney/budgets.ts";
+import { useBudgets } from "#/shared/api/zenmoney/budgets.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { budgetRow, budgetView, usedShare, type BudgetLine } from "../-lib/budget.ts";
+import { budgetView, usedShare, type BudgetLine } from "../-lib/budget.ts";
+import { PlanField } from "./plan-field.tsx";
 
 // The month's budget (DESIGN.md, Plans): the total planned against the total, then each category
-// with its bar, what it took of its plan and what is left, its subcategories under it. A plan is
-// typed in place and saved on Enter or on leaving the field; an empty one goes back to the
-// month's planned operations. Amounts are in the main currency, as ZenMoney keeps budgets.
+// with its bar, what it took of its plan and what is left, its subcategories under it, and its plan
+// typed in place (`PlanField`). Amounts are in the main currency, as ZenMoney keeps budgets.
 
 export function BudgetCard({
   ledger,
@@ -40,7 +36,7 @@ export function BudgetCard({
 }) {
   const today = isoDate(new Date());
   const { transactions, ctx } = useAnalyticsData(ledger, base, month, month, today);
-  const budgets = useBudgets(month).data;
+  const budgets = useBudgets(month, month).data;
   const markers = useReminderMarkers().data;
 
   const view = useMemo(
@@ -151,37 +147,10 @@ function BudgetRow({
   /** The category's own part, beside its subcategories. */
   own?: boolean;
 }) {
-  const locale = useSelector(localeAtom);
-  const save = useSaveBudget();
   const currency = ledger.currencyOf(ledger.currency);
   const share = usedShare(line);
   const over = share !== null && share > 1 && kind === "expense";
   const name = own ? m.plan_budget_own({ name: line.tag.title }) : line.tag.title;
-  const shown = line.locked ? amountInputText(line.plan.units, locale) : "";
-  const [text, setText] = useState(shown);
-  const [editing, setEditing] = useState(false);
-
-  const commit = () => {
-    setEditing(false);
-    const trimmed = text.trim();
-    if (trimmed === shown) return;
-    const units = trimmed === "" ? null : evaluateAmount(trimmed);
-    if (trimmed !== "" && (units === null || units < 0)) {
-      setText(shown);
-      return;
-    }
-    save.mutate(
-      budgetRow({ month, tag: line.tag.id, kind, amount: units }, line.row, ledger.user.id),
-      {
-        onError: () =>
-          toast.add({
-            title: m.editor_save_failed(),
-            description: m.editor_undone(),
-            type: "error",
-          }),
-      },
-    );
-  };
 
   return (
     <div className="flex items-center gap-3">
@@ -217,29 +186,17 @@ function BudgetRow({
         />
       </div>
       {editable && (
-        // Enter saves (the field's own submit); leaving the field saves too
-        <form
+        <PlanField
+          plan={line.plan}
+          locked={line.locked}
+          row={line.row}
+          month={month}
+          tag={line.tag.id}
+          kind={kind}
+          user={ledger.user.id}
+          label={m.plan_budget_field({ name })}
           className="shrink-0"
-          onSubmit={(event) => {
-            event.preventDefault();
-            event.currentTarget.querySelector("input")?.blur();
-          }}
-        >
-          <Input
-            aria-label={m.plan_budget_field({ name })}
-            inputMode="decimal"
-            autoComplete="off"
-            className="w-28 text-right tabular-nums"
-            placeholder={line.locked ? undefined : amountInputText(line.plan.units, locale)}
-            value={editing ? text : shown}
-            onFocus={() => {
-              setText(shown);
-              setEditing(true);
-            }}
-            onChange={(event) => setText(event.target.value)}
-            onBlur={commit}
-          />
-        </form>
+        />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 // Monthly budgets: one row per (tag, month), no id. Saving a row for an existing (tag, month) replaces it.
-import { eq, useLiveQuery } from "@tanstack/react-db";
+import { and, gte, lte, useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 
 import { fromUnits, type Money } from "#/lib/money";
@@ -10,15 +10,18 @@ import { liveResult, toRows, useCollections, useReplica } from "./session";
 export type { Budget };
 export { GLOBAL_BUDGET_TAG };
 
-/** Budgets of a month ('YYYY-MM'). Amounts are in the user's main currency. */
-export function useBudgets(month: string) {
+/** Budgets of the months `first` to `last` ('YYYY-MM'), both included. Amounts are in the user's main currency. */
+export function useBudgets(first: string, last: string) {
   const collections = useCollections();
-  const date = `${month}-01`;
+  const from = `${first}-01`;
+  const to = `${last}-01`;
   return liveResult(
     useLiveQuery({
       query: (q) =>
         collections
-          ? q.from({ b: collections.budget }).where(({ b }) => eq(b.date, date))
+          ? q
+              .from({ b: collections.budget })
+              .where(({ b }) => and(gte(b.date, from), lte(b.date, to)))
           : undefined,
     }),
   );

@@ -57,7 +57,7 @@ export function budgetView(input: {
   readonly budgets: readonly Budget[];
   readonly markers: readonly ReminderMarker[];
   /** The month's breakdown by category on the same side, in `currency`. */
-  readonly breakdown: MonthBreakdown;
+  readonly breakdown: Pick<MonthBreakdown, "groups" | "total">;
 }): BudgetView {
   const { kind, currency } = input;
   const zero = money(0, currency);
@@ -161,6 +161,22 @@ export function budgetRow(
   return input.kind === "expense"
     ? { ...base, outcome: value, outcomeLock: locked }
     : { ...base, income: value, incomeLock: locked };
+}
+
+/**
+ * A plan copied to another month: `target`'s row (or a new one) with this side as `source` has it, the
+ * amount and whether it is locked, and the other side kept. No source row copies "no plan".
+ */
+export function copiedRow(
+  input: { readonly month: Month; readonly tag: string; readonly kind: BreakdownKind },
+  source: Budget | undefined,
+  target: Budget | undefined,
+  user: number,
+): Budget {
+  const base = target ?? buildBudget({ month: input.month, tag: input.tag }, { user });
+  return input.kind === "expense"
+    ? { ...base, outcome: source?.outcome ?? 0, outcomeLock: source?.outcomeLock ?? false }
+    : { ...base, income: source?.income ?? 0, incomeLock: source?.incomeLock ?? false };
 }
 
 /** The share of the plan used, for the bar; null with no plan. */

@@ -11,7 +11,6 @@ import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
   PageHeader,
-  PageHeaderActions,
   PageHeaderControls,
   PageHeaderTitle,
   PageToolbar,
@@ -85,7 +84,6 @@ export function TransactionsPage() {
 function Header() {
   const { month: chosen } = route.useSearch();
   const navigate = route.useNavigate();
-  const caps = useShortcutCaps();
   const month = chosen ?? currentMonth();
 
   return (
@@ -114,21 +112,6 @@ function Header() {
           />
         )}
       </PageHeaderControls>
-      <PageHeaderActions>
-        <Button
-          render={
-            <Link
-              to="/transactions"
-              search={(prev) => ({ ...prev, open: "new", copy: undefined })}
-            />
-          }
-          nativeButton={false}
-        >
-          <PlusIcon data-icon="inline-start" />
-          {m.tx_new_short()}
-          <ShortcutKeys keys={caps(shortcuts.newTransaction)} />
-        </Button>
-      </PageHeaderActions>
     </PageHeader>
   );
 }
@@ -144,7 +127,7 @@ function Search() {
   useHotkey(shortcuts.search, () => searchRef.current?.focus());
 
   return (
-    <search className="w-full shrink-0 sm:w-80">
+    <search className="min-w-32 flex-1 sm:max-w-80">
       <InputGroup className="w-full">
         <InputGroupAddon>
           <MagnifyingGlassIcon />
@@ -176,6 +159,24 @@ function Search() {
         )}
       </InputGroup>
     </search>
+  );
+}
+
+/** New transaction, a link so it opens in a new tab too; it ends the search's row. */
+function NewTransaction() {
+  const caps = useShortcutCaps();
+  return (
+    <Button
+      render={
+        <Link to="/transactions" search={(prev) => ({ ...prev, open: "new", copy: undefined })} />
+      }
+      nativeButton={false}
+      className="ml-auto shrink-0"
+    >
+      <PlusIcon data-icon="inline-start" />
+      {m.tx_new_short()}
+      <ShortcutKeys keys={caps(shortcuts.newTransaction)} />
+    </Button>
   );
 }
 
@@ -213,7 +214,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      {/* The search and the filter chips on one line, then the month's totals on one line under
+      {/* The search, the filter chips and New on one line, then the month's totals on one line under
           them (a row of three on a phone). Neither wraps: a line that does not fit scrolls
           sideways, so a filter chip coming or going, or the editor opening beside the list, never
           moves the list. */}
@@ -231,6 +232,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               />
             </FilterChip>
           )}
+          <NewTransaction />
         </ScrollRow>
         {/* three equal columns, label over figure, on a phone; one line from `sm` */}
         <ScrollRow wrap={false} className="max-sm:contents">

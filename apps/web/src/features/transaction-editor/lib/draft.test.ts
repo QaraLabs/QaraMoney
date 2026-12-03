@@ -114,11 +114,11 @@ describe("editor draft", () => {
 
   it("reads a debt back as lent or borrowed, on the reader's account", () => {
     const rows = d.transaction ?? [];
-    const lent = rows.find((t) => t.incomeAccount === A.debt && t.payee === "Alex")!;
+    const lent = rows.find((t) => t.incomeAccount === A.debt && t.payee === "Arman")!;
     expect(valuesOf(lent, ledger, "en")).toMatchObject({
       kind: "lent",
       account: A.wallet,
-      payee: `merchant:${demoIds.merchant.alex}`,
+      payee: `merchant:${demoIds.merchant.arman}`,
     });
     const borrowed = rows.find((t) => t.outcomeAccount === A.debt && t.payee === "Dana")!;
     expect(valuesOf(borrowed, ledger, "en")).toMatchObject({

@@ -70,9 +70,14 @@ describe("category deletion", () => {
       const before = referrers.transaction.find((row) => row.id === t.id);
       expect({ ...t, tag: before?.tag }).toEqual(before);
     }
-    // the rent reminder and its occurrences lose the tag too
-    expect(plan.reminder?.map((r) => r.id)).toEqual([demoIds.reminder.rent]);
-    expect(plan.reminderMarker?.length).toBe(tagged(referrers.reminderMarker, T.rent).length);
+    // the rent and iCloud (Utilities) reminders and their occurrences lose the tag too
+    expect(sorted(plan.reminder?.map((r) => r.id))).toEqual(
+      sorted([demoIds.reminder.rent, demoIds.reminder.icloud]),
+    );
+    expect(plan.reminderMarker?.length).toBe(
+      tagged(referrers.reminderMarker, T.rent).length +
+        tagged(referrers.reminderMarker, T.utilities).length,
+    );
     // categories are not rewritten: their subcategories are deleted with them
     expect(plan.tag).toBeUndefined();
   });
@@ -163,33 +168,33 @@ describe("category merge", () => {
 
 describe("payee deletion and merge", () => {
   it("unlinks the payee's rows and keeps its name as their payee text", () => {
-    const plan = planMerchantDeletion(merchant(M.greenMarket), referrers);
-    const linked = live(referrers.transaction).filter((t) => t.merchant === M.greenMarket);
+    const plan = planMerchantDeletion(merchant(M.magnum), referrers);
+    const linked = live(referrers.transaction).filter((t) => t.merchant === M.magnum);
     expect(plan.transaction?.length).toBe(linked.length);
     for (const t of plan.transaction ?? []) {
       expect(t.merchant).toBeNull();
       const before = linked.find((row) => row.id === t.id);
-      expect(t.payee).toBe(before?.payee ?? "Green Market");
+      expect(t.payee).toBe(before?.payee ?? "Magnum");
     }
     expect(plan.deletion).toEqual([
-      { id: M.greenMarket, object: "merchant", user: demoIds.user, stamp: 0 },
+      { id: M.magnum, object: "merchant", user: demoIds.user, stamp: 0 },
     ]);
   });
 
   it("relinks rows to the target, renaming a payee text that was the source's name", () => {
     const rows = [
-      { ...base, id: "a", merchant: M.metroCafe, payee: "Metro Cafe" },
-      { ...base, id: "b", merchant: M.metroCafe, payee: null },
-      { ...base, id: "c", merchant: M.metroCafe, payee: "METRO CAFE 0042" },
-      { ...base, id: "d", merchant: M.cityTaxi, payee: "City Taxi" },
+      { ...base, id: "a", merchant: M.coffeeBoom, payee: "Coffee Boom" },
+      { ...base, id: "b", merchant: M.coffeeBoom, payee: null },
+      { ...base, id: "c", merchant: M.coffeeBoom, payee: "COFFEE BOOM 0042" },
+      { ...base, id: "d", merchant: M.yandexGo, payee: "Yandex Go" },
     ];
-    const plan = planMerchantMerge(merchant(M.metroCafe), merchant(M.greenMarket), only(rows));
+    const plan = planMerchantMerge(merchant(M.coffeeBoom), merchant(M.magnum), only(rows));
     expect(plan.transaction?.map((t) => [t.id, t.merchant, t.payee])).toEqual([
-      ["a", M.greenMarket, "Green Market"],
-      ["b", M.greenMarket, "Green Market"],
-      ["c", M.greenMarket, "METRO CAFE 0042"],
+      ["a", M.magnum, "Magnum"],
+      ["b", M.magnum, "Magnum"],
+      ["c", M.magnum, "COFFEE BOOM 0042"],
     ]);
-    expect(plan.deletion?.map((row) => row.id)).toEqual([M.metroCafe]);
+    expect(plan.deletion?.map((row) => row.id)).toEqual([M.coffeeBoom]);
   });
 });
 

@@ -10,7 +10,7 @@ import { cn } from "cn";
 //     <ChartTooltipTitle>1 April 2026</ChartTooltipTitle>
 //     <ChartTooltipRow>
 //       <ChartSwatch color="var(--savings)" />
-//       <ChartTooltipLabel>Steppe Deposit</ChartTooltipLabel>
+//       <ChartTooltipLabel>Kaspi Deposit</ChartTooltipLabel>
 //       <Amount … size="label" />
 //     </ChartTooltipRow>
 //     <ChartTooltipRow total>…</ChartTooltipRow>

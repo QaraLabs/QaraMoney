@@ -12,8 +12,8 @@ const M = demoIds.merchant;
 describe("merchantUsage", () => {
   it("counts live linked transactions; a typed payee without a record is not counted", () => {
     const usage = merchantUsage(transactions);
-    const linked = transactions.filter((t) => !t.deleted && t.merchant === M.greenMarket);
-    expect(usage.get(M.greenMarket)).toBe(linked.length);
+    const linked = transactions.filter((t) => !t.deleted && t.merchant === M.magnum);
+    expect(usage.get(M.magnum)).toBe(linked.length);
     expect(linked.length).toBeGreaterThan(0);
     const total = [...usage.values()].reduce((a, b) => a + b, 0);
     expect(total).toBe(transactions.filter((t) => !t.deleted && t.merchant !== null).length);

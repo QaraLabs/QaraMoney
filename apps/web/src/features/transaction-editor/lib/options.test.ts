@@ -35,7 +35,7 @@ describe("accountOptions", () => {
 
   it("keeps a transaction's archived account, by name", () => {
     const options = accountOptions(ledger, A.oldCard, "Deleted account");
-    expect(options.at(-1)).toMatchObject({ value: A.oldCard, label: "Old Debit Card" });
+    expect(options.at(-1)).toMatchObject({ value: A.oldCard, label: "Halyk Bonus" });
     expect(options.at(-1)?.account?.archive).toBe(true);
   });
 

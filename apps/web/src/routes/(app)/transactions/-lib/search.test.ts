@@ -20,19 +20,19 @@ const groceries: Transaction = {
   income: 0,
   outcome: 31240.5,
   tag: [demoIds.tag.groceries],
-  merchant: demoIds.merchant.greenMarket,
-  payee: "Green Market",
+  merchant: demoIds.merchant.magnum,
+  payee: "Magnum",
   comment: "Ёлка на праздник",
 };
 
 describe("search", () => {
   it("matches payee, category, its parent, account and comment, every word", () => {
-    expect(matchesSearch(groceries, "green", lookups)).toBe(true);
+    expect(matchesSearch(groceries, "magn", lookups)).toBe(true);
     expect(matchesSearch(groceries, "groceries", lookups)).toBe(true);
     expect(matchesSearch(groceries, "food", lookups)).toBe(true);
-    expect(matchesSearch(groceries, "steppe market", lookups)).toBe(true);
+    expect(matchesSearch(groceries, "kaspi magnum", lookups)).toBe(true);
     expect(matchesSearch(groceries, "елка", lookups)).toBe(true);
-    expect(matchesSearch(groceries, "green taxi", lookups)).toBe(false);
+    expect(matchesSearch(groceries, "magnum taxi", lookups)).toBe(false);
   });
 
   it("matches the start of an amount however it is typed", () => {

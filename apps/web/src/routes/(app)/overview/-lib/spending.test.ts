@@ -55,13 +55,15 @@ describe("planned by day", () => {
     for (const p of days) expect(p.total.units).toBe(spent.units);
   });
 
-  it("adds a coming month's planned rent on its day, and not a processed one", () => {
+  it("adds a coming month's planned payments on their days, and not a processed one", () => {
     const zero = { units: 0, instrument: ctx.rates.base };
     const days = plannedByDay(markers, DEC, ctx, "2026-11-18", zero);
     expect(days).toHaveLength(31);
-    const rent = days.filter((p) => p.expenses.units > 0);
-    expect(rent.map((p) => p.date)).toEqual(["2026-12-16"]);
-    expect(days.at(-1)?.total).toEqual(rent[0]?.expenses);
+    // the gym on the 2nd, iCloud on the 15th, the rent on the 16th
+    const planned = days.filter((p) => p.expenses.units > 0);
+    expect(planned.map((p) => p.date)).toEqual(["2026-12-02", "2026-12-15", "2026-12-16"]);
+    const sum = planned.reduce((units, p) => units + p.expenses.units, 0);
+    expect(days.at(-1)?.total.units).toBe(sum);
   });
 
   it("has nothing ahead in a month that has ended", () => {

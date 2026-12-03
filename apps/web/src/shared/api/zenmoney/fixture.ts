@@ -1,9 +1,12 @@
-// Synthetic demo dataset in the shape of a full-sync response. Every value is invented, except the public ZenMoney
-// instrument ids of real currencies (USD 1, RUB 2, EUR 3, KZT 10543). Dates are relative to `now`, so the demo always
+// Synthetic demo dataset in the shape of a full-sync response: a person in Almaty who banks with Kaspi, Halyk and
+// Freedom, shops at Kazakh chains and keeps some savings in dollars, euros and USDT. The banks and merchants are real
+// names and ZenMoney's public ids (instruments USD 1, RUB 2, EUR 3, KZT 10543; the banks' company ids, which pick
+// their logos); every amount, person and employer is invented. Dates are relative to `now`, so the demo always
 // looks current. Balances follow ZenMoney's balance rule (fixture.test.ts checks them).
 import type {
   Account,
   Budget,
+  Company,
   DiffResponse,
   Reminder,
   ReminderMarker,
@@ -59,22 +62,37 @@ export const demoIds = {
     leisure: "20000000-0000-4000-8000-000000000010",
     sideIncome: "20000000-0000-4000-8000-000000000011",
     freelance: "20000000-0000-4000-8000-000000000012",
+    shopping: "20000000-0000-4000-8000-000000000013",
+    sport: "20000000-0000-4000-8000-000000000014",
   },
   merchant: {
-    greenMarket: "30000000-0000-4000-8000-000000000001",
-    metroCafe: "30000000-0000-4000-8000-000000000002",
-    cityTaxi: "30000000-0000-4000-8000-000000000003",
-    alex: "30000000-0000-4000-8000-000000000004",
+    magnum: "30000000-0000-4000-8000-000000000001",
+    coffeeBoom: "30000000-0000-4000-8000-000000000002",
+    yandexGo: "30000000-0000-4000-8000-000000000003",
+    arman: "30000000-0000-4000-8000-000000000004",
+    small: "30000000-0000-4000-8000-000000000005",
+    wolt: "30000000-0000-4000-8000-000000000006",
+    helios: "30000000-0000-4000-8000-000000000007",
+    europharma: "30000000-0000-4000-8000-000000000008",
     deletedShop: "30000000-0000-4000-8000-000000000009",
+    alseco: "30000000-0000-4000-8000-00000000000a",
+    kinopark: "30000000-0000-4000-8000-00000000000b",
+    technodom: "30000000-0000-4000-8000-00000000000c",
+    kaspiShop: "30000000-0000-4000-8000-00000000000d",
+    invictus: "30000000-0000-4000-8000-00000000000e",
   },
   reminder: {
     rent: "40000000-0000-4000-8000-000000000001",
+    gym: "40000000-0000-4000-8000-000000000002",
+    icloud: "40000000-0000-4000-8000-000000000003",
     service: "40000000-0000-4000-8000-0000000000ff",
   },
   marker: {
     rent0: "50000000-0000-4000-8000-000000000001",
     rent1: "50000000-0000-4000-8000-000000000002",
     rent2: "50000000-0000-4000-8000-000000000003",
+    gym: "50000000-0000-4000-8000-000000000004",
+    icloud: "50000000-0000-4000-8000-000000000005",
     service: "50000000-0000-4000-8000-0000000000ff",
   },
 } as const;
@@ -298,7 +316,46 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     comment: '{"type":"settings","payload":{"theme":"dark"}}',
   };
 
+  // the gym on the 2nd and iCloud on the 15th: plans with only their next date marked, nothing paid through them
+  const gym: Legs = {
+    ...rent,
+    outcome: 25000,
+    tag: [T.sport],
+    merchant: M.invictus,
+    payee: "Invictus Fitness",
+    comment: "Monthly membership",
+  };
+  const icloud: Legs = {
+    ...rent,
+    incomeAccount: A.usdCard,
+    outcomeAccount: A.usdCard,
+    incomeInstrument: USD,
+    outcomeInstrument: USD,
+    outcome: 18.99,
+    tag: [T.utilities],
+    payee: "Apple",
+    comment: "iCloud+ 2 TB",
+  };
+  const nextDay = (day: string) =>
+    today.slice(8) <= day
+      ? `${today.slice(0, 8)}${day}`
+      : `${addMonths(today, 1).slice(0, 8)}${day}`;
+  const monthly = (id: string, legs: Legs, startDate: string): Reminder => ({
+    id,
+    changed: changedAt,
+    user: USER,
+    ...legs,
+    interval: "month",
+    step: 1,
+    points: [0],
+    startDate,
+    endDate: null,
+    notify: true,
+  });
+
   const reminders: Reminder[] = [
+    monthly(demoIds.reminder.gym, gym, `${addMonths(today, -14).slice(0, 8)}02`),
+    monthly(demoIds.reminder.icloud, icloud, `${addMonths(today, -14).slice(0, 8)}15`),
     {
       id: demoIds.reminder.rent,
       changed: changedAt,
@@ -350,6 +407,8 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     marker(demoIds.marker.rent1, demoIds.reminder.rent, rent, rent1, "processed"),
     marker(demoIds.marker.rent2, demoIds.reminder.rent, rent, rent2, "planned"),
     marker(demoIds.marker.service, demoIds.reminder.service, service, today, "planned"),
+    marker(demoIds.marker.gym, demoIds.reminder.gym, gym, nextDay("02"), "planned"),
+    marker(demoIds.marker.icloud, demoIds.reminder.icloud, icloud, nextDay("15"), "planned"),
   ];
 
   const transactions: Transaction[] = [
@@ -362,17 +421,17 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       reminderMarker: demoIds.marker.rent0,
     }),
     expense(4, daysAgo(50), A.card, KZT, 12450.5, [T.groceries], {
-      merchant: M.greenMarket,
-      payee: "Green Market",
-      originalPayee: "GREEN MARKET 015",
+      merchant: M.magnum,
+      payee: "Magnum",
+      originalPayee: "MAGNUM CASH&CARRY 015",
       mcc: 5411,
       source: "plugin",
       outcomeBankID: "op-1001",
     }),
-    income(5, salary0, A.card, KZT, 650000, [T.salary], { payee: "Employer LLP" }),
+    income(5, salary0, A.card, KZT, 650000, [T.salary], { payee: "Tengri Soft LLP" }),
     expense(6, daysAgo(45), A.wallet, KZT, 3200, [T.cafe], {
-      merchant: M.metroCafe,
-      payee: "Metro Cafe",
+      merchant: M.coffeeBoom,
+      payee: "Coffee Boom",
     }),
     transfer(7, daysAgo(44), A.card, KZT, 30000, A.wallet, KZT, 30000, { comment: "ATM" }),
     // cross-currency transfer: each leg in its own account's currency
@@ -381,40 +440,47 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     expense(9, daysAgo(38), A.card, KZT, 5940.25, [T.cafe], {
       opOutcome: 12,
       opOutcomeInstrument: EUR,
-      comment: "Dinner abroad",
+      comment: "Dinner in Prague",
     }),
-    // lent to Alex: cash -> debt account
+    // lent to Arman: cash -> debt account
     transfer(10, daysAgo(36), A.wallet, KZT, 15000, A.debt, KZT, 15000, {
-      merchant: M.alex,
-      payee: "Alex",
+      merchant: M.arman,
+      payee: "Arman",
     }),
     expense(11, rent1, A.card, KZT, 180000, [T.rent], {
       payee: "Landlord",
       reminderMarker: demoIds.marker.rent1,
     }),
     expense(12, daysAgo(20), A.card, KZT, 9870, [T.groceries], {
-      merchant: M.greenMarket,
-      payee: "Green Market",
+      merchant: M.small,
+      payee: "Small",
     }),
-    income(13, salary1, A.card, KZT, 650000, [T.salary], { payee: "Employer LLP" }),
+    income(13, salary1, A.card, KZT, 650000, [T.salary], { payee: "Tengri Soft LLP" }),
     expense(14, daysAgo(12), A.card, KZT, 2350, [T.taxi], {
-      merchant: M.cityTaxi,
-      payee: "City Taxi",
+      merchant: M.yandexGo,
+      payee: "Yandex Go",
     }),
-    expense(15, daysAgo(15), A.usdCard, USD, 18.99, [T.utilities], { comment: "Cloud storage" }),
+    expense(15, daysAgo(15), A.usdCard, USD, 18.99, [T.utilities], {
+      payee: "Apple",
+      comment: "iCloud+ 2 TB",
+    }),
     // several tags: the first one is the category
-    expense(16, daysAgo(8), A.wallet, KZT, 4500, [T.groceries, T.gifts]),
-    // Alex paid part back: debt account -> cash
+    expense(16, daysAgo(8), A.wallet, KZT, 4500, [T.groceries, T.gifts], {
+      payee: "Green Bazaar",
+      comment: "Flowers and sweets for Mom",
+    }),
+    // Arman paid part back: debt account -> cash
     transfer(17, daysAgo(6), A.debt, KZT, 10000, A.wallet, KZT, 10000, {
-      merchant: M.alex,
-      payee: "Alex",
+      merchant: M.arman,
+      payee: "Arman",
     }),
     // soft-deleted: ignored by balances and reports
     expense(18, daysAgo(4), A.card, KZT, 7777, [T.cafe], { deleted: true }),
     // bank import with payee only, no merchant link
     expense(19, daysAgo(2), A.card, KZT, 23456.78, [T.utilities], {
-      payee: "City Utilities",
-      originalPayee: "CITY UTIL*1234",
+      merchant: M.alseco,
+      payee: "Alseco",
+      originalPayee: "ALSECO*1234",
       source: "plugin",
       outcomeBankID: "op-1002",
       hold: false,
@@ -425,8 +491,8 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       comment: "Savings top-up",
     }),
     expense(22, today, A.card, KZT, 5320, [T.groceries], {
-      merchant: M.greenMarket,
-      payee: "Green Market",
+      merchant: M.magnum,
+      payee: "Magnum",
       // scanned in ZenMoney's app: a Kazakh operator's link; the demo answers it with a few groceries
       qrCode: `https://consumer.wofd.kz/?i=1000000000022&f=600000000001&s=5320.00&t=${today.replaceAll("-", "")}T183000`,
     }),
@@ -441,9 +507,9 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
         comment: "Loan payment",
       }),
     ),
-    // an installment loan, paid off in three payments and archived at zero
+    // a Kaspi Red installment for a phone, paid off in three payments and archived at zero
     transfer(40, daysAgo(380), A.oldLoan, KZT, 120000, A.card, KZT, 120000, {
-      comment: "Phone installment",
+      comment: "iPhone on Kaspi Red",
     }),
     ...[350, 320, 290].map((days, k) =>
       transfer(41 + k, daysAgo(days), A.card, KZT, 40000, A.oldLoan, KZT, 40000, {
@@ -472,30 +538,79 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     for (let i = 0; daysAgo(i) >= from; i++) {
       const date = daysAgo(i);
       const vary = (base: number, spread: number) => base + ((i * 7919) % spread);
-      if (i % 3 === 1) rows.push(expense(n++, date, A.card, KZT, vary(900, 700), [T.coffee]));
+      if (i % 3 === 1)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(900, 700), [T.coffee], {
+            merchant: M.coffeeBoom,
+            payee: "Coffee Boom",
+          }),
+        );
       if (i % 9 === 4)
         rows.push(
-          expense(n++, date, A.card, KZT, vary(6500, 5000), [T.cafe], { payee: "Bistro 9" }),
+          expense(n++, date, A.card, KZT, vary(6500, 5000), [T.cafe], {
+            merchant: M.wolt,
+            payee: "Wolt",
+          }),
         );
       if (i % 10 === 2)
         rows.push(
-          expense(n++, date, A.card, KZT, vary(15000, 4000), [T.fuel], { payee: "Fuel Stop" }),
+          expense(n++, date, A.card, KZT, vary(15000, 4000), [T.fuel], {
+            merchant: M.helios,
+            payee: "Helios",
+          }),
         );
-      if (i % 14 === 5) rows.push(expense(n++, date, A.card, KZT, vary(4000, 5000), [T.household]));
-      if (i % 15 === 7) rows.push(expense(n++, date, A.wallet, KZT, vary(1500, 1500), [T.food]));
+      if (i % 14 === 5)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(4000, 5000), [T.household], {
+            merchant: M.technodom,
+            payee: "Technodom",
+          }),
+        );
+      if (i % 15 === 7)
+        rows.push(
+          expense(n++, date, A.wallet, KZT, vary(1500, 1500), [T.food], { payee: "Green Bazaar" }),
+        );
       if (i % 18 === 6)
         rows.push(
-          expense(n++, date, A.card, KZT, vary(3000, 4000), [T.health], { payee: "Pharmacy" }),
+          expense(n++, date, A.card, KZT, vary(3000, 4000), [T.health], {
+            merchant: M.europharma,
+            payee: "Europharma",
+          }),
         );
-      if (i % 16 === 10) rows.push(expense(n++, date, A.card, KZT, vary(3500, 3000), [T.leisure]));
+      if (i % 16 === 10)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(3500, 3000), [T.leisure], {
+            merchant: M.kinopark,
+            payee: "Kinopark",
+          }),
+        );
+      if (i % 11 === 3)
+        rows.push(
+          expense(n++, date, A.card, KZT, vary(14000, 26000), [T.shopping], {
+            merchant: M.kaspiShop,
+            payee: "Kaspi Shop",
+          }),
+        );
+      if (date.endsWith("-02"))
+        rows.push(
+          expense(n++, date, A.card, KZT, 25000, [T.sport], {
+            merchant: M.invictus,
+            payee: "Invictus Fitness",
+            comment: "Monthly membership",
+          }),
+        );
       if (i % 27 === 1)
         rows.push(
           income(n++, date, A.card, KZT, vary(85000, 35000), [T.freelance], {
-            payee: "Studio North",
+            payee: "Upwork",
           }),
         );
       if (i % 40 === 14)
-        rows.push(income(n++, date, A.card, KZT, vary(12000, 6000), [T.sideIncome]));
+        rows.push(
+          income(n++, date, A.card, KZT, vary(12000, 6000), [T.sideIncome], {
+            payee: "Kaspi Bonus",
+          }),
+        );
     }
     return rows;
   }
@@ -506,6 +621,9 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
    * savings every quarter, one withdrawal for a trip and a refund. Amounts vary by a fixed rule, never at random.
    */
   function history(): Transaction[] {
+    // tenge per dollar `k` months ago: it firms from about 518 to 455 over the year, as it did in 2026, so the demo's
+    // own rates agree with the historical rates the Savings screen fetches
+    const usdRateAt = (k: number) => 455 + k * 4.5;
     const rows: Transaction[] = [];
     let n = 1000;
     // amounts are JSON numbers with at most 2 decimals, as a bank sends them
@@ -515,59 +633,123 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       const on = (d: number) => `${month}-${pad(d)}`;
       const vary = (base: number, spread: number, salt: number) =>
         base + ((k * 7919 + salt * 104729) % spread);
-      // the tenge slowly weakens: 470 ₸ per dollar 14 months ago, about 503 three months ago
-      const usdRate = 512 - k * 3;
-      const eurRate = usdRate + 45;
+      const usdRate = usdRateAt(k);
+      const eurRate = Math.round(usdRate * 1.1);
 
       rows.push(
         income(n++, on(5), A.card, KZT, k > 8 ? 600000 : 650000, [T.salary], {
-          payee: "Employer LLP",
+          payee: "Tengri Soft LLP",
         }),
       );
       rows.push(expense(n++, on(3), A.card, KZT, 180000, [T.rent], { payee: "Landlord" }));
+      // the weekly shop, mostly at Magnum, sometimes at Small round the corner
       for (const [i, d] of [6, 13, 20, 27].entries()) {
+        const [merchant, payee] = i === 2 ? [M.small, "Small"] : [M.magnum, "Magnum"];
         rows.push(
-          expense(n++, on(d), A.card, KZT, vary(12000, 6000, i) + 0.5 * (i % 2), [T.groceries], {
-            merchant: M.greenMarket,
-            payee: "Green Market",
+          expense(n++, on(d), A.card, KZT, vary(17000, 9000, i) + 0.5 * (i % 2), [T.groceries], {
+            merchant,
+            payee,
           }),
         );
       }
       rows.push(
         expense(n++, on(9), A.card, KZT, vary(3500, 2500, 5), [T.cafe], {
-          merchant: M.metroCafe,
-          payee: "Metro Cafe",
+          merchant: M.wolt,
+          payee: "Wolt",
         }),
       );
       rows.push(
         expense(n++, on(17), A.card, KZT, vary(2200, 1800, 6), [T.taxi], {
-          merchant: M.cityTaxi,
-          payee: "City Taxi",
+          merchant: M.yandexGo,
+          payee: "Yandex Go",
         }),
       );
       rows.push(
         expense(n++, on(24), A.card, KZT, vary(21000, 9000, 7), [T.utilities], {
-          payee: "City Utilities",
+          merchant: M.alseco,
+          payee: "Alseco",
         }),
       );
       rows.push(
         expense(n++, on(15), A.usdCard, USD, 18.99, [T.utilities], {
-          comment: "Cloud storage",
+          payee: "Apple",
+          comment: "iCloud+ 2 TB",
         }),
       );
       rows.push(transfer(n++, on(7), A.card, KZT, 30000, A.wallet, KZT, 30000, { comment: "ATM" }));
       rows.push(expense(n++, on(11), A.wallet, KZT, vary(9000, 6000, 8), [T.cafe]));
       rows.push(expense(n++, on(21), A.wallet, KZT, vary(8000, 7000, 9), [T.gifts]));
       for (const d of [2, 10, 16, 22, 26])
-        rows.push(expense(n++, on(d), A.card, KZT, vary(900, 700, d), [T.coffee]));
-      rows.push(expense(n++, on(12), A.card, KZT, vary(15000, 4000, 10), [T.fuel]));
-      rows.push(expense(n++, on(19), A.card, KZT, vary(4000, 5000, 11), [T.household]));
-      rows.push(expense(n++, on(14), A.card, KZT, vary(3000, 4000, 12), [T.health]));
-      rows.push(expense(n++, on(25), A.card, KZT, vary(3500, 3000, 13), [T.leisure]));
+        rows.push(
+          expense(n++, on(d), A.card, KZT, vary(900, 700, d), [T.coffee], {
+            merchant: M.coffeeBoom,
+            payee: "Coffee Boom",
+          }),
+        );
+      const at = (merchant: string, payee: string) => ({ merchant, payee });
+      rows.push(
+        expense(n++, on(12), A.card, KZT, vary(15000, 4000, 10), [T.fuel], at(M.helios, "Helios")),
+      );
+      rows.push(
+        expense(
+          n++,
+          on(19),
+          A.card,
+          KZT,
+          vary(4000, 5000, 11),
+          [T.household],
+          at(M.technodom, "Technodom"),
+        ),
+      );
+      rows.push(
+        expense(
+          n++,
+          on(14),
+          A.card,
+          KZT,
+          vary(3000, 4000, 12),
+          [T.health],
+          at(M.europharma, "Europharma"),
+        ),
+      );
+      rows.push(
+        expense(
+          n++,
+          on(25),
+          A.card,
+          KZT,
+          vary(3500, 3000, 13),
+          [T.leisure],
+          at(M.kinopark, "Kinopark"),
+        ),
+      );
+      rows.push(
+        expense(n++, on(2), A.card, KZT, 25000, [T.sport], {
+          merchant: M.invictus,
+          payee: "Invictus Fitness",
+          comment: "Monthly membership",
+        }),
+      );
+      for (const [i, d] of [8, 23].entries())
+        rows.push(
+          expense(
+            n++,
+            on(d),
+            A.card,
+            KZT,
+            vary(12000, 30000, 15 + i),
+            [T.shopping],
+            at(M.kaspiShop, "Kaspi Shop"),
+          ),
+        );
       if (k % 2 === 0)
-        rows.push(income(n++, on(18), A.card, KZT, vary(85000, 35000, 14), [T.freelance]));
-      // dollar savings: 400 $ after each salary, and the bank's interest at month end
-      rows.push(transfer(n++, on(6), A.card, KZT, 400 * usdRate, A.savingsUsd, USD, 400));
+        rows.push(
+          income(n++, on(18), A.card, KZT, vary(85000, 35000, 14), [T.freelance], {
+            payee: "Upwork",
+          }),
+        );
+      // dollar savings: 500 $ after each salary, and the bank's interest at month end
+      rows.push(transfer(n++, on(6), A.card, KZT, 500 * usdRate, A.savingsUsd, USD, 500));
       rows.push(income(n++, on(28), A.savingsUsd, USD, cents((15 - k) * 1.35), [T.interest]));
       if (k % 3 === 2) {
         rows.push(transfer(n++, on(8), A.card, KZT, 150 * eurRate, A.savingsEur, EUR, 150));
@@ -577,22 +759,40 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
         // a trip paid from savings, partly spent straight from the dollar account
         rows.push(
           transfer(n++, on(10), A.savingsUsd, USD, 500, A.card, KZT, 500 * usdRate, {
-            comment: "Trip",
+            comment: "Trip to Istanbul",
           }),
         );
-        rows.push(expense(n++, on(12), A.card, KZT, 186400, [T.home], { comment: "Trip" }));
-        rows.push(expense(n++, on(14), A.savingsUsd, USD, 120, [T.cafe], { comment: "Trip" }));
+        rows.push(
+          expense(n++, on(12), A.card, KZT, 186400, [T.home], {
+            payee: "Aviata",
+            comment: "Trip to Istanbul",
+          }),
+        );
+        rows.push(
+          expense(n++, on(14), A.savingsUsd, USD, 120, [T.cafe], { comment: "Trip to Istanbul" }),
+        );
       }
       if (k === 9) {
         // a returned purchase: income in an expense category
         rows.push(
           income(n++, on(23), A.card, KZT, 6480, [T.groceries], {
-            merchant: M.greenMarket,
-            payee: "Green Market",
+            merchant: M.magnum,
+            payee: "Magnum",
             comment: "Refund",
           }),
         );
       }
+    }
+    // the dollar savings go on through the last two months and this one, as far as today
+    for (let k = 2; k >= 0; k--) {
+      const month = addMonths(today, -k).slice(0, 7);
+      const usdRate = usdRateAt(k);
+      if (`${month}-06` <= today)
+        rows.push(transfer(n++, `${month}-06`, A.card, KZT, 500 * usdRate, A.savingsUsd, USD, 500));
+      if (`${month}-28` <= today)
+        rows.push(
+          income(n++, `${month}-28`, A.savingsUsd, USD, cents((15 - k) * 1.35), [T.interest]),
+        );
     }
     return rows;
   }
@@ -625,41 +825,46 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
 
   const balanceOf = (a: Account) => ({ ...a, balance: accountBalance(a, transactions) });
 
-  // The banks carry company ids ZenMoney has logos for, so the demo shows them; the names stay
-  // made up.
-  const STEPPE = 4624;
-  const ALTYN = 4902;
-  const TULPAR = 15395;
-  const ORDA = 12574;
+  // ZenMoney's company ids for these banks, so the demo shows their logos.
+  const KASPI = 15416;
+  const HALYK = 15445;
+  const FREEDOM = 15492;
+  const BINANCE = 15891;
 
   const accounts: Account[] = [
-    account({ id: A.wallet, type: "cash", title: "Wallet", instrument: KZT, startBalance: 20000 }),
+    account({ id: A.wallet, type: "cash", title: "Cash", instrument: KZT, startBalance: 20000 }),
     account({
       id: A.card,
       type: "ccard",
-      title: "Steppe Card",
+      title: "Kaspi Gold",
       instrument: KZT,
-      company: STEPPE,
+      company: KASPI,
       syncID: ["4821"],
-      startBalance: 450000,
+      startBalance: 1500000,
       enableSMS: true,
     }),
     account({
       id: A.usdCard,
       type: "ccard",
-      title: "Altyn USD",
+      title: "Freedom USD",
       instrument: USD,
-      company: ALTYN,
+      company: FREEDOM,
       syncID: ["7310"],
       startBalance: 300,
     }),
-    account({ id: A.usdt, type: "emoney", title: "Crypto Wallet", instrument: USDT }),
+    account({
+      id: A.usdt,
+      type: "emoney",
+      title: "Binance",
+      instrument: USDT,
+      company: BINANCE,
+    }),
     account({
       id: A.deposit,
       type: "deposit",
-      title: "Steppe Deposit",
+      title: "Kaspi Deposit",
       instrument: KZT,
-      company: STEPPE,
+      company: KASPI,
       inBalance: false,
       savings: true,
       startBalance: 500000,
@@ -674,19 +879,19 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     account({
       id: A.savingsUsd,
       type: "checking",
-      title: "Altyn Savings",
+      title: "Halyk USD Savings",
       instrument: USD,
-      company: ALTYN,
+      company: HALYK,
       inBalance: false,
       savings: true,
     }),
     account({
       id: A.savingsEur,
       type: "cash",
-      title: "Euro Reserve",
+      title: "Euro Cash",
       instrument: EUR,
       // cash kept with a bank on file still shows the cash glyph, not the bank's logo
-      company: STEPPE,
+      company: HALYK,
       inBalance: false,
       savings: true,
     }),
@@ -695,7 +900,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "loan",
       title: "Renovation Loan",
       instrument: KZT,
-      company: TULPAR,
+      company: HALYK,
       inBalance: false,
       startBalance: 600000,
       capitalization: true,
@@ -709,9 +914,9 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     account({
       id: A.oldLoan,
       type: "loan",
-      title: "Phone Installment",
+      title: "Kaspi Red · iPhone",
       instrument: KZT,
-      company: ORDA,
+      company: KASPI,
       inBalance: false,
       archive: true,
       startBalance: 120000,
@@ -726,9 +931,9 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     account({
       id: A.oldCard,
       type: "ccard",
-      title: "Old Debit Card",
+      title: "Halyk Bonus",
       instrument: KZT,
-      company: ALTYN,
+      company: HALYK,
       syncID: ["1187"],
       archive: true,
       startBalance: 35000,
@@ -743,6 +948,17 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       inBalance: false,
     }),
   ].map(balanceOf);
+
+  const company = (id: number, title: string, fullTitle: string | null, www: string): Company => ({
+    id,
+    changed: changedAt,
+    title,
+    fullTitle,
+    www,
+    country: 1,
+    countryCode: "KZ",
+    deleted: false,
+  });
 
   const rateChanged = at(daysAgo(1));
   return {
@@ -764,14 +980,14 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
         symbol: "₽",
         rate: 1,
       },
-      { id: EUR, changed: rateChanged, title: "Euro", shortTitle: "EUR", symbol: "€", rate: 93.2 },
+      { id: EUR, changed: rateChanged, title: "Euro", shortTitle: "EUR", symbol: "€", rate: 87.4 },
       {
         id: KZT,
         changed: rateChanged,
         title: "Kazakhstani Tenge",
         shortTitle: "KZT",
         symbol: "₸",
-        rate: 0.1612,
+        rate: 0.1777,
       },
       {
         id: USDT,
@@ -787,46 +1003,11 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       { id: 2, title: "Russia", currency: RUB, domain: null },
     ],
     company: [
-      {
-        id: STEPPE,
-        changed: changedAt,
-        title: "Steppe Bank",
-        fullTitle: "Steppe Bank JSC",
-        www: "steppe.example",
-        country: 1,
-        countryCode: "KZ",
-        deleted: false,
-      },
-      {
-        id: ALTYN,
-        changed: changedAt,
-        title: "Altyn Digital",
-        fullTitle: null,
-        www: "altyn.example",
-        country: 1,
-        countryCode: "KZ",
-        deleted: false,
-      },
-      {
-        id: TULPAR,
-        changed: changedAt,
-        title: "Tulpar Bank",
-        fullTitle: null,
-        www: "tulpar.example",
-        country: 1,
-        countryCode: "KZ",
-        deleted: false,
-      },
-      {
-        id: ORDA,
-        changed: changedAt,
-        title: "Orda Credit",
-        fullTitle: null,
-        www: "orda.example",
-        country: 1,
-        countryCode: "KZ",
-        deleted: false,
-      },
+      company(KASPI, "Kaspi.kz", "Kaspi Bank JSC", "kaspi.kz"),
+      company(HALYK, "Halyk Bank", "Halyk Bank of Kazakhstan JSC", "halykbank.kz"),
+      company(FREEDOM, "Freedom Bank", "Freedom Bank Kazakhstan JSC", "bankffin.kz"),
+      // an exchange, not a Kazakh bank
+      { ...company(BINANCE, "Binance", null, "binance.com"), country: null, countryCode: null },
     ],
     user: [
       {
@@ -872,14 +1053,27 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       }),
       tag(T.freelance, "Freelance", T.sideIncome, { icon: "5505_laptop", income: true }),
       tag(T.interest, "Interest", T.sideIncome, { icon: "9014_percentage", income: true }),
+      tag(T.shopping, "Shopping", null, { icon: "5006_shopping", color: 0xff6fa8dc }),
+      tag(T.sport, "Sport", null, { icon: "2506_fitness", color: 0xff81c784 }),
       tag(T.gifts, "Gifts", null),
     ],
-    merchant: [
-      { id: M.greenMarket, changed: changedAt, user: USER, title: "Green Market", mcc: null },
-      { id: M.metroCafe, changed: changedAt, user: USER, title: "Metro Cafe", mcc: null },
-      { id: M.cityTaxi, changed: changedAt, user: USER, title: "City Taxi", mcc: null },
-      { id: M.alex, changed: changedAt, user: USER, title: "Alex", mcc: null },
-    ],
+    merchant: (
+      [
+        [M.magnum, "Magnum", 5411],
+        [M.small, "Small", 5411],
+        [M.coffeeBoom, "Coffee Boom", 5814],
+        [M.wolt, "Wolt", 5812],
+        [M.yandexGo, "Yandex Go", 4121],
+        [M.helios, "Helios", 5541],
+        [M.europharma, "Europharma", 5912],
+        [M.alseco, "Alseco", 4900],
+        [M.kinopark, "Kinopark", 7832],
+        [M.technodom, "Technodom", 5732],
+        [M.kaspiShop, "Kaspi Shop", 5399],
+        [M.invictus, "Invictus Fitness", 7997],
+        [M.arman, "Arman", null],
+      ] as const
+    ).map(([id, title, mcc]) => ({ id, changed: changedAt, user: USER, title, mcc })),
     budget: budgets,
     reminder: reminders,
     reminderMarker: markers,

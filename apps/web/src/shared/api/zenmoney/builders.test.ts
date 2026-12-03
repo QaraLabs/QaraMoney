@@ -88,11 +88,11 @@ describe("builders", () => {
     await replica.save({
       tag: [tag],
       budget: [budget],
-      deletion: [deletionRow("merchant", demoIds.merchant.cityTaxi, demoIds.user)],
+      deletion: [deletionRow("merchant", demoIds.merchant.yandexGo, demoIds.user)],
     });
     expect(replica.get("tag").has(tag.id)).toBe(true);
     expect(replica.get("budget").get(`${demoIds.tag.cafe}#2026-11-01`)?.outcome).toBe(1);
     expect(replica.get("budget").size).toBe(d.budget?.length);
-    expect(replica.get("merchant").has(demoIds.merchant.cityTaxi)).toBe(false);
+    expect(replica.get("merchant").has(demoIds.merchant.yandexGo)).toBe(false);
   });
 });

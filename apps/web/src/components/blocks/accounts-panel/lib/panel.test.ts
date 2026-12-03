@@ -109,7 +109,7 @@ describe("accounts panel", () => {
       currency: KZT,
       rates,
     });
-    expect(amounts(demo.owedToMePeople)).toEqual([["Alex", 5000]]);
+    expect(amounts(demo.owedToMePeople)).toEqual([["Arman", 5000]]);
     expect(amounts(demo.iOwePeople)).toEqual([["Dana", 25000]]);
     expect(demo.owedToMe).toEqual(money(5000, KZT));
     expect(demo.iOwe).toEqual(money(25000, KZT));
@@ -144,31 +144,31 @@ describe("debts per person", () => {
 
   it("is one person whether picked from the payees or typed, in any case or spacing", () => {
     const result = debts([
-      debt("lent", 1000, { merchant: M.alex, payee: "Alex" }),
-      debt("lent", 200, { payee: "  alex " }),
-      debt("borrowed", 100, { payee: "ALEX" }),
+      debt("lent", 1000, { merchant: M.arman, payee: "Arman" }),
+      debt("lent", 200, { payee: "  arman " }),
+      debt("borrowed", 100, { payee: "ARMAN" }),
     ]);
-    expect(amounts(result.people)).toEqual([["Alex", 1100]]);
+    expect(amounts(result.people)).toEqual([["Arman", 1100]]);
   });
 
   it("follows the merchant when it was renamed or the payee text differs", () => {
-    const renamed = new Map(merchants).set(M.alex, {
-      ...(merchants.get(M.alex) ?? never()),
-      title: "Alex K.",
+    const renamed = new Map(merchants).set(M.arman, {
+      ...(merchants.get(M.arman) ?? never()),
+      title: "Arman K.",
     });
     const result = debtsOf(
       [
-        debt("lent", 1000, { merchant: M.alex, payee: "Alex" }),
-        debt("lent", 300, { merchant: M.alex, payee: "Alexander" }),
-        // typed later under the old name: still Alex, through the first row
-        debt("borrowed", 100, { payee: "alex" }),
+        debt("lent", 1000, { merchant: M.arman, payee: "Arman" }),
+        debt("lent", 300, { merchant: M.arman, payee: "Arman Bekovich" }),
+        // typed later under the old name: still Arman, through the first row
+        debt("borrowed", 100, { payee: "arman" }),
       ],
       debtAccounts,
       renamed,
       KZT,
       rates,
     );
-    expect(amounts(result.owedToMePeople)).toEqual([["Alex K.", 1200]]);
+    expect(amounts(result.owedToMePeople)).toEqual([["Arman K.", 1200]]);
   });
 
   it("falls back to the payee text for a deleted merchant, and keeps rows naming nobody together", () => {

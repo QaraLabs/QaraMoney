@@ -159,7 +159,7 @@ export function Charts() {
             <ChartTooltipTitle>1 April 2026</ChartTooltipTitle>
             <ChartTooltipRow>
               <ChartSwatch color="var(--chart-1)" shape="block" />
-              <ChartTooltipLabel>Steppe Deposit</ChartTooltipLabel>
+              <ChartTooltipLabel>Kaspi Deposit</ChartTooltipLabel>
               <Amount
                 value={money(3768000, KZT)}
                 currency={currencyOf(money(0, KZT))}
@@ -168,7 +168,7 @@ export function Charts() {
             </ChartTooltipRow>
             <ChartTooltipRow>
               <ChartSwatch color="var(--chart-2)" shape="block" />
-              <ChartTooltipLabel>Altyn Savings</ChartTooltipLabel>
+              <ChartTooltipLabel>Halyk USD Savings</ChartTooltipLabel>
               <Amount
                 value={money(2276000, KZT)}
                 currency={currencyOf(money(0, KZT))}

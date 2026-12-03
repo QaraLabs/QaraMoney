@@ -86,5 +86,5 @@ export function demoReceipt(code: string): ReceiptDetails {
     left -= sum;
     return { name, quantity, price: fromUnits(Math.round(sum / quantity)), sum: fromUnits(sum) };
   });
-  return { payee: "Green Market", date: null, items };
+  return { payee: "Magnum", date: null, items };
 }

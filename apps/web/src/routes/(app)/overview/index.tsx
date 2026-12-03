@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { monthSchema } from "#/lib/month.ts";
+import { documentTitle } from "#/lib/document-title.ts";
+import { formatDate, formatMonth } from "#/lib/format-date.ts";
+import { currentMonth, monthSchema } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
+import { getLocale } from "#/shared/i18n/runtime.js";
 
 import { OverviewPage } from "./-components/overview-page.tsx";
 
@@ -17,6 +20,17 @@ export const Route = createFileRoute("/(app)/overview/")({
       .optional()
       .catch(undefined),
   }),
-  head: () => ({ meta: [{ title: `${m.nav_overview()} · ${m.app_name()}` }] }),
+  head: ({ match: { search } }) => ({
+    meta: [
+      {
+        title: documentTitle(
+          m.nav_overview(),
+          search.day
+            ? formatDate(search.day, getLocale())
+            : formatMonth(search.month ?? currentMonth(), getLocale()),
+        ),
+      },
+    ],
+  }),
   component: OverviewPage,
 });

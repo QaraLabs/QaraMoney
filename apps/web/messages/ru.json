@@ -411,6 +411,9 @@
   "overview_vs": "{change} против {month}",
   "demo_banner_short": "Демо-данные",
   "demo_leave_short": "Выйти",
+  "title_all_months": "Все месяцы",
+  "title_search": "«{query}»",
+  "period_3y": "Три года",
   "not_found_title": "Страница не найдена",
   "not_found_description": "По этому адресу ничего нет. Возможно, в ссылке опечатка или страница переехала.",
   "not_found_home": "Перейти к обзору"

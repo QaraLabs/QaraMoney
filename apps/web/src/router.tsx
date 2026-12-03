@@ -4,6 +4,7 @@ import { routeTree } from "./routeTree.gen";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { getContext } from "./integrations/tanstack-query/root-provider";
+import { localeAtom } from "./lib/locale";
 import { createAppHistory } from "./lib/navigation";
 
 export function getRouter() {
@@ -30,6 +31,13 @@ export function getRouter() {
   });
   router.subscribe("onBeforeLoad", (event) => {
     screenChanged = event.pathChanged;
+  });
+  // The routes' `head` writes the page title in the reader's language: a switch writes it again.
+  let titled = localeAtom.get();
+  localeAtom.subscribe((locale) => {
+    if (locale === titled) return;
+    titled = locale;
+    void router.invalidate();
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient });

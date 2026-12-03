@@ -1,8 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { monthSchema } from "#/lib/month.ts";
+import { documentTitle } from "#/lib/document-title.ts";
+import { formatMonth } from "#/lib/format-date.ts";
+import { currentMonth, monthSchema } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
+import { getLocale } from "#/shared/i18n/runtime.js";
 
 import { TREND_RANGES } from "../trends/-lib/view.ts";
 import { BreakdownPage } from "./-components/breakdown-page.tsx";
@@ -36,6 +39,16 @@ export const Route = createFileRoute("/(app)/analytics/")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: `${m.nav_breakdown()} · ${m.app_name()}` }] }),
+  head: ({ match: { search } }) => ({
+    meta: [
+      {
+        title: documentTitle(
+          m.nav_breakdown(),
+          search.kind === "income" ? m.overview_income() : m.overview_expenses(),
+          formatMonth(search.month ?? currentMonth(), getLocale()),
+        ),
+      },
+    ],
+  }),
   component: BreakdownPage,
 });

@@ -407,6 +407,9 @@
   "overview_vs": "{change} vs {month}",
   "demo_banner_short": "Demo data",
   "demo_leave_short": "Leave",
+  "title_all_months": "All months",
+  "title_search": "“{query}”",
+  "period_3y": "Three years",
   "not_found_title": "Page not found",
   "not_found_description": "Nothing lives at this address. The link may be mistyped, or the page has moved.",
   "not_found_home": "Go to Overview"

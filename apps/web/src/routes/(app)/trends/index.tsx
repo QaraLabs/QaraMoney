@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
+import { documentTitle } from "#/lib/document-title.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { TrendsPage } from "./-components/trends-page.tsx";
@@ -12,6 +13,15 @@ export const Route = createFileRoute("/(app)/trends/")({
   validateSearch: z.object({
     range: z.enum(TREND_RANGES).optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: `${m.nav_trends()} · ${m.app_name()}` }] }),
+  head: ({ match: { search } }) => ({
+    meta: [
+      {
+        title: documentTitle(
+          m.nav_trends(),
+          { "1Y": m.period_1y, "3Y": m.period_3y, All: m.period_all }[search.range ?? "1Y"](),
+        ),
+      },
+    ],
+  }),
   component: TrendsPage,
 });

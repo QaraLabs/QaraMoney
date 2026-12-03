@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { monthSchema } from "#/lib/month.ts";
+import { documentTitle } from "#/lib/document-title.ts";
+import { formatMonth } from "#/lib/format-date.ts";
+import { currentMonth, monthSchema } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
+import { getLocale } from "#/shared/i18n/runtime.js";
 
 import { TransactionsPage } from "./-components/transactions-page.tsx";
 
@@ -18,6 +21,19 @@ export const Route = createFileRoute("/(app)/transactions/")({
     open: z.string().min(1).optional().catch(undefined),
     copy: z.string().min(1).optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: `${m.nav_transactions()} · ${m.app_name()}` }] }),
+  head: ({ match: { search } }) => ({
+    meta: [
+      {
+        title: documentTitle(
+          search.open && (search.open === "new" ? m.editor_title_new() : m.editor_title_edit()),
+          m.nav_transactions(),
+          search.month === "all"
+            ? m.title_all_months()
+            : formatMonth(search.month ?? currentMonth(), getLocale()),
+          search.q && m.title_search({ query: search.q }),
+        ),
+      },
+    ],
+  }),
   component: TransactionsPage,
 });

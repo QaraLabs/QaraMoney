@@ -64,6 +64,7 @@ import {
 } from "../-lib/savings.ts";
 import {
   GROWTH_VIEWS,
+  periodLabel,
   SAVINGS_PERIODS,
   type GrowthView,
   type SavingsPeriod,
@@ -113,15 +114,6 @@ export function SavingsPage() {
     </Page>
   );
 }
-
-const periodLabel = (period: SavingsPeriod): string =>
-  ({
-    "1M": m.period_1m(),
-    "3M": m.period_3m(),
-    YTD: m.period_ytd(),
-    "1Y": m.period_1y(),
-    All: m.period_all(),
-  })[period];
 
 function Savings({ ledger }: { ledger: Ledger }) {
   const search = route.useSearch();

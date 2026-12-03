@@ -9,13 +9,13 @@ import {
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { categoryColor } from "#/lib/category.ts";
-import type { Movement } from "#/lib/ledger.ts";
+import { movementTone, type Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
 // The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon
 // (ZenMoney's own, else our Phosphor reading of its id, see category-icon.ts) or else its initial,
-// in the category's colour; a transfer, a move into savings and a debt show what they are in their
-// money colour.
+// in the category's colour; a transfer, a move into or out of savings and a debt show what they are
+// in their money colour.
 export function CategoryChip({
   movement,
   category,
@@ -27,14 +27,14 @@ export function CategoryChip({
 }) {
   if (movement === "to-savings") {
     return (
-      <IconChip tone="savings">
+      <IconChip tone={movementTone[movement]}>
         <PiggyBankIcon />
       </IconChip>
     );
   }
   if (movement === "transfer" || movement === "from-savings") {
     return (
-      <IconChip tone="transfer">
+      <IconChip tone={movementTone[movement]}>
         <ArrowsLeftRightIcon />
       </IconChip>
     );

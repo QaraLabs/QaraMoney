@@ -134,8 +134,10 @@ single-colour version is for places where gold cannot be used.
 2. **Transfers are not spending.** Income, expenses and transfers are three things with three
    treatments. No total mixes them.
 3. **Color means one thing.** Green is money earned. Red is a negative balance or an overspend.
-   Gold is savings. Blue is money moving between your own accounts. Expenses are plain ink, because
-   spending is the normal case and should not shout.
+   Blue is money moving between your own accounts, putting it into savings included. Gold is
+   money taken out of savings, the one move worth a second look; it is also the Savings screen's
+   own line and the savings glyph. Expenses are plain ink, because spending is the normal case and
+   should not shout.
 4. **Charts answer on hover.** Every chart has a crosshair and a tooltip with the exact figures and
    their breakdown. A chart that cannot be read exactly is decoration.
 5. **Roomy, not loose.** One comfortable density across the app: 15px text, 56px rows, 40px
@@ -169,7 +171,8 @@ Three zones, left to right:
   behind a "More accounts" / "Collapse" expander, each marked Archived, and count in neither the group total nor
   Balance. Each group header is one line: the group's name in the muted `label` style, which is the
   button that folds the group (a caret after it, remembered on the device), its eye, and its
-  converted total on the amounts' edge. The name never truncates: where the total does not fit
+  converted total on the amounts' edge, muted like every group's, Savings too, and red when
+  negative. The name never truncates: where the total does not fit
   beside it (a narrow sheet), the total takes a line of its own under it, on the same edge. Debts
   shows owed to me / I owe in its header, and under "Owe me" and "I owe" sub-headings one row per
   person with the plain name and the amount. Each row marks the account in a 32px slot: the
@@ -274,8 +277,8 @@ before the first paint. Dark is the design's first theme; light keeps every role
 | `on-surface-faint`   | Disabled text, placeholders, chart axes.             |
 | `income`             | Income amounts and positive deltas.                  |
 | `negative`           | Negative balances, overspend, destructive actions.   |
-| `savings`            | Savings balances, contributions, the savings line.   |
-| `transfer`           | Transfers between own accounts.                      |
+| `savings`            | Money taken out of savings; the Savings screen line. |
+| `transfer`           | Moves between own accounts, into savings too.        |
 | `brand`              | Logo gold: focus ring, text selection, checked.      |
 
 Rules:
@@ -577,10 +580,10 @@ and "Where it went" as donut and ranked list blocks. Planned operations and the 
 next; until then they are left out rather than drawn as empty boxes. The Overview values
 everything at ZenMoney's current rates, as its stats do.
 
-The third stat is the month's net between savings and the rest. "Moved to savings" is gold with
-its share of income. A month that took more out of savings than it put in reads "Taken from
-savings": the positive amount in transfer blue, "Added to what is left" under it, never a negative
-saving that is a share of income. Every negative figure, percentages included, uses the U+2212
+The third stat is the month's net between savings and the rest. "Moved to savings" is transfer
+blue with its share of income. A month that took more out of savings than it put in reads "Taken
+from savings": the positive amount in the gold `savings` colour, "Added to what is left" under
+it, never a negative saving that is a share of income. Every negative figure, percentages included, uses the U+2212
 minus.
 
 The spending chart drives the transaction list. With nothing selected the list shows every
@@ -673,7 +676,8 @@ Everything is shown in one display currency with daily historical rates.
    shows the date, the total, each account, and contributions to date. A switch at the end of the legend's row stacks the area by
    account or by currency.
 3. **What changed.** A waterfall from opening to closing balance: contributions, withdrawals,
-   interest, direct expenses, exchange-rate change. Each bar opens a sheet with its total. A bar
+   interest, direct expenses, exchange-rate change. Contributions are transfer blue, as every
+   move into savings is. Each bar opens a sheet with its total. A bar
    made of transactions lists them by month, newest first, each month with its subtotal.
    Exchange-rate change has no transactions of its own, so its sheet explains it: one line on how
    it is calculated (value at the end minus value at the start, minus money moved in or out) and
@@ -685,7 +689,8 @@ Everything is shown in one display currency with daily historical rates.
    rounding. A currency valued at today's rate for want of a historical one says it is
    approximate. The rows add up to the bar exactly.
 4. **Movements.** Every transfer into or out of the savings set, newest first, with both sides of
-   a cross-currency transfer and the value in the display currency. A contribution naming the
+   a cross-currency transfer and the value in the display currency. A contribution is blue, a
+   withdrawal gold, chip and amount alike, as in Transactions. A contribution naming the
    income it came from, a withdrawal naming the expenses it paid for, and repayment chains need
    an attribution ZenMoney does not record; they are designed but not built.
 5. **Accounts.** One row per savings account: native balance, converted balance, share of the

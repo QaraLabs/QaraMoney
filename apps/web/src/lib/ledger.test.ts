@@ -9,6 +9,7 @@ import {
   flowOf,
   flowsOf,
   movementOf,
+  movementTone,
   type LedgerContext,
 } from "./ledger";
 import { convert, money, toUnits } from "./money";
@@ -61,6 +62,13 @@ describe("what a transaction means", () => {
     expect(movementOf(transfer(A.card, A.wallet, 100), accountsById)).toBe("transfer");
     expect(movementOf(transfer(A.card, A.debt, 100), accountsById)).toBe("debt");
     expect(movementOf(expense(A.card, 5), accountsById)).toBe("expense");
+  });
+
+  it("paints money put into savings blue and money taken out gold", () => {
+    expect(movementTone["to-savings"]).toBe(movementTone.transfer);
+    expect(movementTone.transfer).toBe("transfer");
+    expect(movementTone["from-savings"]).toBe("savings");
+    expect(movementTone.expense).toBe("plain");
   });
 });
 

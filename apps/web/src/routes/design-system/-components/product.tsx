@@ -158,8 +158,11 @@ function Amounts() {
           <IconChip tone="transfer">
             <ArrowsLeftRightIcon />
           </IconChip>
-          <IconChip tone="savings">
+          <IconChip tone="transfer">
             <PiggyBankIcon />
+          </IconChip>
+          <IconChip tone="savings">
+            <ArrowsLeftRightIcon />
           </IconChip>
           <IconChip tone="income">
             <WalletIcon />
@@ -605,7 +608,7 @@ function Screen() {
                     <Amount
                       value={money(160000, KZT)}
                       currency={{ shortTitle: "KZT" }}
-                      tone="savings"
+                      tone="transfer"
                       size="headline"
                     />
                   </StatValue>

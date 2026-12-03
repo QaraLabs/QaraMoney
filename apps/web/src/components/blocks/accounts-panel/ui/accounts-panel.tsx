@@ -356,13 +356,7 @@ function GroupHeader({
             currency={main}
             size="label"
             // a negative balance is red wherever it shows (DESIGN.md, Amounts)
-            tone={
-              group.total.money.units < 0 && !hidden
-                ? "negative"
-                : group.group === "savings"
-                  ? "savings"
-                  : "muted"
-            }
+            tone={group.total.money.units < 0 && !hidden ? "negative" : "muted"}
             hidden={hidden}
           />
         )}

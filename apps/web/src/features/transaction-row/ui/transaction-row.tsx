@@ -8,7 +8,7 @@ import {
   type RowProps,
 } from "#/components/row.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { categoryOf, counterAmount, movementOf, shownAmount, type Movement } from "#/lib/ledger.ts";
+import { categoryOf, counterAmount, movementOf, movementTone, shownAmount } from "#/lib/ledger.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -17,15 +17,6 @@ import { CategoryChip } from "./category-chip.tsx";
 // One transaction as a Row (DESIGN.md, Row): the category chip, the category or `A → B` for a
 // transfer, the account and payee under it, and the amount in the colour of what happened.
 // A cross-currency transfer shows both sides. Navigation is the caller's, through `render`.
-
-const tones = {
-  income: "income",
-  expense: "plain",
-  transfer: "transfer",
-  "from-savings": "transfer",
-  "to-savings": "savings",
-  debt: "transfer",
-} as const satisfies Record<Movement, string>;
 
 interface TransactionRowProps extends Omit<RowProps, "children"> {
   transaction: Transaction;
@@ -78,7 +69,7 @@ export function TransactionRow({ transaction: t, ledger, ...props }: Transaction
         <Amount
           value={amount}
           currency={ledger.currencyOf(amount.instrument)}
-          tone={tones[movement]}
+          tone={movementTone[movement]}
         />
         {counter && (
           <span className="type-label font-normal text-muted-foreground">

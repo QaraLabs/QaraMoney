@@ -434,7 +434,7 @@ function SavingsBody({
                   <Amount
                     value={netContributions}
                     currency={currency}
-                    tone={netContributions.units < 0 ? "plain" : "savings"}
+                    tone={netContributions.units < 0 ? "plain" : "transfer"}
                     signed
                     size="title"
                     hidden={hidden}

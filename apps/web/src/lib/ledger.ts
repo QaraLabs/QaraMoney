@@ -29,6 +29,18 @@ export interface LedgerContext {
 
 export type Movement = "income" | "expense" | "transfer" | "to-savings" | "from-savings" | "debt";
 
+// The money colour of each movement (DESIGN.md, Color). Money moving between your own accounts is
+// blue, and money put into savings is one of those moves; money taken out of savings is yellow,
+// the colour that asks to be noticed. An expense is plain ink.
+export const movementTone = {
+  income: "income",
+  expense: "plain",
+  transfer: "transfer",
+  "to-savings": "transfer",
+  "from-savings": "savings",
+  debt: "transfer",
+} as const satisfies Record<Movement, string>;
+
 export const isSavingsAccount = (account: Account | undefined): boolean =>
   account !== undefined && accountGroup(account) === "savings";
 

@@ -26,6 +26,7 @@ import { m } from "#/shared/i18n/messages.js";
 import { baseLocale } from "#/shared/i18n/runtime.js";
 
 import appCss from "../styles.css?url";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -54,6 +55,15 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      // Every screen sets Latin text (digits included), so its Inter subset loads with the
+      // stylesheet instead of after it.
+      {
+        rel: "preload",
+        href: interLatin,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       // Files in `public/` live under the deploy base path. The .ico is for legacy browsers;
       // `sizes` keeps Chrome from preferring it over the SVG.

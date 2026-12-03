@@ -18,6 +18,8 @@ export function ShellSkeleton({ className, ...props }: React.ComponentProps<"div
       className={cn("flex h-dvh bg-background max-sm:flex-col", className)}
       aria-busy
       aria-label={m.status_loading()}
+      // prerendered in English; in another language the label differs until the app replaces it
+      suppressHydrationWarning
       {...props}
     >
       <div className="flex shrink-0 items-center gap-2 max-sm:order-last max-sm:h-16 max-sm:justify-around sm:w-rail sm:flex-col sm:pb-4">
@@ -47,6 +49,7 @@ export function AuthSkeleton({ className, ...props }: React.ComponentProps<"div"
       className={cn("flex min-h-dvh items-center justify-center bg-background", className)}
       aria-busy
       aria-label={m.status_loading()}
+      suppressHydrationWarning
       {...props}
     >
       <Logo className="h-8" aria-hidden />

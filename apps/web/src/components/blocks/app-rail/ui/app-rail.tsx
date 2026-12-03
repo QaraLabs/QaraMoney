@@ -4,16 +4,19 @@ import {
   ChartLineUpIcon,
   ChartPieSliceIcon,
   CommandIcon,
+  DotsThreeIcon,
   GearSixIcon,
   PiggyBankIcon,
   SidebarSimpleIcon,
   SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { Link, useMatchRoute, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { Logo } from "#/components/logo.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "#/components/ui/sheet.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { SyncButton } from "#/features/sync-status/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
@@ -26,10 +29,12 @@ import { m } from "#/shared/i18n/messages.js";
 // name the shortcut; the active screen sits on the `selected` fill. Moving between screens keeps
 // the selected account and month.
 //
-// On a phone (below `sm`) the same items are a bar along the bottom of the screen, in thumb
-// reach: the four screens, the accounts sheet and settings, each a 48px target, above the home
-// indicator (the safe area). The mark, the command menu and sync stay off it: a phone has no
-// keyboard to drive the menu, the screen title names the place, and sync is in Settings.
+// On a phone (below `sm`) the rail is a bar along the bottom of the screen, in thumb reach, above
+// the home indicator (the safe area): five 48px targets, which fit a 320px screen. Overview,
+// Transactions, Savings and Breakdown, the screens used most, then More, a sheet with Trends, the
+// accounts and Settings; More is on the `selected` fill while one of its pages is open. The mark,
+// the command menu and sync stay off the bar: a phone has no keyboard to drive the menu, the
+// screen title names the place, and sync is in Settings.
 export function AppRail({
   panelOpen,
   panelLabel,
@@ -44,7 +49,10 @@ export function AppRail({
   const matchRoute = useMatchRoute();
   const { account, month } = useSearch({ strict: false });
   const keep = { account, month: month === "all" ? undefined : month };
-  const side = useMediaQuery("(min-width: 640px)") ? "right" : "top";
+  const phone = !useMediaQuery("(min-width: 640px)");
+  const side = phone ? "top" : "right";
+  const trendsActive = Boolean(matchRoute({ to: "/trends" }));
+  const settingsActive = Boolean(matchRoute({ to: "/settings" }));
 
   return (
     <nav
@@ -112,10 +120,11 @@ export function AppRail({
           <ChartPieSliceIcon />
         </Button>
       </RailItem>
-      <RailItem label={m.nav_trends()} side={side} active={Boolean(matchRoute({ to: "/trends" }))}>
+      <RailItem label={m.nav_trends()} side={side} active={trendsActive}>
         <Button
           variant="quiet"
           size="icon-lg"
+          className="max-sm:hidden"
           render={<Link to="/trends" search={{ account }} />}
           nativeButton={false}
         >
@@ -128,7 +137,7 @@ export function AppRail({
           variant="quiet"
           size="icon-lg"
           aria-pressed={panelOpen}
-          className="lg:hidden"
+          className="max-sm:hidden lg:hidden"
           onClick={onTogglePanel}
         >
           <SidebarSimpleIcon />
@@ -147,18 +156,125 @@ export function AppRail({
         label={m.nav_settings()}
         shortcut={shortcuts.settings}
         side={side}
-        active={Boolean(matchRoute({ to: "/settings" }))}
+        active={settingsActive}
       >
         <Button
           variant="quiet"
           size="icon-lg"
+          className="max-sm:hidden"
           render={<Link to="/settings" search={{ account }} />}
           nativeButton={false}
         >
           <GearSixIcon />
         </Button>
       </RailItem>
+      {phone && (
+        <MoreSheet
+          active={trendsActive || settingsActive}
+          trendsActive={trendsActive}
+          settingsActive={settingsActive}
+          onShowAccounts={onTogglePanel}
+        />
+      )}
     </nav>
+  );
+}
+
+// More, on a phone only: the bar's fifth item, a sheet from the bottom with what does not fit on
+// the bar. Picking a page or the accounts closes it; the accounts open in their own sheet.
+function MoreSheet({
+  active,
+  trendsActive,
+  settingsActive,
+  onShowAccounts,
+}: {
+  active: boolean;
+  trendsActive: boolean;
+  settingsActive: boolean;
+  onShowAccounts: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const { account } = useSearch({ strict: false });
+  const close = () => setOpen(false);
+  return (
+    <>
+      <IconContext.Provider value={active ? filled : regular}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          aria-label={m.nav_more()}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-active={active || undefined}
+          className="data-active:bg-selected data-active:text-foreground"
+          onClick={() => setOpen(true)}
+        >
+          <DotsThreeIcon />
+        </Button>
+      </IconContext.Provider>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="bottom"
+          className="rounded-t-2xl pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
+          <SheetHeader className="pb-2">
+            <SheetTitle>{m.nav_more()}</SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-col gap-1 px-2">
+            <MoreItem
+              active={trendsActive}
+              render={<Link to="/trends" search={{ account }} onClick={close} />}
+            >
+              <ChartLineUpIcon data-icon="inline-start" />
+              {m.nav_trends()}
+            </MoreItem>
+            <MoreItem
+              onClick={() => {
+                close();
+                onShowAccounts();
+              }}
+            >
+              <SidebarSimpleIcon data-icon="inline-start" />
+              {m.accounts_title()}
+            </MoreItem>
+            <MoreItem
+              active={settingsActive}
+              render={<Link to="/settings" search={{ account }} onClick={close} />}
+            >
+              <GearSixIcon data-icon="inline-start" />
+              {m.nav_settings()}
+            </MoreItem>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+// One row of the More sheet: a full-width 48px button, a link when it goes to a page, on the
+// `selected` fill when that page is open.
+function MoreItem({
+  active = false,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "render"> & {
+  active?: boolean;
+  /** The link for a row that goes to a page. */
+  render?: React.ReactElement;
+}) {
+  return (
+    <IconContext.Provider value={active ? filled : regular}>
+      <Button
+        variant="ghost"
+        size="lg"
+        className="w-full justify-start data-active:bg-selected"
+        data-active={active || undefined}
+        aria-current={active ? "page" : undefined}
+        render={render}
+        nativeButton={render === undefined}
+        {...props}
+      />
+    </IconContext.Provider>
   );
 }
 

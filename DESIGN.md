@@ -190,9 +190,14 @@ Three zones, left to right:
   outer edges; only text inside a card is inset, by the card's padding. A detail (a transaction, an account) opens as a right
   pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
-- **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach:
-  the four screens, the accounts sheet and Settings, 48px targets, the active one on `selected`.
-  It sits above the home indicator (`env(safe-area-inset-bottom)`, with `viewport-fit=cover`), and
+- **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach,
+  of at most five 48px targets, so it fits a 320px screen with room between them: Overview,
+  Transactions, Savings, Breakdown, then More. More opens a sheet from the bottom with Trends,
+  Accounts (the accounts sheet) and Settings, 48px rows above the home indicator; it sits on
+  `selected` with its icon filled while Trends or Settings is open, and that row is on `selected`
+  inside it. The four screens on the bar are the ones a phone is opened for; Trends is read at
+  length and Settings rarely, so they wait one tap further. The active item is on `selected`.
+  The bar sits above the home indicator (`env(safe-area-inset-bottom)`, with `viewport-fit=cover`), and
   the page clears the notch and keeps an 8px gap above the bar; the shell is `100dvh`, so it
   survives the browser's collapsing toolbar. The mark, the command menu and sync stay off it: the
   screen title names the place, a phone has no keyboard to drive the menu, and sync is in

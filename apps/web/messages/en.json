@@ -104,6 +104,7 @@
   "nav_overview": "Overview",
   "nav_transactions": "Transactions",
   "nav_settings": "Settings",
+  "nav_more": "More",
   "transactions_new": "New transaction",
   "lock_now": "Lock",
   "stay_unlocked_label": "Remember on this device",

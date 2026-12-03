@@ -108,3 +108,39 @@ jobs:
           name=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
           vp exec wrangler versions upload --preview-alias "$name" --message "$BRANCH ${GITHUB_SHA::7}" | tee upload.log
           echo "url=$(grep -oE 'Alias URL: https://[^ ]+' upload.log | cut -d' ' -f3)" >> "$GITHUB_OUTPUT"
+
+  # One comment on the PR with its branch's preview URL, updated on every upload. A branch pushed
+  # before its PR existed gets the comment when the PR opens; a PR opened before its first upload
+  # finished gets it from that upload.
+  preview-comment:
+    needs: deploy
+    if: >-
+      always() && github.ref != 'refs/heads/main' &&
+      ((github.event_name == 'push' && needs.deploy.result == 'success') ||
+      (github.event_name == 'pull_request' && github.event.action != 'synchronize' &&
+      github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - run: |
+          pr=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
+          deployment=$(gh api "repos/$GH_REPO/deployments?environment=preview&ref=$BRANCH&per_page=1" -q '.[0] // empty | "\(.id) \(.sha[0:7])"')
+          [ -n "$pr" ] && [ -n "$deployment" ] || exit 0
+          read -r id sha <<< "$deployment"
+          url=$(gh api "repos/$GH_REPO/deployments/$id/statuses" -q '[.[] | select(.state == "success")][0].environment_url // empty')
+          [ -n "$url" ] || exit 0
+          marker='<!-- preview-url -->'
+          body="$marker
+          **Preview:** $url (\`$sha\`)"
+          comment=$(gh api "repos/$GH_REPO/issues/$pr/comments" --paginate -q ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [ -n "$comment" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$comment" -f body="$body" > /dev/null
+          else
+            gh pr comment "$pr" --body "$body"
+          fi

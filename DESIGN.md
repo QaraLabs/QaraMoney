@@ -856,11 +856,14 @@ Everything is shown in one display currency with daily historical rates.
    move into savings is. Each bar opens a sheet with its total. A bar
    made of transactions lists them by month, newest first, each month with its subtotal.
    Exchange-rate change has no transactions of its own, so its sheet explains it: one line on how
-   it is calculated (value at the end minus value at the start, minus money moved in or out) and
-   the rates' source and dates; one row per currency held, with its balance and rate at both
-   ends, the rate's change and its effect, which opens in place to the effect on what was held
-   all period and on money moved during it, the effect week by week (up to a quarter) or month
-   by month as small bars, and the accounts; then each transfer between two savings accounts
+   it is calculated (value at the end minus value at the start, minus money moved in or out), one
+   on when money counts (at the rate of the day it reached savings, not the day the currency was
+   bought), and the rates' source and dates; then a section per currency held, always open, with
+   its balance and rate at both ends, the rate's change and its effect; a chart of what its money
+   cost against what it is worth (worth a solid ink line, cost a dashed muted one, the gap filled
+   red where it lost and green where it gained, the axis from the lowest figure, not zero); the
+   effect on what was held all period and on money moved during it; and the accounts. Then each
+   transfer between two savings accounts
    whose conversion left a spread against the market rate, opening its transaction; then any
    rounding. A currency valued at today's rate for want of a historical one says it is
    approximate. The rows add up to the bar exactly.

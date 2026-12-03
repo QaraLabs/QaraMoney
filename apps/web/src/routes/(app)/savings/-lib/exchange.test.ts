@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { sumMoney, type Money } from "#/lib/money.ts";
+import { subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
 import {
   buildRateTable,
   eachDay,
@@ -13,7 +13,7 @@ import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { bucketMonths, explainExchange, fxBoundaries, type ExchangeExplanation } from "./exchange";
+import { bucketMonths, explainExchange, type ExchangeExplanation } from "./exchange";
 import {
   defaultSavingsIds,
   firstSavingsDate,
@@ -184,9 +184,12 @@ function expectIdentity(i: SavingsInput, x: ExchangeExplanation) {
       ),
     ).toEqual(c.effect);
   }
-  // the steps telescope to each currency's whole revaluation, rounding included
-  const steps = x.currencies.flatMap((c) => c.steps.map((s) => s.effect));
-  expect(sumMoney(base, [...steps, x.transfersTotal])).toEqual(x.total);
+  // worth minus paid at the closing is each currency's whole revaluation, rounding included
+  const gaps = x.currencies.map((c) => {
+    const last = c.points.at(-1);
+    return last ? subtractMoney(last.worth, last.paid) : { units: 0, instrument: base };
+  });
+  expect(sumMoney(base, [...gaps, x.transfersTotal])).toEqual(x.total);
 }
 
 describe("explaining the exchange-rate change", () => {
@@ -261,17 +264,15 @@ describe("explaining the exchange-rate change", () => {
     expect(x.total).toEqual(kzt(3200 - 610));
   });
 
-  it("cuts a month into weeks", () => {
-    expect(x.step).toBe("week");
-    expect(usd?.steps.map((s) => [s.end, s.effect.units / 10_000])).toEqual([
-      ["2026-01-07", 0],
-      // 50 $ bought at an implied 520 while the market still stood at 500
-      ["2026-01-14", -1000],
-      // the rate moves on Jan 15: 200 $ held then gain 20 each; the withdrawal counted at 530 is worth 520
-      ["2026-01-21", 4200],
-      ["2026-01-28", 0],
-      ["2026-01-31", 0],
-    ]);
+  it("traces what each currency cost against what it is worth, stepping on the days money moved", () => {
+    const points = usd?.points ?? [];
+    // 100 $ at 500 on the opening day: cost and worth agree
+    expect(points[0]).toEqual({ date: "2025-12-31", paid: kzt(50000), worth: kzt(50000) });
+    // 155 $ at 520 at the closing; the gap is the currency's effect
+    expect(points.at(-1)).toEqual({ date: "2026-01-31", paid: kzt(77400), worth: kzt(80600) });
+    // every day a flow landed on is a point of its own
+    const days = new Set(points.map((p) => p.date));
+    expect(["2026-01-10", "2026-01-16"].every((d) => days.has(d))).toBe(true);
   });
 
   it("is empty for a period without foreign currency and with a zero opening", () => {
@@ -295,20 +296,6 @@ describe("explaining the exchange-rate change", () => {
     expectIdentity(i, y);
     // every value is rounded once: a few units (ten-thousandths of a tenge) at most
     expect(Math.abs(y.rounding.units)).toBeLessThanOrEqual(10);
-  });
-});
-
-describe("fxBoundaries", () => {
-  it("cuts up to a quarter into weeks and longer periods into calendar months", () => {
-    expect(fxBoundaries("2026-11-02", "2026-12-02")).toEqual({
-      dates: ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-02"],
-      step: "week",
-    });
-    expect(fxBoundaries("2025-12-02", "2026-03-15")).toEqual({
-      dates: ["2025-12-02", "2025-12-31", "2026-01-31", "2026-02-28", "2026-03-15"],
-      step: "month",
-    });
-    expect(fxBoundaries("2026-12-02", "2026-12-02").dates).toEqual(["2026-12-02"]);
   });
 });
 

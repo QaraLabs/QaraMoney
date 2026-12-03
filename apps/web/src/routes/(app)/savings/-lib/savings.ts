@@ -1,4 +1,4 @@
-import { balanceHistory, isSavingsAccount } from "#/lib/ledger.ts";
+import { balanceHistory, categoryOf, isSavingsAccount } from "#/lib/ledger.ts";
 import {
   change,
   negate,
@@ -21,6 +21,7 @@ import {
   type RateTable,
   type Valued,
 } from "#/lib/rates.ts";
+import { quoteValue, type Lookups, type TypeValue } from "#/lib/transaction-query.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
@@ -484,4 +485,45 @@ export function savingsMovements(input: SavingsInput): SavingsMovement[] {
       rateSource: e.rateSource,
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+
+// ---- links to the transaction list ----
+
+/** The search type of each bucket's transactions; a move between two savings accounts is a transfer too. */
+export const BUCKET_TYPE: Record<WaterfallKind, TypeValue> = {
+  contributions: "transfer",
+  withdrawals: "transfer",
+  interest: "income",
+  "other-income": "income",
+  expenses: "expense",
+  "exchange-rate": "transfer",
+};
+
+/**
+ * The transaction search (`q`) for a list of savings transactions, so a row opened from it lands on the
+ * Transactions page with the list narrowed to the same kind: the type, the categories when every row has one,
+ * and the savings accounts the rows move money on. The search allows any value of one key and requires every
+ * key, so the page shows the list's rows of that month, with the account's other rows of the same type and
+ * category; transfers are not told apart by direction.
+ */
+export function savingsQuery(
+  type: TypeValue,
+  transactions: readonly Transaction[],
+  savingsIds: ReadonlySet<string>,
+  lookups: Pick<Lookups, "accountsById" | "tagsById">,
+): string {
+  const categories = transactions.map((t) => categoryOf(t, lookups.tagsById)?.title);
+  const named = categories.filter((title) => title !== undefined);
+  const accounts = transactions.flatMap((t) =>
+    [t.incomeAccount, t.outcomeAccount].flatMap((id) =>
+      id !== null && savingsIds.has(id) ? (lookups.accountsById.get(id)?.title ?? []) : [],
+    ),
+  );
+  // a transfer's category says nothing of the move; a row without one would drop out of the search
+  const byCategory = type !== "transfer" && named.length === categories.length ? named : [];
+  return [
+    `type:${type}`,
+    ...[...new Set(byCategory)].map((title) => `category:${quoteValue(title)}`),
+    ...[...new Set(accounts)].map((title) => `account:${quoteValue(title)}`),
+  ].join(" ");
 }

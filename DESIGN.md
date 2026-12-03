@@ -199,7 +199,10 @@ Three zones, left to right:
   panel never move, the document never scrolls, and only the screen's page scrolls, ending on its
   last card. Everything in it shares one left and one right edge:
   the page title and the header controls, rows of filters and segmented controls, and the cards'
-  outer edges; only text inside a card is inset, by the card's padding. A detail (a transaction, an account) opens as a right
+  outer edges; only text inside a card is inset, by the card's padding. The page header holds
+  only controls that change the whole page (a period, a side); a control that changes one card
+  lives in that card's header, at the end of its title row, `sm` in size, on one line on a phone
+  too. A detail (a transaction, an account) opens as a right
   pane, 420px, without leaving the list. On narrow screens the panel becomes a sheet and the detail
   becomes a full page.
 - **Phones (below 640px).** The rail becomes a bar along the bottom of the screen, in thumb reach,
@@ -524,12 +527,17 @@ TanStack Charts. Load its Intent skills before building one.
   shows the hovered item's name, amount and share of the month, or the total when nothing is
   hovered. Income gets the same block as expenses.
 - Breakdown adds three alternative chart types for the same breakdown, each 300px tall, the donut
-  included, so switching between them moves nothing: Trend (bars stacked by
+  included, so switching between them changes no height: Trend (bars stacked by
   category across months, with an average line), Tiles (treemap, a split category's tile divided
   into its subcategories in the donut's tints) and Bubbles (circles whose area is the amount,
   packed into a wide cluster; categories only). Tiles and Bubbles fill at 42% of the line's colour
   and lift the hovered one; they stay linked to the ranked list as the donut is. A long list
-  folds after seven lines into "N more".
+  folds after seven lines into "N more". There the block keeps one size: side by side, the donut
+  has a 22rem column and the list one of at most 36rem, the two centred as one composition (the
+  other charts take the width the list leaves), and from `sm` the list is a box of eight lines, the
+  most it shows folded, centred beside the chart when shorter; an opened category scrolls inside
+  that box, its subcategories scrolled into view, instead of growing the card. On a phone the list
+  is as long as its lines.
 
 ## Screens
 
@@ -597,12 +605,33 @@ a month strip, the change against the previous month, what grew and fell, and th
 transactions. Its URL is `/analytics`, so old links keep working; `?tab=trends`, from when
 Breakdown and Trends were tabs of one Analytics page, opens Trends with its range.
 
-Its controls are one row: the View menu (the chart: donut, by month, tiles or bubbles; and the
-grouping: categories or payees, both in the URL as `chart` and `by`), then Expenses | Income
-beside the month picker. From `sm` the menu follows the title and the switch and month stay
-together, moving to the next row as one where the header is too narrow; the menu sits before them,
-so a longer choice in it moves nothing else. On a phone the menu and the switch share the row
-under the title, the menu's label truncating, and the month picker takes the next row, full width.
+The page header holds what changes the whole page: Expenses | Income beside the month picker; on
+a phone the switch takes the row under the title and the month the next, full width. The View
+menu (the chart: donut, by month, tiles or bubbles; the grouping: categories or payees, both in
+the URL as `chart` and `by`) changes only the chart, so it sits at the end of the chart card's
+title row ("Expenses by category"), right-aligned, the same for every chart type; on a phone it is
+its icon and chevron, the title naming the grouping.
+
+Four cards, placed by the page's own width (the accounts panel takes a share of the window):
+
+- On top, full width, the month's total with its change pill and the previous month's figure,
+  and the twelve-month strip filling the rest of the card as its context. On a phone the strip
+  goes under the total.
+- From 75rem: the chart card beside Largest, one row of equal height that the chart card sets;
+  Largest scrolls inside it. Under them, full width, "What changed since November".
+- From 56rem: the chart card full width, so the chart keeps its list beside it rather than
+  stacking into a tall card; What changed and Largest share the row under it, Largest as tall as
+  What changed and scrolling inside.
+- Narrower: one column, the total, the chart, What changed, then Largest (seven rows that scroll;
+  on a phone the first six, not scrolling, and "All transactions · N").
+
+The chart card's height is the same for every chart type, side and month. What changed is two
+columns, Grew and Fell, each the five lines that moved most: the line's chip and name over a bar
+as long as its change against the largest change on either side, and the change in its money
+colour, green where it is good news (less spending, more income), plain ink where it is not. Side
+by side each column keeps room for five lines, so the row does not move; an empty side says
+"Nothing grew" or "Nothing fell". The rows do not link anywhere: Transactions has no category
+filter to open.
 
 ### Trends
 

@@ -10,7 +10,7 @@ import { useMemo } from "react";
 import { breakdownItems, REST_KEY } from "#/components/breakdown/items.ts";
 import { ChartFrame } from "#/components/charts/chart-frame.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
-import { chartTheme, grid, tickLabels } from "#/components/charts/chart-theme.ts";
+import { chartTheme, grid, plotMargin, tickLabels } from "#/components/charts/chart-theme.ts";
 import {
   ChartTooltip,
   ChartTooltipLabel,
@@ -135,6 +135,8 @@ export function CategoryTrend({
           },
         },
       },
+      // the shared fixed margin, so the plot does not move when its labels change
+      margin: plotMargin,
       theme: chartTheme,
       focus: "group-x",
       focusRing: false,

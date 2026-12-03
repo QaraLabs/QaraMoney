@@ -204,6 +204,7 @@
   "editor_category_placeholder": "Choose a category",
   "editor_category_search": "Find a category",
   "editor_category_add": "Add a category",
+  "editor_category_replace": "Replace {name}",
   "editor_category_remove": "Remove {name}",
   "editor_category_empty": "No category by that name",
   "editor_account": "Account",

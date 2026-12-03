@@ -76,4 +76,15 @@ describe("categoryOptions", () => {
     const options = categoryOptions(ledger, "expense", [], "en");
     expect(options.find((o) => o.value === demoIds.tag.groceries)?.label).toBe("Food › Groceries");
   });
+
+  it("lists each subcategory under its parent", () => {
+    const options = categoryOptions(ledger, "expense", [], "en");
+    const food = options.findIndex((o) => o.value === demoIds.tag.food);
+    const groceries = options.findIndex((o) => o.value === demoIds.tag.groceries);
+    expect(options[groceries]).toMatchObject({ title: "Groceries", parent: demoIds.tag.food });
+    expect(groceries).toBeGreaterThan(food);
+    expect(options.slice(food + 1, groceries).every((o) => o.parent === demoIds.tag.food)).toBe(
+      true,
+    );
+  });
 });

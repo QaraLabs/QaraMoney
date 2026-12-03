@@ -19,7 +19,7 @@ function FilterChip({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="filter-chip"
       className={cn(
-        "inline-flex h-control max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1 has-[>[data-slot=icon-chip]:first-child]:pl-1",
+        "inline-flex h-control max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1 has-[>[data-slot=icon-chip]:first-child]:pl-1 has-[>button:first-child]:pl-1",
         className,
       )}
       {...props}
@@ -29,6 +29,22 @@ function FilterChip({ className, ...props }: React.ComponentProps<"span">) {
 
 function FilterChipLabel({ className, ...props }: React.ComponentProps<"span">) {
   return <span data-slot="filter-chip-label" className={cn("truncate", className)} {...props} />;
+}
+
+// The chip's body as a button, for a chip that opens what it stands for (a category picker that
+// swaps it). It holds the leading icon chip and the label; the remove button stays beside it.
+function FilterChipTrigger({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      data-slot="filter-chip-trigger"
+      className={cn(
+        "inline-flex h-8 min-w-0 items-center gap-1 rounded-4xl pr-1 pl-3 outline-none has-[>[data-slot=icon-chip]:first-child]:pl-0 hover:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-popup-open:bg-foreground/5",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 // A round ghost button at the chip's end, named for screen readers. Pass an `aria-label` that
@@ -50,4 +66,4 @@ function FilterChipRemove({
   );
 }
 
-export { FilterChip, FilterChipLabel, FilterChipRemove };
+export { FilterChip, FilterChipLabel, FilterChipRemove, FilterChipTrigger };

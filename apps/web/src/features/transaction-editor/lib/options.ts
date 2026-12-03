@@ -35,13 +35,19 @@ export function accountOptions(ledger: Ledger, current: string, unknown: string)
 
 export interface CategoryOption {
   readonly value: string;
-  /** "Food › Groceries" for a subcategory. */
+  /** "Food › Groceries" for a subcategory: what the chips show and a search matches. */
   readonly label: string;
+  /** The category's own name, as the list shows it under its parent. */
+  readonly title: string;
+  /** The parent's id when the parent is offered too, so the list nests it; null at the top. */
+  readonly parent: string | null;
 }
 
 /**
  * The categories offered for an expense or an income: the open ones shown on that side, plus every
- * chosen one (archived, or from the other side), by label in the reader's language.
+ * chosen one (archived, or from the other side), as a tree in the reader's language: each
+ * top-level category by name, then its subcategories by name. A subcategory whose parent is not
+ * offered stands at the top under its full label.
  */
 export function categoryOptions(
   ledger: Ledger,
@@ -49,14 +55,24 @@ export function categoryOptions(
   chosen: readonly string[],
   locale: string,
 ): CategoryOption[] {
-  return ledger.tags
-    .filter(
-      (t) =>
-        chosen.includes(t.id) || (!t.archive && (kind === "income" ? t.showIncome : t.showOutcome)),
-    )
-    .map((t) => {
-      const top = topCategoryOf(t, ledger.tagsById);
-      return { value: t.id, label: top.id === t.id ? t.title : `${top.title} › ${t.title}` };
-    })
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  const offered = ledger.tags.filter(
+    (t) =>
+      chosen.includes(t.id) || (!t.archive && (kind === "income" ? t.showIncome : t.showOutcome)),
+  );
+  const ids = new Set(offered.map((t) => t.id));
+  const options = offered.map((t): CategoryOption => {
+    const top = topCategoryOf(t, ledger.tagsById);
+    const nested = top.id !== t.id;
+    return {
+      value: t.id,
+      label: nested ? `${top.title} › ${t.title}` : t.title,
+      title: t.title,
+      parent: nested && ids.has(top.id) ? top.id : null,
+    };
+  });
+  const byLabel = (a: CategoryOption, b: CategoryOption) => a.label.localeCompare(b.label, locale);
+  return options
+    .filter((o) => o.parent === null)
+    .sort(byLabel)
+    .flatMap((top) => [top, ...options.filter((o) => o.parent === top.value).sort(byLabel)]);
 }

@@ -35,7 +35,12 @@ import {
   StripItem,
 } from "#/components/blocks/accounts-panel/index.ts";
 import { RailItem } from "#/components/blocks/app-rail/index.ts";
-import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
+import {
+  FilterChip,
+  FilterChipLabel,
+  FilterChipRemove,
+  FilterChipTrigger,
+} from "#/components/filter-chip.tsx";
 import { IconChip, IconChipMask } from "#/components/icon-chip.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { Amount } from "#/components/money/amount.tsx";
@@ -439,6 +444,13 @@ function Controls() {
             <FilterChipLabel>Kaspi Gold</FilterChipLabel>
             <FilterChipRemove aria-label="Show every account" />
           </FilterChip>
+          {/* a chip whose body is a button, as the editor's categories open their list to swap one */}
+          <FilterChip>
+            <FilterChipTrigger aria-label="Replace Food › Groceries">
+              <FilterChipLabel>Food › Groceries</FilterChipLabel>
+            </FilterChipTrigger>
+            <FilterChipRemove aria-label="Remove Food › Groceries" />
+          </FilterChip>
         </Example>
         <Example
           title="Month picker"
@@ -472,6 +484,13 @@ function Controls() {
           <FilterChip>
             <FilterChipLabel>Kaspi Gold</FilterChipLabel>
             <FilterChipRemove aria-label="Show every account" />
+          </FilterChip>
+          {/* a chip whose body is a button, as the editor's categories open their list to swap one */}
+          <FilterChip>
+            <FilterChipTrigger aria-label="Replace Food › Groceries">
+              <FilterChipLabel>Food › Groceries</FilterChipLabel>
+            </FilterChipTrigger>
+            <FilterChipRemove aria-label="Remove Food › Groceries" />
           </FilterChip>
           <FilterChip>
             <FilterChipLabel>

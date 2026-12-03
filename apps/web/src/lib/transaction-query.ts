@@ -5,6 +5,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import { categoryOf, movementOf, shownAmount, topCategoryOf } from "./ledger.ts";
 import { parseAmount, toDecimalString, toUnits } from "./money.ts";
+import { m } from "#/shared/i18n/messages.js";
 
 // The transaction search, written the way GitHub's issue search is (DESIGN.md, Transaction search):
 // free words, and `key:value` qualifiers that narrow by one field. The whole query is one string,
@@ -98,6 +99,38 @@ export function parseQuery(query: string): ParsedQuery {
 export function quoteValue(value: string): string {
   const clean = value.replaceAll('"', "");
   return /\s/.test(clean) ? `"${clean}"` : clean;
+}
+
+/**
+ * The searches a transaction offers to narrow the list to its kind: its payee, its category, and each of its
+ * accounts, in that order. The row's menu and the editor's menu both list these.
+ */
+export function filtersOf(
+  t: Transaction,
+  lookups: Lookups,
+): { readonly key: "payee" | "category" | "account"; readonly value: string }[] {
+  const merchant = t.merchant === null ? undefined : lookups.merchantsById.get(t.merchant);
+  const payee = merchant?.title ?? t.payee;
+  const category = categoryOf(t, lookups.tagsById);
+  const accounts = new Set(
+    [t.outcomeAccount, t.incomeAccount].flatMap(
+      (id) => lookups.accountsById.get(id ?? "")?.title ?? [],
+    ),
+  );
+  return [
+    ...(payee ? [{ key: "payee" as const, value: payee }] : []),
+    ...(category ? [{ key: "category" as const, value: category.title }] : []),
+    ...[...accounts].map((value) => ({ key: "account" as const, value })),
+  ];
+}
+
+export type TransactionFilter = ReturnType<typeof filtersOf>[number];
+
+/** A filter as a menu names it. */
+export function filterLabel({ key, value }: TransactionFilter): string {
+  if (key === "payee") return m.tx_menu_payee({ payee: value });
+  if (key === "category") return m.tx_menu_category({ category: value });
+  return m.tx_menu_account({ account: value });
 }
 
 /** Whether a transaction matches the whole query. */

@@ -11,8 +11,7 @@ import {
   ContextMenuTrigger,
 } from "#/components/ui/context-menu.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { categoryOf } from "#/lib/ledger.ts";
-import { quoteValue, type FilterKey } from "#/lib/transaction-query.ts";
+import { filterLabel, filtersOf, quoteValue } from "#/lib/transaction-query.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -28,29 +27,6 @@ export function RowMenu({
   ledger: Ledger;
   children: ReactNode;
 }) {
-  const merchant = t.merchant === null ? undefined : ledger.merchantsById.get(t.merchant);
-  const payee = merchant?.title ?? t.payee;
-  const category = categoryOf(t, ledger.tagsById);
-  const accounts = [
-    ...new Set(
-      [t.outcomeAccount, t.incomeAccount].flatMap(
-        (id) => ledger.accountsById.get(id ?? "")?.title ?? [],
-      ),
-    ),
-  ];
-
-  const filter = (key: FilterKey, value: string) => (
-    <Link
-      to="/transactions"
-      search={(prev) => ({
-        ...prev,
-        q: `${key}:${quoteValue(value)}`,
-        open: undefined,
-        copy: undefined,
-      })}
-    />
-  );
-
   return (
     <ContextMenu>
       <ContextMenuTrigger>{children}</ContextMenuTrigger>
@@ -65,22 +41,23 @@ export function RowMenu({
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuGroup>
-          {payee && (
-            <ContextMenuItem render={filter("payee", payee)}>
-              <MagnifyingGlassIcon />
-              {m.tx_menu_payee({ payee })}
-            </ContextMenuItem>
-          )}
-          {category && (
-            <ContextMenuItem render={filter("category", category.title)}>
-              <FunnelSimpleIcon />
-              {m.tx_menu_category({ category: category.title })}
-            </ContextMenuItem>
-          )}
-          {accounts.map((account) => (
-            <ContextMenuItem key={account} render={filter("account", account)}>
-              <FunnelSimpleIcon />
-              {m.tx_menu_account({ account })}
+          {filtersOf(t, ledger).map((filter) => (
+            <ContextMenuItem
+              key={`${filter.key}:${filter.value}`}
+              render={
+                <Link
+                  to="/transactions"
+                  search={(prev) => ({
+                    ...prev,
+                    q: `${filter.key}:${quoteValue(filter.value)}`,
+                    open: undefined,
+                    copy: undefined,
+                  })}
+                />
+              }
+            >
+              {filter.key === "payee" ? <MagnifyingGlassIcon /> : <FunnelSimpleIcon />}
+              {filterLabel(filter)}
             </ContextMenuItem>
           ))}
         </ContextMenuGroup>

@@ -11,7 +11,6 @@ import {
   SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { Link, useMatchRoute, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
 
 import { preloadCommandPalette } from "#/components/blocks/command-palette/index.ts";
 import { Logo } from "#/components/logo.tsx";
@@ -21,6 +20,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "#/components/ui/sh
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { SyncButton } from "#/features/sync-status/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
+import { useOverlay } from "#/lib/navigation.ts";
 import { shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -202,7 +202,8 @@ function MoreSheet({
   settingsActive: boolean;
   onShowAccounts: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  // Back closes it (lib/navigation.ts, overlays).
+  const [open, setOpen] = useOverlay("more");
   const { account } = useSearch({ strict: false });
   const close = () => setOpen(false);
   return (

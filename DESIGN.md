@@ -260,6 +260,56 @@ selection. `outline` is for dividers inside a surface; `outline-strong` is for f
 The theme is the reader's choice of system, dark or light, remembered on the device and applied
 before the first paint. Dark is the design's first theme; light keeps every role.
 
+## Navigation and history
+
+The browser's own navigation works everywhere: Back and Forward, their shortcuts, the trackpad's
+two-finger swipe, a phone's edge swipe, a mouse's side buttons, reload, a link opened in a new
+tab, a copied URL. The policy lives in one place, the history the router writes through
+(`lib/navigation.ts`), so call sites only link and navigate.
+
+- **Screens push.** The rail, the phone bar, More, the palette, Option and a digit, the logo:
+  each move is an entry, and Back returns to the screen before.
+- **A detail pushes when it opens.** An open transaction (`open`, new or a copy), the day picked
+  on the Overview chart (`day`), a Savings waterfall bar's sheet (`bucket`). Switching to
+  another one replaces it, so Back closes the detail rather than stepping through each one.
+  Closing it with its × or Esc steps back when the entry before is this screen without it (so
+  Forward reopens it and nothing repeats); otherwise, as after opening a shared link, it replaces.
+- **Overlays are entries too.** The accounts sheet, the More sheet and the command palette add an
+  entry with the same URL: Back closes them before it leaves the screen, and Esc, × or a click
+  outside step back. Going somewhere from one replaces it, so Back never reopens it. Menus,
+  popovers and confirmation dialogs hold no history: Esc and a click outside close them, and Back
+  leaves the screen with them.
+- **Adjusting the view replaces.** Search text, the chart type and grouping, income or expenses,
+  the period, the display currency, the growth split: Back leaves the screen in one step.
+- **The month and the account filter push.** Back undoes "show me this account" or "go to
+  October". Month steps less than 1.5 seconds apart (holding `[`, clicking through the year)
+  make one entry, so paging through months never fills the history; a month picked after a
+  pause is its own entry. Returning to the entry before (the month or the filter you came from)
+  steps back instead of adding a copy.
+- **Sessions replace.** Connecting, unlocking or starting the demo replaces the form with the
+  screen asked for, so Back does not return to it; a `redirect` only names a path in this app.
+  Locking or leaving replaces the screen with the form, and Back to an app screen is sent to the
+  form again by the session gate, so a locked app shows nothing.
+- **Everything that goes somewhere is a link** (`Link`, a real `href`): ⌘-, Ctrl- or
+  middle-click opens it in a new tab with the same state, and the context menu offers to copy it.
+  Actions (Clear day, a filter chip's ×, the month stepper, the palette's commands, chart marks)
+  stay buttons.
+- **Scroll is kept per entry.** Back and Forward return the page, the transaction list (to the
+  same row) and the accounts panel to where that entry left them; a screen reached anew starts at
+  the top; a change of the screen's own search params leaves the page where it is.
+- **Every URL restores on reload and in a new tab.** Unknown or invalid params fall back to the
+  default, a month outside 1900–2199 lands on the nearest end, an open transaction that no longer
+  exists closes quietly, and an unknown path shows "Page not found" in the shell with a link to
+  the Overview.
+- **Titles name the place and its state**, most specific first, in the reader's language:
+  "Edit transaction · Transactions · December 2026 · QaraMoney", so tabs and the history list
+  read well.
+- **Nothing takes a gesture it cannot use.** The document keeps the browser's overscroll (the
+  sideways swipe is Back and Forward, a pull from the top reloads on a phone); a sideways
+  scroller neither contains overscroll nor turns a vertical wheel into a sideways scroll, so a
+  swipe that starts where it cannot move goes to the browser; charts let vertical pans scroll
+  the page.
+
 ## Color
 
 | Token                | Role                                                 |

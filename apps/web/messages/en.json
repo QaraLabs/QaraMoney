@@ -354,6 +354,11 @@
   "overview_spent_so_far": "So far",
   "overview_clear_day": "Clear day",
   "overview_pin_that_day": "that day",
+  "overview_planned": "Planned",
+  "overview_planned_spending": "Spent by then",
+  "overview_planned_income": "Coming in from today",
+  "overview_planned_saved": "Saved from today",
+  "overview_pin_planned": "planned",
   "overview_vs": "{change} vs {month}",
   "demo_banner_short": "Demo data",
   "demo_leave_short": "Leave"

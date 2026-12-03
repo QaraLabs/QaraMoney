@@ -36,12 +36,13 @@ import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { buildRateTable, shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
+import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
-import { spendingByDay } from "../-lib/spending.ts";
+import { plannedByDay, spendingByDay } from "../-lib/spending.ts";
 import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart } from "./spending-chart.tsx";
 
@@ -102,6 +103,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
   const locale = useSelector(localeAtom);
   const current = useTransactions({ account, ...monthRange(month) }).data;
   const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
+  const markers = useReminderMarkers(monthRange(month)).data;
   const context = useMemo(
     () => ({
       currency: ledger.currency,
@@ -133,13 +135,25 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
   const charts = useMemo(() => {
     if (!current || !previous) return null;
     const today = isoDate(new Date());
+    const spending = spendingByDay(current, month, analytics, today);
+    // the plan of the account the screen is filtered by, as its transactions are
+    const plans = (markers ?? []).filter(
+      (p) => account === undefined || p.incomeAccount === account || p.outcomeAccount === account,
+    );
     return {
       income: monthBreakdown(current, month, "income", "category", analytics),
       expenses: monthBreakdown(current, month, "expense", "category", analytics),
-      spending: spendingByDay(current, month, analytics, today),
+      spending,
+      planned: plannedByDay(
+        plans,
+        month,
+        analytics,
+        today,
+        spending.at(-1)?.total ?? { units: 0, instrument: analytics.rates.base },
+      ),
       before: spendingByDay(previous, shiftMonth(month, -1), analytics),
     };
-  }, [current, previous, month, analytics]);
+  }, [current, previous, markers, account, month, analytics]);
   if (!current || !summary || !charts) return <OverviewSkeleton />;
 
   const main = ledger.currencyOf(ledger.currency);
@@ -230,6 +244,12 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
               <ChartSwatch color="var(--on-surface)" />
               {formatMonth(month, locale)}
             </span>
+            {charts.planned.length > 0 && (
+              <span className="flex items-center gap-2 max-sm:hidden">
+                <ChartSwatch color="var(--on-surface)" shape="dashed" />
+                {m.overview_planned()}
+              </span>
+            )}
             <span className="flex items-center gap-2 max-sm:hidden">
               <ChartSwatch color="var(--on-surface-variant)" shape="dashed" />
               {formatMonth(shiftMonth(month, -1), locale)}
@@ -239,6 +259,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
         <CardContent>
           <SpendingChart
             current={charts.spending}
+            planned={charts.planned}
             previous={charts.before}
             daysInMonth={daysInMonth}
             currency={main}

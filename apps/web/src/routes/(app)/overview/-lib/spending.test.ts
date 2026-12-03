@@ -5,7 +5,7 @@ import { monthSchema } from "#/lib/month.ts";
 import { buildRateTable } from "#/lib/rates.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 
-import { spendingByDay } from "./spending.ts";
+import { plannedByDay, spendingByDay } from "./spending.ts";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const transactions = d.transaction ?? [];
@@ -21,6 +21,9 @@ const ctx: AnalyticsContext = {
   }),
 };
 const OCT = monthSchema.parse("2026-10");
+const NOV = monthSchema.parse("2026-11");
+const DEC = monthSchema.parse("2026-12");
+const markers = d.reminderMarker ?? [];
 
 describe("spending by day", () => {
   it("runs through every day of a past month and ends at the month's expenses", () => {
@@ -39,5 +42,29 @@ describe("spending by day", () => {
       expect(days[i]?.total.units).toBe(
         (days[i - 1]?.total.units ?? 0) + (days[i]?.spent.units ?? 0),
       );
+  });
+});
+
+describe("planned by day", () => {
+  const spent = spendingByDay(transactions, NOV, ctx, "2026-11-18").at(-1)?.total;
+  if (!spent) throw new Error("no spending");
+
+  it("runs from today to the month's end on top of what was spent", () => {
+    const days = plannedByDay(markers, NOV, ctx, "2026-11-18", spent);
+    expect(days.map((p) => p.day)).toEqual([18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+    for (const p of days) expect(p.total.units).toBe(spent.units);
+  });
+
+  it("adds a coming month's planned rent on its day, and not a processed one", () => {
+    const zero = { units: 0, instrument: ctx.rates.base };
+    const days = plannedByDay(markers, DEC, ctx, "2026-11-18", zero);
+    expect(days).toHaveLength(31);
+    const rent = days.filter((p) => p.expenses.units > 0);
+    expect(rent.map((p) => p.date)).toEqual(["2026-12-16"]);
+    expect(days.at(-1)?.total).toEqual(rent[0]?.expenses);
+  });
+
+  it("has nothing ahead in a month that has ended", () => {
+    expect(plannedByDay(markers, OCT, ctx, "2026-11-18", spent)).toEqual([]);
   });
 });

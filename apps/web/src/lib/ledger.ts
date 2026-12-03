@@ -10,6 +10,7 @@ import {
   transactionLegs,
   type ConvertedTotal,
   type InstrumentId,
+  type Legs,
   type Money,
   type Rate,
 } from "./money.ts";
@@ -31,7 +32,7 @@ export type Movement = "income" | "expense" | "transfer" | "to-savings" | "from-
 export const isSavingsAccount = (account: Account | undefined): boolean =>
   account !== undefined && accountGroup(account) === "savings";
 
-export function movementOf(t: Transaction, accountsById: ReadonlyMap<string, Account>): Movement {
+export function movementOf(t: Legs, accountsById: ReadonlyMap<string, Account>): Movement {
   const kind = transactionKind(t, accountsById);
   if (kind !== "transfer") return kind;
   const into = isSavingsAccount(accountsById.get(t.incomeAccount ?? ""));
@@ -42,7 +43,7 @@ export function movementOf(t: Transaction, accountsById: ReadonlyMap<string, Acc
 }
 
 /** The amount a row shows: what was earned for income, what left the account otherwise. */
-export function shownAmount(t: Transaction, movement: Movement): Money {
+export function shownAmount(t: Legs, movement: Movement): Money {
   const legs = transactionLegs(t);
   return movement === "income" ? legs.income : legs.outcome;
 }
@@ -138,10 +139,10 @@ export interface Flow {
 /**
  * Income or expense of one live transaction for reports, refunds netted against their category. Null for
  * transfers, savings moves and debts, which are never income or expenses. A category on both sides (or none) keeps
- * the transaction on its own side.
+ * the transaction on its own side. A planned operation (a reminder marker) has the same legs and no `deleted`.
  */
 export function flowOf(
-  t: Transaction,
+  t: Legs & Pick<Transaction, "tag"> & { readonly deleted?: boolean },
   accountsById: ReadonlyMap<string, Account>,
   tagsById: ReadonlyMap<string, Tag>,
 ): Flow | null {

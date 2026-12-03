@@ -358,6 +358,11 @@
   "overview_spent_so_far": "С начала месяца",
   "overview_clear_day": "Сбросить день",
   "overview_pin_that_day": "за день",
+  "overview_planned": "По плану",
+  "overview_planned_spending": "Потрачено к этому дню",
+  "overview_planned_income": "Придёт с сегодня",
+  "overview_planned_saved": "Отложится с сегодня",
+  "overview_pin_planned": "по плану",
   "overview_vs": "{change} против {month}",
   "demo_banner_short": "Демо-данные",
   "demo_leave_short": "Выйти"

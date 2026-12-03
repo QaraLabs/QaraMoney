@@ -392,8 +392,13 @@ not linked from the app. shadcn's sidebar is not used: the rail is narrower and 
 it provides.
 
 Icons are Phosphor at regular weight, 18px in controls and 24px in the rail; inside a tinted chip
-and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per key, through
-`ShortcutKeys` and `useShortcutCaps`, which ask TanStack Hotkeys how the platform writes a key.
+and for the active rail item they are filled. Key caps are shadcn `Kbd` at its stock small size
+(20px, 12px text, small corners), one per key, through `ShortcutKeys` and `useShortcutCaps`,
+which ask TanStack Hotkeys how the platform writes a key: ⌥ ⌘ ⇧ ↵ on a Mac, Alt, Ctrl, Shift and
+Enter elsewhere. A cap is a tint of the ink it sits on, never a fill of its own: 8% ink with 80%
+ink text on the page, cards and menus (6.4:1 or more), the button's own colour at 12% inside a
+button, and in the tooltip 15% of the page colour over the tooltip's ink (11:1 or more). The
+tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:1 light).
 
 - **Surface.** `Card`: `surface` fill, 16px, 24px padding, no border, no shadow. Every panel and
   main region.

@@ -1,6 +1,7 @@
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
+  ChartPieSliceIcon,
   CopyIcon,
   DotsThreeIcon,
   MagnifyingGlassIcon,
@@ -224,6 +225,60 @@ export function Primitives() {
               <Kbd>K</Kbd>
             </KbdGroup>
             <Kbd>Esc</Kbd>
+          </Example>
+          <Example
+            title="Key caps on every surface"
+            caption="One cap per key at the stock small size, tinted from the ink beneath it: in text, buttons, a field and the rail's tooltip. Symbols on a Mac, names elsewhere."
+            className="lg:col-span-2"
+          >
+            <KbdGroup>
+              <Kbd>⌥</Kbd>
+              <Kbd>4</Kbd>
+            </KbdGroup>
+            <KbdGroup>
+              <Kbd>Alt</Kbd>
+              <Kbd>4</Kbd>
+            </KbdGroup>
+            <Button>
+              <PlusIcon data-icon="inline-start" />
+              New
+              <Kbd>N</Kbd>
+            </Button>
+            <Button variant="secondary">
+              Save
+              <KbdGroup>
+                <Kbd>Ctrl</Kbd>
+                <Kbd>Enter</Kbd>
+              </KbdGroup>
+            </Button>
+            <Button variant="outline">
+              Save
+              <KbdGroup>
+                <Kbd>⌘</Kbd>
+                <Kbd>↵</Kbd>
+              </KbdGroup>
+            </Button>
+            <InputGroup className="w-56">
+              <InputGroupInput aria-label="Search" placeholder="Search" />
+              <InputGroupAddon align="inline-end">
+                <Kbd>/</Kbd>
+              </InputGroupAddon>
+            </InputGroup>
+            {/* held open, so the tooltip's label and caps can be read in both themes */}
+            <Tooltip open>
+              <TooltipTrigger
+                render={<Button variant="quiet" size="icon-lg" aria-label="Breakdown" />}
+              >
+                <ChartPieSliceIcon />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                Breakdown
+                <KbdGroup>
+                  <Kbd>⌥</Kbd>
+                  <Kbd>4</Kbd>
+                </KbdGroup>
+              </TooltipContent>
+            </Tooltip>
           </Example>
         </div>
       </Section>
@@ -627,8 +682,8 @@ export function Primitives() {
                   Overview
                   <CommandShortcut>
                     <KbdGroup>
-                      <Kbd>G</Kbd>
-                      <Kbd>O</Kbd>
+                      <Kbd>⌥</Kbd>
+                      <Kbd>1</Kbd>
                     </KbdGroup>
                   </CommandShortcut>
                 </CommandItem>
@@ -636,8 +691,8 @@ export function Primitives() {
                   Transactions
                   <CommandShortcut>
                     <KbdGroup>
-                      <Kbd>G</Kbd>
-                      <Kbd>T</Kbd>
+                      <Kbd>⌥</Kbd>
+                      <Kbd>2</Kbd>
                     </KbdGroup>
                   </CommandShortcut>
                 </CommandItem>

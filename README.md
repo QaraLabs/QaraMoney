@@ -13,7 +13,11 @@ big screen. Try the demo from the landing page or connect your ZenMoney account.
 [Open QaraMoney](https://qaramoney.romanv.dev) · [Deploy your own](DEPLOYMENT.md) ·
 [Report a bug](https://github.com/QaraLabs/QaraMoney/issues)
 
-![QaraMoney's month overview on a laptop and a phone, showing the demo data](.github/assets/qaramoney.png)
+<!-- The landing page's own screenshot (apps/web/public/landing), so the two never drift apart. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/landing/en/overview-dark.webp">
+  <img alt="QaraMoney's month overview, showing the demo data" src="apps/web/public/landing/en/overview-light.webp">
+</picture>
 
 ## Privacy
 

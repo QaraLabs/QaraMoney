@@ -13,7 +13,7 @@ const shots = {
   savings: [1360, 706],
   breakdown: [1360, 683],
   trends: [1360, 638],
-  transactions: [1360, 1191],
+  transactions: [1360, 1173],
 } as const;
 
 type ShotName = keyof typeof shots;

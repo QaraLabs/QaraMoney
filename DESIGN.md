@@ -845,8 +845,8 @@ The savings set is every account marked as savings or of type deposit, editable 
 Everything is shown in one display currency with daily historical rates.
 
 1. **Headline.** Total savings, change over the period as a delta pill, the period picker (past
-   month, 3 months, year to date, past 12 months, last year, all time, or days picked) and the
-   currency.
+   month, 3 months, year to date, past 12 months, last year, all time, or days picked; year to
+   date when the URL names none) and the currency.
 2. **Growth chart.** The value line in `savings` over a dashed net-contributions line. The gap
    between them is growth that the user did not deposit: interest and exchange-rate change. Hover
    shows the date, the total, each account, and contributions to date. A switch at the end of the legend's row stacks the area by

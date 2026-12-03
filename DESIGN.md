@@ -561,7 +561,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included.
 - **Editor.** Compact, one column. The title is the kind and the menu that changes it
   ("Expense ⌄": Expense, Income, Transfer, Lent, Borrowed); at the header's other end a More menu
-  (Split, Duplicate, Delete) when editing, and the close ×. Lent and Borrowed are ZenMoney's debts,
+  when editing (Split, Duplicate; then the row menu's searches, the list narrowed to this payee,
+  category or each account; then Delete), and the close ×. Lent and Borrowed are ZenMoney's debts,
   a transfer to or from the debt account naming the person as the payee, so they show in the
   accounts panel's Owe me and I owe; they are offered only when there is a debt account, and the
   person is required.

@@ -8,6 +8,8 @@ import {
   ChatTextIcon,
   CopyIcon,
   DotsThreeVerticalIcon,
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
   QrCodeIcon,
   ReceiptIcon,
   StorefrontIcon,
@@ -87,6 +89,7 @@ import {
 } from "#/lib/money.ts";
 import { dateOf, isoDate } from "#/lib/month.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { filterLabel, filtersOf, quoteValue } from "#/lib/transaction-query.ts";
 import { accountGroup, type Account } from "#/shared/api/zenmoney/accounts.ts";
 import {
   useDeleteTransaction,
@@ -441,6 +444,27 @@ function EditorForm({
                 <CopyIcon />
                 {m.editor_duplicate()}
               </DropdownMenuItem>
+              {/* the row menu's searches: the list narrowed to this payee, category or account */}
+              <DropdownMenuSeparator />
+              {filtersOf(original, ledger).map((filter) => (
+                <DropdownMenuItem
+                  key={`${filter.key}:${filter.value}`}
+                  render={
+                    <Link
+                      to="/transactions"
+                      search={(prev) => ({
+                        ...prev,
+                        q: `${filter.key}:${quoteValue(filter.value)}`,
+                        open: undefined,
+                        copy: undefined,
+                      })}
+                    />
+                  }
+                >
+                  {filter.key === "payee" ? <MagnifyingGlassIcon /> : <FunnelSimpleIcon />}
+                  {filterLabel(filter)}
+                </DropdownMenuItem>
+              ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={() => setDialog("delete")}>
                 <TrashIcon />

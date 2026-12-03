@@ -92,6 +92,46 @@ describe("replica (ported store semantics)", () => {
     expect(copy.get("account").has(demoIds.account.wallet)).toBe(false);
   });
 
+  it("a sync asked for while the cache is read waits for it and pulls from its cursor", async () => {
+    const pulls: number[] = [];
+    const source: DataSource = {
+      pull: async (ts) => {
+        pulls.push(ts);
+        return { serverTimestamp: T0 + 1 };
+      },
+      push: failingPush,
+    };
+    const published: string[] = [];
+    const replica = createReplica(source, {
+      onPublish: (p) => published.push(...Object.keys(p)),
+    });
+    let read: (snapshot: Snapshot) => void = () => {};
+    const restored = replica.restore(new Promise<Snapshot>((resolve) => (read = resolve)));
+    const synced = replica.sync();
+    await Promise.resolve();
+    expect(pulls).toEqual([]);
+    read({ cursor: T0, collections: { transaction: d.transaction } });
+    await restored;
+    expect(published).toContain("transaction");
+    await synced;
+    expect(pulls).toEqual([T0 - 1]);
+    expect(replica.list("transaction")).toHaveLength(count("transaction"));
+  });
+
+  it("a cache that cannot be read leaves a full sync", async () => {
+    const pulls: number[] = [];
+    const replica = createReplica({
+      pull: async (ts) => {
+        pulls.push(ts);
+        return structuredClone(d);
+      },
+      push: failingPush,
+    });
+    await replica.restore(Promise.reject(new Error("storage blocked")));
+    await replica.sync();
+    expect(pulls).toEqual([0]);
+  });
+
   it("save applies optimistically with a fresh changed stamp, and rolls back on failure", async () => {
     const base = fixtureSource(d);
     let fail = false;

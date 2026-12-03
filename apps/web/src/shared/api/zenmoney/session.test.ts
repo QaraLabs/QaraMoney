@@ -108,6 +108,17 @@ afterEach(() => {
   for (const s of sessions.splice(0)) s.dispose();
 });
 
+/** How many pulls the server had answered when the transactions were first published. */
+function pullsWhenPublished(queryClient: QueryClient, pulls: () => number) {
+  let seen: number | undefined;
+  queryClient.getQueryCache().subscribe(() => {
+    if (seen === undefined && queryClient.getQueryData(collectionQuery("transaction").queryKey)) {
+      seen = pulls();
+    }
+  });
+  return () => seen;
+}
+
 let n = 0;
 const freshChannel = () => {
   channelName = `qaramoney-test-${n++}`;
@@ -166,7 +177,7 @@ describe("session", () => {
     expect(collection("tag")).toBe(tags);
   });
 
-  it("lock drops the replica from memory; unlock publishes the cache before any network, then syncs", async () => {
+  it("lock drops the replica from memory; unlock opens at once, publishes the cache before any network, then syncs", async () => {
     freshChannel();
     const { session, state, collection, queryClient, server } = setup();
     await session.connect({ token: "good-token", passphrase: "p" });
@@ -180,9 +191,13 @@ describe("session", () => {
     );
     expect(state()).toBe("locked");
     const pullsBefore = server.pulls();
+    const pullsAtPublish = pullsWhenPublished(queryClient, server.pulls);
     await session.unlock({ passphrase: "p" });
     expect(state()).toBe("unlocked");
-    expect(collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0);
+    await vi.waitFor(() =>
+      expect(collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0),
+    );
+    expect(pullsAtPublish()).toBe(pullsBefore);
     // the background sync is incremental, from the cached cursor
     await vi.waitFor(() => expect(server.pulls()).toBe(pullsBefore + 1));
   });
@@ -303,10 +318,17 @@ describe("session across reloads", () => {
 
     const next = reload(tab);
     const seen = states(next);
+    const pullsBefore = tab.server.pulls();
+    const pullsAtPublish = pullsWhenPublished(next.queryClient, tab.server.pulls);
+    // the session opens with the key, before the cache is read; the cache follows, before any network
     expect(await next.queryClient.fetchQuery(next.session.stateQuery)).toBe("unlocked");
     expect(seen).toEqual(["unlocked"]);
-    expect(next.collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0);
     expect(() => next.session.replica()).not.toThrow();
+    await vi.waitFor(() =>
+      expect(next.collection("transaction")?.list).toHaveLength(d.transaction?.length ?? 0),
+    );
+    expect(pullsAtPublish()).toBe(pullsBefore);
+    await vi.waitFor(() => expect(tab.server.pulls()).toBe(pullsBefore + 1));
   });
 
   it("after a lock a reload asks for the passphrase", async () => {

@@ -109,6 +109,23 @@ describe("vault", () => {
     expect(await (await Vault.create(memoryStorage(), "t", "p", fast)).loadCache()).toBeUndefined();
   });
 
+  it("reads a large collection whole and in order, and drops it for one bad row late in it", async () => {
+    const storage = memoryStorage();
+    const vault = await Vault.create(storage, "t", "p", fast);
+    const rows = Array.from({ length: 4500 }, (_, i) => ({
+      ...(d.transaction?.[i % (d.transaction?.length ?? 1)] ?? never()),
+      id: `row-${i}`,
+    }));
+    await vault.writeCache({ cursor: 5, collections: { transaction: rows } });
+    expect(await vault.loadCache()).toEqual({ cursor: 5, collections: { transaction: rows } });
+
+    await vault.writeCache({
+      cursor: 6,
+      collections: { transaction: [...rows, { ...rows[0], date: "yesterday" }] },
+    });
+    expect(await vault.loadCache()).toBeUndefined();
+  });
+
   it("changes the passphrase by re-sealing everything; the old one stops working", async () => {
     const storage = memoryStorage();
     const vault = await Vault.create(storage, "tok", "old passphrase", fast);

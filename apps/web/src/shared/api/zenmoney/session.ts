@@ -42,7 +42,6 @@ import {
   type Published,
   type Replica,
   type ReplicaOptions,
-  type Snapshot,
 } from "./replica";
 import { ENTITY_NAMES, type Entities, type EntityName } from "./schema";
 import { demoSource, zenmoneySource, type DataSource } from "./source";
@@ -215,7 +214,7 @@ export class Session {
     this.activate("unlocked", replica, vault, false);
   }
 
-  /** Opens the token and the cached replica, publishes the cache at once, and syncs in the background. */
+  /** Opens the token with the passphrase; the cache is published before the background sync (see openVault). */
   async unlock({
     passphrase,
     stayUnlocked,
@@ -225,11 +224,10 @@ export class Session {
   }): Promise<void> {
     const generation = await this.close();
     const { vault, token } = await Vault.unlock(this.deps.storage, passphrase);
-    const snapshot = await vault.loadCache();
     if (generation !== this.generation) throw new SessionChangedError();
     await this.keepKey(vault, stayUnlocked);
     if (generation !== this.generation) throw new SessionChangedError();
-    this.openVault(vault, token, snapshot);
+    this.openVault(vault, token);
   }
 
   /** The synthetic dataset, in memory only; this tab remembers that the demo is on. */
@@ -308,9 +306,8 @@ export class Session {
     }
     const resumed = await Vault.resume(this.deps.storage);
     if (!resumed) return null;
-    const snapshot = await resumed.vault.loadCache();
     if (generation !== this.generation || this.active) return null;
-    this.openVault(resumed.vault, resumed.token, snapshot);
+    this.openVault(resumed.vault, resumed.token);
     return "unlocked";
   }
 
@@ -324,12 +321,16 @@ export class Session {
     else await forgetRememberedKey(this.deps.storage);
   }
 
-  private openVault(vault: Vault, token: string, snapshot: Snapshot | undefined): void {
+  /**
+   * Opens the session as soon as the key opened the token, so the app shell shows while the cache is still being read.
+   * The screens show their placeholders until the cache is published; the sync waits for it and starts from its cursor.
+   */
+  private openVault(vault: Vault, token: string): void {
     const replica = createReplica(this.deps.source(token), {
       ...this.publishing(),
       persist: (changes) => vault.writeCache(changes),
     });
-    if (snapshot) replica.load(snapshot);
+    void replica.restore(vault.loadCache());
     this.activate("unlocked", replica, vault, true);
   }
 

@@ -139,6 +139,11 @@ export interface Replica {
   save(changes: DiffPayload): Promise<void>;
   /** Replaces everything with a cached snapshot and publishes it. */
   load(snapshot: Snapshot): void;
+  /**
+   * Loads a snapshot that is still being read (none: nothing to load) before any pull or push runs: those wait for
+   * it, so a sync starts from its cursor. A failed read counts as none.
+   */
+  restore(snapshot: Promise<Snapshot | undefined>): Promise<void>;
   snapshot(): Snapshot;
   /** Starts persisting: writes every collection now, then keeps the storage up to date. */
   attachPersistence(persist: (changes: Snapshot) => Promise<void>): Promise<void>;
@@ -570,6 +575,14 @@ export function createReplica(source: DataSource, options: ReplicaOptions = {}):
       unpersisted.clear();
       cursor = snapshot.cursor;
       publish(new Set(ENTITY_NAMES));
+    },
+    restore(pending) {
+      const run = queue.then(async () => {
+        const snapshot = await pending.catch(() => undefined);
+        if (snapshot && !disposed) replica.load(snapshot);
+      });
+      queue = run.catch(() => {});
+      return run;
     },
     snapshot: () => snapshotOf(ENTITY_NAMES),
     attachPersistence(next) {

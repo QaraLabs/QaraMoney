@@ -117,7 +117,7 @@
   "session_expired_sign_in_short": "Войти",
   "settings_appearance": "Оформление",
   "settings_keyboard": "Клавиатура",
-  "settings_character_keys": "Сочетания из одной клавиши (N, /, J, K, [, ])",
+  "settings_character_keys": "Сочетания из одной клавиши (N, /, J, K, X, [, ])",
   "settings_screen_keys": "Переход к экрану",
   "settings_screen_keys_description": "Option или Alt и цифра, в том же порядке, что и в меню. Работают, даже если сочетания из одной клавиши выключены.",
   "settings_hide_keys": "Скрыть балансы",
@@ -468,6 +468,30 @@
   "split_problem_exceeds": "Части забирают всю сумму. Оставьте что-нибудь в этой операции.",
   "split_problem_not_positive": "Каждая часть должна быть больше нуля.",
   "split_failed": "Не получилось разделить",
+  "tx_select": "Выбрать",
+  "tx_clear_selection": "Снять выделение",
+  "merge_action": "Объединить",
+  "merge_title": "Объединить операции",
+  "merge_title_expense": "Объединить в расход",
+  "merge_title_income": "Объединить в доход",
+  "merge_description": "Суммы сложатся в самой крупной операции — у неё останутся категория, получатель и дата. Остальные удалятся.",
+  "merge_into": "Станет",
+  "merge_problem_not_income_or_expense": "Объединять можно только расходы и доходы, а переводы и долги — нельзя.",
+  "merge_problem_different_accounts": "Операции с разных счетов. Объединять можно только операции одного счёта.",
+  "merge_problem_nets_to_zero": "Суммы гасят друг друга — после объединения ничего не останется.",
+  "merge_failed": "Не получилось объединить",
+  "tx_selected_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Выбрана {count} операция",
+        "countPlural=few": "Выбраны {count} операции",
+        "countPlural=many": "Выбрано {count} операций",
+        "countPlural=*": "Выбрано {count} операции"
+      }
+    }
+  ],
   "receipt_open_tab": "Открыть в новой вкладке",
   "receipt_no_page": "У этого чека нет публичной страницы.",
   "receipt_frame_title": "Чек на сайте ОФД",

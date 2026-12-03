@@ -33,6 +33,8 @@ export const shortcuts = {
   togglePanel: "Mod+B",
   save: "Mod+Enter",
   close: "Escape",
+  // ticks the current row of a list for merging
+  select: "X",
   previousMonth: "[",
   nextMonth: "]",
 } as const;

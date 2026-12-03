@@ -3,8 +3,10 @@ import { getRouteApi, Link, useElementScrollRestoration } from "@tanstack/react-
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 
+import { Checkbox } from "#/components/ui/checkbox.tsx";
 import { DayHeader, TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
+import { shortcuts } from "#/lib/shortcuts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -24,12 +26,21 @@ const ROW_HEIGHT = 56;
 // The list, by day, virtualised, its rows 16px in from the card like every card's content: a month of a busy account or a search over every year stays
 // fast. One row at a time is in the tab order; J and K (or the arrows inside the list) move it,
 // Enter opens it, and while a transaction is open they open the next one instead.
+//
+// Rows are ticked for merging with a checkbox over the category chip: it shows on hover, on
+// keyboard focus (Tab from the current row reaches its box), and on every row once one is ticked.
+// X ticks the current row. A modified click is left to the link, so it still opens a new tab.
 export function TransactionList({
   groups,
   ledger,
+  selection,
+  onToggle,
 }: {
   groups: readonly DayGroup[];
   ledger: Ledger;
+  /** Ticked row ids. */
+  selection: ReadonlySet<string>;
+  onToggle: (id: string) => void;
 }) {
   const { open } = route.useSearch();
   const navigate = route.useNavigate();
@@ -90,6 +101,9 @@ export function TransactionList({
   useHotkey("K", () => move(-1));
   useHotkey("ArrowDown", () => move(1), { target: scrollRef });
   useHotkey("ArrowUp", () => move(-1), { target: scrollRef });
+  useHotkey(shortcuts.select, () => {
+    if (current !== undefined) onToggle(current);
+  });
 
   return (
     <div
@@ -116,10 +130,11 @@ export function TransactionList({
                 <DayHeader group={item.group} currency={main} />
               ) : (
                 <RowMenu transaction={item.transaction} ledger={ledger}>
+                <div className="group/item relative">
                   <TransactionRow
                     transaction={item.transaction}
                     ledger={ledger}
-                    selected={open === item.key}
+                    selected={open === item.key || selection.has(item.key)}
                     aria-current={open === item.key ? "true" : undefined}
                     render={
                       <Link
@@ -130,6 +145,20 @@ export function TransactionList({
                       />
                     }
                   />
+                  {/* A sibling of the link, not inside it, covering the chip in a neutral one. */}
+                  <span
+                    data-shown={selection.size > 0 || undefined}
+                    className="pointer-events-none absolute top-1/2 left-3 grid size-chip -translate-y-1/2 place-items-center rounded-full bg-surface-raised opacity-0 transition-opacity duration-100 group-focus-within/item:pointer-events-auto group-focus-within/item:opacity-100 group-hover/item:pointer-events-auto group-hover/item:opacity-100 data-shown:pointer-events-auto data-shown:opacity-100"
+                  >
+                    <Checkbox
+                      checked={selection.has(item.key)}
+                      onCheckedChange={() => onToggle(item.key)}
+                      aria-label={m.tx_select()}
+                      tabIndex={current === item.key ? 0 : -1}
+                      onFocus={() => setCursor(item.key)}
+                    />
+                  </span>
+                </div>
                 </RowMenu>
               )}
             </div>

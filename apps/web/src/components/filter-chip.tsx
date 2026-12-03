@@ -5,7 +5,8 @@ import { Button } from "#/components/ui/button.tsx";
 import { m } from "#/shared/i18n/messages.js";
 
 // A removable filter above a list (DESIGN.md, Chip filter): a pill on the raised surface, one
-// control tall (`h-control`) like the controls beside it.
+// control tall (`h-control`) like the controls beside it. A leading 32px icon chip (a category's)
+// sits 4px in, as the remove button does at the end.
 // Each chip stands for one URL search param; removing it is the caller's navigation.
 //
 //   <FilterChip>
@@ -18,7 +19,7 @@ function FilterChip({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="filter-chip"
       className={cn(
-        "inline-flex h-control max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1",
+        "inline-flex h-control max-w-full min-w-0 items-center gap-1 rounded-4xl bg-muted px-4 type-label text-foreground has-data-[slot=filter-chip-remove]:pr-1 has-[>[data-slot=icon-chip]:first-child]:pl-1",
         className,
       )}
       {...props}

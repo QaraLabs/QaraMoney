@@ -56,9 +56,9 @@ import {
   type EditorValues,
 } from "../../transactions/-lib/draft.ts";
 import { CategoryCombobox } from "../../transactions/-components/category-combobox.tsx";
+import { kindLabel } from "../../transactions/-components/editor-kind-menu.tsx";
 import {
   AccountField,
-  kindLabel,
   problemMessage,
 } from "../../transactions/-components/transaction-editor.tsx";
 import {
@@ -336,16 +336,20 @@ function PlanForm({
                     />
                   )}
                 </form.Field>
-                <form.Field name="category">
+                <form.Field name="categories">
                   {(field) => (
                     <Field>
                       <FieldLabel htmlFor="plan-category">{m.editor_category()}</FieldLabel>
+                      {/* the plan's category is its first tag; any others stay as they are */}
                       <CategoryCombobox
                         id="plan-category"
                         ledger={ledger}
                         income={kind === "income"}
-                        value={field.state.value}
-                        onValueChange={field.handleChange}
+                        value={field.state.value[0] ?? ""}
+                        onValueChange={(next) => {
+                          const rest = field.state.value.slice(1).filter((id) => id !== next);
+                          field.handleChange(next ? [next, ...rest] : rest);
+                        }}
                       />
                     </Field>
                   )}

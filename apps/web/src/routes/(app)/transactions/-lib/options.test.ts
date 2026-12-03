@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
+
+import { accountOptions, categoryOptions } from "./options";
+
+const d = demoDiff(new Date(2026, 10, 18));
+const instruments = new Map((d.instrument ?? []).map((i) => [i.id, i]));
+// as `useLedger` builds it: another client's data account is not there, archived ones only by id
+const all = (d.account ?? []).filter((a) => a.id !== demoIds.account.service);
+const tags = (d.tag ?? []).map((t) => (t.id === demoIds.tag.gifts ? { ...t, archive: true } : t));
+const ledger: Ledger = {
+  user: (d.user ?? [])[0]!,
+  currency: demoIds.instrument.KZT,
+  instruments,
+  accounts: all.filter((a) => !a.archive),
+  accountsById: new Map(all.map((a) => [a.id, a])),
+  tags,
+  tagsById: new Map(tags.map((t) => [t.id, t])),
+  merchants: d.merchant ?? [],
+  merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
+  currencyOf: (id) => instruments.get(id) ?? { shortTitle: "?" },
+};
+const A = demoIds.account;
+const values = (options: readonly { value: string }[]) => options.map((o) => o.value);
+
+describe("accountOptions", () => {
+  it("offers the open accounts, never the debt account", () => {
+    const options = accountOptions(ledger, A.card, "Deleted account");
+    expect(values(options)).toContain(A.card);
+    expect(values(options)).not.toContain(A.debt);
+    expect(values(options)).not.toContain(A.oldCard);
+  });
+
+  it("keeps a transaction's archived account, by name", () => {
+    const options = accountOptions(ledger, A.oldCard, "Deleted account");
+    expect(options.at(-1)).toMatchObject({ value: A.oldCard, label: "Old Debit Card" });
+    expect(options.at(-1)?.account?.archive).toBe(true);
+  });
+
+  it("keeps the debt account an old row was entered on", () => {
+    expect(accountOptions(ledger, A.debt, "Deleted account").at(-1)).toMatchObject({
+      value: A.debt,
+      label: "Debts",
+    });
+  });
+
+  it("names an account that is gone instead of showing its id", () => {
+    // deleted, or another client's data account, which the app never sees
+    expect(accountOptions(ledger, A.service, "Deleted account").at(-1)).toEqual({
+      value: A.service,
+      label: "Deleted account",
+      account: undefined,
+    });
+    expect(accountOptions(ledger, "", "Deleted account")).toHaveLength(
+      accountOptions(ledger, A.card, "Deleted account").length,
+    );
+  });
+});
+
+describe("categoryOptions", () => {
+  it("offers the side's open categories and keeps every chosen one", () => {
+    const expense = values(categoryOptions(ledger, "expense", [], "en"));
+    expect(expense).toContain(demoIds.tag.groceries);
+    expect(expense).not.toContain(demoIds.tag.salary);
+    expect(expense).not.toContain(demoIds.tag.gifts);
+    const chosen = values(
+      categoryOptions(ledger, "expense", [demoIds.tag.gifts, demoIds.tag.salary], "en"),
+    );
+    expect(chosen).toContain(demoIds.tag.gifts);
+    expect(chosen).toContain(demoIds.tag.salary);
+  });
+
+  it("names a subcategory with its parent", () => {
+    const options = categoryOptions(ledger, "expense", [], "en");
+    expect(options.find((o) => o.value === demoIds.tag.groceries)?.label).toBe("Food › Groceries");
+  });
+});

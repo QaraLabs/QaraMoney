@@ -64,6 +64,21 @@ export function formatDate(value: number | string, locale: string): string {
   }).format(date);
 }
 
+/** "3 December 2026 at 12:58" for a moment in unix seconds, in the reader's clock. */
+export function formatDateTime(seconds: number, locale: string): string {
+  return new Intl.DateTimeFormat(dateLocale(locale), {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(new Date(seconds * 1000));
+}
+
+/** "12:58" for a moment in unix seconds, in the reader's clock. */
+export function formatTime(seconds: number, locale: string): string {
+  return new Intl.DateTimeFormat(dateLocale(locale), { timeStyle: "short" }).format(
+    new Date(seconds * 1000),
+  );
+}
+
 /** "now", "3 minutes ago", "2 hours ago", "yesterday" for a moment in ms. */
 export function formatAgo(at: number, locale: string, now: number = Date.now()): string {
   const seconds = Math.round((at - now) / 1000);

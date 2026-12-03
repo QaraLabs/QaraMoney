@@ -124,7 +124,6 @@ export type TransactionDraft = DraftDetails &
         readonly original?: Money | null;
       }
     | {
-        /** Also lending and repaying: a transfer to or from the debt account. */
         readonly kind: "transfer";
         readonly from: AccountRef;
         readonly to: AccountRef;
@@ -132,6 +131,19 @@ export type TransactionDraft = DraftDetails &
         readonly outcome: Money;
         /** What arrives in `to`, in its currency. */
         readonly income: Money;
+      }
+    | {
+        /**
+         * A debt, as ZenMoney records it: a transfer between one of the user's accounts and the debt account, the
+         * person named by the payee. Lent moves money out of `account` into the debt account (also paying back
+         * what I owed); borrowed moves it out of the debt account into `account` (also being paid back).
+         */
+        readonly kind: "debt";
+        readonly direction: "lent" | "borrowed";
+        readonly account: AccountRef;
+        readonly debt: Pick<AccountRef, "id">;
+        /** In `account`'s currency; the debt-side leg is the same amount in the same currency. */
+        readonly amount: Money;
       }
   );
 
@@ -177,7 +189,28 @@ export function buildTransaction(
     | "opOutcome"
     | "opOutcomeInstrument"
   >;
-  if (draft.kind === "transfer") {
+  if (draft.kind === "debt") {
+    if (draft.account.id === draft.debt.id) throw new InvalidDraftError("same-account");
+    const value = amountOn(draft.account, draft.amount);
+    // The debt account keeps each debt in the currency it was made in (the accounts panel sums a
+    // person's debts per currency), so its leg carries the account's currency, not its own.
+    const mine = { account: draft.account.id, instrument: draft.account.instrument };
+    const debt = { account: draft.debt.id, instrument: draft.account.instrument };
+    const [from, to] = draft.direction === "lent" ? [mine, debt] : [debt, mine];
+    legs = {
+      outcomeAccount: from.account,
+      outcomeInstrument: from.instrument,
+      outcome: value,
+      incomeAccount: to.account,
+      incomeInstrument: to.instrument,
+      income: value,
+      tag: null,
+      opIncome: null,
+      opIncomeInstrument: null,
+      opOutcome: null,
+      opOutcomeInstrument: null,
+    };
+  } else if (draft.kind === "transfer") {
     if (draft.from.id === draft.to.id) throw new InvalidDraftError("same-account");
     legs = {
       outcomeAccount: draft.from.id,

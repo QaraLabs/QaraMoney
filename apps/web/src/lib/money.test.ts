@@ -13,6 +13,7 @@ import {
   fromUnits,
   money,
   parseAmount,
+  impliedQuote,
   quoteAtRate,
   ratio,
   sumConverted,
@@ -336,5 +337,15 @@ describe("quoteAtRate", () => {
       quantity: money(1000, KZT),
       value: money(1.95, USD),
     });
+  });
+});
+
+describe("impliedQuote", () => {
+  it("quotes what an exchange implies from the dearer side", () => {
+    // 27 750 ₸ left, 61.40 $ arrived: 1 $ = 451.95 ₸, whichever way the money went
+    const quote = { quantity: money(1, USD), value: money(451.9544, KZT) };
+    expect(impliedQuote(money(27750, KZT), money(61.4, USD))).toEqual(quote);
+    expect(impliedQuote(money(61.4, USD), money(27750, KZT))).toEqual(quote);
+    expect(impliedQuote(money(0, KZT), money(61.4, USD))).toBeNull();
   });
 });

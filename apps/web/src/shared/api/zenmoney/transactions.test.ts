@@ -86,6 +86,53 @@ describe("buildTransaction", () => {
     expect(transactionKind(transfer, accountTypes)).toBe("transfer");
   });
 
+  it("builds a debt as ZenMoney does: a transfer with the debt account, in the money's currency", () => {
+    const debtAccount = { id: demoIds.account.debt };
+    const lent = buildTransaction(
+      {
+        kind: "debt",
+        direction: "lent",
+        account: usdt,
+        debt: debtAccount,
+        amount: money(100, USDT),
+        payee: "Sam",
+        date: "2026-11-18",
+      },
+      context,
+    );
+    expect(transactionSchema.parse(lent)).toEqual(lent);
+    expect(lent).toMatchObject({
+      outcomeAccount: usdt.id,
+      outcomeInstrument: USDT,
+      outcome: 100,
+      incomeAccount: debtAccount.id,
+      // the debt account is in tenge; the debt stays in the currency it was lent in
+      incomeInstrument: USDT,
+      income: 100,
+      payee: "Sam",
+      tag: null,
+    });
+    expect(transactionKind(lent, accountTypes)).toBe("debt");
+
+    const borrowed = buildTransaction(
+      {
+        kind: "debt",
+        direction: "borrowed",
+        account: card,
+        debt: debtAccount,
+        amount: money(25000, KZT),
+        date: "2026-11-18",
+      },
+      context,
+    );
+    expect(borrowed).toMatchObject({
+      outcomeAccount: debtAccount.id,
+      outcome: 25000,
+      incomeAccount: card.id,
+      income: 25000,
+    });
+  });
+
   it("generates a UUID when no id is given", () => {
     const t = buildTransaction(
       { kind: "expense", account: card, amount: money(1, KZT), date: "2026-11-18" },

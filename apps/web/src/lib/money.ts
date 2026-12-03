@@ -230,6 +230,20 @@ export function quoteAtRate(
   }
 }
 
+/**
+ * The rate two sides of an exchange imply, quoted from the dearer currency ("1 USDT = 451.95 ₸", not
+ * "1 ₸ = 0.0022 USDT"). Null unless both sides are positive.
+ */
+export function impliedQuote(
+  outcome: Money,
+  income: Money,
+): { readonly quantity: Money; readonly value: Money } | null {
+  if (outcome.units <= 0 || income.units <= 0) return null;
+  return outcome.units >= income.units
+    ? quoteAtRate(income.instrument, outcome.instrument, outcome.units / income.units)
+    : quoteAtRate(outcome.instrument, income.instrument, income.units / outcome.units);
+}
+
 /** `a - b` in one instrument. */
 export const subtractMoney = (a: Money, b: Money): Money => sumMoney(a.instrument, [a, negate(b)]);
 

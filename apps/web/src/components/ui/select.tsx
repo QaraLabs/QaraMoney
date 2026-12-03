@@ -27,6 +27,8 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 
 // `quiet` drops the border and sits in muted ink until hovered or open: a compact select beside
 // content rather than in a form, such as the language and theme in the connect screen's footer.
+// `filled` trades the border for the raised fill, as the input group's `filled` does: a row in a
+// stack of fields without labels over them. Focus still draws the border.
 function SelectTrigger({
   className,
   size = "default",
@@ -35,7 +37,7 @@ function SelectTrigger({
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
-  variant?: "default" | "quiet";
+  variant?: "default" | "quiet" | "filled";
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -43,7 +45,7 @@ function SelectTrigger({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-4xl border border-input bg-transparent px-4 py-2 hover:bg-accent type-control whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-control data-[size=sm]:h-control-sm data-[variant=quiet]:border-transparent data-[variant=quiet]:px-3 data-[variant=quiet]:text-muted-foreground data-[variant=quiet]:hover:text-foreground data-[variant=quiet]:data-popup-open:bg-accent data-[variant=quiet]:data-popup-open:text-foreground max-sm:px-3 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-2 rounded-4xl border border-input bg-transparent px-4 py-2 hover:bg-accent type-control whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-control data-[size=sm]:h-control-sm data-[variant=quiet]:border-transparent data-[variant=quiet]:px-3 data-[variant=quiet]:text-muted-foreground data-[variant=quiet]:hover:text-foreground data-[variant=quiet]:data-popup-open:bg-accent data-[variant=quiet]:data-popup-open:text-foreground data-[variant=filled]:border-transparent data-[variant=filled]:bg-muted data-[variant=filled]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)] data-[variant=filled]:focus-visible:border-ring data-[variant=filled]:aria-invalid:border-destructive max-sm:px-3 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

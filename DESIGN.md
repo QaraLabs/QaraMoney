@@ -353,7 +353,9 @@ Rules:
   for more hues. The series that the screen is about takes its money color.
 - Fields (input, select, combobox, date picker, textarea) are a 1px `outline-strong` border on
   the surface with no fill, so no field is a border and a fill at once. Hover adds the wash; focus
-  turns the border gold with a soft gold ring.
+  turns the border gold with a soft gold ring. The `filled` variant, for the editor's stack of rows
+  without labels over them, is the `surface-raised` fill with no border; hover steps the fill up,
+  and focus draws the gold border and ring.
 
 ### Tokens in code
 
@@ -523,15 +525,34 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   picks the first day and the second the last, which applies. The calendar offers the first date
   with data to today, Monday first. The chosen preset is pressed, a picked range shows as Custom.
   The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included.
-- **Editor.** A tab list for Expense, Income, Transfer (Debt joins when lending is designed; a debt is
-  edited as the transfer it is). The amount field is first, large, and accepts math
-  (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
-  The amount sits centred under the tabs; Save is one full-width button at the end. The
-  category picker has the currency of the operation beside it: a purchase in dollars on a tenge
-  account takes the dollar amount, then asks what the account was charged (suggested from the
-  rate), and the row shows both, the original muted under the charge. Delete, Duplicate and Split
-  live in a More menu in the header. Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a
-  copy dated today.
+- **Editor.** Compact, one column. The title is the kind and the menu that changes it
+  ("Expense ⌄": Expense, Income, Transfer, Lent, Borrowed); at the header's other end a More menu
+  (Split, Duplicate, Delete) when editing, and the close ×. Lent and Borrowed are ZenMoney's debts,
+  a transfer to or from the debt account naming the person as the payee, so they show in the
+  accounts panel's Owe me and I owe; they are offered only when there is a debt account, and the
+  person is required.
+  - Expense, income and debts lead with the amount: large, centred, signed (− for money out, + in
+    the income colour for income, debts in the transfer colour, as their rows are), with the
+    currency's code beside it. It accepts math (`1200+350*2`) and shows `= 1 900 ₸` under it while
+    the text is a sum. For an expense or income the code is a quiet button that picks the
+    operation's currency: paid in dollars from a tenge account, the amount is in dollars and a
+    "Charged" row (suggested from the rate) takes what the account paid. Under the amount, an
+    expense's or income's categories as removable chips with their ZenMoney icons, and `+` to pick
+    one or add another (ZenMoney keeps several; the first is the category).
+  - Then a stack of filled rows (the `filled` variant of select, input group and the date
+    picker: the raised fill, no border, no label over it, the label kept for screen readers), each
+    with a leading mark: the account (its logo and name, the balance after the edit muted at the
+    end, dots when its group is hidden), the date (the time the row was made muted at the end),
+    the payee or the person, the comment, then Scan receipt or the receipt itself.
+  - A transfer is the from account with its amount row under it, a small round button between the
+    pairs that swaps them, then the to account and its amount row (between currencies its own
+    amount, else the same one), then date and comment.
+  - Under the fields, muted and centred: Created and Updated when editing, and for a transfer
+    between currencies the rate its two amounts imply ("1 USDT = 451.95 ₸").
+  - A transaction's own account and categories are always offered and named, even archived; an
+    account that is gone reads "Deleted account", never an id. No hints under fields. Save is one
+    full-width button at the end: `⌘↵`, close `Esc`, Delete asks first, Duplicate is a link to a
+    copy dated today.
 - **Receipt and split.** A transaction with a receipt QR (scanned by ZenMoney's app) shows the
   receipt's date and time. A Kazakh receipt opens its fiscal operator's page in a frame, items and
   all; a Russian one has no page, so only its total is known. Split shares an expense or income out

@@ -35,7 +35,7 @@ describe("editor draft", () => {
 
   it("evaluates math and builds an expense with its category", () => {
     const result = toDraft(
-      { ...newValues(ledger, A.card, today), amount: "1200+350*2", category: demoIds.tag.cafe },
+      { ...newValues(ledger, A.card, today), amount: "1200+350*2", categories: [demoIds.tag.cafe] },
       ledger,
     );
     expect(result).toMatchObject({
@@ -107,9 +107,56 @@ describe("editor draft", () => {
       charged: "51 200",
     });
     // the account moves by what it was charged
-    expect(balanceAfter(card, { ...base, charged: "51 200" }, undefined)).toEqual(
+    expect(balanceAfter(card, { ...base, charged: "51 200" }, undefined, ledger)).toEqual(
       money(card.balance - 51200, card.instrument),
     );
+  });
+
+  it("reads a debt back as lent or borrowed, on the reader's account", () => {
+    const rows = d.transaction ?? [];
+    const lent = rows.find((t) => t.incomeAccount === A.debt && t.payee === "Alex")!;
+    expect(valuesOf(lent, ledger, "en")).toMatchObject({
+      kind: "lent",
+      account: A.wallet,
+      payee: `merchant:${demoIds.merchant.alex}`,
+    });
+    const borrowed = rows.find((t) => t.outcomeAccount === A.debt && t.payee === "Dana")!;
+    expect(valuesOf(borrowed, ledger, "en")).toMatchObject({
+      kind: "borrowed",
+      account: A.wallet,
+      payee: "payee:Dana",
+    });
+  });
+
+  it("writes a debt to the debt account and asks who it is with", () => {
+    const base = { ...newValues(ledger, A.usdCard, today), kind: "lent" as const, amount: "100" };
+    expect(toDraft(base, ledger)).toMatchObject({
+      ok: false,
+      field: "payee",
+      problem: "person-missing",
+    });
+    const result = toDraft({ ...base, payee: "payee:Sam" }, ledger);
+    if (!result.ok) throw new Error(result.problem);
+    const row = transactionFrom(result.draft, undefined, ledger.user.id);
+    expect(row).toMatchObject({
+      outcomeAccount: A.usdCard,
+      incomeAccount: A.debt,
+      incomeInstrument: demoIds.instrument.USD,
+      income: 100,
+      payee: "Sam",
+    });
+    expect(valuesOf(row, ledger, "en")).toMatchObject({ kind: "lent", account: A.usdCard });
+  });
+
+  it("keeps several categories, the first one the category", () => {
+    const tags = [demoIds.tag.groceries, demoIds.tag.gifts];
+    const row = (d.transaction ?? []).find((t) => t.tag?.length === 2)!;
+    expect(valuesOf(row, ledger, "en").categories).toEqual(tags);
+    const result = toDraft(
+      { ...valuesOf(row, ledger, "en"), categories: [...tags].reverse() },
+      ledger,
+    );
+    expect(result).toMatchObject({ ok: true, draft: { tags: [...tags].reverse() } });
   });
 
   it("edits a row in place and keeps what the editor does not show", () => {
@@ -133,10 +180,35 @@ describe("editor draft", () => {
       amount: valuesOf(original, ledger, "en").amount,
     };
     // unchanged amount: the balance stays as it is
-    expect(balanceAfter(card, values, original)).toEqual(money(card.balance, card.instrument));
+    expect(balanceAfter(card, values, original, ledger)).toEqual(
+      money(card.balance, card.instrument),
+    );
     // a new 1 000 expense lowers it by 1 000
     expect(
-      balanceAfter(card, { ...newValues(ledger, A.card, today), amount: "1000" }, undefined),
+      balanceAfter(
+        card,
+        { ...newValues(ledger, A.card, today), amount: "1000" },
+        undefined,
+        ledger,
+      ),
     ).toEqual(money(card.balance - 1000, card.instrument));
+  });
+
+  it("counts what a transfer takes from one account and brings to the other", () => {
+    const usdt = ledger.accountsById.get(A.usdt)!;
+    const values = {
+      ...newValues(ledger, A.card, today),
+      kind: "transfer" as const,
+      from: A.card,
+      to: A.usdt,
+      amount: "27750",
+      received: "61.40",
+    };
+    expect(balanceAfter(card, values, undefined, ledger)).toEqual(
+      money(card.balance - 27750, card.instrument),
+    );
+    expect(balanceAfter(usdt, values, undefined, ledger)).toEqual(
+      money(usdt.balance + 61.4, usdt.instrument),
+    );
   });
 });

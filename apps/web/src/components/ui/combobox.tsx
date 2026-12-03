@@ -19,7 +19,14 @@ function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
 
-function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
+// `showIcon={false}` drops the caret, for a trigger that says what it does itself: an add button
+// whose list holds its own search field.
+function ComboboxTrigger({
+  className,
+  children,
+  showIcon = true,
+  ...props
+}: ComboboxPrimitive.Trigger.Props & { showIcon?: boolean }) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
@@ -27,7 +34,7 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
       {...props}
     >
       {children}
-      <CaretDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      {showIcon && <CaretDownIcon className="pointer-events-none size-4 text-muted-foreground" />}
     </ComboboxPrimitive.Trigger>
   );
 }
@@ -51,13 +58,15 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  variant,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
   showClear?: boolean;
+  variant?: React.ComponentProps<typeof InputGroup>["variant"];
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup variant={variant} className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
       <InputGroupAddon align="inline-end">
         {showTrigger && (

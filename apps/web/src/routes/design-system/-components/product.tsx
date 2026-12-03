@@ -4,6 +4,7 @@ import {
   BasketIcon,
   CaretDownIcon,
   ChartDonutIcon,
+  ChatTextIcon,
   CommandIcon,
   GearSixIcon,
   HouseIcon,
@@ -11,6 +12,7 @@ import {
   PiggyBankIcon,
   PlusIcon,
   SquaresFourIcon,
+  StorefrontIcon,
   WalletIcon,
 } from "@phosphor-icons/react";
 import { useSelector } from "@tanstack/react-store";
@@ -18,6 +20,7 @@ import { useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { CategoryColorPicker, CategoryIconPicker } from "#/components/category-pickers.tsx";
+import { DatePicker } from "#/components/date-picker.tsx";
 import {
   EditorSheet,
   EditorSheetBody,
@@ -36,6 +39,7 @@ import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filt
 import { IconChip, IconChipMask } from "#/components/icon-chip.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { Amount } from "#/components/money/amount.tsx";
+import { AmountInput } from "#/components/money/amount-input.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
@@ -52,7 +56,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu.tsx";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "#/components/ui/input-group.tsx";
 import {
   Select,
   SelectContent,
@@ -457,6 +467,7 @@ function Controls() {
           </SegmentedControl>
         </Example>
         <PeriodPickers />
+        <EditorParts />
         <Example title="Filter chips">
           <FilterChip>
             <FilterChipLabel>Kaspi Gold</FilterChipLabel>
@@ -777,5 +788,100 @@ export function Product() {
       <Rules />
       <Screen />
     </>
+  );
+}
+
+// The transaction editor's parts (DESIGN.md, Editor): the signed amount, category chips, and the
+// stack of filled rows without labels over them. The editor itself needs a session, so its pieces
+// are shown here on made-up data.
+function EditorParts() {
+  const [date, setDate] = useState(() => new Date());
+  const [account, setAccount] = useState<string>(accounts[0].value);
+  const chosen = accounts.find((a) => a.value === account) ?? accounts[0];
+  return (
+    <Example
+      title="Editor"
+      caption="Signed amount, category chips, filled rows; an invalid row last."
+      className="lg:col-span-2"
+    >
+      <div className="flex w-full max-w-96 flex-col gap-2">
+        <div className="flex flex-col items-center gap-3 py-3">
+          <AmountInput aria-label="Amount" sign="−" currency="KZT" defaultValue="18 640" />
+          <AmountInput
+            aria-label="Income"
+            sign="+"
+            tone="income"
+            currency="KZT"
+            defaultValue="650 000"
+          />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <FilterChip>
+              <IconChip size="sm" color={categories[1].color}>
+                <BasketIcon />
+              </IconChip>
+              <FilterChipLabel>Food › Groceries</FilterChipLabel>
+              <FilterChipRemove aria-label="Remove Food › Groceries" />
+            </FilterChip>
+            <Button variant="secondary" size="icon" aria-label="Add a category">
+              <PlusIcon />
+            </Button>
+          </div>
+        </div>
+        <Select
+          items={accounts.map((a) => ({ value: a.value, label: a.label }))}
+          value={account}
+          onValueChange={(next: string | null) => next && setAccount(next)}
+        >
+          <SelectTrigger variant="filled" aria-label="Account" className="w-full">
+            <SelectValue>
+              <AccountGlyph type="ccard" className="-ml-1.5" />
+              <span className="truncate">{chosen.label}</span>
+            </SelectValue>
+            <span className="ml-auto pl-2">
+              <Amount
+                value={chosen.balance}
+                currency={currencyOf(chosen.balance)}
+                tone="muted"
+                size="label"
+              />
+            </span>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            <SelectGroup>
+              {accounts.map((a) => (
+                <SelectItem key={a.value} value={a.value}>
+                  {a.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <DatePicker variant="filled" value={date} onValueChange={setDate}>
+          17:00
+        </DatePicker>
+        <InputGroup variant="filled">
+          <InputGroupAddon>
+            <StorefrontIcon />
+          </InputGroupAddon>
+          <InputGroupInput aria-label="Payee" placeholder="Who was paid or who paid" />
+        </InputGroup>
+        <InputGroup variant="filled">
+          <InputGroupTextarea aria-label="Comment" rows={1} placeholder="Add a comment" />
+          <InputGroupAddon>
+            <ChatTextIcon />
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup variant="filled">
+          <InputGroupInput aria-label="Amount received" aria-invalid defaultValue="12+" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupText>USDT</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+        <p className="pt-3 text-center type-label font-normal text-muted-foreground">
+          Created 3 December 2026 at 12:58
+          <br />1 USDT = 451.95 ₸
+        </p>
+      </div>
+    </Example>
   );
 }

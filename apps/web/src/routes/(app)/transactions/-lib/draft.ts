@@ -25,21 +25,30 @@ import {
 // may be `1200+350*2`); turning it into a row goes through `buildTransaction`, whose problems the
 // editor shows next to the field they belong to.
 
-export type EditorKind = "expense" | "income" | "transfer";
+// Lent and borrowed are ZenMoney's debts: a transfer between one of the reader's accounts and the
+// debt account, naming the person as the payee (`lib/ledger.ts` reads them back as "debt").
+export type EditorKind = "expense" | "income" | "transfer" | "lent" | "borrowed";
+/** Money earned, spent or moved: what a plan can be too. */
 export const EDITOR_KINDS: readonly EditorKind[] = ["expense", "income", "transfer"];
+/** Debts, which the transaction editor offers after them when there is a debt account. */
+export const DEBT_KINDS: readonly EditorKind[] = ["lent", "borrowed"];
+
+export const isDebtKind = (kind: EditorKind): kind is "lent" | "borrowed" =>
+  kind === "lent" || kind === "borrowed";
 
 export interface EditorValues {
   readonly kind: EditorKind;
-  /** What was spent or earned; for a transfer, what left `from`. Text as typed, math allowed. */
+  /** What was spent, earned, lent or borrowed; for a transfer, what left `from`. Text as typed, math allowed. */
   readonly amount: string;
   /** A transfer between currencies: what arrived in `to`, in its currency. */
   readonly received: string;
+  /** Expense, income and debts: the reader's account. */
   readonly account: string;
   readonly from: string;
   readonly to: string;
-  /** Tag id, or '' for none. */
-  readonly category: string;
-  /** `merchant:<id>`, `payee:<text>`, or ''. */
+  /** Tag ids; the first is the category. ZenMoney allows several on an expense or an income. */
+  readonly categories: readonly string[];
+  /** `merchant:<id>`, `payee:<text>`, or ''. For a debt, the person. */
   readonly payee: string;
   /** 'YYYY-MM-DD'. */
   readonly date: string;
@@ -55,18 +64,25 @@ export interface EditorValues {
   readonly qrCode: string;
 }
 
-export type EditorField = "amount" | "received" | "charged" | "account" | "from" | "to";
+export type EditorField = "amount" | "received" | "charged" | "account" | "from" | "to" | "payee";
 export type EditorProblem =
   | DraftProblem
   | "amount-invalid"
   | "received-missing"
   | "charged-missing"
-  | "account-missing";
+  | "account-missing"
+  | "person-missing";
 
 export const payeeValue = {
   merchant: (id: string) => `merchant:${id}`,
   text: (text: string) => `payee:${text}`,
 };
+
+/** The debt account debts are written to: ZenMoney keeps one per user, open unless the reader archived it. */
+export function debtAccountOf(ledger: Ledger): Account | undefined {
+  const debts = [...ledger.accountsById.values()].filter((a) => a.type === "debt");
+  return debts.find((a) => !a.archive) ?? debts[0];
+}
 
 /** The account a new transaction starts on: the filtered one when it can hold one, else the first in balance. */
 export function defaultAccount(ledger: Ledger, preferred: string | undefined): string {
@@ -90,7 +106,7 @@ export function newValues(
     account: first,
     from: first,
     to: second,
-    category: "",
+    categories: [],
     payee: "",
     date: isoDate(today),
     comment: "",
@@ -100,20 +116,30 @@ export function newValues(
   };
 }
 
-/** The values of an existing row; a debt is edited as the transfer it is. */
+/** The values of an existing row. */
 export function valuesOf(t: Transaction, ledger: Ledger, locale: string): EditorValues {
   const amountText = (amount: number) => amountInputText(toUnits(amount), locale);
   const movement = movementOf(t, ledger.accountsById);
+  const isDebt = (id: string | null) => ledger.accountsById.get(id ?? "")?.type === "debt";
   const kind: EditorKind =
-    movement === "income" ? "income" : movement === "expense" ? "expense" : "transfer";
-  const account = (kind === "income" ? t.incomeAccount : t.outcomeAccount) ?? "";
+    movement === "income" || movement === "expense"
+      ? movement
+      : movement === "debt"
+        ? isDebt(t.incomeAccount)
+          ? "lent"
+          : "borrowed"
+        : "transfer";
+  // the reader's side of the row: where an income or a borrowed sum arrived, else where money left
+  const intoMine = kind === "income" || kind === "borrowed";
+  const merchant = t.merchant === null ? undefined : ledger.merchantsById.get(t.merchant);
+  // an expense or income paid in another currency: the amount is that one, the charge the account's
   const [opAmount, opInstrument] =
     kind === "income"
       ? [t.opIncome, t.opIncomeInstrument]
       : kind === "expense"
         ? [t.opOutcome, t.opOutcomeInstrument]
         : [null, null];
-  const charged = amountText(kind === "income" ? t.income : t.outcome);
+  const charged = amountText(intoMine ? t.income : t.outcome);
   const original = opAmount !== null && opInstrument !== null && opAmount > 0;
   return {
     kind,
@@ -122,16 +148,13 @@ export function valuesOf(t: Transaction, ledger: Ledger, locale: string): Editor
     charged: original ? charged : "",
     received:
       kind === "transfer" && t.incomeInstrument !== t.outcomeInstrument ? amountText(t.income) : "",
-    account,
+    account: (intoMine ? t.incomeAccount : t.outcomeAccount) ?? "",
     from: t.outcomeAccount ?? "",
     to: t.incomeAccount ?? "",
-    category: t.tag?.[0] ?? "",
-    payee:
-      t.merchant !== null
-        ? payeeValue.merchant(t.merchant)
-        : t.payee
-          ? payeeValue.text(t.payee)
-          : "",
+    // a category deleted since names nothing; the rest keep their order
+    categories: (t.tag ?? []).filter((id) => ledger.tagsById.has(id)),
+    // a payee deleted since falls back to the name the row was saved with
+    payee: merchant ? payeeValue.merchant(merchant.id) : t.payee ? payeeValue.text(t.payee) : "",
     date: t.date,
     comment: t.comment ?? "",
     qrCode: t.qrCode ?? "",
@@ -149,7 +172,7 @@ export function crossCurrency(values: EditorValues, ledger: Ledger): boolean {
 export function originalCurrency(values: EditorValues, ledger: Ledger): number | null {
   const account = ledger.accountsById.get(values.account);
   const currency = Number(values.currency);
-  return values.kind !== "transfer" &&
+  return (values.kind === "expense" || values.kind === "income") &&
     values.currency !== "" &&
     account !== undefined &&
     currency !== account.instrument
@@ -194,6 +217,7 @@ const fieldOf: Record<EditorProblem, EditorField> = {
   "received-missing": "received",
   "charged-missing": "charged",
   "account-missing": "account",
+  "person-missing": "payee",
   "same-account": "to",
 };
 
@@ -228,7 +252,7 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
   if (values.kind === "transfer") {
     const from = ledger.accountsById.get(values.from);
     const to = ledger.accountsById.get(values.to);
-    if (!from) return fail("account-missing");
+    if (!from) return { ok: false, field: "from", problem: "account-missing" };
     if (!to) return { ok: false, field: "to", problem: "account-missing" };
     let income: Money = { units, instrument: to.instrument };
     if (from.instrument !== to.instrument) {
@@ -250,6 +274,14 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
 
   const account = ledger.accountsById.get(values.account);
   if (!account) return fail("account-missing");
+  if (isDebtKind(values.kind)) {
+    const debt = debtAccountOf(ledger);
+    if (!debt) return fail("account-missing");
+    // a debt is owed by someone: ZenMoney sums debts per person
+    if (!merchantId && !payeeText?.trim()) return fail("person-missing");
+    const amount = { units, instrument: account.instrument };
+    return check({ ...details, kind: "debt", direction: values.kind, account, debt, amount });
+  }
   const currency = originalCurrency(values, ledger);
   let amount: Money = { units, instrument: account.instrument };
   let original: Money | null = null;
@@ -268,7 +300,7 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
     account,
     amount,
     original,
-    tags: values.category ? [values.category] : [],
+    tags: values.categories,
   });
 }
 
@@ -323,11 +355,10 @@ export function balanceAfter(
   account: Account,
   values: EditorValues,
   original: Transaction | undefined,
+  ledger: Ledger,
 ): Money | null {
-  const other =
-    values.kind !== "transfer" &&
-    values.currency !== "" &&
-    Number(values.currency) !== account.instrument;
+  // paid in another currency, the account moves by what it was charged
+  const other = originalCurrency(values, ledger) !== null;
   const units = evaluateAmount(other ? values.charged : values.amount);
   if (units === null) return null;
   const effects: Money[] = [money(account.balance, account.instrument)];
@@ -338,6 +369,17 @@ export function balanceAfter(
       effects.push(money(original.outcome, original.outcomeInstrument));
   }
   const value: Money = { units, instrument: account.instrument };
-  effects.push(values.kind === "income" ? value : negate(value));
+  if (values.kind !== "transfer") {
+    if (values.account === account.id)
+      effects.push(values.kind === "income" || values.kind === "borrowed" ? value : negate(value));
+  } else {
+    if (values.from === account.id) effects.push(negate(value));
+    if (values.to === account.id) {
+      // what arrives: the amount typed for it between currencies, else the same amount
+      const into = crossCurrency(values, ledger) ? evaluateAmount(values.received) : units;
+      if (into === null) return null;
+      effects.push({ units: into, instrument: account.instrument });
+    }
+  }
   return sumMoney(account.instrument, effects);
 }

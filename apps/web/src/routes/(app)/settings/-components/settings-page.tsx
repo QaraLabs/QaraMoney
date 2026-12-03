@@ -21,7 +21,7 @@ import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
 import { SyncSummary } from "#/features/sync-status/index.ts";
 import { ThemeSwitcher } from "#/features/theme-switcher/index.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
-import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { hideGroupShortcut, shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLock, useSession, useStayUnlocked } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -46,6 +46,13 @@ export function SettingsPage() {
     [m.nav_savings(), caps(shortcuts.savings)],
     [m.nav_breakdown(), caps(shortcuts.breakdown)],
     [m.nav_trends(), caps(shortcuts.trends)],
+  ] as const;
+  // each account group's hide shortcut, in the panel's order
+  const groups = [
+    [m.accounts_group_accounts(), caps(hideGroupShortcut.accounts)],
+    [m.accounts_group_savings(), caps(hideGroupShortcut.savings)],
+    [m.accounts_group_debts(), caps(hideGroupShortcut.debts)],
+    [m.accounts_group_loans(), caps(hideGroupShortcut.loans)],
   ] as const;
 
   // One column of sections at a width a row reads at; every row puts its label on the card's
@@ -76,22 +83,11 @@ export function SettingsPage() {
           <CardContent>
             <FieldGroup className="gap-5">
               {screens[0][1] && (
-                <Field>
-                  <FieldContent>
-                    <FieldTitle>{m.settings_screen_keys()}</FieldTitle>
-                    <FieldDescription>{m.settings_screen_keys_description()}</FieldDescription>
-                  </FieldContent>
-                  <dl className="flex flex-col gap-2">
-                    {screens.map(([name, keys]) => (
-                      <div key={name} className="flex items-center justify-between gap-4">
-                        <dt>{name}</dt>
-                        <dd>
-                          <ShortcutKeys keys={keys} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Field>
+                <ShortcutList
+                  title={m.settings_screen_keys()}
+                  description={m.settings_screen_keys_description()}
+                  items={screens}
+                />
               )}
               <Field orientation="horizontal" className="justify-between">
                 <FieldLabel htmlFor="character-keys">{m.settings_character_keys()}</FieldLabel>
@@ -101,6 +97,13 @@ export function SettingsPage() {
                   onCheckedChange={(checked) => characterKeyShortcuts.set(checked)}
                 />
               </Field>
+              {groups[0][1] && (
+                <ShortcutList
+                  title={m.settings_hide_keys()}
+                  description={m.settings_hide_keys_description()}
+                  items={groups}
+                />
+              )}
             </FieldGroup>
           </CardContent>
         </Card>
@@ -189,5 +192,35 @@ export function SettingsPage() {
         </Card>
       </div>
     </Page>
+  );
+}
+
+/** A titled list of actions and their key caps. */
+function ShortcutList({
+  title,
+  description,
+  items,
+}: {
+  title: string;
+  description: string;
+  items: readonly (readonly [string, string[] | undefined])[];
+}) {
+  return (
+    <Field>
+      <FieldContent>
+        <FieldTitle>{title}</FieldTitle>
+        <FieldDescription>{description}</FieldDescription>
+      </FieldContent>
+      <dl className="flex flex-col gap-2">
+        {items.map(([name, keys]) => (
+          <div key={name} className="flex items-center justify-between gap-4">
+            <dt>{name}</dt>
+            <dd>
+              <ShortcutKeys keys={keys} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Field>
   );
 }

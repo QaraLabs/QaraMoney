@@ -28,7 +28,7 @@ import {
 } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { hideGroupShortcut, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import type { Account, AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
@@ -290,68 +290,69 @@ function GroupHeader({
   const main = ledger.currencyOf(ledger.currency);
   const title = groupTitle[group.group]();
 
+  // The name is the button that folds the group, its caret after it; the eye follows. The total
+  // ends on the amounts' edge below it. The name never truncates: where the total does not fit
+  // beside it (a narrow sheet, a long name), the total takes a line of its own, still on that edge.
   return (
-    <div className="flex h-11 items-center gap-1 pr-3 pl-5">
-      {/* a quiet label over its rows, as the "Balance" label is, not a title */}
-      <span className="truncate type-label text-muted-foreground">{title}</span>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Toggle
-              size="sm"
-              pressed={hidden}
-              onPressedChange={(pressed) => setGroupHidden(group.group, pressed)}
-              aria-label={hideLabel[group.group].hide()}
+    <div className="flex min-h-11 flex-wrap items-center gap-x-1 px-5">
+      <span className="flex items-center gap-1">
+        {/* a quiet label over its rows, as the "Balance" label is, not a title */}
+        <CollapsibleTrigger render={<Button variant="quiet" size="xs" className="-ml-2.5" />}>
+          {title}
+          <CaretDownIcon
+            data-icon="inline-end"
+            className="transition-transform duration-150 group-aria-expanded/button:rotate-180 motion-reduce:transition-none"
+          />
+        </CollapsibleTrigger>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Toggle
+                size="icon-xs"
+                pressed={hidden}
+                onPressedChange={(pressed) => setGroupHidden(group.group, pressed)}
+                aria-label={hideLabel[group.group].hide()}
+              />
+            }
+          >
+            {hidden ? <EyeSlashIcon /> : <EyeIcon />}
+          </TooltipTrigger>
+          <TooltipContent>
+            {hidden ? hideLabel[group.group].show() : hideLabel[group.group].hide()}
+            <ShortcutKeys keys={caps(hideGroupShortcut[group.group])} />
+          </TooltipContent>
+        </Tooltip>
+      </span>
+      <span className="ml-auto flex h-7 items-center pl-2">
+        {debts ? (
+          <span className="type-label text-muted-foreground tabular-nums">
+            <Amount
+              value={debts.owedToMe}
+              currency={main}
+              tone="muted"
+              size="label"
+              hidden={hidden}
             />
-          }
-        >
-          {hidden ? <EyeSlashIcon /> : <EyeIcon />}
-        </TooltipTrigger>
-        <TooltipContent>
-          {hidden ? hideLabel[group.group].show() : hideLabel[group.group].hide()}
-          {group.group === "savings" && <ShortcutKeys keys={caps(shortcuts.hideSavings)} />}
-        </TooltipContent>
-      </Tooltip>
-      <span className="min-w-2 flex-1" />
-      {debts ? (
-        <span className="shrink-0 type-label text-muted-foreground tabular-nums">
-          <Amount
-            value={debts.owedToMe}
+            {" / "}
+            <Amount value={debts.iOwe} currency={main} tone="muted" size="label" hidden={hidden} />
+          </span>
+        ) : (
+          <ConvertedAmount
+            total={group.total}
             currency={main}
-            tone="muted"
             size="label"
+            // a negative balance is red wherever it shows (DESIGN.md, Amounts)
+            tone={
+              group.total.money.units < 0 && !hidden
+                ? "negative"
+                : group.group === "savings"
+                  ? "savings"
+                  : "muted"
+            }
             hidden={hidden}
           />
-          {" / "}
-          <Amount value={debts.iOwe} currency={main} tone="muted" size="label" hidden={hidden} />
-        </span>
-      ) : (
-        <ConvertedAmount
-          total={group.total}
-          currency={main}
-          size="label"
-          // a negative balance is red wherever it shows (DESIGN.md, Amounts)
-          tone={
-            group.total.money.units < 0 && !hidden
-              ? "negative"
-              : group.group === "savings"
-                ? "savings"
-                : "muted"
-          }
-          hidden={hidden}
-        />
-      )}
-      <CollapsibleTrigger
-        render={
-          <Button
-            variant="quiet"
-            size="icon-sm"
-            aria-label={m.accounts_group_toggle({ group: title })}
-          />
-        }
-      >
-        <CaretDownIcon className="transition-transform duration-150 group-aria-expanded:rotate-180 motion-reduce:transition-none" />
-      </CollapsibleTrigger>
+        )}
+      </span>
     </div>
   );
 }

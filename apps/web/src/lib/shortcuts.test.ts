@@ -1,7 +1,7 @@
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { describe, expect, it } from "vite-plus/test";
 
-import { shortcutCaps, shortcuts } from "./shortcuts.ts";
+import { hideGroupShortcut, shortcutCaps, shortcuts } from "./shortcuts.ts";
 
 describe("shortcuts", () => {
   it("goes to the screens with Option or Alt and the digit keys, in the rail's order", () => {
@@ -19,6 +19,15 @@ describe("shortcuts", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("hides each account group with Shift and a letter, Savings keeping H", () => {
+    expect(hideGroupShortcut).toEqual({
+      accounts: "Shift+A",
+      savings: "Shift+H",
+      debts: "Shift+D",
+      loans: "Shift+L",
+    });
+  });
+
   it("writes one cap per key: symbols on a Mac, names elsewhere", () => {
     const caps = (
       shortcut: (typeof shortcuts)[keyof typeof shortcuts],
@@ -29,6 +38,7 @@ describe("shortcuts", () => {
     expect(caps(shortcuts.save, "mac")).toEqual(["⌘", "↵"]);
     expect(caps(shortcuts.save, "linux")).toEqual(["Ctrl", "Enter"]);
     expect(caps(shortcuts.hideSavings, "windows")).toEqual(["Shift", "H"]);
+    expect(caps(shortcuts.hideAccounts, "mac")).toEqual(["⇧", "A"]);
     expect(caps(shortcuts.palette, "mac")).toEqual(["⌘", "K"]);
   });
 });

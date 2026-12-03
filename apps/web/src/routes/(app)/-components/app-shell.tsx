@@ -33,7 +33,7 @@ export function AppShell() {
   const session = useSession();
   const wide = useMediaQuery("(min-width: 1024px)");
   const collapsed = useSelector(panelCollapsed.atom);
-  const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
+  const hidden = useSelector(hiddenGroups.atom);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   // Mounted from its first opening on, so it can animate closed.
@@ -61,7 +61,11 @@ export function AppShell() {
 
   useHotkey(shortcuts.palette, () => setPaletteOpen((open) => !open));
   useHotkey(shortcuts.togglePanel, togglePanel);
-  useHotkey(shortcuts.hideSavings, () => setGroupHidden("savings", !hidden));
+  // each group's balances, as its eye in the panel hides them
+  useHotkey(shortcuts.hideAccounts, () => setGroupHidden("accounts", !hidden.includes("accounts")));
+  useHotkey(shortcuts.hideSavings, () => setGroupHidden("savings", !hidden.includes("savings")));
+  useHotkey(shortcuts.hideDebts, () => setGroupHidden("debts", !hidden.includes("debts")));
+  useHotkey(shortcuts.hideLoans, () => setGroupHidden("loans", !hidden.includes("loans")));
   // the screens, in the rail's order (`lib/shortcuts.ts` says why Option or Alt and a digit)
   useHotkey(shortcuts.overview, () => void navigate({ to: "/overview", search: { account } }));
   useHotkey(

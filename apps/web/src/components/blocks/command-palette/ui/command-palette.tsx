@@ -34,7 +34,7 @@ import {
 } from "#/components/ui/command.tsx";
 import { hiddenGroups, setGroupHidden } from "#/lib/device-preferences.ts";
 import { changeLocale } from "#/lib/locale.ts";
-import { shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
+import { hideGroupShortcut, shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
 import { changeTheme } from "#/lib/theme.ts";
 import { useLock, useSession } from "#/shared/api/zenmoney/session.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
@@ -72,7 +72,6 @@ export function CommandPalette({
   const lock = useLock();
   const syncNow = useSyncNow();
   const hiddenAll = useSelector(hiddenGroups.atom);
-  const hidden = hiddenAll.includes("savings");
   const caps = useShortcutCaps();
 
   const groups: { heading: string; items: PaletteItem[] }[] = [
@@ -138,17 +137,10 @@ export function CommandPalette({
           icon: ArrowsClockwiseIcon,
           onSelect: () => syncNow.mutate(),
         },
-        {
-          id: "hide-savings",
-          label: hidden ? m.accounts_show_savings() : m.accounts_hide_savings(),
-          icon: hidden ? EyeIcon : EyeSlashIcon,
-          shortcut: shortcuts.hideSavings,
-          onSelect: () => setGroupHidden("savings", !hidden),
-        },
-        // the other groups hide in the accounts panel only, and have no shortcut
         ...(
           [
             ["accounts", m.accounts_hide_accounts, m.accounts_show_accounts],
+            ["savings", m.accounts_hide_savings, m.accounts_show_savings],
             ["debts", m.accounts_hide_debts, m.accounts_show_debts],
             ["loans", m.accounts_hide_loans, m.accounts_show_loans],
           ] as const
@@ -158,6 +150,7 @@ export function CommandPalette({
             id: `hide-${group}`,
             label: off ? show() : hide(),
             icon: off ? EyeIcon : EyeSlashIcon,
+            shortcut: hideGroupShortcut[group],
             onSelect: () => setGroupHidden(group, !off),
           };
         }),

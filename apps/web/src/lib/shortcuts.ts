@@ -1,6 +1,7 @@
 import { useFormatForDisplay, type HotkeyPlatform } from "@tanstack/react-hotkeys";
 
 import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
+import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 
 // The app's keyboard shortcuts in TanStack Hotkeys syntax: each is registered with `useHotkey`
 // where its action lives, and the same value is shown next to the action (DESIGN.md,
@@ -22,7 +23,12 @@ export const shortcuts = {
   trends: "Alt+[Digit5]",
   newTransaction: "N",
   search: "/",
+  // Shift and a letter hides a group's balances. Savings keeps H, the first of these; the others
+  // take their group's initial. A letter on a non-Latin layout matches by its key's position.
+  hideAccounts: "Shift+A",
   hideSavings: "Shift+H",
+  hideDebts: "Shift+D",
+  hideLoans: "Shift+L",
   togglePanel: "Mod+B",
   save: "Mod+Enter",
   close: "Escape",
@@ -31,6 +37,14 @@ export const shortcuts = {
 } as const;
 
 export type Shortcut = (typeof shortcuts)[keyof typeof shortcuts];
+
+/** The shortcut that hides or shows each account group's balances. */
+export const hideGroupShortcut: Record<AccountGroup, Shortcut> = {
+  accounts: shortcuts.hideAccounts,
+  savings: shortcuts.hideSavings,
+  debts: shortcuts.hideDebts,
+  loans: shortcuts.hideLoans,
+};
 
 /**
  * A shortcut as key caps, one per key: symbols on a Mac (["⌥", "1"], ["⌘", "↵"]), names elsewhere

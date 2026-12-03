@@ -159,25 +159,31 @@ Three zones, left to right:
   sidebar icon button at the top right of the Balance block and at the top of the strip, as do
   `⌘B` and the command menu; the width change is quick (200ms), not animated under reduced
   motion, and the main zone reflows. The strip holds one 48px button per account with its 32px
-  glyph chip, in the panel's groups and order, a short rule between groups and no titles or
-  totals; savings chips take the savings tint with a gold glyph, the selected account sits on the
-  `selected` square, and Debts show a chip per person. A chip does what its row does. Hover or
+  logo or glyph, in the panel's groups and order, a short rule between groups and no titles or
+  totals; savings glyphs are gold, the selected account sits on the `selected` square, and Debts
+  show a person glyph per person. A button does what its row does. Hover or
   focus opens a card to the right: the name and native balance, and for another currency a muted
   line with the converted amount and its rate date; a hidden group shows dots. The strip scrolls
   when the accounts do not fit. "Balance" on top is the total of in-balance accounts. Groups, always all four: Cards and
   accounts; Savings (accounts marked savings, and deposits); Debts; Loans. Archived accounts stay in their group
   behind a "More accounts" / "Collapse" expander, each marked Archived, and count in neither the group total nor
-  Balance. Each group header names the group in the muted `label` style and shows its converted total and a chevron that collapses
-  it, remembered on the device. Debts shows owed to me / I owe in its header, and under "Owe me" and "I owe"
-  sub-headings one row per person with the plain name and the amount. Each row
-  shows a 32px chip: the bank's logo when ZenMoney has one for the account's company (ZenMoney's
-  artwork, used with its permission, `NOTICE.md`) on a round `logo-backing` that is white in both
-  themes, since many logos have no ground of their own; cash, an account without a logo and a logo
-  that fails to load show a glyph by account type. The same chip marks an account wherever it is
-  listed. Then the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
-  URL; selecting it again clears it. The converted totals name their rate date on hover.
-- **Hiding balances.** Every group header has an eye toggle right after the group name, remembered
-  on the device per group. A hidden group's total and every balance in it, archived ones included,
+  Balance. Each group header is one line: the group's name in the muted `label` style, which is the
+  button that folds the group (a caret after it, remembered on the device), its eye, and its
+  converted total on the amounts' edge. The name never truncates: where the total does not fit
+  beside it (a narrow sheet), the total takes a line of its own under it, on the same edge. Debts
+  shows owed to me / I owe in its header, and under "Owe me" and "I owe" sub-headings one row per
+  person with the plain name and the amount. Each row marks the account in a 32px slot: the
+  bank's logo when ZenMoney has one for the account's company (ZenMoney's artwork, used with its
+  permission, `NOTICE.md`), drawn bare at its own shape and 28px, with no circle or backing behind
+  it and nothing cut away; cash, an account without a logo, a logo that fails to load and a person
+  in Debts show a glyph by type, bare in muted ink (savings in the savings colour), with no chip.
+  The same mark stands for an account wherever it is listed. Then the name, and the native
+  balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main
+  zone and is stored in the URL; selecting it again clears it. The converted totals name their
+  rate date on hover.
+- **Hiding balances.** Every group header has a compact eye toggle (28px) after the group name,
+  remembered on the device per group, with a shortcut: `⇧A` Cards and accounts, `⇧H` Savings, `⇧D`
+  Debts, `⇧L` Loans, named in its tooltip, the command menu and Settings. A hidden group's total and every balance in it, archived ones included,
   are replaced with dots in the panel, the strip's cards and the sheet, and wherever an account's
   balance is stated outright (the editor's "After this"); transaction amounts stay. Hiding Cards
   and accounts also hides Balance. Savings goes further: hidden, every savings figure is dots
@@ -437,13 +443,14 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   edited as the transfer it is). The amount field is first, large, and accepts math
   (`1200+350*2`); the result shows under it. A transfer between currencies asks for both amounts.
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
-- **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide savings, the
+- **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide a group's balances, the
   panel, lock), theme and language.
 - **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
   menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Savings, `⌥4` Breakdown, `⌥5` Trends (Alt and the
   digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
   Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `[`
-  `]` previous and next month, `⇧H` hide savings, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
+  `]` previous and next month, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or
+  loans, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
   Single-key shortcuts can be turned off in Settings; the screens' shortcuts stay on.
   - Why Option or Alt and a digit: `⌘`/Ctrl and a digit switch browser tabs in Chrome, Safari,
     Edge and Firefox, and Ctrl and a digit switches Spaces on a Mac when Mission Control's

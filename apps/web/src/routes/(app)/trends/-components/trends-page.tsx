@@ -25,6 +25,7 @@ import { currentMonth, isoDate, monthOf, monthRange } from "#/lib/month.ts";
 import { shiftDate } from "#/lib/rates.ts";
 import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
+import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -35,9 +36,11 @@ import {
   netWorthByMonth,
   trendMonths,
 } from "../-lib/trends.ts";
+import { loanProgress } from "../-lib/loans.ts";
 import { TREND_RANGES, type TrendRange } from "../-lib/view.ts";
 import { BalanceHistory } from "./balance-history.tsx";
 import { CashflowChart } from "./cashflow-chart.tsx";
+import { LoansCard } from "./loans-card.tsx";
 import { NetWorthChart } from "./net-worth-chart.tsx";
 
 // Trends (DESIGN.md, Trends): net worth by month, income against expenses with the amount kept,
@@ -143,8 +146,11 @@ function TrendsContent({
   const all = useMemo(() => [...ledger.accountsById.values()], [ledger]);
   const [offGroups, setOffGroups] = useState<ReadonlySet<AccountGroup>>(new Set());
 
+  const everything = useTransactions().data;
+  const markers = useReminderMarkers({ from: today }).data;
+  const loansHidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("loans"));
   // the first month anything happened, for All: the list is newest first
-  const oldest = useTransactions().data?.at(-1)?.date;
+  const oldest = everything?.at(-1)?.date;
   const firstMonth = oldest === undefined ? null : monthOf(oldest);
   const months = useMemo(() => trendMonths(range, now, firstMonth), [range, now, firstMonth]);
   const first = months[0] ?? now;
@@ -163,6 +169,11 @@ function TrendsContent({
       ),
     };
   }, [transactions, all, months, ctx, today, first]);
+
+  const loans = useMemo(
+    () => (everything && markers ? loanProgress(all, everything, markers, today) : []),
+    [all, everything, markers, today],
+  );
 
   if (!data) return <TrendsSkeleton />;
   const currency = ledger.currencyOf(base.id);
@@ -251,6 +262,8 @@ function TrendsContent({
       </Card>
 
       <BalanceHistory history={data.history} ledger={ledger} currency={currency} hidden={hidden} />
+
+      <LoansCard loans={loans} ledger={ledger} hidden={loansHidden} />
     </>
   );
 }

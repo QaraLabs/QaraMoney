@@ -42,7 +42,7 @@ import { Button } from "#/components/ui/button.tsx";
 import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { fromUnits, type CurrencyInfo } from "#/lib/money.ts";
+import { fromUnits, negate, type CurrencyInfo } from "#/lib/money.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
@@ -338,8 +338,18 @@ export function SpendingChart({
                 </ChartTooltipRow>
                 <ChartTooltipRow>
                   <ChartSwatch color={money.savings} shape="block" />
-                  <ChartTooltipLabel>{m.overview_planned_saved()}</ChartTooltipLabel>
-                  <Amount value={p.planned.saved} currency={currency} size="label" />
+                  {/* a plan that pays loans from deposits takes more out than it puts in: say so instead of a negative "saved" */}
+                  {p.planned.saved.units < 0 ? (
+                    <>
+                      <ChartTooltipLabel>{m.overview_planned_taken()}</ChartTooltipLabel>
+                      <Amount value={negate(p.planned.saved)} currency={currency} size="label" />
+                    </>
+                  ) : (
+                    <>
+                      <ChartTooltipLabel>{m.overview_planned_saved()}</ChartTooltipLabel>
+                      <Amount value={p.planned.saved} currency={currency} size="label" />
+                    </>
+                  )}
                 </ChartTooltipRow>
                 {p.previous && (
                   <ChartTooltipRow>

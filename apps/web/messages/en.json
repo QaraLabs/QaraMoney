@@ -383,6 +383,7 @@
   "overview_planned_spending": "Spent by then",
   "overview_planned_income": "Coming in from today",
   "overview_planned_saved": "Saved from today",
+  "overview_planned_taken": "Taken from savings from today",
   "overview_pin_planned": "planned",
   "overview_vs": "{change} vs {month}",
   "demo_banner_short": "Demo data",

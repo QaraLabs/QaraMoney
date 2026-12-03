@@ -3,9 +3,8 @@ import { z } from "zod";
 
 import { m } from "#/shared/i18n/messages.js";
 
-import { GROWTH_VIEWS } from "./-components/growth-chart.tsx";
 import { SavingsPage } from "./-components/savings-page.tsx";
-import { SAVINGS_PERIODS, WATERFALL_KINDS } from "./-lib/savings.ts";
+import { GROWTH_VIEWS, SAVINGS_PERIODS, WATERFALL_KINDS } from "./-lib/view.ts";
 
 // The period, the display currency (its code), the growth chart's split and the opened waterfall
 // bar are in the URL, so a view can be shared and comes back on reload. Without them: a year, in

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Button } from "#/components/ui/button.tsx";
 import { Calendar } from "#/components/ui/calendar.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover.tsx";
-import { calendarOptions, formatDate } from "#/lib/format-date.ts";
+import { calendarOptions } from "#/lib/calendar-options.ts";
+import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { isoDate } from "#/lib/month.ts";
 

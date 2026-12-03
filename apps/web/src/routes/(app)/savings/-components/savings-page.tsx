@@ -61,7 +61,6 @@ import {
   defaultSavingsIds,
   firstSavingsDate,
   interestTagIds,
-  SAVINGS_PERIODS,
   savingsAccounts,
   savingsHeadline,
   savingsMovements,
@@ -69,16 +68,15 @@ import {
   savingsSampling,
   savingsSeries,
   savingsWaterfall,
-  type SavingsPeriod,
-  type WaterfallKind,
 } from "../-lib/savings.ts";
 import {
   GROWTH_VIEWS,
-  GrowthChart,
-  growthParts,
-  type GrowthSeries,
+  SAVINGS_PERIODS,
   type GrowthView,
-} from "./growth-chart.tsx";
+  type SavingsPeriod,
+  type WaterfallKind,
+} from "../-lib/view.ts";
+import { GrowthChart, growthParts, type GrowthSeries } from "./growth-chart.tsx";
 import { Movements } from "./movements.tsx";
 import { SavingsAccounts, SavingsSetDialog } from "./savings-accounts.tsx";
 import { bucketLabel, WhatChanged } from "./what-changed.tsx";

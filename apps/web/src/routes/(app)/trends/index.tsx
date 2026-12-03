@@ -4,7 +4,7 @@ import { z } from "zod";
 import { m } from "#/shared/i18n/messages.js";
 
 import { TrendsPage } from "./-components/trends-page.tsx";
-import { TREND_RANGES } from "./-lib/trends.ts";
+import { TREND_RANGES } from "./-lib/view.ts";
 
 // Trends (DESIGN.md, Trends): the range is in the URL, so a view can be shared and comes back on
 // reload. Without it: a year.

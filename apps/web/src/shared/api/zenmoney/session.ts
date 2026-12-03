@@ -45,7 +45,7 @@ import {
   type Snapshot,
 } from "./replica";
 import { ENTITY_NAMES, type Entities, type EntityName } from "./schema";
-import { fixtureSource, zenmoneySource, type DataSource } from "./source";
+import { demoSource, zenmoneySource, type DataSource } from "./source";
 import {
   forgetRememberedKey,
   forgetVault,
@@ -425,7 +425,7 @@ function defaultDeps(): SessionDeps {
   return {
     storage: indexedDbStorage(),
     source: (token) => zenmoneySource(token),
-    demoSource: () => fixtureSource(),
+    demoSource,
     channel:
       browser && typeof BroadcastChannel !== "undefined"
         ? () => new BroadcastChannel("qaramoney")

@@ -45,6 +45,7 @@ import { dayNumber } from "#/lib/rates.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import type { SavingsPoint, SavingsSeries } from "../-lib/savings.ts";
+import type { GrowthView } from "../-lib/view.ts";
 
 // The growth chart (DESIGN.md, Savings 2): the value of the savings over the period as a line in
 // the savings colour, over a dashed line of what was put in. The flat fill between them is growth
@@ -52,10 +53,6 @@ import type { SavingsPoint, SavingsSeries } from "../-lib/savings.ts";
 // becomes a stack of neutral areas under the same two lines. Hover reads out the day: every
 // account (or currency), the total and the contributions so far, and the rates used. A point
 // valued at today's rate, for want of a historical one, carries a small mark.
-
-/** How the area is split: one total, or stacked by account or by currency. */
-export const GROWTH_VIEWS = ["total", "account", "currency"] as const;
-export type GrowthView = (typeof GROWTH_VIEWS)[number];
 
 /** A legend chip's series: the two lines, the growth fill, or one part of a stack. */
 export type GrowthSeries = "value" | "contributed" | "growth" | `part:${string}`;

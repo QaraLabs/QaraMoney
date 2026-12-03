@@ -4,7 +4,7 @@ import { z } from "zod";
 import { monthSchema } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { TREND_RANGES } from "../trends/-lib/trends.ts";
+import { TREND_RANGES } from "../trends/-lib/view.ts";
 import { BreakdownPage } from "./-components/breakdown-page.tsx";
 import { BREAKDOWN_CHARTS, BREAKDOWN_GROUPINGS, BREAKDOWN_KINDS } from "./-lib/view.ts";
 

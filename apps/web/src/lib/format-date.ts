@@ -1,6 +1,3 @@
-import { enGB } from "react-day-picker/locale/en-GB";
-import { ru } from "react-day-picker/locale/ru";
-
 import { dateOf, isoDate, monthStart, type Month } from "./month";
 
 // Dates in the reader's language through Intl. English dates read day first ("Monday, 30 November"), as the
@@ -12,23 +9,17 @@ export const dateLocale = (locale: string) => (locale === "en" ? "en-GB" : local
 const capitalize = (text: string, locale: string) =>
   text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
-/**
- * What the date picker's calendar needs for the reader's language: its own locale data (month
- * and weekday names, and the week starting on Monday, as it does in both languages) and the
- * month heading written as `formatMonth` writes it. The picker's `locale` string only reaches
- * its field labels.
- */
-export const calendarOptions = (locale: string) => ({
-  locale: locale === "ru" ? ru : enGB,
-  formatters: { formatCaption: (date: Date) => capitalize(monthText(date, locale), locale) },
-});
-
 const monthText = (date: Date, locale: string) =>
   new Intl.DateTimeFormat(dateLocale(locale), { month: "long", year: "numeric" }).format(date);
 
 /** A month on its own, as a heading or a control: "December 2026", "Декабрь 2026 г.". */
 export function formatMonth(month: Month, locale: string): string {
-  return capitalize(formatMonthInText(month, locale), locale);
+  return formatMonthOfDate(monthStart(month), locale);
+}
+
+/** `formatMonth` for the month a date falls in. */
+export function formatMonthOfDate(date: Date, locale: string): string {
+  return capitalize(monthText(date, locale), locale);
 }
 
 /**

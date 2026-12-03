@@ -29,7 +29,8 @@ import { fromUnits, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import type { RateNote } from "#/lib/rates.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { SavingsWaterfall, WaterfallKind } from "../-lib/savings.ts";
+import type { SavingsWaterfall } from "../-lib/savings.ts";
+import type { WaterfallKind } from "../-lib/view.ts";
 
 // What changed (DESIGN.md, Savings 3): a waterfall from the opening to the closing balance through
 // what moved it, and the same steps as a list with exact figures. Each step is a button that opens

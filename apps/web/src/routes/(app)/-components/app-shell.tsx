@@ -2,11 +2,10 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { Outlet, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 
 import { AccountsPanel, AccountsStrip } from "#/components/blocks/accounts-panel/index.ts";
 import { AppRail } from "#/components/blocks/app-rail/index.ts";
-import { CommandPalette } from "#/components/blocks/command-palette/index.ts";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { hiddenGroups, setGroupHidden, panelCollapsed } from "#/lib/device-preferences.ts";
@@ -15,6 +14,13 @@ import { useSession } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { DemoBanner } from "./demo-banner.tsx";
+
+// The palette's code (cmdk and every command) loads when it first opens, not with each screen.
+const CommandPalette = lazy(() =>
+  import("#/components/blocks/command-palette/index.ts").then(({ CommandPalette }) => ({
+    default: CommandPalette,
+  })),
+);
 
 // The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
 // the `lg` breakpoint and collapses to a strip of account chips, with its toggle inside it;
@@ -30,6 +36,9 @@ export function AppShell() {
   const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
   const [sheetOpen, setSheetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // Mounted from its first opening on, so it can animate closed.
+  const [paletteMounted, setPaletteMounted] = useState(false);
+  if (paletteOpen && !paletteMounted) setPaletteMounted(true);
   // The sheet takes focus itself, so no row or figure inside it lights up as focused on open.
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -118,12 +127,16 @@ export function AppShell() {
           </SheetContent>
         </Sheet>
       )}
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        panelLabel={panelLabel}
-        onTogglePanel={togglePanel}
-      />
+      {paletteMounted && (
+        <Suspense>
+          <CommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            panelLabel={panelLabel}
+            onTogglePanel={togglePanel}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

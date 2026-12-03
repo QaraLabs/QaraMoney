@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { calendarOptions } from "./calendar-options";
 import {
-  calendarOptions,
   formatAgo,
   formatDay,
   formatMonth,

@@ -1,8 +1,6 @@
 // Synthetic demo dataset in the shape of a full-sync response. Every value is invented, except the public ZenMoney
 // instrument ids of real currencies (USD 1, RUB 2, EUR 3, KZT 10543). Dates are relative to `now`, so the demo always
 // looks current. Balances follow ZenMoney's balance rule (fixture.test.ts checks them).
-import { fromUnits, toUnits } from "#/lib/money";
-
 import type {
   Account,
   Budget,
@@ -12,6 +10,7 @@ import type {
   Tag,
   Transaction,
 } from "./schema";
+import { accountBalance } from "./source";
 
 const USER = 100001;
 const USD = 1;
@@ -88,24 +87,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** Unix seconds at noon UTC of a date. */
 const at = (date: string) => Date.parse(`${date}T12:00:00Z`) / 1000;
-
-/**
- * ZenMoney's balance rule, as the server computes `balance`: startBalance plus incomes minus outcomes of live rows;
- * a loan's or deposit's startBalance is metadata only.
- */
-export function accountBalance(
-  account: Pick<Account, "id" | "type" | "startBalance">,
-  transactions: Iterable<Transaction>,
-): number {
-  let units =
-    account.type === "loan" || account.type === "deposit" ? 0 : toUnits(account.startBalance);
-  for (const t of transactions) {
-    if (t.deleted) continue;
-    if (t.incomeAccount === account.id) units += toUnits(t.income);
-    if (t.outcomeAccount === account.id) units -= toUnits(t.outcome);
-  }
-  return fromUnits(units);
-}
 
 /** Demo full-sync response as of `now` (local calendar). */
 export function demoDiff(now: Date = new Date()): DiffResponse {

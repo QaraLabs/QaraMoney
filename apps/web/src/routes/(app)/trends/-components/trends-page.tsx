@@ -34,9 +34,8 @@ import {
   cashflowByMonth,
   netWorthByMonth,
   trendMonths,
-  TREND_RANGES,
-  type TrendRange,
 } from "../-lib/trends.ts";
+import { TREND_RANGES, type TrendRange } from "../-lib/view.ts";
 import { BalanceHistory } from "./balance-history.tsx";
 import { CashflowChart } from "./cashflow-chart.tsx";
 import { NetWorthChart } from "./net-worth-chart.tsx";

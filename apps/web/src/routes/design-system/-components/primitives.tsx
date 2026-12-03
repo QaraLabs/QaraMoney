@@ -118,7 +118,7 @@ import { toast } from "#/components/ui/toast.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
-import { calendarOptions } from "#/lib/format-date.ts";
+import { calendarOptions } from "#/lib/calendar-options.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, type Month } from "#/lib/month.ts";
 

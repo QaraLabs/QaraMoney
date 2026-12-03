@@ -24,7 +24,7 @@ describe("categoryIconAsset", () => {
 });
 
 describe("categoryGlyph", () => {
-  it("prefers ZenMoney's artwork over our Phosphor reading of the same id", () => {
+  it("takes ZenMoney's artwork for an id it has", () => {
     const taxi = tag("taxi", "3004_taxi");
     expect(categoryGlyph(taxi, new Map([[taxi.id, taxi]]))).toEqual({
       kind: "asset",

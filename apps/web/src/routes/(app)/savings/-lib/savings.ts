@@ -25,6 +25,8 @@ import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
+import { WATERFALL_KINDS, type SavingsPeriod, type WaterfallKind } from "./view.ts";
+
 // The Savings screen's numbers (DESIGN.md, Savings): how much is saved, where it came from and where it went, all
 // in one display currency at historical daily rates. The display currency is the rate table's base.
 //
@@ -204,10 +206,6 @@ export function savingsSampling(period: Period): { dates: string[]; step: number
   const last = shiftDate(period.to, -1);
   return { dates: sampleDates(first, last), step: sampleStep(first, last) };
 }
-
-/** The periods the headline offers (DESIGN.md, Segmented control). */
-export const SAVINGS_PERIODS = ["1M", "3M", "YTD", "1Y", "All"] as const;
-export type SavingsPeriod = (typeof SAVINGS_PERIODS)[number];
 
 /** The same day `months` months earlier, the day clamped to that month's length (Mar 31 → Feb 28). */
 function monthsBefore(date: string, months: number): string {
@@ -412,17 +410,6 @@ export function savingsAccounts(series: SavingsSeries, rates: RateTable): Saving
 }
 
 // ---- waterfall ----
-
-/** The bars between opening and closing, in this order. */
-export const WATERFALL_KINDS = [
-  "contributions",
-  "withdrawals",
-  "interest",
-  "expenses",
-  "other-income",
-  "exchange-rate",
-] as const;
-export type WaterfallKind = (typeof WATERFALL_KINDS)[number];
 
 export interface WaterfallBucket {
   readonly kind: WaterfallKind;

@@ -1,8 +1,9 @@
 // The only seam between the sync engine and where the data comes from: ZenMoney called directly from the browser,
 // or the in-memory demo. A future backend would implement the same two calls.
+import { fromUnits, toUnits } from "#/lib/money";
+
 import { createDiffClient, type DiffClientOptions } from "./client";
-import { accountBalance, demoDiff } from "./fixture";
-import type { Account, DiffPayload, DiffResponse } from "./schema";
+import type { Account, DiffPayload, DiffResponse, Transaction } from "./schema";
 
 export interface DataSource {
   /** Everything changed after `serverTimestamp` (0 = full sync). */
@@ -34,10 +35,28 @@ export function zenmoneySource(
 }
 
 /**
+ * ZenMoney's balance rule, as the server computes `balance`: startBalance plus incomes minus outcomes of live rows;
+ * a loan's or deposit's startBalance is metadata only.
+ */
+export function accountBalance(
+  account: Pick<Account, "id" | "type" | "startBalance">,
+  transactions: Iterable<Transaction>,
+): number {
+  let units =
+    account.type === "loan" || account.type === "deposit" ? 0 : toUnits(account.startBalance);
+  for (const t of transactions) {
+    if (t.deleted) continue;
+    if (t.incomeAccount === account.id) units += toUnits(t.income);
+    if (t.outcomeAccount === account.id) units -= toUnits(t.outcome);
+  }
+  return fromUnits(units);
+}
+
+/**
  * In-memory source for the demo and tests: the full data on the first pull, and pushes answered as ZenMoney answers
  * them, with the pushed rows plus every account whose server-computed balance they changed. Stores nothing.
  */
-export function fixtureSource(data: DiffResponse = demoDiff()): DataSource {
+export function fixtureSource(data: DiffResponse): DataSource {
   let serverTimestamp = data.serverTimestamp;
   const transactions = new Map((data.transaction ?? []).map((t) => [t.id, t]));
   const accounts = new Map((data.account ?? []).map((a) => [a.id, a]));
@@ -77,5 +96,14 @@ export function fixtureSource(data: DiffResponse = demoDiff()): DataSource {
         serverTimestamp,
       };
     },
+  };
+}
+
+/** The demo. Its dataset is loaded with the demo, so the app's first load never carries it. */
+export function demoSource(): DataSource {
+  const source = import("./fixture").then(({ demoDiff }) => fixtureSource(demoDiff()));
+  return {
+    pull: async (serverTimestamp) => (await source).pull(serverTimestamp),
+    push: async (changes, serverTimestamp) => (await source).push(changes, serverTimestamp),
   };
 }

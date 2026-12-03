@@ -20,6 +20,8 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import { monthEnd, type AnalyticsContext } from "#/lib/breakdown.ts";
 
+import type { TrendRange } from "./view.ts";
+
 // Trends (DESIGN.md, Trends): net worth by month stacked by account group, income against
 // expenses per month with the amount kept, and balance history by day. Balances are rebuilt backwards from today's
 // (`balanceHistory`, which documents the limits) and converted at the rate of their own date.
@@ -230,10 +232,6 @@ export function balanceHistoryRows(
   });
   return { dates, blocks };
 }
-
-/** The spans the Trends tab offers. */
-export const TREND_RANGES = ["1Y", "3Y", "All"] as const;
-export type TrendRange = (typeof TREND_RANGES)[number];
 
 /**
  * The months a range covers, ending with `last` (the current month): 12 or 36 of them, or every

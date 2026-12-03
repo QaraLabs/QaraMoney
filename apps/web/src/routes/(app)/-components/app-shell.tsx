@@ -53,6 +53,7 @@ export function AppShell() {
   useHotkey(shortcuts.palette, () => setPaletteOpen((open) => !open));
   useHotkey(shortcuts.togglePanel, togglePanel);
   useHotkey(shortcuts.hideSavings, () => setGroupHidden("savings", !hidden));
+  // the screens, in the rail's order (`lib/shortcuts.ts` says why Option or Alt and a digit)
   useHotkey(shortcuts.overview, () => void navigate({ to: "/overview", search: { account } }));
   useHotkey(
     shortcuts.transactions,
@@ -60,7 +61,7 @@ export function AppShell() {
   );
   useHotkey(shortcuts.savings, () => void navigate({ to: "/savings", search: { account } }));
   useHotkey(shortcuts.breakdown, () => void navigate({ to: "/analytics", search: { account } }));
-  useHotkey(shortcuts.settings, () => void navigate({ to: "/settings", search: { account } }));
+  useHotkey(shortcuts.trends, () => void navigate({ to: "/trends", search: { account } }));
   useHotkey(
     shortcuts.newTransaction,
     () => void navigate({ to: "/transactions", search: { account, month, open: "new" } }),

@@ -382,7 +382,7 @@ function Controls() {
         </Example>
         <Example title="Shortcut keys" caption="One cap per key; hidden on touch-first devices.">
           <ShortcutKeys keys={["⌘", "K"]} />
-          <ShortcutKeys keys={["G", "O"]} />
+          <ShortcutKeys keys={["⌥", "1"]} />
           <ShortcutKeys keys={["⇧", "H"]} />
           <ShortcutKeys keys={["/"]} />
         </Example>
@@ -459,7 +459,7 @@ function Screen() {
           <Button variant="quiet" size="icon-lg" aria-label="Sync now">
             <ArrowsClockwiseIcon />
           </Button>
-          <RailItem label="Settings" shortcut={shortcuts.settings} side="right">
+          <RailItem label="Settings" side="right">
             <Button variant="quiet" size="icon-lg">
               <GearSixIcon />
             </Button>

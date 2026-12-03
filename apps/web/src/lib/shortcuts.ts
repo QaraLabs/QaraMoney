@@ -1,19 +1,25 @@
-import { useFormatForDisplay } from "@tanstack/react-hotkeys";
+import { useFormatForDisplay, type HotkeyPlatform } from "@tanstack/react-hotkeys";
 
 import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
 
 // The app's keyboard shortcuts in TanStack Hotkeys syntax: each is registered with `useHotkey`
 // where its action lives, and the same value is shown next to the action (DESIGN.md,
-// Principles 6). A sequence is an array of steps.
+// Principles 6).
+//
+// The screens are Option (Alt) and a digit, in the rail's order. ⌘/Ctrl and a digit switch browser
+// tabs, and Ctrl and a digit can switch Spaces on a Mac; Option or Alt and a digit is free in
+// Chrome, Safari and Edge. The digit is matched by its physical key (`[Digit1]`), because on a Mac
+// Option and 1 reports the character it types (¡), not 1. Like every Alt chord it is left to a
+// focused text field, where Option and a digit types a character some layouts need (# on a British
+// Mac, [ on a German one).
 
 export const shortcuts = {
   palette: "Mod+K",
-  overview: ["G", "O"],
-  transactions: ["G", "T"],
-  // G S was already Settings; V for the vault the savings sit in
-  savings: ["G", "V"],
-  breakdown: ["G", "A"],
-  settings: ["G", "S"],
+  overview: "Alt+[Digit1]",
+  transactions: "Alt+[Digit2]",
+  savings: "Alt+[Digit3]",
+  breakdown: "Alt+[Digit4]",
+  trends: "Alt+[Digit5]",
   newTransaction: "N",
   search: "/",
   hideSavings: "Shift+H",
@@ -27,17 +33,27 @@ export const shortcuts = {
 export type Shortcut = (typeof shortcuts)[keyof typeof shortcuts];
 
 /**
- * A shortcut as key caps for this platform, one cap per key: ["⌘", "K"] on a Mac, ["Ctrl", "K"]
- * elsewhere, ["G", "O"] for a sequence. None on a touch-first device (a phone, a tablet without a
- * keyboard), where there is no key to press and the caps would only take room from labels.
+ * A shortcut as key caps, one per key: symbols on a Mac (["⌥", "1"], ["⌘", "↵"]), names elsewhere
+ * (["Alt", "1"], ["Ctrl", "Enter"]). The library writes Enter as ↵ everywhere; outside a Mac the
+ * key is labelled Enter.
+ */
+export function shortcutCaps(
+  shortcut: Shortcut,
+  format: ReturnType<typeof useFormatForDisplay>,
+  platform?: HotkeyPlatform,
+): string[] {
+  const parts = format(shortcut, { parts: true, platform });
+  const mac = format("Mod+K", { parts: true, platform })[0] === "⌘";
+  return mac ? parts : parts.map((part) => (part === "↵" ? "Enter" : part));
+}
+
+/**
+ * Key caps for this platform, as `shortcutCaps` writes them. None on a touch-first device (a
+ * phone, a tablet without a keyboard), where there is no key to press and the caps would only take
+ * room from labels.
  */
 export function useShortcutCaps(): (shortcut: Shortcut) => string[] | undefined {
   const format = useFormatForDisplay();
   const touch = useTouchPrimary();
-  return (shortcut) => {
-    if (touch) return undefined;
-    return typeof shortcut === "string"
-      ? format(shortcut, { parts: true })
-      : format(shortcut, { parts: true }).flat();
-  };
+  return (shortcut) => (touch ? undefined : shortcutCaps(shortcut, format));
 }

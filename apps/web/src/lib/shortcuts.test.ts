@@ -1,0 +1,34 @@
+import { formatForDisplay } from "@tanstack/react-hotkeys";
+import { describe, expect, it } from "vite-plus/test";
+
+import { shortcutCaps, shortcuts } from "./shortcuts.ts";
+
+describe("shortcuts", () => {
+  it("goes to the screens with Option or Alt and the digit keys, in the rail's order", () => {
+    expect([
+      shortcuts.overview,
+      shortcuts.transactions,
+      shortcuts.savings,
+      shortcuts.breakdown,
+      shortcuts.trends,
+    ]).toEqual(["Alt+[Digit1]", "Alt+[Digit2]", "Alt+[Digit3]", "Alt+[Digit4]", "Alt+[Digit5]"]);
+  });
+
+  it("gives every action its own keys", () => {
+    const all = Object.values(shortcuts);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("writes one cap per key: symbols on a Mac, names elsewhere", () => {
+    const caps = (
+      shortcut: (typeof shortcuts)[keyof typeof shortcuts],
+      platform: "mac" | "windows" | "linux",
+    ) => shortcutCaps(shortcut, formatForDisplay, platform);
+    expect(caps(shortcuts.overview, "mac")).toEqual(["⌥", "1"]);
+    expect(caps(shortcuts.trends, "windows")).toEqual(["Alt", "5"]);
+    expect(caps(shortcuts.save, "mac")).toEqual(["⌘", "↵"]);
+    expect(caps(shortcuts.save, "linux")).toEqual(["Ctrl", "Enter"]);
+    expect(caps(shortcuts.hideSavings, "windows")).toEqual(["Shift", "H"]);
+    expect(caps(shortcuts.palette, "mac")).toEqual(["⌘", "K"]);
+  });
+});

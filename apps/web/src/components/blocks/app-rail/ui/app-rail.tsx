@@ -120,7 +120,12 @@ export function AppRail({
           <ChartPieSliceIcon />
         </Button>
       </RailItem>
-      <RailItem label={m.nav_trends()} side={side} active={trendsActive}>
+      <RailItem
+        label={m.nav_trends()}
+        shortcut={shortcuts.trends}
+        side={side}
+        active={trendsActive}
+      >
         <Button
           variant="quiet"
           size="icon-lg"
@@ -152,12 +157,7 @@ export function AppRail({
       <span className="contents max-sm:hidden">
         <SyncButton side={side} />
       </span>
-      <RailItem
-        label={m.nav_settings()}
-        shortcut={shortcuts.settings}
-        side={side}
-        active={settingsActive}
-      >
+      <RailItem label={m.nav_settings()} side={side} active={settingsActive}>
         <Button
           variant="quiet"
           size="icon-lg"

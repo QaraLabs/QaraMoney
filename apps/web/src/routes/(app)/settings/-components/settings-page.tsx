@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 
 import { Page, PageHeader, PageHeaderTitle } from "#/components/page.tsx";
+import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import {
@@ -11,6 +12,7 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FieldTitle,
 } from "#/components/ui/field.tsx";
 import { Spinner } from "#/components/ui/spinner.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
@@ -19,6 +21,7 @@ import { LanguageSwitcher } from "#/features/language-switcher/index.ts";
 import { SyncSummary } from "#/features/sync-status/index.ts";
 import { ThemeSwitcher } from "#/features/theme-switcher/index.ts";
 import { characterKeyShortcuts } from "#/lib/device-preferences.ts";
+import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLock, useSession, useStayUnlocked } from "#/shared/api/zenmoney/session.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -34,7 +37,16 @@ export function SettingsPage() {
   const stayUnlocked = useStayUnlocked();
   const navigate = useNavigate();
   const characterKeys = useSelector(characterKeyShortcuts.atom);
+  const caps = useShortcutCaps();
   const demo = session === "demo";
+  // the screens' shortcuts, in the rail's order; none on a touch-first device, like every cap
+  const screens = [
+    [m.nav_overview(), caps(shortcuts.overview)],
+    [m.nav_transactions(), caps(shortcuts.transactions)],
+    [m.nav_savings(), caps(shortcuts.savings)],
+    [m.nav_breakdown(), caps(shortcuts.breakdown)],
+    [m.nav_trends(), caps(shortcuts.trends)],
+  ] as const;
 
   // One column of sections at a width a row reads at; every row puts its label on the card's
   // content edge and its control on the right.
@@ -62,14 +74,34 @@ export function SettingsPage() {
             <CardTitle>{m.settings_keyboard()}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Field orientation="horizontal" className="justify-between">
-              <FieldLabel htmlFor="character-keys">{m.settings_character_keys()}</FieldLabel>
-              <Switch
-                id="character-keys"
-                checked={characterKeys}
-                onCheckedChange={(checked) => characterKeyShortcuts.set(checked)}
-              />
-            </Field>
+            <FieldGroup className="gap-5">
+              {screens[0][1] && (
+                <Field>
+                  <FieldContent>
+                    <FieldTitle>{m.settings_screen_keys()}</FieldTitle>
+                    <FieldDescription>{m.settings_screen_keys_description()}</FieldDescription>
+                  </FieldContent>
+                  <dl className="flex flex-col gap-2">
+                    {screens.map(([name, keys]) => (
+                      <div key={name} className="flex items-center justify-between gap-4">
+                        <dt>{name}</dt>
+                        <dd>
+                          <ShortcutKeys keys={keys} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Field>
+              )}
+              <Field orientation="horizontal" className="justify-between">
+                <FieldLabel htmlFor="character-keys">{m.settings_character_keys()}</FieldLabel>
+                <Switch
+                  id="character-keys"
+                  checked={characterKeys}
+                  onCheckedChange={(checked) => characterKeyShortcuts.set(checked)}
+                />
+              </Field>
+            </FieldGroup>
           </CardContent>
         </Card>
 

@@ -434,9 +434,21 @@ and for the active rail item they are filled. Key caps are shadcn `Kbd`, one per
   Save `⌘↵`, close `Esc`, Delete asks first, Duplicate opens a copy dated today.
 - **Command palette.** shadcn `Command` in a dialog. `⌘K` for navigation, actions (new transaction, sync, hide savings, the
   panel, lock), theme and language.
-- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K` menu, `G O` Overview, `G T` Transactions, `G V` Savings, `G A` Breakdown, `G S` Settings, `N` new transaction, `/` search,
-  `J` `K` move through a list and `Enter` opens, `[` `]` previous and next month, `⇧H` hide
-  savings, `⌘B` accounts panel, `⌘↵` save. Single-key shortcuts can be turned off in Settings.
+- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
+  menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Savings, `⌥4` Breakdown, `⌥5` Trends (Alt and the
+  digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
+  Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `[`
+  `]` previous and next month, `⇧H` hide savings, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
+  Single-key shortcuts can be turned off in Settings; the screens' shortcuts stay on.
+  - Why Option or Alt and a digit: `⌘`/Ctrl and a digit switch browser tabs in Chrome, Safari,
+    Edge and Firefox, and Ctrl and a digit switches Spaces on a Mac when Mission Control's
+    "Switch to Desktop" shortcuts are on. Option or Alt and a digit has no browser shortcut in
+    Chrome, Safari or Edge on macOS and Windows. Firefox on Linux uses Alt and 1 to 9 for its
+    tabs, so there the menu and the rail are the way to a screen.
+  - The digit is matched by its physical key (`Alt+[Digit1]`): on a Mac, Option and 1 reports the
+    character it types (¡), not 1. In a focused text field the chord is left to the field, as
+    every Alt chord is, because Option and a digit types characters some layouts need (`#` on a
+    British Mac, `[` on a German one); elsewhere the key press is taken and types nothing.
 - **Empty, loading, error.** shadcn `Empty`, `Skeleton`, `Alert`. Every data region has all three,
   inside its Card: skeleton rows the size of the real ones, an Empty with a way forward, an Alert
   with a retry.

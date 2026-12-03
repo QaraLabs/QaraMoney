@@ -10,6 +10,8 @@ import { m } from "#/shared/i18n/messages.js";
 
 import type { DayGroup } from "#/lib/day-groups.ts";
 
+import { RowMenu } from "./row-menu.tsx";
+
 const route = getRouteApi("/(app)/transactions/");
 
 type Item =
@@ -113,7 +115,7 @@ export function TransactionList({
               {item.kind === "day" ? (
                 <DayHeader group={item.group} currency={main} />
               ) : (
-                <div>
+                <RowMenu transaction={item.transaction} ledger={ledger}>
                   <TransactionRow
                     transaction={item.transaction}
                     ledger={ledger}
@@ -128,7 +130,7 @@ export function TransactionList({
                       />
                     }
                   />
-                </div>
+                </RowMenu>
               )}
             </div>
           );

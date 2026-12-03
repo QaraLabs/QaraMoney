@@ -56,6 +56,13 @@ describe("free words", () => {
     expect(matches("1240")).toBe(false);
   });
 
+  it("combine with an amount: every word in the text, every number at an amount's start", () => {
+    expect(matches("magnum 31240")).toBe(true);
+    expect(matches("groceries kaspi 31 240")).toBe(true);
+    expect(matches("magnum 1240")).toBe(false);
+    expect(matches("taxi 31240")).toBe(false);
+  });
+
   it("let everything through an empty query", () => {
     expect(matches("  ")).toBe(true);
   });

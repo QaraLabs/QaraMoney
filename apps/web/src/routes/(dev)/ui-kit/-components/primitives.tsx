@@ -65,6 +65,13 @@ import {
   DialogTrigger,
 } from "#/components/ui/dialog.tsx";
 import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "#/components/ui/context-menu.tsx";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -693,6 +700,22 @@ export function Primitives() {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          <ContextMenu>
+            <ContextMenuTrigger className="rounded-2xl border border-dashed px-4 py-3 text-muted-foreground">
+              Right-click here
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem>
+                <CopyIcon />
+                Duplicate
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem variant="destructive">
+                <TrashIcon />
+                Delete
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
         </Example>
         <Example title="Command" caption="The ⌘K menu, inline.">
           <Command className="max-w-md" value={command} onValueChange={setCommand}>

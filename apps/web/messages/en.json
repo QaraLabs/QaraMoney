@@ -51,7 +51,6 @@
   "sync_error_invalid_response": "Sync failed: ZenMoney sent something this app could not read.",
   "sync_error_partial": "Sync stopped halfway. The rest will be sent on the next try.",
   "sync_error_unknown": "Sync failed. Try again.",
-  "converted_at": "Converted to {currency} at the rates of {date}",
   "region_error_title": "Could not load",
   "accounts_title": "Accounts",
   "accounts_collapse": "Collapse accounts",

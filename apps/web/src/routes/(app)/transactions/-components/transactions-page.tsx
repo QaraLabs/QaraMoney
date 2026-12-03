@@ -6,7 +6,7 @@ import { useMemo, useRef } from "react";
 
 import { ScrollRow } from "#/components/scroll-row.tsx";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
-import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
+import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
@@ -240,20 +240,20 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
             <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
               <dt>{m.tx_total_income()}</dt>
               <dd>
-                <ConvertedAmount total={flows.income} currency={main} tone="income" size="label" />
+                <Amount value={flows.income.money} currency={main} tone="income" size="label" />
               </dd>
             </div>
             <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
               <dt>{m.tx_total_expenses()}</dt>
               <dd>
-                <ConvertedAmount total={flows.expenses} currency={main} size="label" />
+                <Amount value={flows.expenses.money} currency={main} size="label" />
               </dd>
             </div>
             <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-0">
               <dt>{m.tx_total_transfers()}</dt>
               <dd>
-                <ConvertedAmount
-                  total={flows.transfers}
+                <Amount
+                  value={flows.transfers.money}
                   currency={main}
                   tone="transfer"
                   size="label"

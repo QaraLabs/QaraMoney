@@ -6,7 +6,7 @@ import { useCallback, useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
-import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
+import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
@@ -180,8 +180,8 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             <Stat>
               <StatLabel>{m.overview_income()}</StatLabel>
               <StatValue>
-                <ConvertedAmount
-                  total={summary.income.total}
+                <Amount
+                  value={summary.income.total.money}
                   currency={main}
                   tone="income"
                   size="headline"
@@ -192,7 +192,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             <Stat>
               <StatLabel>{m.overview_expenses()}</StatLabel>
               <StatValue>
-                <ConvertedAmount total={summary.expenses.total} currency={main} size="headline" />
+                <Amount value={summary.expenses.total.money} currency={main} size="headline" />
               </StatValue>
               <StatDetail>{comparison(summary.expenses)}</StatDetail>
             </Stat>
@@ -202,8 +202,8 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                 {summary.savings.direction === "taken" ? m.overview_taken() : m.overview_saved()}
               </StatLabel>
               <StatValue>
-                <ConvertedAmount
-                  total={summary.savings.total}
+                <Amount
+                  value={summary.savings.total.money}
                   currency={main}
                   tone={
                     movementTone[
@@ -226,8 +226,8 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
             <Stat>
               <StatLabel>{m.overview_left()}</StatLabel>
               <StatValue>
-                <ConvertedAmount
-                  total={summary.leftOver.total}
+                <Amount
+                  value={summary.leftOver.total.money}
                   currency={main}
                   tone={summary.leftOver.total.money.units < 0 ? "negative" : "plain"}
                   size="headline"

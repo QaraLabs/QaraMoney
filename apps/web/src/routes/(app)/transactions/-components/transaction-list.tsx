@@ -4,7 +4,7 @@ import { useSelector } from "@tanstack/react-store";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 
-import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
+import { Amount } from "#/components/money/amount.tsx";
 import { TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { formatDay } from "#/lib/format-date.ts";
@@ -122,8 +122,8 @@ export function TransactionList({
                   </h2>
                   <span className="flex shrink-0 items-center gap-1.5 type-label font-normal text-muted-foreground">
                     {item.group.expenses.money.units !== 0 && (
-                      <ConvertedAmount
-                        total={item.group.expenses}
+                      <Amount
+                        value={item.group.expenses.money}
                         currency={main}
                         tone="muted"
                         size="label"
@@ -133,8 +133,8 @@ export function TransactionList({
                       item.group.income.money.units !== 0 &&
                       " · "}
                     {item.group.income.money.units !== 0 && (
-                      <ConvertedAmount
-                        total={item.group.income}
+                      <Amount
+                        value={item.group.income.money}
                         currency={main}
                         tone="income"
                         size="label"

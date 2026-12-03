@@ -129,8 +129,8 @@ single-colour version is for places where gold cannot be used.
 
 ## Principles
 
-1. **A number is never alone.** Every amount shows its currency. Every converted amount can show
-   the native amount and the rate date on hover.
+1. **A number is never alone.** Every amount shows its currency. A converted total is a plain
+   figure in the main currency; the rates behind it are in Settings.
 2. **Transfers are not spending.** Income, expenses and transfers are three things with three
    treatments. No total mixes them.
 3. **Color means one thing.** Green is money earned. Red is a negative balance or an overspend.
@@ -183,8 +183,7 @@ Three zones, left to right:
   in Debts show a glyph by type, bare in muted ink (savings in the savings colour), with no chip.
   The same mark stands for an account wherever it is listed. Then the name, and the native
   balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main
-  zone and is stored in the URL; selecting it again clears it. The converted totals name their
-  rate date on hover.
+  zone and is stored in the URL; selecting it again clears it.
 - **Hiding balances.** Every group header has a compact eye toggle (28px) after the group name,
   shown while the header is hovered or holds focus, always while the group is hidden and always on
   a touch screen; unseen it keeps its place, so nothing moves when it appears. It is remembered on

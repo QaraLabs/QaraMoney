@@ -6,7 +6,6 @@ import { Fragment } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { Amount } from "#/components/money/amount.tsx";
-import { ConvertedAmount } from "#/components/money/converted-amount.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -134,8 +133,8 @@ function PanelContent({
     <div className="flex flex-col gap-6">
       <div className="relative flex flex-col gap-1 px-5">
         <span className="type-body text-muted-foreground">{m.accounts_balance()}</span>
-        <ConvertedAmount
-          total={balance}
+        <Amount
+          value={balance.money}
           currency={main}
           size="headline"
           // dots keep no sign, so no red either
@@ -351,8 +350,8 @@ function GroupHeader({
             <Amount value={debts.iOwe} currency={main} tone="muted" size="label" hidden={hidden} />
           </span>
         ) : (
-          <ConvertedAmount
-            total={group.total}
+          <Amount
+            value={group.total.money}
             currency={main}
             size="label"
             // a negative balance is red wherever it shows (DESIGN.md, Amounts)

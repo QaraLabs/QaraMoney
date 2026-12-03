@@ -188,7 +188,13 @@ Three zones, left to right:
   balance is stated outright (the editor's "After this"); transaction amounts stay. Hiding Cards
   and accounts also hides Balance. Savings goes further: hidden, every savings figure is dots
   everywhere in the app, including the Savings screen and chart tooltips, and its tooltip shows the
-  shortcut.
+  shortcut. In a chart that sets groups side by side (net worth on Trends, balance history), a
+  hidden group is not drawn: it is left out of the stack and of the axis's range, since its height
+  or the scale it sets would give away what the dots hide, and its legend chip shows an eye-slash
+  and cannot turn it on until the group is shown. Its tooltip line is dots, and so is any total
+  that includes it (net worth). Balance history keeps a hidden group's card and rows, with dots
+  for figures and empty plots, so the page does not move. The Savings screen is the exception: it
+  is about savings alone, so it keeps its shape and makes every figure and axis label dots.
 - **Main zone.** One purpose per screen. The shell is exactly the viewport: the rail and the
   panel never move, the document never scrolls, and only the screen's page scrolls, ending on its
   last card. Everything in it shares one left and one right edge:

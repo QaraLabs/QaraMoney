@@ -23,7 +23,7 @@ import { localeAtom } from "#/lib/locale.ts";
 import { ratio, subtractMoney, sumMoney } from "#/lib/money.ts";
 import { currentMonth, isoDate, monthOf, monthRange } from "#/lib/month.ts";
 import { shiftDate } from "#/lib/rates.ts";
-import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
+import { ACCOUNT_GROUPS, type AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
@@ -140,7 +140,12 @@ function TrendsContent({
   range: TrendRange;
 }) {
   const locale = useSelector(localeAtom);
-  const hidden = useSelector(hiddenGroups.atom, (groups) => groups.includes("savings"));
+  // the groups whose balances are hidden on this device (DESIGN.md, Hiding balances)
+  const hiddenList = useSelector(hiddenGroups.atom);
+  const concealed = useMemo(
+    () => new Set(ACCOUNT_GROUPS.filter((g) => hiddenList.includes(g))),
+    [hiddenList],
+  );
   const today = isoDate(new Date());
   const now = currentMonth();
   const all = useMemo(() => [...ledger.accountsById.values()], [ledger]);
@@ -189,6 +194,10 @@ function TrendsContent({
     data.flows.map((f) => f.kept),
   );
   const keptShare = ratio(kept, income);
+  // net worth includes every group, so it is dots while any group in it is hidden
+  const hidden = data.worth.some((w) =>
+    [...concealed].some((g) => (w.byGroup.get(g)?.units ?? 0) !== 0),
+  );
 
   return (
     <>
@@ -225,7 +234,7 @@ function TrendsContent({
           <NetWorthChart
             worth={data.worth}
             currency={currency}
-            hidden={hidden}
+            concealed={concealed}
             off={offGroups}
             onToggle={(group, on) =>
               setOffGroups((prev) => {
@@ -261,7 +270,12 @@ function TrendsContent({
         </CardContent>
       </Card>
 
-      <BalanceHistory history={data.history} ledger={ledger} currency={currency} hidden={hidden} />
+      <BalanceHistory
+        history={data.history}
+        ledger={ledger}
+        currency={currency}
+        concealed={concealed}
+      />
 
       <LoansCard loans={loans} ledger={ledger} hidden={loansHidden} />
     </>

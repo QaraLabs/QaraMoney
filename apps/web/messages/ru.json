@@ -368,6 +368,7 @@
   "analytics_kept_share": "{share} дохода",
   "analytics_kept_rate": "Доля дохода",
   "analytics_reading": "На {date}",
+  "analytics_history_hidden": "Балансы скрыты",
   "analytics_history_row": "Остаток «{name}» с {from} по {to}",
   "breakdown_no_payee": "Без получателя",
   "breakdown_amount": "Сумма",

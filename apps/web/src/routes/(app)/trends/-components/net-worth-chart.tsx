@@ -38,6 +38,11 @@ import { groupLabel } from "./trends-page.tsx";
 // Net worth by month (DESIGN.md, Trends): one bar per month's end, stacked by account group:
 // savings in their colour, cards and accounts and what others owe in neutral steps, loans below
 // zero in red. The legend chips show or hide a group. Hover lists every group, then the total.
+//
+// A group whose balances are hidden (DESIGN.md, Hiding balances) is left out of the stack and so of
+// the y domain: drawn at its height, or scaling the axis, it would give away what the dots hide. Its
+// chip shows it is hidden and cannot turn it on, its tooltip line is dots, and so is the total,
+// which includes it. The months stay on the x axis whatever is shown, so nothing moves sideways.
 
 export const groupColor: Record<AccountGroup, string> = {
   accounts: "var(--chart-2)",
@@ -57,13 +62,14 @@ interface Segment {
 export function NetWorthChart({
   worth,
   currency,
-  hidden,
+  concealed,
   off,
   onToggle,
 }: {
   worth: readonly NetWorthMonth[];
   currency: CurrencyInfo;
-  hidden: boolean;
+  /** Groups whose balances are hidden on this device. */
+  concealed: ReadonlySet<AccountGroup>;
   off: ReadonlySet<AccountGroup>;
   onToggle: (group: AccountGroup, on: boolean) => void;
 }) {
@@ -74,7 +80,7 @@ export function NetWorthChart({
   const definition = useMemo(() => {
     const segments: Segment[] = worth.flatMap((w) =>
       present
-        .filter((g) => !off.has(g))
+        .filter((g) => !off.has(g) && !concealed.has(g))
         .map((group) => ({
           key: `${w.month}:${group}`,
           month: w.month,
@@ -125,7 +131,9 @@ export function NetWorthChart({
             ticks: {
               size: 0,
               count: 4,
-              format: (v: number) => (hidden ? "•••" : formatCompact(v, locale)),
+              // with every group off there is nothing to scale: one line at zero, not 0 to 1
+              ...(segments.length === 0 && { values: [0] }),
+              format: (v: number) => formatCompact(v, locale),
             },
             tickLabels,
           },
@@ -143,7 +151,8 @@ export function NetWorthChart({
         offset: 12,
       },
     });
-  }, [worth, present, off, hidden, locale]);
+  }, [worth, present, off, concealed, locale]);
+  const totalHidden = present.some((g) => concealed.has(g));
 
   return (
     <div className="flex flex-col gap-4">
@@ -154,6 +163,7 @@ export function NetWorthChart({
             color={groupColor[g]}
             shape="block"
             pressed={!off.has(g)}
+            concealed={concealed.has(g)}
             onPressedChange={(on) => onToggle(g, on)}
           >
             {groupLabel(g)}
@@ -183,13 +193,13 @@ export function NetWorthChart({
                       currency={currency}
                       tone={value(g).units < 0 ? "negative" : "plain"}
                       size="label"
-                      hidden={hidden && g === "savings"}
+                      hidden={concealed.has(g)}
                     />
                   </ChartTooltipRow>
                 ))}
                 <ChartTooltipRow total>
                   <ChartTooltipLabel>{m.savings_total()}</ChartTooltipLabel>
-                  <Amount value={w.total} currency={currency} size="label" hidden={hidden} />
+                  <Amount value={w.total} currency={currency} size="label" hidden={totalHidden} />
                 </ChartTooltipRow>
                 {w.rates.rateDate !== null && (
                   <ChartTooltipNote>

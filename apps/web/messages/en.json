@@ -364,6 +364,7 @@
   "analytics_kept_share": "{share} of income",
   "analytics_kept_rate": "Share kept",
   "analytics_reading": "Reading {date}",
+  "analytics_history_hidden": "Balances hidden",
   "analytics_history_row": "{name} balance from {from} to {to}",
   "breakdown_no_payee": "No payee",
   "breakdown_amount": "Amount",

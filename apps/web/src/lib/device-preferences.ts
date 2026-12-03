@@ -78,3 +78,25 @@ export const characterKeyShortcuts = persistedAtom("character-key-shortcuts", z.
 
 /** How amounts are written (Settings, Currency format): automatic by language, or a fixed format. */
 export const currencyFormat = persistedAtom("currency-format", z.enum(CURRENCY_FORMATS), "auto");
+
+/**
+ * Experiments (Settings, Experiments): which Transactions screen this device shows. The advanced
+ * view is a full-width table with the new-transaction form always beside it, for entering many
+ * transactions in a row; it needs a wide screen and falls back to the standard list below one.
+ */
+export const transactionsView = persistedAtom(
+  "transactions-view",
+  z.enum(["standard", "advanced"]),
+  "standard",
+);
+
+/** The advanced view's columns: their order, widths in px, and those turned off. */
+export const transactionColumns = persistedAtom(
+  "transaction-columns",
+  z.object({
+    order: z.array(z.string()),
+    sizes: z.record(z.string(), z.number()),
+    hidden: z.array(z.string()),
+  }),
+  { order: [], sizes: {}, hidden: [] },
+);

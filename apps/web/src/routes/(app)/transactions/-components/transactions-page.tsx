@@ -39,6 +39,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
+import { useMediaQuery } from "#/hooks/use-media-query.ts";
+import { transactionsView } from "#/lib/device-preferences.ts";
 import { formatMonthInText } from "#/lib/format-date.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -52,8 +54,10 @@ import { m } from "#/shared/i18n/messages.js";
 import { EditorPane } from "./editor-pane.tsx";
 import { tickRows } from "../-lib/selection.ts";
 import { MergeDialog } from "./merge-dialog.tsx";
+import { EntryPane } from "./entry-pane.tsx";
 import { SummaryPane } from "./summary-pane.tsx";
 import { TransactionList } from "./transaction-list.tsx";
+import { ColumnsMenu, TransactionTable } from "./transaction-table.tsx";
 
 const route = getRouteApi("/(app)/transactions/");
 
@@ -201,6 +205,11 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   );
   const groups = useMemo(() => groupByDay(shown, context), [shown, context]);
   const account = search.account ? ledger.accountsById.get(search.account) : undefined;
+  // The advanced view (Settings, Experiments) needs the room for its form, its columns and a pane;
+  // below that it is the standard list.
+  const view = useSelector(transactionsView.atom);
+  const wide = useMediaQuery("(min-width: 1280px)");
+  const advanced = view === "advanced" && wide;
 
   const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
   const moveMonth = (count: number) => {
@@ -303,8 +312,10 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                 </FilterChip>
               )}
               <div className="ml-auto flex shrink-0 items-center gap-2">
+                {advanced && <ColumnsMenu />}
                 <SummaryToggle />
-                <NewTransaction />
+                {/* the advanced view's form is always beside the list */}
+                {!advanced && <NewTransaction />}
               </div>
             </ScrollRow>
           )}
@@ -352,6 +363,8 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                 )}
               </EmptyContent>
             </Empty>
+          ) : advanced ? (
+            <TransactionTable groups={groups} ledger={ledger} />
           ) : (
             <TransactionList
               groups={groups}
@@ -375,12 +388,14 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
           }
         }}
       />
-      {search.open ? (
+      {search.open && !advanced ? (
         <EditorPane ledger={ledger} />
       ) : (
         search.summary &&
         all !== undefined && <SummaryPane transactions={shown} ledger={ledger} context={context} />
       )}
+      {/* the advanced view's form takes the editor's place, on the right */}
+      {advanced && <EntryPane ledger={ledger} />}
     </>
   );
 }

@@ -12,7 +12,7 @@ import { categoryColor } from "#/lib/category.ts";
 import { movementTone, type Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
-// The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon
+// The 40px chip (32px at `size="sm"`) in front of a transaction (DESIGN.md, Color). A category shows its icon
 // (ZenMoney's own, else our Phosphor reading of its id, see category-icon.ts) or else its initial,
 // in the category's colour; a transfer, a move into or out of savings and a debt show what they are
 // in their money colour.
@@ -20,45 +20,48 @@ export function CategoryChip({
   movement,
   category,
   tagsById,
+  size,
 }: {
   movement: Movement;
   category: Tag | undefined;
   tagsById: ReadonlyMap<string, Tag>;
+  /** `sm` is the 32px chip, for a compact row. */
+  size?: "default" | "sm";
 }) {
   if (movement === "to-savings") {
     return (
-      <IconChip tone={movementTone[movement]}>
+      <IconChip size={size} tone={movementTone[movement]}>
         <PiggyBankIcon />
       </IconChip>
     );
   }
   if (movement === "transfer" || movement === "from-savings") {
     return (
-      <IconChip tone={movementTone[movement]}>
+      <IconChip size={size} tone={movementTone[movement]}>
         <ArrowsLeftRightIcon />
       </IconChip>
     );
   }
   if (movement === "debt") {
     return (
-      <IconChip>
+      <IconChip size={size}>
         <HandCoinsIcon />
       </IconChip>
     );
   }
   if (!category) {
     return movement === "income" ? (
-      <IconChip tone="income">
+      <IconChip size={size} tone="income">
         <ArrowDownLeftIcon />
       </IconChip>
     ) : (
-      <IconChip>
+      <IconChip size={size}>
         <ReceiptIcon />
       </IconChip>
     );
   }
   return (
-    <IconChip color={categoryColor(category, tagsById)}>
+    <IconChip size={size} color={categoryColor(category, tagsById)}>
       <CategoryGlyph tag={category} tagsById={tagsById} label={category.title} />
     </IconChip>
   );

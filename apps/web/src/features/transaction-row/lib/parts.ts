@@ -1,0 +1,54 @@
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { categoryOf, movementOf, type Movement } from "#/lib/ledger.ts";
+import type { Tag } from "#/shared/api/zenmoney/tags.ts";
+import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
+import { m } from "#/shared/i18n/messages.js";
+
+export interface TransactionParts {
+  readonly movement: Movement;
+  readonly category: Tag | undefined;
+  /** What happened: the category for an expense or income, else the kind of move. */
+  readonly label: string;
+  /** The reader's account it touched, or `A → B` for a transfer or a debt. */
+  readonly account: string;
+  /** The merchant or the payee as typed; for a debt, the person. */
+  readonly payee: string | null;
+}
+
+/** A transaction in words, as its row and the advanced view's columns name it. */
+export function transactionParts(t: Transaction, ledger: Ledger): TransactionParts {
+  const movement = movementOf(t, ledger.accountsById);
+  const category = categoryOf(t, ledger.tagsById);
+  const from = ledger.accountsById.get(t.outcomeAccount ?? "")?.title ?? m.tx_unknown_account();
+  const to = ledger.accountsById.get(t.incomeAccount ?? "")?.title ?? m.tx_unknown_account();
+  const merchant = t.merchant === null ? undefined : ledger.merchantsById.get(t.merchant);
+  const payee = merchant?.title ?? t.payee;
+
+  switch (movement) {
+    case "income":
+      return { movement, category, label: category?.title ?? m.tx_income(), account: to, payee };
+    case "expense":
+      return {
+        movement,
+        category,
+        label: category?.title ?? m.tx_no_category(),
+        account: from,
+        payee,
+      };
+    case "debt":
+      return { movement, category, label: m.tx_debt(), account: `${from} → ${to}`, payee };
+    default:
+      return {
+        movement,
+        category,
+        label:
+          movement === "to-savings"
+            ? m.tx_to_savings()
+            : movement === "from-savings"
+              ? m.tx_from_savings()
+              : m.tx_transfer(),
+        account: `${from} → ${to}`,
+        payee,
+      };
+  }
+}

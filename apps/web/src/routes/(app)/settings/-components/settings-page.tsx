@@ -37,6 +37,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { CurrencyFormatField } from "./currency-format-field.tsx";
 import { ExchangeRates } from "./exchange-rates.tsx";
+import { Experiments } from "./experiments.tsx";
 
 const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
 
@@ -119,6 +120,8 @@ export function SettingsPage() {
             </FieldGroup>
           </CardContent>
         </Card>
+
+        <Experiments />
 
         <Card>
           <CardHeader>

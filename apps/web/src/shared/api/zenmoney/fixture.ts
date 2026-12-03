@@ -642,6 +642,13 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
 
   const balanceOf = (a: Account) => ({ ...a, balance: accountBalance(a, transactions) });
 
+  // The banks carry company ids ZenMoney has logos for, so the demo shows them; the names stay
+  // made up.
+  const STEPPE = 4624;
+  const ALTYN = 4902;
+  const TULPAR = 15395;
+  const ORDA = 12574;
+
   const accounts: Account[] = [
     account({ id: A.wallet, type: "cash", title: "Wallet", instrument: KZT, startBalance: 20000 }),
     account({
@@ -649,7 +656,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "ccard",
       title: "Steppe Card",
       instrument: KZT,
-      company: 9001,
+      company: STEPPE,
       syncID: ["4821"],
       startBalance: 450000,
       enableSMS: true,
@@ -659,7 +666,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "ccard",
       title: "Altyn USD",
       instrument: USD,
-      company: 9002,
+      company: ALTYN,
       syncID: ["7310"],
       startBalance: 300,
     }),
@@ -669,7 +676,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "deposit",
       title: "Steppe Deposit",
       instrument: KZT,
-      company: 9001,
+      company: STEPPE,
       inBalance: false,
       savings: true,
       startBalance: 500000,
@@ -686,7 +693,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "checking",
       title: "Altyn Savings",
       instrument: USD,
-      company: 9002,
+      company: ALTYN,
       inBalance: false,
       savings: true,
     }),
@@ -695,6 +702,8 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "cash",
       title: "Euro Reserve",
       instrument: EUR,
+      // cash kept with a bank on file still shows the cash glyph, not the bank's logo
+      company: STEPPE,
       inBalance: false,
       savings: true,
     }),
@@ -703,7 +712,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "loan",
       title: "Renovation Loan",
       instrument: KZT,
-      company: 9001,
+      company: TULPAR,
       inBalance: false,
       startBalance: 600000,
       capitalization: true,
@@ -719,7 +728,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "loan",
       title: "Phone Installment",
       instrument: KZT,
-      company: 9002,
+      company: ORDA,
       inBalance: false,
       archive: true,
       startBalance: 120000,
@@ -736,7 +745,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       type: "ccard",
       title: "Old Debit Card",
       instrument: KZT,
-      company: 9002,
+      company: ALTYN,
       syncID: ["1187"],
       archive: true,
       startBalance: 35000,
@@ -796,7 +805,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     ],
     company: [
       {
-        id: 9001,
+        id: STEPPE,
         changed: changedAt,
         title: "Steppe Bank",
         fullTitle: "Steppe Bank JSC",
@@ -806,11 +815,31 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
         deleted: false,
       },
       {
-        id: 9002,
+        id: ALTYN,
         changed: changedAt,
         title: "Altyn Digital",
         fullTitle: null,
         www: "altyn.example",
+        country: 1,
+        countryCode: "KZ",
+        deleted: false,
+      },
+      {
+        id: TULPAR,
+        changed: changedAt,
+        title: "Tulpar Bank",
+        fullTitle: null,
+        www: "tulpar.example",
+        country: 1,
+        countryCode: "KZ",
+        deleted: false,
+      },
+      {
+        id: ORDA,
+        changed: changedAt,
+        title: "Orda Credit",
+        fullTitle: null,
+        www: "orda.example",
         country: 1,
         countryCode: "KZ",
         deleted: false,

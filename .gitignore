@@ -20,5 +20,6 @@ skills-lock.json
 # personal ZenMoney data: never commit
 /data/
 *.snapshot.json
-# ZenMoney bank artwork: used with ZenMoney permission by Zerro, not ours to redistribute
+# Design copies of ZenMoney's bank artwork stay local; the app's copies live in
+# apps/web/src/shared/zenmoney-assets, used with ZenMoney's permission (NOTICE.md)
 /design/icons/banks/

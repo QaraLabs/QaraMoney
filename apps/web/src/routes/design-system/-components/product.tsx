@@ -24,7 +24,7 @@ import {
 } from "#/components/blocks/accounts-panel/index.ts";
 import { RailItem } from "#/components/blocks/app-rail/index.ts";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
-import { IconChip } from "#/components/icon-chip.tsx";
+import { IconChip, IconChipMask } from "#/components/icon-chip.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
@@ -38,6 +38,7 @@ import { Button } from "#/components/ui/button.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group.tsx";
 import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
+import { categoryIconAsset } from "#/lib/category-icon.ts";
 import { currencyFormat } from "#/lib/device-preferences.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
@@ -51,6 +52,9 @@ import { Example, previewState, Section, StateMatrix } from "./showcase.tsx";
 const tones = ["plain", "income", "negative", "savings", "transfer", "muted"] as const;
 const sizes = ["label", "body", "title", "headline", "display"] as const;
 const periods = ["1m", "3m", "ytd", "1y", "all"] as const;
+// Logos with their own ground and without one (dark marks on nothing), to check the backing.
+const logoSamples = [4624, 4902, 15395, 12574, 15371, 15380, 15538, 15620, 15654, 15693];
+const iconSamples = ["1008_lunch", "3004_taxi", "5401_exterior", "6502_pill", "9013_portfolio"];
 
 function Amounts() {
   const locale = useSelector(localeAtom);
@@ -149,6 +153,38 @@ function Amounts() {
           </IconChip>
           <AccountGlyph type="ccard" />
           <AccountGlyph type="deposit" savings />
+        </Example>
+        <Example
+          title="Bank logos and ZenMoney icons"
+          caption="A logo sits on the light backing in both themes, so a mark without a ground of its own still reads; cash keeps its glyph and an unknown bank falls back to the type. Category icons are ZenMoney's one-colour files drawn in the chip's colour, at 40 and 32px."
+        >
+          <div className="flex w-full flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {logoSamples.map((company) => (
+                <AccountGlyph key={company} type="ccard" company={company} />
+              ))}
+              <AccountGlyph type="cash" company={logoSamples[0]} />
+              <AccountGlyph type="ccard" company={1} />
+            </div>
+            {(["default", "sm"] as const).map((size) => (
+              <div key={size} className="flex flex-wrap items-center gap-2">
+                {iconSamples.map((icon, i) => {
+                  const src = categoryIconAsset(icon);
+                  return (
+                    src && (
+                      <IconChip
+                        key={icon}
+                        size={size}
+                        color={categories[i % categories.length]?.color}
+                      >
+                        <IconChipMask src={src} />
+                      </IconChip>
+                    )
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </Example>
       </div>
     </Section>

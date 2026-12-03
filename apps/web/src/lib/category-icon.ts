@@ -213,13 +213,6 @@ const ICONS: Readonly<Partial<Record<string, Icon>>> = {
   "9503_bitcoin": CurrencyBtcIcon,
 };
 
-/** Our Phosphor reading of a category's icon id, else its parent's. Prefer `categoryGlyph`. */
-export function categoryIcon(tag: Tag, tagsById: ReadonlyMap<string, Tag>): Icon | undefined {
-  const own = tag.icon === null ? undefined : ICONS[tag.icon];
-  const top = topCategoryOf(tag, tagsById).icon;
-  return own ?? (top === null ? undefined : ICONS[top]);
-}
-
 /**
  * What a category's chip draws: ZenMoney's artwork for its icon id, else our Phosphor reading of
  * the id, first for the category and then for its parent. Undefined means the chip shows the

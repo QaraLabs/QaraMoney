@@ -241,7 +241,7 @@ function AccountRow({
         />
       }
     >
-      <AccountGlyph type={account.type} savings={savings} />
+      <AccountGlyph type={account.type} company={account.company} savings={savings} />
       <RowContent>
         <RowTitle>{account.title}</RowTitle>
         {archived && <RowDescription>{m.accounts_archived()}</RowDescription>}

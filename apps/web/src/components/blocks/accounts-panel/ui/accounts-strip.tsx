@@ -169,6 +169,7 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                 chip={
                   <AccountGlyph
                     type={account.type}
+                    company={account.company}
                     savings={savings}
                     tone={savings ? "savings" : undefined}
                   />

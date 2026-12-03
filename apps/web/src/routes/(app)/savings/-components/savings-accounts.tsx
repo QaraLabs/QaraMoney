@@ -68,7 +68,7 @@ export function SavingsAccounts({
         <div className="flex flex-col @3xl:hidden">
           {rows.map((row) => (
             <Row key={row.account.id} density="compact">
-              <AccountGlyph type={row.account.type} savings />
+              <AccountGlyph type={row.account.type} company={row.account.company} savings />
               <RowContent>
                 <RowTitle>{row.account.title}</RowTitle>
                 <RowDescription>
@@ -135,7 +135,11 @@ export function SavingsAccounts({
                   >
                     <td className="text-left!">
                       <div className="flex min-w-0 items-center gap-3">
-                        <AccountGlyph type={row.account.type} savings />
+                        <AccountGlyph
+                          type={row.account.type}
+                          company={row.account.company}
+                          savings
+                        />
                         <div className="flex min-w-0 flex-col">
                           <span className="truncate">{row.account.title}</span>
                           <span className="truncate type-label font-normal text-muted-foreground">
@@ -246,7 +250,11 @@ export function SavingsSetDialog({
                 onCheckedChange={(checked) => toggle(account.id, checked)}
               />
               <FieldLabel htmlFor={`savings-${account.id}`} className="flex-1 font-normal">
-                <AccountGlyph type={account.type} savings={account.savings === true} />
+                <AccountGlyph
+                  type={account.type}
+                  company={account.company}
+                  savings={account.savings === true}
+                />
                 <span className="flex-1 truncate">{account.title}</span>
                 <span className="type-label font-normal text-muted-foreground">
                   {ledger.currencyOf(account.instrument).shortTitle}

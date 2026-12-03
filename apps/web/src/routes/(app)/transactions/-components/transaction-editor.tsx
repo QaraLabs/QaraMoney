@@ -5,7 +5,10 @@ import { useSelector } from "@tanstack/react-store";
 import { CopyIcon, MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
+import { AccountGlyph } from "#/components/account-glyph.tsx";
+import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { DatePicker } from "#/components/date-picker.tsx";
+import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import {
@@ -58,6 +61,7 @@ import { Textarea } from "#/components/ui/textarea.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
+import { categoryColor } from "#/lib/category.ts";
 import { hiddenGroups } from "#/lib/device-preferences.ts";
 import { topCategoryOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -475,11 +479,24 @@ function EditorForm({
                       <ComboboxContent>
                         <ComboboxEmpty>{m.editor_category_empty()}</ComboboxEmpty>
                         <ComboboxList>
-                          {(value: string) => (
-                            <ComboboxItem key={value} value={value}>
-                              {labelOf(categories, value)}
-                            </ComboboxItem>
-                          )}
+                          {(value: string) => {
+                            const tag = ledger.tagsById.get(value);
+                            const label = labelOf(categories, value);
+                            return (
+                              <ComboboxItem key={value} value={value}>
+                                {tag && (
+                                  <IconChip size="sm" color={categoryColor(tag, ledger.tagsById)}>
+                                    <CategoryGlyph
+                                      tag={tag}
+                                      tagsById={ledger.tagsById}
+                                      label={tag.title}
+                                    />
+                                  </IconChip>
+                                )}
+                                {label}
+                              </ComboboxItem>
+                            );
+                          }}
                         </ComboboxList>
                       </ComboboxContent>
                     </Combobox>
@@ -654,6 +671,11 @@ function AccountField({
           <SelectGroup>
             {accounts.map((account) => (
               <SelectItem key={account.id} value={account.id}>
+                <AccountGlyph
+                  type={account.type}
+                  company={account.company}
+                  savings={accountGroup(account) === "savings"}
+                />
                 {account.title}
               </SelectItem>
             ))}

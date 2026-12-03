@@ -4,6 +4,7 @@ import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
 import { useCallback, useRef, useState } from "react";
 
+import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Row } from "#/components/row.tsx";
@@ -14,7 +15,6 @@ import {
 } from "#/components/ui/collapsible.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { MonthBreakdown } from "#/lib/breakdown.ts";
-import { categoryIcon } from "#/lib/category-icon.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -370,11 +370,10 @@ function LineChip({
         <ReceiptIcon />
       </IconChip>
     );
-  const Icon = slice.tag ? categoryIcon(slice.tag, ledger.tagsById) : undefined;
   return (
     <IconChip size="sm" color={color}>
-      {Icon ? (
-        <Icon />
+      {slice.tag ? (
+        <CategoryGlyph tag={slice.tag} tagsById={ledger.tagsById} label={slice.label} />
       ) : (
         <span className="type-label">{slice.label.trim().charAt(0).toLocaleUpperCase()}</span>
       )}

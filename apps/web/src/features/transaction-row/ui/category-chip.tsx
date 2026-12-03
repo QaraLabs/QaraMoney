@@ -6,16 +6,16 @@ import {
   ReceiptIcon,
 } from "@phosphor-icons/react";
 
+import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { categoryColor } from "#/lib/category.ts";
 import type { Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 
-import { categoryIcon } from "#/lib/category-icon.ts";
-
-// The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon (our Phosphor
-// reading of ZenMoney's icon id, see category-icon.ts) or else its initial, in the category's
-// colour; a transfer, a move into savings and a debt show what they are in their money colour.
+// The 40px chip in front of a transaction (DESIGN.md, Color). A category shows its icon
+// (ZenMoney's own, else our Phosphor reading of its id, see category-icon.ts) or else its initial,
+// in the category's colour; a transfer, a move into savings and a debt show what they are in their
+// money colour.
 export function CategoryChip({
   movement,
   category,
@@ -57,14 +57,9 @@ export function CategoryChip({
       </IconChip>
     );
   }
-  const Icon = categoryIcon(category, tagsById);
   return (
     <IconChip color={categoryColor(category, tagsById)}>
-      {Icon ? (
-        <Icon />
-      ) : (
-        <span className="type-label">{category.title.trim().charAt(0).toLocaleUpperCase()}</span>
-      )}
+      <CategoryGlyph tag={category} tagsById={tagsById} label={category.title} />
     </IconChip>
   );
 }

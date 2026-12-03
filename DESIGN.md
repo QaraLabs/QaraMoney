@@ -171,8 +171,10 @@ Three zones, left to right:
   it, remembered on the device. Debts shows owed to me / I owe in its header, and under "Owe me" and "I owe"
   sub-headings one row per person with the plain name and the amount. Each row
   shows a 32px chip: the bank's logo when ZenMoney has one for the account's company (ZenMoney's
-  artwork, used with its permission, `NOTICE.md`), else a glyph by account type,
-  the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
+  artwork, used with its permission, `NOTICE.md`) on a round `logo-backing` that is white in both
+  themes, since many logos have no ground of their own; cash, an account without a logo and a logo
+  that fails to load show a glyph by account type. The same chip marks an account wherever it is
+  listed. Then the name, and the native balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main zone and is stored in the
   URL; selecting it again clears it. The converted totals name their rate date on hover.
 - **Hiding balances.** Every group header has an eye toggle right after the group name, remembered
   on the device per group. A hidden group's total and every balance in it, archived ones included,

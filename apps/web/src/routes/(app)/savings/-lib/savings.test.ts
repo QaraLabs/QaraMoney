@@ -15,7 +15,7 @@ import {
   savingsFlowOf,
   savingsHeadline,
   savingsMovements,
-  savingsSampling,
+  savingsDates,
   savingsSeries,
   savingsWaterfall,
   type SavingsInput,
@@ -309,10 +309,9 @@ describe("savings series, headline and accounts", () => {
   const series = savingsSeries(input());
 
   it("samples from the opening day to the closing day", () => {
-    expect(savingsSampling({ from: "2026-01-01", to: "2026-02-01" })).toEqual({
-      dates: series.points.map((p) => p.date),
-      step: 1,
-    });
+    expect(savingsDates({ from: "2026-01-01", to: "2026-02-01" })).toEqual(
+      series.points.map((p) => p.date),
+    );
     expect(series.points[0]?.date).toBe("2025-12-31");
     expect(series.points.at(-1)?.date).toBe("2026-01-31");
   });
@@ -370,7 +369,7 @@ describe("savings series, headline and accounts", () => {
 describe("savings periods of any length", () => {
   it("reads a single day from the balance the evening before to that evening's", () => {
     const day = { from: "2026-01-05", to: "2026-01-06" };
-    expect(savingsSampling(day)).toEqual({ dates: ["2026-01-04", "2026-01-05"], step: 1 });
+    expect(savingsDates(day)).toEqual(["2026-01-04", "2026-01-05"]);
     const w = savingsWaterfall(input({ period: day }));
     expect(w.opening.date).toBe("2026-01-04");
     expect(w.closing.date).toBe("2026-01-05");

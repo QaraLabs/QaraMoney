@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { sumMoney, type Money } from "#/lib/money.ts";
-import { buildRateTable, rateCode, type RateTable } from "#/lib/rates.ts";
+import {
+  buildRateTable,
+  eachDay,
+  MAX_RATE_AGE_DAYS,
+  rateCode,
+  shiftDate,
+  type RateTable,
+} from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
@@ -11,7 +18,6 @@ import {
   defaultSavingsIds,
   firstSavingsDate,
   interestTagIds,
-  savingsSampling,
   savingsWaterfall,
   type SavingsInput,
 } from "./savings";
@@ -334,8 +340,8 @@ describe("the exchange-rate change over the demo data", () => {
       { from: "2025-11-19", to: "2026-11-19" },
       { from: first, to: "2026-11-19" },
     ]) {
-      const { dates, step } = savingsSampling(period);
-      // a synthetic market: every currency drifts against the tenge, a little every sampled day
+      const dates = eachDay(shiftDate(period.from, -1), shiftDate(period.to, -1));
+      // a synthetic market: every currency drifts against the tenge, a little every day
       const days = dates.map((date, k) => ({
         date,
         rates: new Map(
@@ -352,7 +358,7 @@ describe("the exchange-rate change over the demo data", () => {
         base: KZT,
         instruments: list,
         days,
-        maxAgeDays: step + 7,
+        maxAgeDays: MAX_RATE_AGE_DAYS,
       });
       const i: SavingsInput = {
         accounts: all,
@@ -377,7 +383,7 @@ describe("the exchange-rate change over the demo data", () => {
             [...day.rates].map(([code, perKzt]) => [code, perKzt / (day.rates.get("usd") ?? 1)]),
           ).set("kzt", 1 / (day.rates.get("usd") ?? 1)),
         })),
-        maxAgeDays: step + 7,
+        maxAgeDays: MAX_RATE_AGE_DAYS,
       });
       const u = { ...i, rates: usdRates };
       expectIdentity(u, explainExchange(u));

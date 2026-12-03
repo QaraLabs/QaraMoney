@@ -9,7 +9,6 @@ import {
   noteOf,
   quoteAt,
   rateCode,
-  requestableDates,
   sampleDates,
   sampleStep,
   shiftDate,
@@ -134,22 +133,5 @@ describe("calendar days and sampling", () => {
     expect(year.slice(1, -1).every((d) => dayNumber(d) % 7 === 0)).toBe(true);
     expect(sampleDates("2016-01-01", "2026-12-03").length).toBeLessThanOrEqual(62);
     expect(sampleDates("2026-01-02", "2026-01-01")).toEqual([]);
-  });
-
-  it("requests only covered dates that are already published", () => {
-    expect(
-      requestableDates(
-        [
-          "2024-03-01",
-          "2024-03-02",
-          "2026-12-04",
-          "2026-12-03",
-          "2026-12-02",
-          "2026-12-01",
-          "2024-03-02",
-        ],
-        "2026-12-03",
-      ),
-    ).toEqual(["2024-03-02", "2026-12-01"]);
   });
 });

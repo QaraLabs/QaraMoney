@@ -125,7 +125,7 @@
   "settings_sync": "Синхронизация",
   "settings_rates": "Курсы валют",
   "settings_rates_current": "Текущие курсы: из ZenMoney, для балансов, обзора и структуры.",
-  "settings_rates_history": "Курсы по дням для сбережений и динамики: бесплатный API курсов, с {date}; если за день курса нет, берётся текущий.",
+  "settings_rates_history": "Курсы по дням для сбережений и динамики: Frankfurter, официальные курсы центробанков; если за день или для валюты курса нет, берётся текущий.",
   "settings_rates_source": "Источник",
   "settings_rates_none": "Все счета в {currency}.",
   "settings_about": "О приложении",
@@ -279,18 +279,7 @@
   "valued_current": "В {currency} по сегодняшнему курсу от {date}: на тот день курса нет",
   "rates_loading": "Загружаем курсы",
   "rates_missing_title": "Часть курсов недоступна",
-  "rates_missing_description": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "Не загрузились курсы на {count} дату — для неё взят текущий курс.",
-        "countPlural=few": "Не загрузились курсы на {count} даты — для них взят текущий курс.",
-        "countPlural=many": "Не загрузились курсы на {count} дат — для них взят текущий курс.",
-        "countPlural=*": "Не загрузились курсы на {count} даты — для них взят текущий курс."
-      }
-    }
-  ],
+  "rates_missing_description": "Часть курсов не загрузилась — там, где их нет, взят текущий курс.",
   "period_1m": "Последний месяц",
   "period_3m": "Последние 3 месяца",
   "period_ytd": "С начала года",
@@ -332,7 +321,7 @@
   "savings_bucket_exchange_rate": "Изменение курсов",
   "savings_bucket_none": "Операций нет",
   "savings_fx_how": "Стоимость на конец периода минус стоимость на начало и минус деньги, которые вы внесли или сняли.",
-  "savings_fx_source": "Рыночные курсы на каждый день из бесплатного API курсов, {from} – {to}",
+  "savings_fx_source": "Курсы на каждый день из Frankfurter, {from} – {to}",
   "savings_fx_currencies": "По валютам",
   "savings_fx_balance": "Остаток",
   "savings_fx_rate": "Курс",
@@ -476,11 +465,11 @@
   "merge_title_expense": "Объединить в расход",
   "merge_title_income": "Объединить в доход",
   "merge_description": "Суммы сложатся в самой крупной операции — у неё останутся категория, получатель и дата. Остальные удалятся.",
-  "merge_into": "Станет",
+  "merge_into": "Объединить с…",
   "merge_problem_not_income_or_expense": "Объединять можно только расходы и доходы, а переводы и долги — нельзя.",
   "merge_problem_different_accounts": "Операции с разных счетов. Объединять можно только операции одного счёта.",
   "merge_problem_nets_to_zero": "Суммы гасят друг друга — после объединения ничего не останется.",
-  "merge_failed": "Не получилось объединить",
+  "merge_failed": "Не удалось объединить",
   "tx_selected_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -628,10 +617,8 @@
   "name_label": "Название",
   "name_required": "Введите название.",
   "confirm_delete_title": "Удалить «{name}»?",
-  "merge_into": "Объединить с…",
   "merge_target": "Объединить с",
   "merge_confirm": "Объединить",
-  "merge_failed": "Не удалось объединить",
   "category_edit": "Изменить категорию",
   "category_parent": "Родительская категория",
   "category_parent_none": "Нет, верхний уровень",

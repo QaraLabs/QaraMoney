@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { sumMoney } from "#/lib/money.ts";
 import { monthSchema } from "#/lib/month.ts";
-import { buildRateTable, dayNumber } from "#/lib/rates.ts";
+import { buildRateTable } from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { demoDiff } from "#/shared/api/zenmoney/fixture.ts";
 import type { Merchant } from "#/shared/api/zenmoney/merchants.ts";
@@ -10,7 +10,7 @@ import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 import {
-  analyticsSampling,
+  analyticsRange,
   foldGroups,
   monthBreakdown,
   monthEnd,
@@ -308,19 +308,11 @@ describe("folding the tail", () => {
 describe("trends", () => {
   const months = monthsBetween(JAN, FEB);
 
-  it("reads month ends, today for the current month, and samples the span", () => {
+  it("reads month ends, today for the current month, and the span from the opening day", () => {
     expect(months).toEqual(["2026-01", "2026-02"]);
     expect(monthEnd(JAN, TODAY)).toBe("2026-01-31");
     expect(monthEnd(FEB, TODAY)).toBe(TODAY);
-    const sampling = analyticsSampling(JAN, FEB, TODAY);
-    // every seventh day whatever the span, so a transaction is worth the same on every screen
-    expect(sampling.step).toBe(7);
-    expect(sampling.dates.every((d) => dayNumber(d) % 7 === 0)).toBe(true);
-    const first = sampling.dates[0] ?? "";
-    expect(first <= "2025-12-31" && first > "2025-12-24").toBe(true);
-    expect(analyticsSampling(FEB, FEB, TODAY).dates).toEqual(
-      sampling.dates.filter((d) => d > "2026-01-24"),
-    );
+    expect(analyticsRange(JAN, FEB, TODAY)).toEqual({ first: "2025-12-31", last: TODAY });
   });
 
   it("stacks net worth by account group at each month's rate", () => {

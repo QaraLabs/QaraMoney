@@ -726,7 +726,7 @@ next; until then they are left out rather than drawn as empty boxes.
 
 The stats, the spending line and the two donuts count one way, the way Breakdown and Trends do: a
 refund lowers its category's expenses and is not income, and each amount is converted at the rate
-of its own date, on the same weekly rate dates as those screens. So Income and Expenses are the
+of its own date, from the same daily rates as those screens. So Income and Expenses are the
 totals of the donuts under them and the month's bars in Trends, and the four stats add up: income
 minus expenses is what was added to savings plus what is left over (Trends' "Kept").
 

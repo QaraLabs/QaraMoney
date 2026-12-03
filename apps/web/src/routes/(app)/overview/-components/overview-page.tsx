@@ -38,7 +38,7 @@ import {
 import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
-import { analyticsSampling, monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
+import { analyticsRange, monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
   formatComparedMonth,
   formatDay,
@@ -141,17 +141,14 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
   const markers = useReminderMarkers(monthRange(month)).data;
   const today = isoDate(new Date());
-  // Each amount at the rate of its own date, on the dates Breakdown and Trends use, so this month
-  // reads the same there. Until a rate set arrives its dates convert at ZenMoney's current rate.
-  const sampling = useMemo(
-    () => analyticsSampling(shiftMonth(month, -1), month, today),
-    [month, today],
-  );
+  // Each amount at the rate of its own date, as Breakdown and Trends convert it, so this month reads
+  // the same there. Until the rates arrive its dates convert at ZenMoney's current rate.
+  const range = useMemo(() => analyticsRange(shiftMonth(month, -1), month, today), [month, today]);
   const rates = useRateTable({
+    ledger,
     base,
-    instruments: ledger.instruments,
-    dates: sampling.dates,
-    step: sampling.step,
+    first: range.first,
+    last: range.last,
     today,
   }).table;
   const analytics = useMemo(

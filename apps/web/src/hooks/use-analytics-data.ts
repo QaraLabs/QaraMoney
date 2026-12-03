@@ -1,15 +1,15 @@
 import { useMemo } from "react";
 
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { analyticsSampling, type AnalyticsContext } from "#/lib/breakdown.ts";
+import { analyticsRange, type AnalyticsContext } from "#/lib/breakdown.ts";
 import type { Month } from "#/lib/month.ts";
 import { useRateTable } from "#/shared/api/rates/queries.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 
-// What Breakdown and Trends read: every transaction, and rates in the main currency for the months on show,
-// sampled as `analyticsSampling` says. The context is rebuilt when a rate set arrives, so figures
-// move from today's rate to the day's rate as the sets load.
+// What Breakdown and Trends read: every transaction, and daily rates in the main currency for the months on
+// show (`analyticsRange`). The context is rebuilt when the rates arrive, so figures move from today's rate to
+// the day's rate as they load.
 export function useAnalyticsData(
   ledger: Ledger,
   base: Instrument,
@@ -18,14 +18,8 @@ export function useAnalyticsData(
   today: string,
 ) {
   const transactions = useTransactions().data;
-  const sampling = useMemo(() => analyticsSampling(first, last, today), [first, last, today]);
-  const rates = useRateTable({
-    base,
-    instruments: ledger.instruments,
-    dates: sampling.dates,
-    step: sampling.step,
-    today,
-  });
+  const range = useMemo(() => analyticsRange(first, last, today), [first, last, today]);
+  const rates = useRateTable({ ledger, base, first: range.first, last: range.last, today });
   const ctx = useMemo(
     (): AnalyticsContext => ({
       accountsById: ledger.accountsById,
@@ -35,5 +29,5 @@ export function useAnalyticsData(
     }),
     [ledger, rates.table],
   );
-  return { transactions, ctx, pending: rates.pending, missing: rates.missing };
+  return { transactions, ctx, pending: rates.pending, failed: rates.failed };
 }

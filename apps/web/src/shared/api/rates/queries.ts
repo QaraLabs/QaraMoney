@@ -1,101 +1,160 @@
-// Historical rates as TanStack Query state: one query per (base, date), fetched once and kept for the session, since a
-// past day's rate set never changes. A screen asks for its sampled dates (`sampleDates` in `#/lib/rates`) and gets one
-// `RateTable`; whatever could not be fetched falls back to ZenMoney's current rate inside the table, marked as such.
-import { queryOptions, useQueries, type UseQueryResult } from "@tanstack/react-query";
+// Historical rates as TanStack Query state: the source's currency list, and one query per display currency, set of
+// currencies and calendar year, every day of it. A past year never changes, so it is fetched once and kept for the
+// session; this year's query names the last day it covers, so a new day is a new query. Screens that cover the same
+// year share it, so a transaction is worth the same on each of them. Whatever could not be fetched falls back to
+// ZenMoney's current rate inside the table, marked as such.
+import { queryOptions, useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
+import type { Ledger } from "#/hooks/use-ledger.ts";
 import {
   buildRateTable,
-  maxRateAge,
+  MAX_RATE_AGE_DAYS,
   rateCode,
-  requestableDates,
   type RatesDay,
   type RateTable,
 } from "#/lib/rates.ts";
+import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 
-import { fetchRatesDay, RatesUnavailableError } from "./client.ts";
+import { fetchRateCurrencies, fetchRates } from "./client.ts";
 
 export const ratesKeys = {
   all: ["rates"] as const,
-  day: (base: string, date: string) => ["rates", base, date] as const,
+  currencies: () => ["rates", "currencies"] as const,
+  year: (base: string, quotes: readonly string[], year: number, to: string) =>
+    ["rates", base, quotes.join(","), year, to] as const,
 };
 
-export const ratesDayQuery = (base: string, date: string, fetchImpl?: typeof fetch) =>
+export const rateCurrenciesQuery = (fetchImpl?: typeof fetch) =>
   queryOptions({
-    queryKey: ratesKeys.day(base, date),
-    queryFn: ({ signal }) => fetchRatesDay(date, base, { fetch: fetchImpl, signal }),
+    queryKey: ratesKeys.currencies(),
+    queryFn: ({ signal }) => fetchRateCurrencies({ fetch: fetchImpl, signal }),
     staleTime: Infinity,
     gcTime: Infinity,
-    // a date that is not published is not going to be on a retry; a network error gets one more try
-    retry: (failures, error) => !(error instanceof RatesUnavailableError) && failures < 1,
+    retry: 1,
   });
 
+/** Every day of `year` up to `to` (the year's last day, or today in this year). */
+export const ratesYearQuery = (
+  base: string,
+  quotes: readonly string[],
+  year: number,
+  to: string,
+  fetchImpl?: typeof fetch,
+) =>
+  queryOptions({
+    queryKey: ratesKeys.year(base, quotes, year, to),
+    queryFn: ({ signal }) =>
+      fetchRates({ base, quotes, from: `${year}-01-01`, to }, { fetch: fetchImpl, signal }),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: 1,
+  });
+
+/** The calendar years from `first` to `last` (capped at today), each with the last day to ask for. */
+export function rateYears(
+  first: string,
+  last: string,
+  today: string,
+): { year: number; to: string }[] {
+  const end = last < today ? last : today;
+  const years: { year: number; to: string }[] = [];
+  for (let y = Number(first.slice(0, 4)); y <= Number(end.slice(0, 4)); y++) {
+    const yearEnd = `${y}-12-31`;
+    years.push({ year: y, to: yearEnd < today ? yearEnd : today });
+  }
+  return years;
+}
+
+/** The codes to ask for: the accounts' currencies the source lists, apart from the base; sorted, so the key is stable. */
+export function rateQuotes(
+  base: Instrument,
+  ledger: {
+    readonly accountsById: ReadonlyMap<string, Pick<Account, "instrument">>;
+    readonly instruments: ReadonlyMap<number, Instrument>;
+  },
+  listed: ReadonlySet<string>,
+): string[] {
+  const codes = new Set<string>();
+  for (const account of ledger.accountsById.values()) {
+    const instrument = ledger.instruments.get(account.instrument);
+    const code = instrument && instrument.id !== base.id ? rateCode(instrument) : null;
+    if (code !== null && listed.has(code)) codes.add(code);
+  }
+  return [...codes].sort();
+}
+
 export interface RateTableResult {
-  /** Always usable: dates without a fetched set fall back to current rates, marked per conversion. */
+  /** Always usable: dates without a fetched rate fall back to current rates, marked per conversion. */
   readonly table: RateTable;
-  /** Some requested dates are still loading. */
+  /** Some rates are still loading. */
   readonly pending: boolean;
-  /** Requested dates with no rate set (offline, not published, failed). */
-  readonly missing: readonly string[];
+  /** Some rates could not be fetched (offline, the source failing). */
+  readonly failed: boolean;
 }
 
 /** The pure part of `useRateTable`, tested without React. */
-export function combineRateDays(
+export function combineRateYears(
   base: Instrument,
   instruments: ReadonlyMap<number, Instrument>,
-  dates: readonly string[],
-  results: readonly Pick<UseQueryResult<RatesDay>, "data" | "isPending">[],
-  step: number,
+  results: readonly Pick<UseQueryResult<RatesDay[]>, "data" | "isPending" | "isError">[],
 ): RateTableResult {
-  const days: RatesDay[] = [];
-  const missing: string[] = [];
-  results.forEach((result, i) => {
-    if (result.data) days.push(result.data);
-    else if (!result.isPending) missing.push(dates[i] ?? "");
-  });
   return {
     table: buildRateTable({
       base: base.id,
       instruments: instruments.values(),
-      days,
-      maxAgeDays: maxRateAge(step),
+      days: results.flatMap((r) => r.data ?? []),
+      maxAgeDays: MAX_RATE_AGE_DAYS,
     }),
     pending: results.some((r) => r.isPending),
-    missing,
+    failed: results.some((r) => r.isError),
   };
 }
 
 /**
- * Rates in `base` (the display currency) for the sampled `dates` of one screen. `step` is the sampling step those
- * dates were made with (`sampleStep`); it bounds how far back a date between samples may look for a rate. Dates
- * before the source's coverage or not published yet (`requestableDates`) are not requested.
+ * Daily rates in `base` (the display currency) for every day from `first` to `last`, for the currencies of the
+ * ledger's accounts. Every calendar year the range touches is fetched whole.
  */
 export function useRateTable({
+  ledger,
   base,
-  instruments,
-  dates,
-  step,
+  first,
+  last,
   today,
 }: {
+  readonly ledger: Pick<Ledger, "accountsById" | "instruments">;
   readonly base: Instrument;
-  readonly instruments: ReadonlyMap<number, Instrument>;
-  readonly dates: readonly string[];
-  readonly step: number;
+  readonly first: string;
+  readonly last: string;
   readonly today: string;
 }): RateTableResult {
+  const listed = useQuery(rateCurrenciesQuery());
   const code = rateCode(base);
-  // a base the source cannot have is never requested: everything converts at current rates, marked
-  const key = code === null ? "" : requestableDates(dates, today).join(",");
-  // by content, so a caller that rebuilds an equal date list each render keeps the same table
-  const requested = useMemo(() => (key === "" ? [] : key.split(",")), [key]);
-  const combine = useCallback(
-    (results: UseQueryResult<RatesDay>[]) =>
-      combineRateDays(base, instruments, requested, results, step),
-    [base, instruments, requested, step],
+  // a base the source does not list is never asked for: everything converts at current rates, marked
+  const usable = code !== null && listed.data?.has(code) === true;
+  const quotes = useMemo(
+    () => (usable && listed.data ? rateQuotes(base, ledger, listed.data) : []),
+    [usable, listed.data, base, ledger],
   );
-  return useQueries({
-    queries: requested.map((date) => ratesDayQuery(code ?? "", date)),
+  const key = quotes.join(",");
+  const years = useMemo(
+    () => (key === "" ? [] : rateYears(first, last, today)),
+    [key, first, last, today],
+  );
+  const combine = useCallback(
+    (results: UseQueryResult<RatesDay[]>[]) => combineRateYears(base, ledger.instruments, results),
+    [base, ledger.instruments],
+  );
+  const result = useQueries({
+    queries: years.map(({ year, to }) =>
+      ratesYearQuery(code ?? "", key === "" ? [] : key.split(","), year, to),
+    ),
     combine,
   });
+  return {
+    ...result,
+    pending: listed.isPending || result.pending,
+    failed: listed.isError || result.failed,
+  };
 }

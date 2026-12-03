@@ -1,5 +1,5 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon } from "@phosphor-icons/react";
 import { useMemo, useRef } from "react";
@@ -135,9 +135,13 @@ function Header() {
       </PageHeaderControls>
       <PageHeaderActions>
         <Button
-          onClick={() =>
-            void navigate({ search: (prev) => ({ ...prev, open: "new", copy: undefined }) })
+          render={
+            <Link
+              to="/transactions"
+              search={(prev) => ({ ...prev, open: "new", copy: undefined })}
+            />
           }
+          nativeButton={false}
         >
           <PlusIcon data-icon="inline-start" />
           {m.tx_new_short()}
@@ -279,7 +283,8 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                 </Button>
               ) : (
                 <Button
-                  onClick={() => void navigate({ search: (prev) => ({ ...prev, open: "new" }) })}
+                  render={<Link to="/transactions" search={(prev) => ({ ...prev, open: "new" })} />}
+                  nativeButton={false}
                 >
                   <PlusIcon data-icon="inline-start" />
                   {m.transactions_new()}

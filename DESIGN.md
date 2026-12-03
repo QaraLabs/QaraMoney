@@ -536,7 +536,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   opening a transaction takes the pane and closing it brings the summary back.
 - **Advanced transactions view (experiment).** Settings → Experiments → Transactions screen,
   Standard or Advanced, remembered on the device; from 1280px only, the standard list below. The
-  new-transaction form is a pane on the left of the list that never closes: a save starts the next
+  new-transaction form is the right pane, where the editor opens in the standard view, and it never closes: a save starts the next
   one on the same kind, accounts and date with its amount focused, and `N` focuses it. Opening a
   row edits it in that pane, and closing brings the form back. The list is a table on the full
   width, a 48px row per transaction with a 32px chip, under the same day headings: Category,

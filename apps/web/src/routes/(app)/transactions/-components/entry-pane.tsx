@@ -7,7 +7,7 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 
 const route = getRouteApi("/(app)/transactions/");
 
-// The advanced view's pane, on the left of the table: the new-transaction form, always there, or the
+// The advanced view's pane, on the right of the table where the editor opens in the standard view: the new-transaction form, always there, or the
 // transaction `open` names while one is open. A save starts the next one at once, on the same kind,
 // accounts and date, its amount focused; N (`open=new`) brings focus back to the amount.
 export function EntryPane({ ledger }: { ledger: Ledger }) {

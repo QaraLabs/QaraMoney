@@ -249,7 +249,6 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
 
   return (
     <>
-      {advanced && <EntryPane ledger={ledger} />}
       <div className="flex min-w-0 flex-1 flex-col gap-3 max-sm:gap-2">
         <Header />
         {/* The search, the filter chips, Summary and New on one line that does not wrap: a line
@@ -395,6 +394,8 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
         search.summary &&
         all !== undefined && <SummaryPane transactions={shown} ledger={ledger} context={context} />
       )}
+      {/* the advanced view's form takes the editor's place, on the right */}
+      {advanced && <EntryPane ledger={ledger} />}
     </>
   );
 }

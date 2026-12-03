@@ -1,5 +1,5 @@
 import { flowsOf, oldestRateDate, type LedgerContext } from "#/lib/ledger.ts";
-import { change, negate, ratio, sumMoney, type ConvertedTotal } from "#/lib/money.ts";
+import { change, negate, ratio, sumMoney, type ConvertedTotal, type Money } from "#/lib/money.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 // The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out, what was
@@ -21,7 +21,7 @@ export interface SavingsStat extends Stat {
   readonly direction: "moved" | "taken";
   /** The net amount, positive whichever way it went. `change` compares the signed net. */
   readonly total: ConvertedTotal;
-  /** Share of income moved to savings; null when money was taken or there was no income. */
+  /** Share of income moved to savings; null when money was taken or it is not a share (`shareOfIncome`). */
   readonly share: number | null;
 }
 
@@ -31,8 +31,19 @@ export interface MonthSummary {
   readonly savings: SavingsStat;
   /** Income minus expenses minus the net moved to savings. */
   readonly leftOver: Stat;
-  /** Share of income left over; null without income. */
+  /** Share of income left over; null when it is not a share (`shareOfIncome`). */
   readonly leftShare: number | null;
+}
+
+/**
+ * A part of income as a share of it, or null when the figure would not be one: no income, an
+ * overspent month (a negative share), or a part larger than the income (more than 100%). Early in
+ * a month the income so far is often a small part of what moved, and "108% of income" or "−60% of
+ * income" reads as noise; the stat then compares with the month before instead.
+ */
+function shareOfIncome(part: Money, income: Money): number | null {
+  const share = ratio(part, income);
+  return share === null || share < 0 || share > 1 ? null : share;
 }
 
 export function monthSummary(
@@ -64,9 +75,9 @@ export function monthSummary(
       direction: taken ? "taken" : "moved",
       total: taken ? { ...moved, money: negate(moved.money) } : moved,
       change: change(moved.money, before.movedToSavings.money),
-      share: taken ? null : ratio(moved.money, now.income.money),
+      share: taken ? null : shareOfIncome(moved.money, now.income.money),
     },
     leftOver: stat(leftNow, left(before)),
-    leftShare: ratio(leftNow.money, now.income.money),
+    leftShare: shareOfIncome(leftNow.money, now.income.money),
   };
 }

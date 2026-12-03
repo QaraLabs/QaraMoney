@@ -75,6 +75,17 @@ describe("month summary", () => {
     expect(summary.leftOver.total.money).toEqual(money(-10, KZT));
   });
 
+  it("gives no share of income where the figure is not a part of it", () => {
+    // early in a month: little income so far, more moved and spent than came in
+    const summary = monthSummary([income(100), toSavings(108), expense(52)], [], context);
+    expect(summary.savings.direction).toBe("moved");
+    // 108% of income is not a share of it
+    expect(summary.savings.share).toBeNull();
+    // nor is a negative amount left over
+    expect(summary.leftOver.total.money).toEqual(money(-60, KZT));
+    expect(summary.leftShare).toBeNull();
+  });
+
   it("reads a month that took more out of savings than it put in as taken, with a positive amount", () => {
     const fromSavings = row({
       outcomeAccount: A.deposit,

@@ -332,11 +332,21 @@ spacing, not from roundness.
 | `rounded-full` | 999px | Icon chips, the switch, the focus outline follows the shape. |
 
 Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px chip,
-`size-chip-sm`), controls `h-control` 40px and `h-control-sm` 36px small (36 and 32px on a phone;
-buttons, toggles, segmented controls, selects, fields, chips; the month picker is one `h-control`
-tall), rail buttons 48px, `w-rail` 72px,
+`size-chip-sm`), controls `h-control` 40px and `h-control-sm` 36px small (36 and 32px on a phone,
+the same token one step down), rail buttons 48px, `w-rail` 72px,
 `w-panel` 340px, `w-strip` 64px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
 toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
+
+One control height. Every control in a page header or a toolbar is exactly one `h-control` tall:
+buttons (New), the search field, segmented controls, selects, a menu's trigger, the month picker
+and filter chips. The border is drawn inside that height (a filled button's fill covers its
+transparent border too), and nothing inside a control, an icon, a key cap or a chevron, makes it
+taller. They share the 10px radius and 16px side padding (12px beside a leading or trailing icon
+and inside a segmented control's segments), and centre their label and icons on one line.
+`h-control-sm` is for controls inside a card or a row (Sync now, Edit, a footer's language menu),
+never next to a header control. The page header's title row is 64px from `sm` and one control tall
+on a phone, whatever it holds, so the title and the controls on its row sit at the same y on every
+screen; a row that wraps under it is one control tall, 8px below.
 
 Focus is one ring: a 2px `brand` outline, 2px out, on every action (buttons, links, tabs, rows,
 the rail, segments, chips, chart hosts), set once in `styles.css` for keyboard focus only; fields
@@ -438,10 +448,10 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
 - **Footer menus.** The connect and unlock screens put language on the left of their footer and
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
-- **Chip filter.** Removable 36px chips on `surface-raised` above a list; each maps to a URL
-  search param. On Transactions the filters are one line and the month's totals one line under
-  them; neither wraps (a line that does not fit scrolls sideways), so a chip coming or going, or
-  the editor pane opening, never moves the list.
+- **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
+  maps to a URL search param. On Transactions the filters are one line and the month's totals one
+  line under them; neither wraps (a line that does not fit scrolls sideways), so a chip coming or
+  going, or the editor pane opening, never moves the list.
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every

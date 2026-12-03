@@ -196,7 +196,7 @@ function Savings({ ledger }: { ledger: Ledger }) {
               })
             }
           >
-            <SelectTrigger size="sm" aria-label={m.savings_currency()} className="w-28 max-sm:w-24">
+            <SelectTrigger aria-label={m.savings_currency()} className="w-28 max-sm:w-24">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>

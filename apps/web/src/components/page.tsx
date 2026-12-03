@@ -47,14 +47,17 @@ function Page({
 // and wrap under it when they do not fit. On a phone the title row holds the title and the
 // actions; the controls take full-width rows of their own under it, so every phone header has the
 // same rhythm whatever the language.
+//
+// The title's row is the same height on every screen, whatever sits in it: the title sets it (64px
+// from `sm`, one control tall on a phone) and every control in a header is one control tall
+// (`h-control`), centred in it. So the title and the row's controls are at the same y on every
+// screen, and switching screens never moves them. A row that wraps is one control tall, 8px under
+// the one above.
 function PageHeader({ className, ...props }: React.ComponentProps<"header">) {
   return (
     <header
       data-slot="page-header"
-      className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:pt-2 sm:min-h-16",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:pt-2", className)}
       {...props}
     />
   );
@@ -64,9 +67,8 @@ function PageHeaderTitle({ className, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
       data-slot="page-header-title"
-      // one control tall on a phone, so a title row with or without an action has one height
       className={cn(
-        "mr-auto shrink-0 type-headline text-foreground max-sm:flex max-sm:min-h-control max-sm:items-center",
+        "mr-auto flex min-h-control shrink-0 items-center type-headline text-foreground sm:min-h-16",
         className,
       )}
       {...props}

@@ -9,12 +9,14 @@ import { TransactionEditor } from "./transaction-editor.tsx";
 
 const route = getRouteApi("/(app)/transactions/");
 
-// The detail opens as a 420px pane beside the list on wide screens and as a full-height sheet on
-// narrow ones (DESIGN.md, Layout). Which transaction is open is the `open` search param.
+// The detail opens as a 420px pane beside the list on wide screens, as a full-height sheet on
+// tablets, and as a sheet from the bottom on phones, where the save button is in thumb reach
+// (DESIGN.md, Layout). Which transaction is open is the `open` search param.
 export function EditorPane({ ledger }: { ledger: Ledger }) {
   const { open, copy } = route.useSearch();
   const navigate = route.useNavigate();
   const wide = useMediaQuery("(min-width: 1280px)");
+  const phone = useMediaQuery("(max-width: 639px)");
   if (!open) return null;
 
   const close = () =>
@@ -36,9 +38,9 @@ export function EditorPane({ ledger }: { ledger: Ledger }) {
   return (
     <Sheet open onOpenChange={(next) => !next && close()}>
       <SheetContent
-        side="right"
+        side={phone ? "bottom" : "right"}
         showCloseButton={false}
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-(--spacing-pane)"
+        className="gap-0 data-[side=bottom]:max-h-[94dvh] data-[side=bottom]:rounded-t-4xl data-[side=right]:w-full data-[side=right]:sm:max-w-(--spacing-pane)"
       >
         {editor}
       </SheetContent>

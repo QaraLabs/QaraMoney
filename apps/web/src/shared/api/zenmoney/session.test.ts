@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ZenMoneyError } from "./client";
 import { demoDiff, demoIds } from "./fixture";
+import { demoReceipt } from "./receipts";
 import { collectionQuery, syncStatusQuery, zenmoneyKeys } from "./keys";
 import type { DiffPayload, DiffResponse } from "./schema";
 import {
@@ -52,6 +53,7 @@ function fakeServer() {
       pushes.push({ ts: clock, payload: structuredClone(payload) });
       return { ...structuredClone(payload), serverTimestamp: clock };
     },
+    receipt: async (code) => demoReceipt(code),
   };
   return { source, pulls: () => pulls };
 }
@@ -86,10 +88,12 @@ function setup(shared?: {
             push: async () => {
               throw new ZenMoneyError(401, null);
             },
+            receipt: async (code) => demoReceipt(code),
           },
     demoSource: () => ({
       pull: async (ts) => (ts === 0 ? structuredClone(d) : { serverTimestamp: T0 }),
       push: async (c) => ({ ...structuredClone(c), serverTimestamp: T0 + 1 }),
+      receipt: async (code) => demoReceipt(code),
     }),
     channel: () => new BroadcastChannel(channelName),
     autoSync: null,

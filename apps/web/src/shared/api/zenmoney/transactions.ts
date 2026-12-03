@@ -1,12 +1,14 @@
 // Transactions: list and detail reads, saves, soft deletes, and the builder for a new row.
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { fromUnits, type Money } from "#/lib/money";
 
+import { zenmoneyKeys } from "./keys";
+import { ReceiptUnavailableError } from "./receipts";
 import type { Collection } from "./replica";
 import type { Account, Transaction } from "./schema";
-import { toRows, useCollection, useReplica } from "./session";
+import { sessionFor, toRows, useCollection, useReplica } from "./session";
 
 export type { Transaction };
 
@@ -55,6 +57,24 @@ export function useTransaction(id: string | undefined) {
   return useCollection("transaction", select);
 }
 
+/**
+ * The items of a transaction's receipt (its `qrCode`), read once per code. Under `zenmoneyKeys.all`, so locking
+ * forgets them with the rest of the data.
+ */
+export function useReceiptDetails(code: string | null) {
+  const session = sessionFor(useQueryClient());
+  return useQuery({
+    queryKey: [...zenmoneyKeys.all, "receipt", code ?? ""] as const,
+    queryFn: () => session.receipt(code ?? ""),
+    enabled: code !== null && code.trim() !== "",
+    staleTime: Infinity,
+    // "not found" may turn into a receipt once the operator has sent it
+    gcTime: 5 * 60_000,
+    retry: (count, error) =>
+      count < 1 && !(error instanceof ReceiptUnavailableError && error.reason !== "failed"),
+  });
+}
+
 /** Saves whole rows: a new one from `buildTransaction`, or an edited copy of a row read from a hook. */
 export function useSaveTransaction() {
   const replica = useReplica();
@@ -87,6 +107,8 @@ interface DraftDetails {
   readonly payee?: string | null;
   readonly merchant?: string | null;
   readonly comment?: string | null;
+  /** A fiscal receipt's QR text, as ZenMoney's apps store it. */
+  readonly qrCode?: string | null;
 }
 
 export type TransactionDraft = DraftDetails &
@@ -97,6 +119,8 @@ export type TransactionDraft = DraftDetails &
         readonly amount: Money;
         /** The first tag is the category. */
         readonly tags?: readonly string[];
+        /** What it cost in another currency (a $100 purchase on a tenge card); `amount` is what the account was charged. */
+        readonly original?: Money | null;
       }
     | {
         /** Also lending and repaying: a transfer to or from the debt account. */
@@ -147,6 +171,10 @@ export function buildTransaction(
     | "income"
     | "outcome"
     | "tag"
+    | "opIncome"
+    | "opIncomeInstrument"
+    | "opOutcome"
+    | "opOutcomeInstrument"
   >;
   if (draft.kind === "transfer") {
     if (draft.from.id === draft.to.id) throw new InvalidDraftError("same-account");
@@ -158,9 +186,17 @@ export function buildTransaction(
       incomeInstrument: draft.to.instrument,
       income: amountOn(draft.to, draft.income),
       tag: null,
+      opIncome: null,
+      opIncomeInstrument: null,
+      opOutcome: null,
+      opOutcomeInstrument: null,
     };
   } else {
     const value = amountOn(draft.account, draft.amount);
+    const original = draft.original;
+    if (original && original.units <= 0) throw new InvalidDraftError("amount-not-positive");
+    // the same currency as the account is no original amount at all
+    const op = original && original.instrument !== draft.account.instrument ? original : null;
     legs = {
       incomeAccount: draft.account.id,
       outcomeAccount: draft.account.id,
@@ -169,6 +205,10 @@ export function buildTransaction(
       income: draft.kind === "income" ? value : 0,
       outcome: draft.kind === "expense" ? value : 0,
       tag: draft.tags && draft.tags.length > 0 ? [...draft.tags] : null,
+      opIncome: op && draft.kind === "income" ? fromUnits(op.units) : null,
+      opIncomeInstrument: op && draft.kind === "income" ? op.instrument : null,
+      opOutcome: op && draft.kind === "expense" ? fromUnits(op.units) : null,
+      opOutcomeInstrument: op && draft.kind === "expense" ? op.instrument : null,
     };
   }
   return {
@@ -180,16 +220,12 @@ export function buildTransaction(
     hold: null,
     viewed: true,
     source: null,
-    qrCode: null,
+    qrCode: draft.qrCode?.trim() || null,
     originalPayee: null,
     incomeBankID: null,
     outcomeBankID: null,
     mcc: null,
     reminderMarker: null,
-    opIncome: null,
-    opIncomeInstrument: null,
-    opOutcome: null,
-    opOutcomeInstrument: null,
     latitude: null,
     longitude: null,
     ...legs,

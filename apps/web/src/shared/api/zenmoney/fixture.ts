@@ -427,6 +427,8 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     expense(22, today, A.card, KZT, 5320, [T.groceries], {
       merchant: M.greenMarket,
       payee: "Green Market",
+      // scanned in ZenMoney's app: a Kazakh operator's link; the demo answers it with a few groceries
+      qrCode: `https://consumer.wofd.kz/?i=1000000000022&f=600000000001&s=5320.00&t=${today.replaceAll("-", "")}T183000`,
     }),
     // Dana lent me money: debt account -> cash, named by the payee text only
     transfer(30, daysAgo(9), A.debt, KZT, 25000, A.wallet, KZT, 25000, { payee: "Dana" }),

@@ -21,6 +21,7 @@ export const shortcuts = {
   savings: "Alt+[Digit3]",
   breakdown: "Alt+[Digit4]",
   trends: "Alt+[Digit5]",
+  plan: "Alt+[Digit6]",
   newTransaction: "N",
   search: "/",
   // Shift and a letter hides a group's balances. Savings keeps H, the first of these; the others

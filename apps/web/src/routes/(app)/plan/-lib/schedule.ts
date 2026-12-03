@@ -1,0 +1,207 @@
+import { shiftDate } from "#/lib/rates.ts";
+import { deletionRow } from "#/shared/api/zenmoney/replica.ts";
+import type { Reminder, ReminderMarker } from "#/shared/api/zenmoney/reminders.ts";
+import type { DiffPayload } from "#/shared/api/zenmoney/schema.ts";
+import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
+
+// Planned operations as ZenMoney keeps them: a reminder is the rule (legs, interval, dates), its
+// markers are the dated operations it plans. The server does not make markers; every client
+// writes them itself, about a year ahead (ZenMoney's own apps keep that horizon and extend it as
+// time passes, for plans made here too). A marker is `planned`, `processed` (a transaction was
+// made from it) or `deleted` (that occurrence was skipped).
+
+export type Repeat = "once" | "day" | "week" | "month" | "year";
+export const REPEATS: readonly Repeat[] = ["once", "day", "week", "month", "year"];
+
+/** How far ahead markers are written, as ZenMoney's apps do. */
+export const HORIZON_DAYS = 366;
+
+export const repeatOf = (r: Pick<Reminder, "interval">): Repeat =>
+  r.interval === "day" || r.interval === "week" || r.interval === "month" || r.interval === "year"
+    ? r.interval
+    : "once";
+
+/** The same day `months` later, clamped to the month's last day, as ZenMoney's reminders do. */
+export function addMonths(date: string, months: number): string {
+  const [y = 0, m = 1, d = 1] = date.split("-").map(Number);
+  const index = y * 12 + (m - 1) + months;
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(Math.min(d, last))}`;
+}
+
+/** The reminder's dates in [from, until], both inclusive, in order. */
+export function scheduleDates(
+  r: Pick<Reminder, "interval" | "step" | "points" | "startDate" | "endDate">,
+  from: string,
+  until: string,
+): string[] {
+  const last = r.endDate !== null && r.endDate < until ? r.endDate : until;
+  const repeat = repeatOf(r);
+  if (repeat === "once") return r.startDate >= from && r.startDate <= last ? [r.startDate] : [];
+  const step = Math.max(1, r.step ?? 1);
+  const points = r.points && r.points.length > 0 ? [...r.points].sort((a, b) => a - b) : [0];
+  const at = (n: number) =>
+    repeat === "day"
+      ? shiftDate(r.startDate, n)
+      : repeat === "week"
+        ? shiftDate(r.startDate, n * 7)
+        : addMonths(r.startDate, repeat === "month" ? n : n * 12);
+  const dates: string[] = [];
+  for (let k = 0; ; k++) {
+    const first = at(k * step);
+    if (first > last) break;
+    for (const p of points) {
+      const date = at(k * step + p);
+      if (date >= from && date <= last) dates.push(date);
+    }
+  }
+  return dates;
+}
+
+/** A marker of a reminder on a date: the reminder's legs, planned. */
+export const markerOf = (
+  r: Reminder,
+  date: string,
+  id: string = crypto.randomUUID(),
+): ReminderMarker => ({
+  id,
+  changed: 0,
+  user: r.user,
+  incomeInstrument: r.incomeInstrument,
+  incomeAccount: r.incomeAccount,
+  income: r.income,
+  outcomeInstrument: r.outcomeInstrument,
+  outcomeAccount: r.outcomeAccount,
+  outcome: r.outcome,
+  tag: r.tag,
+  merchant: r.merchant,
+  payee: r.payee,
+  comment: r.comment,
+  date,
+  reminder: r.id,
+  state: "planned",
+  notify: r.notify,
+  isForecast: false,
+});
+
+/**
+ * What saving a new or edited reminder writes: the reminder, and its markers from today on brought
+ * in line with it. A planned marker on a date the rule still has takes the new legs and keeps its
+ * id; one the rule no longer has is deleted; a date with no marker gets one. Markers before today
+ * (overdue ones included) and processed or skipped ones are history and stay as they are.
+ */
+export function saveReminderChanges(
+  reminder: Reminder,
+  markers: readonly ReminderMarker[],
+  today: string,
+): DiffPayload {
+  const own = markers.filter((mk) => mk.reminder === reminder.id && mk.date >= today);
+  const byDate = new Map(own.map((mk) => [mk.date, mk]));
+  const dates = scheduleDates(reminder, today, shiftDate(today, HORIZON_DAYS));
+  const wanted = new Set(dates);
+  const reminderMarker = dates.flatMap((date) => {
+    const existing = byDate.get(date);
+    if (existing === undefined) return [markerOf(reminder, date)];
+    return existing.state === "planned" ? [markerOf(reminder, date, existing.id)] : [];
+  });
+  const deletion = own
+    .filter((mk) => mk.state === "planned" && !wanted.has(mk.date))
+    .map((mk) => deletionRow("reminderMarker", mk.id, mk.user));
+  return { reminder: [reminder], reminderMarker, deletion };
+}
+
+/**
+ * What deleting a plan writes. A plan nothing was ever recorded from goes with all its markers. One
+ * with operations made from it ends yesterday and loses its planned markers, so those operations
+ * keep the plan they came from.
+ */
+export function deleteReminderChanges(
+  reminder: Reminder,
+  markers: readonly ReminderMarker[],
+  today: string,
+): DiffPayload {
+  const own = markers.filter((mk) => mk.reminder === reminder.id);
+  if (!own.some((mk) => mk.state === "processed")) {
+    return {
+      deletion: [
+        ...own.map((mk) => deletionRow("reminderMarker", mk.id, mk.user)),
+        deletionRow("reminder", reminder.id, reminder.user),
+      ],
+    };
+  }
+  const yesterday = shiftDate(today, -1);
+  return {
+    reminder: [
+      {
+        ...reminder,
+        endDate: yesterday < reminder.startDate ? reminder.startDate : yesterday,
+      },
+    ],
+    deletion: own
+      .filter((mk) => mk.state === "planned")
+      .map((mk) => deletionRow("reminderMarker", mk.id, mk.user)),
+  };
+}
+
+/** A marker (or a plan) as the transaction it plans, for showing it as one and for recording it. */
+export function transactionOf(
+  marker: ReminderMarker | Reminder,
+  date: string,
+  id: string = marker.id,
+): Transaction {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    id,
+    user: marker.user,
+    created: now,
+    changed: now,
+    deleted: false,
+    hold: null,
+    viewed: true,
+    source: null,
+    qrCode: null,
+    originalPayee: null,
+    incomeBankID: null,
+    outcomeBankID: null,
+    mcc: null,
+    latitude: null,
+    longitude: null,
+    opIncome: null,
+    opIncomeInstrument: null,
+    opOutcome: null,
+    opOutcomeInstrument: null,
+    incomeInstrument: marker.incomeInstrument,
+    incomeAccount: marker.incomeAccount,
+    income: marker.income,
+    outcomeInstrument: marker.outcomeInstrument,
+    outcomeAccount: marker.outcomeAccount,
+    outcome: marker.outcome,
+    tag: marker.tag,
+    merchant: marker.merchant,
+    payee: marker.payee,
+    comment: marker.comment,
+    date,
+    reminderMarker: "reminder" in marker ? marker.id : null,
+  };
+}
+
+/**
+ * Recording a planned operation: a transaction with the marker's legs, tied to it, and the marker
+ * marked processed. Dated as planned when that day has come, else today: it happened now.
+ */
+export const processMarkerChanges = (
+  marker: ReminderMarker,
+  today: string,
+  id: string = crypto.randomUUID(),
+): DiffPayload => ({
+  transaction: [transactionOf(marker, marker.date <= today ? marker.date : today, id)],
+  reminderMarker: [{ ...marker, state: "processed" }],
+});
+
+/** Skipping one occurrence: ZenMoney keeps it as a `deleted` marker so the rule does not plan it again. */
+export const skipMarkerChanges = (marker: ReminderMarker): DiffPayload => ({
+  reminderMarker: [{ ...marker, state: "deleted" }],
+});

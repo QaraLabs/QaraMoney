@@ -26,7 +26,7 @@ import {
   serviceIds,
   type ServiceIds,
 } from "./service";
-import type { DataSource } from "./source";
+import type { SyncSource } from "./source";
 
 /** A published collection: rows by key (budget: `tag#date`) and the same rows as a list. Both immutable. */
 export interface Collection<T> {
@@ -285,7 +285,7 @@ const exclusive = <T>(job: () => Promise<T>): Promise<T> =>
 
 const SERVICE_SENSITIVE: readonly EntityName[] = ["account", "reminder", "reminderMarker"];
 
-export function createReplica(source: DataSource, options: ReplicaOptions = {}): Replica {
+export function createReplica(source: SyncSource, options: ReplicaOptions = {}): Replica {
   const tables: Tables = {
     instrument: new Table("instrument"),
     country: new Table("country"),

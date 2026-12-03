@@ -1,0 +1,191 @@
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
+import { useSelector } from "@tanstack/react-store";
+import { cn } from "cn";
+
+import { Amount } from "#/components/money/amount.tsx";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "#/components/ui/dialog.tsx";
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { localeAtom } from "#/lib/locale.ts";
+import { toUnits, type InstrumentId } from "#/lib/money.ts";
+import { ReceiptUnavailableError, type ReceiptItem } from "#/shared/api/zenmoney/receipts.ts";
+import { useReceiptDetails } from "#/shared/api/zenmoney/transactions.ts";
+import { m } from "#/shared/i18n/messages.js";
+
+import type { Receipt } from "../-lib/receipt.ts";
+
+// A receipt's items, as ZenMoney reads them through the relay (shared/api/zenmoney/receipts.ts),
+// and, for a receipt with a public page, that page as its fiscal operator shows it. The page is
+// framed rather than read: the operators' APIs refuse requests from other sites, but most of
+// their pages may be framed (wofd.kz and oofd.kz may; ofd1.kz refuses, hence the link beside
+// it). The frame is another site, so it learns nothing of this page beyond the receipt it shows.
+
+const unavailableText: Record<ReceiptUnavailableError["reason"], () => string> = {
+  "no-relay": m.receipt_unavailable_no_relay,
+  "not-found": m.receipt_unavailable_not_found,
+  failed: m.receipt_unavailable_failed,
+};
+
+/** An item's amount in the transaction's currency. */
+export const itemUnits = (item: ReceiptItem) => toUnits(item.sum);
+
+/**
+ * The receipt's items, read once per code. With `selection`, each item has a checkbox, and an
+ * item already in a part names that part instead.
+ */
+export function ReceiptItems({
+  code,
+  ledger,
+  instrument,
+  selection,
+  className,
+}: {
+  code: string;
+  ledger: Ledger;
+  instrument: InstrumentId;
+  selection?: {
+    selected: ReadonlySet<number>;
+    /** Item index to the number of the part it went into. */
+    assigned: ReadonlyMap<number, number>;
+    onToggle: (index: number) => void;
+  };
+  className?: string;
+}) {
+  const locale = useSelector(localeAtom);
+  const details = useReceiptDetails(code);
+  const currency = ledger.currencyOf(instrument);
+  const quantity = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+
+  if (details.isPending) {
+    return (
+      <p role="status" className={cn("type-label text-muted-foreground", className)}>
+        {m.receipt_items_loading()}
+      </p>
+    );
+  }
+  if (details.isError) {
+    const reason =
+      details.error instanceof ReceiptUnavailableError ? details.error.reason : "failed";
+    return (
+      <div className={cn("flex flex-wrap items-center gap-2", className)}>
+        <p className="type-label text-muted-foreground">{unavailableText[reason]()}</p>
+        {reason !== "no-relay" && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => void details.refetch()}>
+            {m.receipt_retry()}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <ul className={cn("flex flex-col", className)} aria-label={m.split_items()}>
+      {details.data.items.map((item, index) => {
+        const part = selection?.assigned.get(index);
+        const id = `receipt-item-${index}`;
+        const label = (
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="type-body text-foreground">{item.name}</span>
+            {item.quantity != null && item.price != null && item.quantity !== 1 && (
+              <span className="type-label text-muted-foreground">
+                {quantity.format(item.quantity)} ×{" "}
+                <Amount
+                  value={{ units: toUnits(item.price), instrument }}
+                  currency={currency}
+                  tone="muted"
+                  size="label"
+                />
+              </span>
+            )}
+          </span>
+        );
+        return (
+          <li key={index} className="flex items-center gap-3 py-2">
+            {selection && (
+              <Checkbox
+                id={id}
+                checked={part !== undefined || selection.selected.has(index)}
+                disabled={part !== undefined}
+                onCheckedChange={() => selection.onToggle(index)}
+              />
+            )}
+            {selection ? (
+              <label htmlFor={id} className="flex min-w-0 flex-1 items-center gap-3">
+                {label}
+              </label>
+            ) : (
+              label
+            )}
+            {part !== undefined && (
+              <span className="type-label text-muted-foreground">
+                {m.split_item_in_part({ number: part })}
+              </span>
+            )}
+            <Amount
+              value={{ units: itemUnits(item), instrument }}
+              currency={currency}
+              size="body"
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The operator's page for a receipt with a link, or a note that it has none. */
+export function ReceiptFrame({ receipt, className }: { receipt: Receipt; className?: string }) {
+  if (!receipt.url) {
+    return <p className="type-label text-muted-foreground">{m.receipt_no_page()}</p>;
+  }
+  return (
+    <div className={cn("flex min-h-0 flex-col gap-2", className)}>
+      <iframe
+        src={receipt.url}
+        title={m.receipt_frame_title()}
+        referrerPolicy="no-referrer"
+        // the operator's page is a script-driven app that loads the receipt from its own origin
+        sandbox="allow-scripts allow-same-origin"
+        className="min-h-80 w-full flex-1 rounded-2xl border border-border"
+      />
+      <a
+        href={receipt.url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "self-start")}
+      >
+        <ArrowSquareOutIcon data-icon="inline-start" />
+        {m.receipt_open_tab()}
+      </a>
+    </div>
+  );
+}
+
+export function ReceiptDialog({
+  receipt,
+  open,
+  onOpenChange,
+}: {
+  receipt: Receipt;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex h-[85dvh] flex-col">
+        <DialogHeader>
+          <DialogTitle>{m.receipt_title()}</DialogTitle>
+          <DialogDescription className="sr-only">{m.receipt_frame_title()}</DialogDescription>
+        </DialogHeader>
+        <ReceiptFrame receipt={receipt} className="flex-1" />
+      </DialogContent>
+    </Dialog>
+  );
+}

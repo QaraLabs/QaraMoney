@@ -1,5 +1,5 @@
 // Browser client for POST /v8/diff/. API: https://github.com/zenmoney/ZenPlugins/wiki/ZenMoney-API
-// The browser talks to ZenMoney directly; the token never reaches a server of ours.
+// The browser talks to ZenMoney directly; sync never passes through a server of ours.
 import {
   apiErrorBodySchema,
   diffResponseSchema,

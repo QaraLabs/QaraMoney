@@ -275,6 +275,12 @@ export function ratio(part: Money, whole: Money): number | null {
   return whole.units === 0 ? null : part.units / whole.units;
 }
 
+/** The part of `units` that `part` is of `whole` (a split's share of an original-currency amount), rounded to whole units. */
+export function shareOf(units: Units, part: Units, whole: Units): Units {
+  if (whole === 0) return 0;
+  return Math.round((units * part) / whole);
+}
+
 /** Relative change from `previous` to `current` (0.04 for 4% more), or null when `previous` is zero. */
 export function change(current: Money, previous: Money): number | null {
   if (current.instrument !== previous.instrument)

@@ -43,6 +43,7 @@ import {
   type Replica,
   type ReplicaOptions,
 } from "./replica";
+import type { ReceiptDetails } from "./receipts";
 import { ENTITY_NAMES, type Entities, type EntityName } from "./schema";
 import { demoSource, zenmoneySource, type DataSource } from "./source";
 import {
@@ -109,6 +110,8 @@ type Message = z.infer<typeof messageSchema>;
 interface Active {
   readonly mode: "unlocked" | "demo";
   readonly replica: Replica;
+  /** Holds the token; the session keeps it nowhere else. */
+  readonly source: DataSource;
   readonly vault: Vault | null;
   readonly stop: () => void;
 }
@@ -173,6 +176,12 @@ export class Session {
     return this.active.replica;
   }
 
+  /** A receipt's items, asked of ZenMoney with this session's token. Throws NoSessionError when locked. */
+  receipt(code: string): Promise<ReceiptDetails> {
+    if (!this.active) throw new NoSessionError();
+    return this.active.source.receipt(code);
+  }
+
   /**
    * Validates the token with a first full sync, then stores it sealed under `passphrase`, with the replica.
    * `stayUnlocked`, when given, sets the device choice; with it on, the key is remembered.
@@ -187,7 +196,8 @@ export class Session {
     stayUnlocked?: boolean;
   }): Promise<void> {
     const generation = await this.close();
-    const replica = createReplica(this.deps.source(token), this.publishing());
+    const source = this.deps.source(token);
+    const replica = createReplica(source, this.publishing());
     try {
       await replica.sync();
     } catch (error) {
@@ -211,7 +221,7 @@ export class Session {
     this.assertCurrent(generation, replica);
     await replica.attachPersistence((changes) => vault.writeCache(changes));
     this.assertCurrent(generation, replica);
-    this.activate("unlocked", replica, vault, false);
+    this.activate("unlocked", replica, source, vault, false);
   }
 
   /** Opens the token with the passphrase; the cache is published before the background sync (see openVault). */
@@ -233,10 +243,11 @@ export class Session {
   /** The synthetic dataset, in memory only; this tab remembers that the demo is on. */
   async startDemo(): Promise<void> {
     const generation = await this.close();
-    const replica = createReplica(this.deps.demoSource(), this.publishing());
+    const source = this.deps.demoSource();
+    const replica = createReplica(source, this.publishing());
     await replica.sync();
     this.assertCurrent(generation, replica);
-    this.activate("demo", replica, null, false);
+    this.activate("demo", replica, source, null, false);
   }
 
   /**
@@ -298,7 +309,8 @@ export class Session {
   private async resume(): Promise<Active["mode"] | null> {
     const generation = this.generation;
     if (this.deps.demoFlag.get()) {
-      const replica = createReplica(this.deps.demoSource(), this.publishing());
+      const source = this.deps.demoSource();
+      const replica = createReplica(source, this.publishing());
       try {
         await replica.sync();
       } catch {
@@ -310,7 +322,7 @@ export class Session {
         replica.dispose();
         return null;
       }
-      this.activate("demo", replica, null, false);
+      this.activate("demo", replica, source, null, false);
       return "demo";
     }
     const resumed = await Vault.resume(this.deps.storage);
@@ -335,12 +347,13 @@ export class Session {
    * The screens show their placeholders until the cache is published; the sync waits for it and starts from its cursor.
    */
   private openVault(vault: Vault, token: string): void {
-    const replica = createReplica(this.deps.source(token), {
+    const source = this.deps.source(token);
+    const replica = createReplica(source, {
       ...this.publishing(),
       persist: (changes) => vault.writeCache(changes),
     });
     void replica.restore(vault.loadCache());
-    this.activate("unlocked", replica, vault, true);
+    this.activate("unlocked", replica, source, vault, true);
   }
 
   private publishing(): Pick<ReplicaOptions, "onPublish" | "onStatus" | "onChanged"> {
@@ -354,10 +367,16 @@ export class Session {
     };
   }
 
-  private activate(mode: Active["mode"], replica: Replica, vault: Vault | null, sync: boolean) {
+  private activate(
+    mode: Active["mode"],
+    replica: Replica,
+    source: DataSource,
+    vault: Vault | null,
+    sync: boolean,
+  ) {
     const autoSync = this.deps.autoSync;
     const stop = autoSync ? startAutoSync(() => replica.sync(), autoSync) : () => {};
-    this.active = { mode, replica, vault, stop };
+    this.active = { mode, replica, source, vault, stop };
     if (mode === "demo") this.deps.demoFlag.set(true);
     this.setState(mode);
     // the error lands in the sync status

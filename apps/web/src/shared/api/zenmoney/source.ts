@@ -1,15 +1,22 @@
 // The only seam between the sync engine and where the data comes from: ZenMoney called directly from the browser,
-// or the in-memory demo. A future backend would implement the same two calls.
+// or the in-memory demo.
 import { fromUnits, toUnits } from "#/lib/money";
 
 import { createDiffClient, type DiffClientOptions } from "./client";
+import { demoReceipt, fetchReceipt, type ReceiptDetails } from "./receipts";
 import type { Account, DiffPayload, DiffResponse, Transaction } from "./schema";
 
-export interface DataSource {
+/** What the sync engine needs. */
+export interface SyncSource {
   /** Everything changed after `serverTimestamp` (0 = full sync). */
   pull: (serverTimestamp: number) => Promise<DiffResponse>;
   /** Sends whole changed objects; answers like `pull` from the same cursor. */
   push: (changes: DiffPayload, serverTimestamp: number) => Promise<DiffResponse>;
+}
+
+export interface DataSource extends SyncSource {
+  /** The items of a receipt by its QR text. Rejects with ReceiptUnavailableError. */
+  receipt: (code: string) => Promise<ReceiptDetails>;
 }
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -31,6 +38,7 @@ export function zenmoneySource(
       }
       return client.diff({ ...changes, currentClientTimestamp: clock, serverTimestamp });
     },
+    receipt: (code) => fetchReceipt(token, code),
   };
 }
 
@@ -96,6 +104,7 @@ export function fixtureSource(data: DiffResponse): DataSource {
         serverTimestamp,
       };
     },
+    receipt: async (code) => demoReceipt(code),
   };
 }
 
@@ -105,5 +114,6 @@ export function demoSource(): DataSource {
   return {
     pull: async (serverTimestamp) => (await source).pull(serverTimestamp),
     push: async (changes, serverTimestamp) => (await source).push(changes, serverTimestamp),
+    receipt: async (code) => demoReceipt(code),
   };
 }

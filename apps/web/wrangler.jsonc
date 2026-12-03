@@ -1,0 +1,19 @@
+// The site: the static build in dist/client, served by Cloudflare (Workers static assets, which
+// Pages is now part of). There is no server code. Deploy: `vp run @qaramoney/web#deploy` after a
+// build; CI deploys `main` to production with the custom domain from the repository's variables,
+// and uploads every other branch as a version with a preview URL named after it. (Workers
+// Previews, `wrangler preview`, would fit too, but in its beta it skips the SPA fallback below.)
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "qaramoney",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // branches are uploaded as versions with an alias: <branch>-qaramoney.<subdomain>.workers.dev
+  "preview_urls": true,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist/client",
+    // every path boots the app, which routes in the browser
+    "not_found_handling": "single-page-application",
+  },
+}

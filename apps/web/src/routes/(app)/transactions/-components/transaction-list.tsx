@@ -29,7 +29,9 @@ const ROW_HEIGHT = 56;
 //
 // Rows are ticked for merging with a checkbox over the category chip: it shows on hover, on
 // keyboard focus (Tab from the current row reaches its box), and on every row once one is ticked.
-// X ticks the current row. A modified click is left to the link, so it still opens a new tab.
+// X ticks the current row. Shift with a click on a row or its box, or Shift+X, ticks every row
+// from the last one ticked, as a file list does. ⌘ or Ctrl and a click are left to the link, so
+// it still opens a new tab.
 export function TransactionList({
   groups,
   ledger,
@@ -40,7 +42,8 @@ export function TransactionList({
   ledger: Ledger;
   /** Ticked row ids. */
   selection: ReadonlySet<string>;
-  onToggle: (id: string) => void;
+  /** `range`: from the last ticked row to this one, as Shift does. */
+  onToggle: (id: string, range: boolean) => void;
 }) {
   const { open } = route.useSearch();
   const navigate = route.useNavigate();
@@ -102,7 +105,10 @@ export function TransactionList({
   useHotkey("ArrowDown", () => move(1), { target: scrollRef });
   useHotkey("ArrowUp", () => move(-1), { target: scrollRef });
   useHotkey(shortcuts.select, () => {
-    if (current !== undefined) onToggle(current);
+    if (current !== undefined) onToggle(current, false);
+  });
+  useHotkey(shortcuts.selectRange, () => {
+    if (current !== undefined) onToggle(current, true);
   });
 
   return (
@@ -142,6 +148,12 @@ export function TransactionList({
                         search={(prev) => ({ ...prev, open: item.key, copy: undefined })}
                         tabIndex={current === item.key ? 0 : -1}
                         onFocus={() => setCursor(item.key)}
+                        onClick={(event) => {
+                          // Shift ticks a range instead of opening a new window
+                          if (!event.shiftKey) return;
+                          event.preventDefault();
+                          onToggle(item.key, true);
+                        }}
                       />
                     }
                   />
@@ -152,7 +164,12 @@ export function TransactionList({
                   >
                     <Checkbox
                       checked={selection.has(item.key)}
-                      onCheckedChange={() => onToggle(item.key)}
+                      onCheckedChange={(_, details) =>
+                        onToggle(
+                          item.key,
+                          details.event instanceof MouseEvent && details.event.shiftKey,
+                        )
+                      }
                       aria-label={m.tx_select()}
                       tabIndex={current === item.key ? 0 : -1}
                       onFocus={() => setCursor(item.key)}

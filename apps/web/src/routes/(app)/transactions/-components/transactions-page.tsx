@@ -50,6 +50,7 @@ import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transac
 import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
+import { tickRows } from "../-lib/selection.ts";
 import { MergeDialog } from "./merge-dialog.tsx";
 import { SummaryPane } from "./summary-pane.tsx";
 import { TransactionList } from "./transaction-list.tsx";
@@ -213,13 +214,24 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const selected = useMemo(() => shown.filter((t) => ticked.has(t.id)), [shown, ticked]);
   const selection = useMemo(() => new Set(selected.map((t) => t.id)), [selected]);
-  const toggle = (id: string) =>
-    setTicked(() => {
-      const next = new Set(selection);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  const clearSelection = () => setTicked(new Set());
+  // the row last ticked or unticked, where a Shift range starts
+  const [anchor, setAnchor] = useState<string | undefined>(undefined);
+  const toggle = (id: string, range: boolean) => {
+    setTicked(
+      tickRows(
+        selection,
+        shown.map((t) => t.id),
+        anchor,
+        id,
+        range,
+      ),
+    );
+    setAnchor(id);
+  };
+  const clearSelection = () => {
+    setTicked(new Set());
+    setAnchor(undefined);
+  };
   // the open transaction's Esc closes it first
   useHotkey(shortcuts.close, clearSelection, { enabled: selection.size > 0 && !search.open });
   // the rows as Merge was pressed, so the dialog keeps them while it closes

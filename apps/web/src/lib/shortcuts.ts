@@ -35,6 +35,8 @@ export const shortcuts = {
   close: "Escape",
   // ticks the current row of a list for merging
   select: "X",
+  // ticks every row from the last one ticked to the current one
+  selectRange: "Shift+X",
   previousMonth: "[",
   nextMonth: "]",
 } as const;

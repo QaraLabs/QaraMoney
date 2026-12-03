@@ -4,26 +4,38 @@ import { useMemo } from "react";
 
 import { Amount } from "#/components/money/amount.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
-import { useLedger } from "#/hooks/use-ledger.ts";
+import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { exchangeQuote } from "#/lib/money.ts";
+import { quoteAtRate } from "#/lib/money.ts";
+import { isoDate } from "#/lib/month.ts";
+import { quoteAt } from "#/lib/rates.ts";
+import { useRateTable } from "#/shared/api/rates/queries.ts";
+import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 const RATES_SOURCE = "https://frankfurter.dev";
 
 // The rates the app values with (Settings): one line per source, then a row per currency the
-// accounts or transactions use other than the main one, with ZenMoney's current rate into the main
-// currency and that rate's date. The numbers come from `exchangeQuote`; nothing is restated here.
+// accounts or transactions use other than the main one, with its latest rate into the main currency
+// from Frankfurter and that rate's date. A currency Frankfurter has no rate for shows ZenMoney's
+// current one, marked. The numbers come from the same rate table as Savings and Trends (`quoteAt`).
 export function ExchangeRates() {
   const state = useLedger();
+  const ledger = state.status === "ready" ? state.ledger : null;
+  const main = ledger?.instruments.get(ledger.currency);
+  if (!ledger || !main) return null;
+  return <RatesCard ledger={ledger} main={main} />;
+}
+
+function RatesCard({ ledger, main: base }: { ledger: Ledger; main: Instrument }) {
   const transactions = useTransactions().data;
   const locale = useSelector(localeAtom);
-  const ledger = state.status === "ready" ? state.ledger : null;
+  const today = isoDate(new Date());
+  const { table } = useRateTable({ ledger, base, first: today, last: today, today });
 
   const used = useMemo(() => {
-    if (!ledger) return [];
     const ids = new Set<number>();
     for (const a of ledger.accountsById.values()) ids.add(a.instrument);
     for (const t of transactions ?? []) ids.add(t.incomeInstrument).add(t.outcomeInstrument);
@@ -36,7 +48,6 @@ export function ExchangeRates() {
       .sort((a, b) => a.shortTitle.localeCompare(b.shortTitle));
   }, [ledger, transactions]);
 
-  if (!ledger) return null;
   const main = ledger.currencyOf(ledger.currency);
 
   return (
@@ -59,6 +70,7 @@ export function ExchangeRates() {
               <ArrowSquareOutIcon aria-hidden className="size-3.5" />
             </a>
           </p>
+          <p>{m.settings_rates_list()}</p>
         </div>
         {used.length === 0 ? (
           <p className="text-muted-foreground">
@@ -67,7 +79,8 @@ export function ExchangeRates() {
         ) : (
           <ul className="flex flex-col">
             {used.map((instrument) => {
-              const quote = exchangeQuote(instrument.id, ledger.currency, ledger.instruments);
+              const rate = quoteAt(table, instrument.id, today);
+              const quote = quoteAtRate(instrument.id, ledger.currency, rate.rate);
               return (
                 <li
                   key={instrument.id}
@@ -82,9 +95,10 @@ export function ExchangeRates() {
                       {instrument.title}
                     </span>
                   </div>
-                  {quote.rateDate !== null && (
-                    <span className="shrink-0 type-label font-normal text-muted-foreground tabular-nums">
-                      {formatDate(quote.rateDate, locale)}
+                  {rate.rateDate !== null && (
+                    <span className="shrink-0 text-right type-label font-normal text-muted-foreground tabular-nums">
+                      {formatDate(rate.rateDate, locale)}
+                      {rate.source === "current" && <> · {m.settings_rates_zenmoney()}</>}
                     </span>
                   )}
                 </li>

@@ -10,7 +10,7 @@ import {
 } from "#/components/ui/dropdown-menu.tsx";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { EditorKind } from "../-lib/draft.ts";
+import type { EditorKind } from "../lib/draft.ts";
 
 export const kindLabel: Record<EditorKind, () => string> = {
   expense: m.editor_expense,

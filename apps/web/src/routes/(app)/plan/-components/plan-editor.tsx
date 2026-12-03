@@ -45,22 +45,20 @@ import {
 import { m } from "#/shared/i18n/messages.js";
 
 import {
+  AccountField,
+  CategoryCombobox,
   crossCurrency,
   EDITOR_KINDS,
+  kindLabel,
   newValues,
   payeeValue,
+  problemMessage,
   toDraft,
   transactionFrom,
   valuesOf,
   type EditorKind,
   type EditorValues,
-} from "../../transactions/-lib/draft.ts";
-import { CategoryCombobox } from "../../transactions/-components/category-combobox.tsx";
-import { kindLabel } from "../../transactions/-components/editor-kind-menu.tsx";
-import {
-  AccountField,
-  problemMessage,
-} from "../../transactions/-components/transaction-editor.tsx";
+} from "#/features/transaction-editor/index.ts";
 import {
   deleteReminderChanges,
   REPEATS,

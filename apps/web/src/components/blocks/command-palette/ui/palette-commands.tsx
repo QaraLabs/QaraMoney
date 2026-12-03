@@ -34,6 +34,7 @@ import {
   CommandShortcut,
   Command,
 } from "#/components/ui/command.tsx";
+import { useNewTransaction } from "#/features/transaction-editor/index.ts";
 import { hiddenGroups, setGroupHidden } from "#/lib/device-preferences.ts";
 import { changeLocale } from "#/lib/locale.ts";
 import { hideGroupShortcut, shortcuts, useShortcutCaps, type Shortcut } from "#/lib/shortcuts.ts";
@@ -73,6 +74,7 @@ export function PaletteCommands({
   const syncNow = useSyncNow();
   const hiddenAll = useSelector(hiddenGroups.atom);
   const caps = useShortcutCaps();
+  const newTransaction = useNewTransaction();
 
   const groups: { heading: string; items: PaletteItem[] }[] = [
     {
@@ -154,7 +156,7 @@ export function PaletteCommands({
           label: m.transactions_new(),
           icon: PlusIcon,
           shortcut: shortcuts.newTransaction,
-          onSelect: () => void navigate({ to: "/transactions", search: { account, open: "new" } }),
+          onSelect: newTransaction,
         },
         {
           id: "sync",

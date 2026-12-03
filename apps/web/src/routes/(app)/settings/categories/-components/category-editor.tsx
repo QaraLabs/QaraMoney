@@ -64,9 +64,8 @@ import {
 } from "#/shared/api/zenmoney/tags.ts";
 import type { Referrers } from "#/shared/api/zenmoney/references.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
+import { CategoryCombobox } from "#/features/transaction-editor/index.ts";
 import { m } from "#/shared/i18n/messages.js";
-
-import { CategoryCombobox } from "../../../transactions/-components/category-combobox.tsx";
 
 const route = getRouteApi("/(app)/settings/categories/");
 

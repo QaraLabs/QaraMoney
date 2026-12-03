@@ -19,7 +19,7 @@ import { ReceiptUnavailableError, type ReceiptItem } from "#/shared/api/zenmoney
 import { useReceiptDetails } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { Receipt } from "../-lib/receipt.ts";
+import type { Receipt } from "../lib/receipt.ts";
 
 // A receipt's items, as ZenMoney reads them through the app's server (shared/api/zenmoney/receipts.ts),
 // and, for a receipt with a public page, that page as its fiscal operator shows it. The page is

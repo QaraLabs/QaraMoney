@@ -11,6 +11,7 @@ import {
   preloadCommandPalette,
 } from "#/components/blocks/command-palette/index.ts";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
+import { NewTransactionSheet, useNewTransaction } from "#/features/transaction-editor/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { hiddenGroups, setGroupHidden, panelCollapsed } from "#/lib/device-preferences.ts";
 import { useOverlay } from "#/lib/navigation.ts";
@@ -27,7 +28,8 @@ import { DemoBanner } from "./demo-banner.tsx";
 // app-wide shortcuts live here, next to the actions they run.
 export function AppShell() {
   const navigate = useNavigate();
-  const { account, month } = useSearch({ strict: false });
+  const { account } = useSearch({ strict: false });
+  const newTransaction = useNewTransaction();
   const session = useSession();
   const wide = useMediaQuery("(min-width: 1024px)");
   const collapsed = useSelector(panelCollapsed.atom);
@@ -83,10 +85,7 @@ export function AppShell() {
   useHotkey(shortcuts.breakdown, () => void navigate({ to: "/analytics", search: { account } }));
   useHotkey(shortcuts.trends, () => void navigate({ to: "/trends", search: { account } }));
   useHotkey(shortcuts.plan, () => void navigate({ to: "/plan", search: { account } }));
-  useHotkey(
-    shortcuts.newTransaction,
-    () => void navigate({ to: "/transactions", search: { account, month, open: "new" } }),
-  );
+  useHotkey(shortcuts.newTransaction, newTransaction);
 
   return (
     <div
@@ -145,6 +144,7 @@ export function AppShell() {
         panelLabel={panelLabel}
         onTogglePanel={togglePanel}
       />
+      <NewTransactionSheet />
     </div>
   );
 }

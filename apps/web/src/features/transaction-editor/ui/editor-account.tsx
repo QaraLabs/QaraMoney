@@ -11,7 +11,7 @@ import {
 import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { AccountOption } from "../-lib/options.ts";
+import type { AccountOption } from "../lib/options.ts";
 
 // An account row of the editor: the account's logo or glyph and its name, as the accounts panel
 // marks it, with what the edit leaves on it at the end. Its label is for screen readers; the row

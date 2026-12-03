@@ -275,8 +275,9 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
   another one replaces it, so Back closes the detail rather than stepping through each one.
   Closing it with its × or Esc steps back when the entry before is this screen without it (so
   Forward reopens it and nothing repeats); otherwise, as after opening a shared link, it replaces.
-- **Overlays are entries too.** The accounts sheet, the More sheet and the command palette add an
-  entry with the same URL: Back closes them before it leaves the screen, and Esc, × or a click
+- **Overlays are entries too.** The accounts sheet, the More sheet, the command palette and a new
+  transaction started off the Transactions screen (`N`, the palette, an empty state: the editor as
+  a sheet over that screen) add an entry with the same URL: Back closes them before it leaves the screen, and Esc, × or a click
   outside step back. Going somewhere from one replaces it, so Back never reopens it. Menus,
   popovers and confirmation dialogs hold no history: Esc and a click outside close them, and Back
   leaves the screen with them.

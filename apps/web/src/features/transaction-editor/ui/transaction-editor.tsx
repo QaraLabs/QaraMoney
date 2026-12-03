@@ -1,6 +1,6 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import {
   ArrowDownIcon,
@@ -113,18 +113,16 @@ import {
   valuesOf,
   type EditorProblem,
   type EditorValues,
-} from "../-lib/draft.ts";
-import { accountOptions, categoryOptions } from "../-lib/options.ts";
-import { parseReceipt } from "../-lib/receipt.ts";
-import { canSplit } from "../-lib/split.ts";
+} from "../lib/draft.ts";
+import { accountOptions, categoryOptions } from "../lib/options.ts";
+import { parseReceipt } from "../lib/receipt.ts";
+import { canSplit } from "../lib/split.ts";
 import { EditorAccount } from "./editor-account.tsx";
 import { EditorCategories } from "./editor-categories.tsx";
 import { EditorKindMenu } from "./editor-kind-menu.tsx";
 import { ReceiptScanner } from "./receipt-scanner.tsx";
 import { ReceiptDialog, ReceiptItems } from "./receipt-view.tsx";
 import { SplitDialog } from "./split-dialog.tsx";
-
-const route = getRouteApi("/(app)/transactions/");
 
 export function problemMessage(problem: EditorProblem): string {
   switch (problem) {
@@ -150,15 +148,21 @@ export function problemMessage(problem: EditorProblem): string {
 /** Whether a typed amount is a sum to work out rather than a plain number. */
 const isExpression = (text: string) => /[+\-*/×÷()]/.test(text.trim().replace(/^[-−]/, ""));
 
+/**
+ * The editor for the transaction `open` names, or a new one for "new": a copy of `copy` when it is
+ * given, else on `account` (the account the screen is filtered to) or the usual one.
+ */
 export function TransactionEditor({
   ledger,
   open,
   copy,
+  account,
   onClose,
 }: {
   ledger: Ledger;
   open: string;
-  copy: string | undefined;
+  copy?: string;
+  account?: string;
   onClose: () => void;
 }) {
   const isNew = open === "new";
@@ -176,6 +180,7 @@ export function TransactionEditor({
       ledger={ledger}
       original={isNew ? undefined : original.data}
       source={source.data}
+      account={account}
       onClose={onClose}
     />
   );
@@ -196,14 +201,15 @@ function EditorForm({
   ledger,
   original,
   source,
+  account,
   onClose,
 }: {
   ledger: Ledger;
   original: Transaction | undefined;
   source: Transaction | undefined;
+  account: string | undefined;
   onClose: () => void;
 }) {
-  const { account: filtered } = route.useSearch();
   const locale = useSelector(localeAtom);
   const format = useSelector(currencyFormat.atom);
   const hidden = useSelector(hiddenGroups.atom);
@@ -216,7 +222,7 @@ function EditorForm({
     if (original) return valuesOf(original, ledger, locale);
     // a duplicate starts as a copy dated today
     if (source) return { ...valuesOf(source, ledger, locale), date: isoDate(new Date()) };
-    return newValues(ledger, filtered);
+    return newValues(ledger, account);
     // the editor is keyed by what it opened; later data changes must not reset the form
   }, []);
 

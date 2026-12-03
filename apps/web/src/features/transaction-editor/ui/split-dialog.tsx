@@ -25,8 +25,8 @@ import {
 } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { Receipt } from "../-lib/receipt.ts";
-import { splitTotal, splitTransaction, type SplitProblem } from "../-lib/split.ts";
+import type { Receipt } from "../lib/receipt.ts";
+import { splitTotal, splitTransaction, type SplitProblem } from "../lib/split.ts";
 import { CategoryCombobox } from "./category-combobox.tsx";
 import { itemUnits, ReceiptFrame, ReceiptItems } from "./receipt-view.tsx";
 

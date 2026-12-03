@@ -18,7 +18,7 @@ import { categoryColor } from "#/lib/category.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { CategoryOption } from "../-lib/options.ts";
+import type { CategoryOption } from "../lib/options.ts";
 
 // The categories of an expense or an income, under its amount: a removable chip for each, with its
 // ZenMoney icon, then a button that opens the list to pick one or add another (ZenMoney keeps

@@ -23,6 +23,7 @@ import {
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
+import { useNewTransaction } from "#/features/transaction-editor/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
@@ -96,6 +97,7 @@ export function OverviewPage() {
 
 function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
   const { account, day } = route.useSearch();
+  const newTransaction = useNewTransaction();
   const navigate = route.useNavigate();
   const pickDay = useCallback(
     (date: string | undefined) => void navigate({ search: (prev) => ({ ...prev, day: date }) }),
@@ -329,10 +331,7 @@ function Month({ ledger, month }: { ledger: Ledger; month: Month }) {
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  <Button
-                    render={<Link to="/transactions" search={{ account, month, open: "new" }} />}
-                    nativeButton={false}
-                  >
+                  <Button onClick={newTransaction}>
                     <PlusIcon data-icon="inline-start" />
                     {m.transactions_new()}
                   </Button>

@@ -1,5 +1,6 @@
 import { useFormatForDisplay, type HotkeyPlatform } from "@tanstack/react-hotkeys";
 
+import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
 import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 
@@ -68,11 +69,12 @@ export function shortcutCaps(
 
 /**
  * Key caps for this platform, as `shortcutCaps` writes them. None on a touch-first device (a
- * phone, a tablet without a keyboard), where there is no key to press and the caps would only take
- * room from labels.
+ * phone, a tablet without a keyboard), where there is no key to press, and none in the phone
+ * layout (below `sm`) whatever the device: there the caps only take room from labels.
  */
 export function useShortcutCaps(): (shortcut: Shortcut) => string[] | undefined {
   const format = useFormatForDisplay();
   const touch = useTouchPrimary();
-  return (shortcut) => (touch ? undefined : shortcutCaps(shortcut, format));
+  const phone = !useMediaQuery("(min-width: 640px)");
+  return (shortcut) => (touch || phone ? undefined : shortcutCaps(shortcut, format));
 }

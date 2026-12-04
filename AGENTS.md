@@ -288,7 +288,9 @@ This app handles personal finance data. These rules are requirements.
 [`CONTRIBUTING.md`](CONTRIBUTING.md) is binding. These rules are the ones PRs most often break:
 
 - The description uses the template's `## Problem`, `## Change` and `## Verification` headings,
-  in short, plain sentences. With bstack, the commit body is the description, so write it there.
+  in short, plain sentences. Set it with `gh pr create --body-file` or `gh pr edit --body-file`,
+  one paragraph per line with no hard wraps. It never goes in the commit body: a commit message
+  is a title and a few plain sentences wrapped at 72, with no headings or images.
 - A PR that changes what a person sees carries images: before and after screenshots from the demo,
   in light and dark when both change. Push them to the `pr-assets` branch and link them, as
   `CONTRIBUTING.md` shows; never commit them to a code branch. Take them on the branch's preview

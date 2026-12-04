@@ -75,8 +75,9 @@ Each layer is one PR and one problem, and reviewers see only that layer's diff.
 
 Use [bstack](https://github.com/wsehl/bstack), where each commit on one local branch becomes
 one PR, or [`gh stack`](https://github.com/github/gh-stack), where each layer is its own branch.
-Both produce a native GitHub stack. Pick one per stack and let it own the branches, bases, and PR
-fields. Do not edit those by hand or mix the two tools on one stack.
+Both produce a native GitHub stack. Pick one per stack and let it own the branches and bases. Do
+not edit those by hand or mix the two tools on one stack. bstack also takes each PR's title from
+its commit subject. The description is yours, written with `gh` as below.
 
 ## Titles
 
@@ -92,9 +93,14 @@ PRs are squash-merged, so the PR title becomes the commit on `main`. Use Convent
 
 ## Descriptions
 
-Follow the [PR template](.github/pull_request_template.md): Problem, Change, Verification. With
-bstack the commit body is the PR description, so write it the same way.
+Follow the [PR template](.github/pull_request_template.md): Problem, Change, Verification.
 
+- A PR description is not a commit message. Write it to a file and set it with
+  `gh pr create --body-file <file>`, or `gh pr edit <number> --body-file <file>` to change it.
+- Do not hard-wrap it. GitHub keeps every line break, so a description wrapped at 72 columns
+  reads as a narrow column. One paragraph or list item is one line.
+- A commit message stays a commit message: the title, then a few plain sentences on what changed
+  and why, wrapped at 72. No template headings, no screenshots, no tables.
 - Problem: the problem in a sentence or two.
 - Change: how this solves it. If it spans areas, say why each part belongs to the same fix. Do not
   list files or summarize the diff.

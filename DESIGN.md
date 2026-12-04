@@ -706,13 +706,14 @@ TanStack Charts. Load its Intent skills before building one.
   goes under the ring. Income gets the same block as expenses.
 - Breakdown adds three alternative chart types for the same breakdown, each 300px tall, the donut
   included, so switching between them changes no height: Trend (bars stacked by
-  category across months, with an average line), Tiles (treemap, a split category's tile divided
-  into its subcategories in the donut's tints) and Bubbles (circles whose area is the amount,
-  packed into a wide cluster; categories only). Tiles and Bubbles fill at 42% of the line's colour
+  category across months, with an average line), Tiles (treemap, a split category's tile a faint frame of
+  its colour holding its subcategories' tiles in the donut's tints) and Bubbles (circles whose area is the amount,
+  packed into a wide cluster; a split category is a faint circle of its colour holding its
+  subcategories' circles in the same tints). Tiles and Bubbles fill at 42% of the line's colour
   and lift the hovered one; they stay linked to the ranked list as the donut is. A long list
-  folds after seven lines into "N more". There the block keeps one size: side by side, the donut
-  has a 22rem column and the list one of at most 36rem, the two centred as one composition (the
-  other charts take the width the list leaves), and from `sm` the list is a box of eight lines, the
+  folds after seven lines into "N more". There the block keeps one size: side by side, the list
+  has a column of at most 28rem and every chart the rest, so switching the chart moves nothing and
+  each gets the same room (the donut and its readout centred in it), and from `sm` the list is a box of eight lines, the
   most it shows folded, centred beside the chart when shorter; an opened category scrolls inside
   that box, its subcategories scrolled into view, instead of growing the card. On a phone the list
   is as long as its lines.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { packBounds, packCircles } from "./bubble-pack.ts";
+import { encloseCircles, packBounds, packCircles } from "./bubble-pack.ts";
 
 describe("bubble packing", () => {
   const radii = [10, 40, 25, 25, 5, 18];
@@ -22,5 +22,13 @@ describe("bubble packing", () => {
     const box = packBounds(circles);
     expect(box.maxX - box.minX).toBeGreaterThan(box.maxY - box.minY);
     expect(packCircles(radii, { gap: 2 })).toEqual(circles);
+  });
+
+  it("encloses a group with room to spare around each circle", () => {
+    const around = encloseCircles(circles, 3);
+    for (const c of circles)
+      expect(Math.hypot(c.x - around.x, c.y - around.y) + c.r + 3).toBeLessThanOrEqual(
+        around.r + 1e-6,
+      );
   });
 });

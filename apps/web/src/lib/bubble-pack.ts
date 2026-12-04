@@ -62,3 +62,16 @@ export function packBounds(circles: readonly PackedCircle[]) {
   }
   return { minX, maxX, minY, maxY };
 }
+
+/**
+ * A circle around packed circles, `pad` clear of each: centred on their bounding box, so a group
+ * packed round its largest circle sits in the middle of it. Not the smallest such circle, but
+ * close to it for a cluster packed with `stretch` 1.
+ */
+export function encloseCircles(circles: readonly PackedCircle[], pad = 0) {
+  const box = packBounds(circles);
+  const x = (box.minX + box.maxX) / 2;
+  const y = (box.minY + box.maxY) / 2;
+  const r = Math.max(0, ...circles.map((c) => Math.hypot(c.x - x, c.y - y) + c.r)) + pad;
+  return { x, y, r };
+}

@@ -1,5 +1,6 @@
 import { defineChart } from "@tanstack/charts";
 import { treemap } from "@tanstack/charts/hierarchy/treemap";
+import { decorative } from "@tanstack/charts/mark/decorative";
 import { Chart } from "@tanstack/charts/react/tooltip";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { portal } from "@tanstack/charts/tooltip/portal";
@@ -14,8 +15,8 @@ import { SliceTooltip } from "./slice-tooltip.tsx";
 
 // Tiles (DESIGN.md, Charts): a treemap where a tile's area is its amount, in the line's colour at a
 // low tint with the name on it when it fits. A category with subcategories is split into them
-// inside its own tile, in the tints the donut's outer ring uses; the gap between categories is wider
-// than the one inside a category. Hover lifts the tile and its category and dims the rest.
+// inside its own tile, in the tints the donut's outer ring uses, and its tile stays as a faint frame
+// round them, so they read as its parts. Hover lifts the tile and its category and dims the rest.
 
 interface TileRow {
   readonly id: string;
@@ -23,6 +24,9 @@ interface TileRow {
   readonly amount: number;
   readonly slice: BreakdownSlice | null;
 }
+
+/** How far a split category's subcategories sit inside its tile, and every tile from the edge. */
+const SUB_INSET = 6;
 
 const sliceOfNode = (node: { data: TileRow | null }) => node.data?.slice ?? null;
 
@@ -57,10 +61,15 @@ export function Tiles({
     };
     const root = "\u0000root";
     const rows: TileRow[] = [{ id: root, parent: null, amount: 0, slice: null }];
+    // the categories alone, each as large as all it holds: tiled with the same paddings, they land
+    // exactly where the split categories' inner nodes do, so they frame their subcategories
+    const frames: TileRow[] = [{ id: root, parent: null, amount: 0, slice: null }];
+    const split = new Set<string>();
     for (const item of items) {
       if (item.total.units <= 0) continue;
       const children = item.children.filter((c) => c.total.units > 0);
-      // a category that is split is an inner node: only its subcategories are drawn
+      if (children.length > 0) split.add(item.key);
+      // a category that is split is an inner node: its subcategories are the tiles
       rows.push({
         id: item.key,
         parent: root,
@@ -69,16 +78,37 @@ export function Tiles({
       });
       for (const c of children)
         rows.push({ id: c.key, parent: item.key, amount: fromUnits(c.total.units), slice: c });
+      frames.push({
+        id: item.key,
+        parent: root,
+        amount:
+          children.length > 0
+            ? children.reduce((sum, c) => sum + fromUnits(c.total.units), 0)
+            : fromUnits(item.total.units),
+        slice: item,
+      });
     }
+    const layout = { nodeId: "id", parentId: "parent", value: "amount", paddingInner: 2 } as const;
     return defineChart({
       marks: [
+        // a split category's own tile, faint in its colour, its subcategories inset inside it
+        decorative(
+          treemap(frames, {
+            ...layout,
+            paddingOuter: SUB_INSET,
+            radius: 12,
+            inset: 0,
+            fill: (node) => {
+              const slice = sliceOfNode(node);
+              return slice && split.has(slice.key) ? slice.color : "none";
+            },
+            fillOpacity: 0.14,
+          }),
+        ),
         treemap(rows, {
-          nodeId: "id",
-          parentId: "parent",
-          value: "amount",
-          paddingInner: 2,
-          paddingOuter: 2,
-          radius: 10,
+          ...layout,
+          paddingOuter: SUB_INSET,
+          radius: 8,
           inset: 0,
           fill: (node) => sliceOfNode(node)?.color ?? "var(--chart-4)",
           fillOpacity: 0.42,

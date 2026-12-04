@@ -79,6 +79,7 @@ function BreakdownControls() {
       <SegmentedControl
         aria-label={m.analytics_kind()}
         values={BREAKDOWN_KINDS}
+        className="max-sm:w-full"
         value={search.kind ?? "expense"}
         onValueChange={(next) =>
           void navigate({

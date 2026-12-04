@@ -142,6 +142,7 @@ function BudgetControls() {
       <SegmentedControl
         aria-label={m.analytics_kind()}
         values={["expense", "income"] as const}
+        className="max-sm:w-full"
         value={search.kind ?? "expense"}
         onValueChange={(next) =>
           void navigate({

@@ -7,7 +7,9 @@ import { cn } from "cn";
 //
 // On a phone the page runs to the screen's edges and keeps the 8px gutter (`--page-gutter`) as
 // its own padding, so the scroll indicator draws in the gutter, not over the cards, and the
-// content scrolls right up to the bottom bar.
+// content scrolls right up to the bottom bar. Where the shell floats New transaction over the
+// screen it sets `--fab-clearance`, and the page ends that much lower, so the last card scrolls
+// clear of the button.
 //
 //   <Page>
 //     <PageHeader>
@@ -33,8 +35,11 @@ function Page({
     <div
       data-slot="page"
       className={cn(
-        "relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-sm:gap-2 max-sm:px-(--page-gutter) max-sm:pb-(--page-gutter) max-sm:[--page-gutter:--spacing(2)]",
-        scroll ? "overflow-y-auto *:shrink-0" : "overflow-hidden",
+        "relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-sm:gap-2 max-sm:px-(--page-gutter) max-sm:[--page-gutter:--spacing(2)]",
+        // a list that scrolls inside its card clears the floating button itself
+        scroll
+          ? "overflow-y-auto *:shrink-0 max-sm:pb-[calc(var(--page-gutter)+var(--fab-clearance,0px))]"
+          : "overflow-hidden max-sm:pb-(--page-gutter)",
         className,
       )}
       {...props}

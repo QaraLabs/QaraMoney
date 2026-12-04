@@ -164,7 +164,10 @@ function SummaryToggle() {
   );
 }
 
-/** New transaction, a link so it opens in a new tab too; it ends the search's row. */
+/**
+ * New transaction, a link so it opens in a new tab too; it ends the search's row. Not on a phone,
+ * where the shell floats it over every screen.
+ */
 function NewTransaction() {
   const caps = useShortcutCaps();
   return (
@@ -173,7 +176,7 @@ function NewTransaction() {
         <Link to="/transactions" search={(prev) => ({ ...prev, open: "new", copy: undefined })} />
       }
       nativeButton={false}
-      className="shrink-0"
+      className="shrink-0 max-sm:hidden"
     >
       <PlusIcon data-icon="inline-start" />
       {m.tx_new_short()}

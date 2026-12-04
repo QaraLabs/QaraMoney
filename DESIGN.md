@@ -223,12 +223,18 @@ Three zones, left to right:
   screen title names the place, a phone has no keyboard to drive the menu, and sync is in
   Settings. Key caps are not shown on a touch-first device. The demo note is one line: "Demo
   data" and "Leave".
+- **New transaction on a phone.** One 48px primary button with a plus floats over the bottom
+  right corner of the screen, 16px from the side and 12px above the bar, on every screen but
+  Settings (with Categories and Payees) and the token. It opens the editor as the bottom sheet,
+  so adding is one tap from anywhere and the bar keeps its five screens. It is a floating layer
+  and takes the shadow (`Button`, `floating`). A page ends 60px lower under it, so the last card
+  or row scrolls clear of the button. Transactions does not repeat New in its own rows on a phone.
 - **The phone page.** Each screen is a `Page` (`components/page.tsx`) that runs to the screen's
   sides and keeps the 8px gutter as its own padding, so the native scroll indicator draws in the
   gutter, never over a card, and the content scrolls up to the bar. Everything sits on the
   gutter's two edges: the title, every row of controls, every card; no row adds a padding of its
   own. The rhythm is the same on every screen: the demo note, 16px, the title row (one control
-  tall, with an action such as New at its end), then each row of controls and each card 8px
+  tall, with a screen's own action at its end), then each row of controls and each card 8px
   apart. Controls never sit beside the title on a phone (`PageHeaderControls`): they take
   full-width rows under it, so a header has the same shape in every language. A row's main
   control fills it: the month picker, the search, a tab switch whose segments share the width;
@@ -394,7 +400,7 @@ Fixed sizes: `h-row` 56px (40px chip, `size-chip`), `h-row-compact` 48px (32px c
 `size-chip-sm`), controls `h-control` 40px and `h-control-sm` 36px small (36 and 32px on a phone,
 the same token one step down), rail buttons 48px, `w-rail` 72px,
 `w-panel` 340px, `w-strip` 64px, `w-pane` 420px. Surfaces have no shadow; only floating layers (menus, popovers,
-toasts, dialogs) take `shadow-2xl`, and in dark they also step up to `surface-high`.
+toasts, dialogs, the phone's New transaction button) take `shadow-2xl`, and in dark they also step up to `surface-high`.
 
 One control height. Every control in a page header or a toolbar is exactly one `h-control` tall:
 buttons (New), the search field, segmented controls, selects, a menu's trigger, the month picker

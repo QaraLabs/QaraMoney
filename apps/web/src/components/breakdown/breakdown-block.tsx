@@ -40,8 +40,9 @@ import { Tiles } from "./tiles.tsx";
 // when the block is wide enough, the list under the chart when it is not.
 //
 // `steady` keeps the block one size whatever it shows (Breakdown, where a card sits beside it):
-// the donut and its readout take a column of their width beside the list, the two centred as one, the other charts the
-// width the list leaves. From `sm` the list is a box of eight lines, the most it shows folded, so
+// every chart takes the same column, the width the list of at most 28rem leaves, so switching the
+// chart moves nothing and tiles and bubbles get the room the donut does; the donut and its readout
+// sit centred in it. From `sm` the list is a box of eight lines, the most it shows folded, so
 // a month or a chart type of fewer lines changes no height, and an opened category scrolls inside
 // it instead of growing it. On a phone, where an inner scroller would fight the page's and empty
 // rows would leave a band of nothing, the list is as long as its lines.
@@ -110,11 +111,9 @@ export function BreakdownBlock({
         className={cn(
           "grid items-center gap-6",
           steady
-            ? // one composition: the list no wider than its rows read well; the donut in a column
-              // of its own width, the two centred; a chart that reads across takes what is left
-              wide
-              ? "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]"
-              : "@3xl:grid-cols-[auto_minmax(0,36rem)] @3xl:justify-center"
+            ? // one split whatever the chart, so switching it moves neither the list nor the
+              // chart's edge: the list no wider than its rows read well, the chart the rest
+              "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]"
             : wide
               ? "@3xl:grid-cols-[minmax(0,1fr)_26rem]"
               : "@[44rem]:grid-cols-[auto_minmax(0,1fr)]",
@@ -143,7 +142,12 @@ export function BreakdownBlock({
             // The readout beside the ring, not in its hole: a total of seven figures and a long
             // name do not fit in a hole, and beside it they need not shrink. It is at least as
             // wide as a large total, so hovering from line to line moves nothing.
-            <div className="flex items-center gap-6 max-[400px]:flex-col max-[400px]:items-start">
+            <div
+              className={cn(
+                "flex items-center gap-6 max-[400px]:flex-col max-[400px]:items-start",
+                steady && "@3xl:justify-center",
+              )}
+            >
               <div className="shrink-0" style={{ width: donutSize, height: donutSize }}>
                 <Donut
                   items={items}

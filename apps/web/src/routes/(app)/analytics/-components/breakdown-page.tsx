@@ -2,13 +2,12 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
+import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
-import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent } from "#/components/ui/card.tsx";
-import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
 import { currentMonth, shiftMonth, type Month } from "#/lib/month.ts";
@@ -16,7 +15,6 @@ import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { BREAKDOWN_KINDS } from "../-lib/view.ts";
 import { BreakdownContent } from "./breakdown-content.tsx";
 import { BreakdownSkeleton } from "./breakdown-layout.tsx";
 
@@ -63,7 +61,7 @@ export function BreakdownPage() {
 
 // The page's controls (DESIGN.md, Breakdown): only what changes the whole page, expenses or income
 // beside the month. The View menu changes only the chart, so it sits in the chart's card. On a
-// phone they take the row under the title, the month the next one, full width.
+// phone they take the row under the title, the month the next one, both full width.
 function BreakdownControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -76,21 +74,16 @@ function BreakdownControls() {
 
   return (
     <PageHeaderControls>
-      <SegmentedControl
-        aria-label={m.analytics_kind()}
-        values={BREAKDOWN_KINDS}
-        className="max-sm:w-full"
-        value={search.kind ?? "expense"}
-        onValueChange={(next) =>
+      <KindSwitch
+        kind={search.kind ?? "expense"}
+        onKindChange={(next) =>
           void navigate({
             search: (prev) => ({ ...prev, kind: next === "expense" ? undefined : next }),
             replace: true,
           })
         }
-      >
-        <ToggleGroupItem value="expense">{m.overview_expenses()}</ToggleGroupItem>
-        <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
-      </SegmentedControl>
+        className="max-sm:w-full"
+      />
       <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
     </PageHeaderControls>
   );

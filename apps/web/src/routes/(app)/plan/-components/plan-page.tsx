@@ -2,6 +2,7 @@ import { CaretLeftIcon, CaretRightIcon, PlusIcon, WarningIcon } from "@phosphor-
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
+import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
@@ -47,8 +48,10 @@ export function PlanPage() {
   return (
     <Page>
       <PageHeader>
-        <PageHeaderTitle>{m.nav_plan()}</PageHeaderTitle>
-        <PageHeaderControls>
+        {/* The view switch sits beside the title, so it stays where it is while the controls at
+            the row's end change with the view. */}
+        <PageHeaderTitle className="sm:mr-0">{m.nav_plan()}</PageHeaderTitle>
+        <PageHeaderControls className="sm:mr-auto">
           <SegmentedControl
             aria-label={m.plan_view()}
             values={["operations", "budget", "year"] as const}
@@ -65,9 +68,17 @@ export function PlanPage() {
             <ToggleGroupItem value="budget">{m.plan_budget()}</ToggleGroupItem>
             <ToggleGroupItem value="year">{m.plan_year()}</ToggleGroupItem>
           </SegmentedControl>
-          {view === "budget" && <BudgetControls />}
-          {view === "year" && <YearControls />}
         </PageHeaderControls>
+        {view === "budget" && (
+          <PageHeaderControls>
+            <BudgetControls />
+          </PageHeaderControls>
+        )}
+        {view === "year" && (
+          <PageHeaderControls>
+            <YearControls />
+          </PageHeaderControls>
+        )}
         {view === "operations" && (
           <PageHeaderActions>
             <Button onClick={() => open("new")}>
@@ -127,7 +138,8 @@ export function PlanPage() {
   );
 }
 
-// The budget's side and month, as Breakdown has them, with the same `[` `]` shortcuts.
+// The budget's side and month, as Breakdown has them, with the same shortcuts: `\` and
+// `[` `]`.
 function BudgetControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -139,22 +151,23 @@ function BudgetControls() {
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)));
   return (
     <div className="flex items-center gap-2 max-sm:contents">
-      <SegmentedControl
-        aria-label={m.analytics_kind()}
-        values={["expense", "income"] as const}
-        className="max-sm:w-full"
-        value={search.kind ?? "expense"}
-        onValueChange={(next) =>
+      <KindSwitch
+        kind={search.kind ?? "expense"}
+        onKindChange={(next) =>
           void navigate({
             search: (prev) => ({ ...prev, kind: next === "income" ? "income" : undefined }),
             replace: true,
           })
         }
-      >
-        <ToggleGroupItem value="expense">{m.overview_expenses()}</ToggleGroupItem>
-        <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
-      </SegmentedControl>
-      <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+        className="max-sm:w-full"
+      />
+      {/* On a phone the month takes the row under the view switch, where Year has its year, so
+          the picker stays put between the two views. */}
+      <MonthPicker
+        month={month}
+        onMonthChange={show}
+        className="max-sm:order-first max-sm:w-full"
+      />
     </div>
   );
 }

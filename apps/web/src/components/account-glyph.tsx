@@ -19,7 +19,7 @@ import { bankLogoUrl } from "#/lib/bank-logo.ts";
 // mark), 28px so shapes with a round ground of their own and bare ones weigh the same in a column;
 // cash never does. Any other account, or a logo that fails to load, shows the glyph of what it is
 // (cash, a card, a bank account, a deposit, a loan, a wallet), bare and in muted ink, as ZenMoney
-// draws it; savings in the savings colour. It is decorative: the row's text names the account.
+// draws it; savings a piggy bank, in the same ink. It is decorative: the row's text names the account.
 
 // Logos drawn in near-black with no ground of their own, which vanish on the dark surface: they
 // take a fine light outline there (`--logo-halo`, nothing in the light theme). Logos in dark
@@ -58,8 +58,7 @@ function AccountGlyph({
       data-slot="account-glyph"
       aria-hidden
       className={cn(
-        "flex size-chip-sm shrink-0 items-center justify-center",
-        savings ? "text-savings" : "text-muted-foreground",
+        "flex size-chip-sm shrink-0 items-center justify-center text-muted-foreground",
         className,
       )}
     >

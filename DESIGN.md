@@ -136,7 +136,7 @@ single-colour version is for places where gold cannot be used.
 3. **Color means one thing.** Green is money earned. Red is a negative balance or an overspend.
    Blue is money moving between your own accounts, putting it into savings included. Gold is
    money taken out of savings, the one move worth a second look; it is also the Savings screen's
-   own line and the savings glyph. Expenses are plain ink, because spending is the normal case and
+   own line. Expenses are plain ink, because spending is the normal case and
    should not shout.
 4. **Charts answer on hover.** Every chart has a crosshair and a tooltip with the exact figures and
    their breakdown. A chart that cannot be read exactly is decoration.
@@ -162,7 +162,7 @@ Three zones, left to right:
   `⌘B` and the command menu; the width change is quick (200ms), not animated under reduced
   motion, and the main zone reflows. The strip holds one 48px button per account with its 32px
   logo or glyph, in the panel's groups and order, a short rule between groups and no titles or
-  totals; savings glyphs are gold, the selected account sits on the `selected` square, and Debts
+  totals; the selected account sits on the `selected` square, and Debts
   show a person glyph per person. A button does what its row does. Hover or
   focus opens a card to the right: the name and native balance, and for another currency a muted
   line with the converted amount and its rate date; a hidden group shows dots. The strip scrolls
@@ -180,7 +180,7 @@ Three zones, left to right:
   permission, `NOTICE.md`), drawn bare at its own shape and 28px, with no circle or backing behind
   it and nothing cut away (on the dark surface the few near-black logos take a fine light
   outline, `--logo-halo`, so they read); cash, an account without a logo, a logo that fails to load and a person
-  in Debts show a glyph by type, bare in muted ink (savings in the savings colour), with no chip.
+  in Debts show a glyph by type, bare in muted ink (a piggy bank for savings), with no chip.
   The same mark stands for an account wherever it is listed. Then the name, and the native
   balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main
   zone and is stored in the URL; selecting it again clears it.

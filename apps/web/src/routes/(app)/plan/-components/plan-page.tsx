@@ -47,8 +47,10 @@ export function PlanPage() {
   return (
     <Page>
       <PageHeader>
-        <PageHeaderTitle>{m.nav_plan()}</PageHeaderTitle>
-        <PageHeaderControls>
+        {/* The view switch sits beside the title, so it stays where it is while the controls at
+            the row's end change with the view. */}
+        <PageHeaderTitle className="sm:mr-0">{m.nav_plan()}</PageHeaderTitle>
+        <PageHeaderControls className="sm:mr-auto">
           <SegmentedControl
             aria-label={m.plan_view()}
             values={["operations", "budget", "year"] as const}
@@ -65,9 +67,17 @@ export function PlanPage() {
             <ToggleGroupItem value="budget">{m.plan_budget()}</ToggleGroupItem>
             <ToggleGroupItem value="year">{m.plan_year()}</ToggleGroupItem>
           </SegmentedControl>
-          {view === "budget" && <BudgetControls />}
-          {view === "year" && <YearControls />}
         </PageHeaderControls>
+        {view === "budget" && (
+          <PageHeaderControls>
+            <BudgetControls />
+          </PageHeaderControls>
+        )}
+        {view === "year" && (
+          <PageHeaderControls>
+            <YearControls />
+          </PageHeaderControls>
+        )}
         {view === "operations" && (
           <PageHeaderActions>
             <Button onClick={() => open("new")}>

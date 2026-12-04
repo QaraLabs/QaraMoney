@@ -899,8 +899,10 @@ Everything is shown in one display currency with daily historical rates.
 ### Plans
 
 ZenMoney's own planned operations and budgets, so its apps show the same. One page, `/plan`, with
-a switch in the title row between Planned, Budget and Year; Option and 6 opens it, and on a phone it is
-in More.
+a switch between Planned, Budget and Year; Option and 6 opens it, and on a phone it is in More.
+The switch sits right after the title, not at the row's end, so it stays put while what follows
+it changes with the view: New plan, the budget's side and month, or the year. On a phone it is
+the row under the title, and the view's controls take the rows after it.
 
 - **Planned.** Coming up: every planned operation due in the next month, overdue ones first under
   an Overdue heading in the negative colour, then by day. Each is a transaction row with two quiet

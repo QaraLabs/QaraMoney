@@ -1,15 +1,9 @@
-import { PlusIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon } from "@phosphor-icons/react";
+import { cn } from "cn";
 import { useMemo } from "react";
 
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
-import {
-  FilterChip,
-  FilterChipLabel,
-  FilterChipRemove,
-  FilterChipTrigger,
-} from "#/components/filter-chip.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
-import { Button } from "#/components/ui/button.tsx";
 import {
   Combobox,
   ComboboxContent,
@@ -29,56 +23,59 @@ import type { CategoryOption } from "../lib/options.ts";
 
 type OptionsById = ReadonlyMap<string, CategoryOption>;
 
-// The categories of an expense or an income, under its amount: a chip for each, with its ZenMoney
-// icon, then a button that opens the list to pick one or add another (ZenMoney keeps several on a
-// transaction; the first is the category reports count it under). A chip opens the same list to
-// swap its category in place, so the first stays first; its cross removes it.
+/** How many categories sit beside More; a transaction with more than that shows all of its own. */
+const TILES = 4;
+
+// The categories of an expense or an income, under its amount: a row of tiles, each a category's
+// ZenMoney icon over its name, then More. The chosen ones come first (ZenMoney keeps several on a
+// transaction; the first is the category reports count it under), then the likeliest for what has
+// been typed (`suggested`, lib/suggest.ts), then the list's own order while there is no history.
+// A tile is a toggle: a press picks its category, another drops it. More opens the whole list, to
+// find one that is not on a tile or to pick several.
 export function EditorCategories({
   ledger,
   options,
+  suggested,
   value,
   onValueChange,
 }: {
   ledger: Ledger;
   options: readonly CategoryOption[];
+  /** Category ids, likeliest first. */
+  suggested: readonly string[];
   value: readonly string[];
   onValueChange: (value: string[]) => void;
 }) {
   const byId = useMemo<OptionsById>(() => new Map(options.map((o) => [o.value, o])), [options]);
   const labelOf = (id: string) => byId.get(id)?.label ?? "";
-  const empty = value.length === 0;
+  const tiles = [
+    ...new Set([
+      ...value,
+      ...suggested,
+      ...options.filter((o) => o.parent === null).map((o) => o.value),
+    ]),
+  ]
+    .filter((id) => byId.has(id))
+    .slice(0, Math.max(TILES, value.length));
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      {value.map((id) => {
+    <div className="grid grid-cols-5 gap-1">
+      {tiles.map((id) => {
         const tag = ledger.tagsById.get(id);
+        const chosen = value.includes(id);
         return (
-          <FilterChip key={id}>
-            <Combobox
-              // the chip's own category and the ones not chosen yet
-              items={options
-                .filter((o) => o.value === id || !value.includes(o.value))
-                .map((o) => o.value)}
-              itemToStringLabel={labelOf}
-              value={id}
-              onValueChange={(next: string | null) => {
-                if (next) onValueChange(value.map((other) => (other === id ? next : other)));
-              }}
-            >
-              <ComboboxTrigger
-                showIcon={false}
-                aria-label={m.editor_category_replace({ name: labelOf(id) })}
-                render={<FilterChipTrigger />}
-              >
-                {tag && <CategoryMark tag={tag} ledger={ledger} />}
-                <FilterChipLabel>{labelOf(id)}</FilterChipLabel>
-              </ComboboxTrigger>
-              <CategoryPopup ledger={ledger} byId={byId} />
-            </Combobox>
-            <FilterChipRemove
-              aria-label={m.editor_category_remove({ name: labelOf(id) })}
-              onClick={() => onValueChange(value.filter((other) => other !== id))}
-            />
-          </FilterChip>
+          <button
+            key={id}
+            type="button"
+            aria-pressed={chosen}
+            aria-label={labelOf(id)}
+            className={tile({ chosen })}
+            onClick={() =>
+              onValueChange(chosen ? value.filter((other) => other !== id) : [...value, id])
+            }
+          >
+            {tag && <CategoryMark tag={tag} ledger={ledger} size="default" />}
+            <span className="w-full truncate">{byId.get(id)?.title}</span>
+          </button>
         );
       })}
       <Combobox
@@ -90,17 +87,13 @@ export function EditorCategories({
       >
         <ComboboxTrigger
           showIcon={false}
-          render={
-            <Button
-              type="button"
-              variant="secondary"
-              size={empty ? "default" : "icon"}
-              aria-label={empty ? undefined : m.editor_category_add()}
-            />
-          }
+          aria-label={m.editor_category_all()}
+          className={tile({ chosen: false })}
         >
-          <PlusIcon data-icon={empty ? "inline-start" : undefined} />
-          {empty && m.editor_category()}
+          <IconChip>
+            <DotsThreeIcon />
+          </IconChip>
+          <span className="w-full truncate">{m.editor_category_more()}</span>
         </ComboboxTrigger>
         <CategoryPopup ledger={ledger} byId={byId} />
       </Combobox>
@@ -108,7 +101,14 @@ export function EditorCategories({
   );
 }
 
-/** The searchable list a chip or the add button opens, as wide as a row of the editor. */
+/** A tile: the chip over a one-line name, on the `selected` fill once its category is chosen. */
+const tile = ({ chosen }: { chosen: boolean }) =>
+  cn(
+    "flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2 text-center type-label transition-colors outline-none hover:bg-accent hover:text-foreground",
+    chosen ? "bg-selected text-foreground" : "text-muted-foreground",
+  );
+
+/** The searchable list More opens, as wide as a row of the editor. */
 function CategoryPopup({ ledger, byId }: { ledger: Ledger; byId: OptionsById }) {
   return (
     <ComboboxContent className="w-72">
@@ -140,10 +140,18 @@ function CategoryList({ ledger, byId }: { ledger: Ledger; byId: OptionsById }) {
   );
 }
 
-/** A category's 32px chip in its colour, in the chips and their list. */
-function CategoryMark({ tag, ledger }: { tag: Tag; ledger: Ledger }) {
+/** A category's chip in its colour: 40px on a tile, 32px in the list. */
+function CategoryMark({
+  tag,
+  ledger,
+  size = "sm",
+}: {
+  tag: Tag;
+  ledger: Ledger;
+  size?: "default" | "sm";
+}) {
   return (
-    <IconChip size="sm" color={categoryColor(tag, ledger.tagsById)}>
+    <IconChip size={size} color={categoryColor(tag, ledger.tagsById)}>
       <CategoryGlyph tag={tag} tagsById={ledger.tagsById} label={tag.title} />
     </IconChip>
   );

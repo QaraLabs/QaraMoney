@@ -14,6 +14,8 @@ import { isoDate } from "#/lib/month.ts";
 // opening a calendar in the reader's language with the week starting on Monday. Picking a day
 // closes it. `variant="filled"` is the field on the raised fill, in a stack of rows without labels
 // over them; children follow the date at the field's end, muted (the transaction editor's time).
+// `action` is a small button inside the field's end that sets a date in one press (the editor's
+// Yesterday): a button cannot hold a button, so it lies over the field, which keeps its width free.
 //
 //   <DatePicker id="date" value={date} onValueChange={setDate} />
 
@@ -22,45 +24,67 @@ function DatePicker({
   value,
   onValueChange,
   variant = "outline",
+  action,
   children,
 }: {
   id?: string;
   value: Date;
   onValueChange: (date: Date) => void;
   variant?: "outline" | "filled";
+  action?: { label: string; onClick: () => void };
   children?: React.ReactNode;
 }) {
   const locale = useSelector(localeAtom);
   const [open, setOpen] = useState(false);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            id={id}
-            variant={variant === "filled" ? "secondary" : "outline"}
-            className="w-full justify-start font-normal"
+    <div className="relative">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={
+            <Button
+              id={id}
+              variant={variant === "filled" ? "secondary" : "outline"}
+              className="w-full min-w-0 justify-start font-normal"
+            />
+          }
+        >
+          <CalendarBlankIcon data-icon="inline-start" className="text-muted-foreground" />
+          <span className="truncate">{formatDate(isoDate(value), locale)}</span>
+          {children && (
+            <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">{children}</span>
+          )}
+          {action && (
+            <span aria-hidden className="invisible shrink-0 px-2.5 text-xs font-medium">
+              {action.label}
+            </span>
+          )}
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0">
+          <Calendar
+            mode="single"
+            required
+            selected={value}
+            defaultMonth={value}
+            onSelect={(date) => {
+              onValueChange(date);
+              setOpen(false);
+            }}
+            {...calendarOptions(locale)}
           />
-        }
-      >
-        <CalendarBlankIcon data-icon="inline-start" className="text-muted-foreground" />
-        {formatDate(isoDate(value), locale)}
-        {children && <span className="ml-auto text-muted-foreground tabular-nums">{children}</span>}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
-        <Calendar
-          mode="single"
-          required
-          selected={value}
-          defaultMonth={value}
-          onSelect={(date) => {
-            onValueChange(date);
-            setOpen(false);
-          }}
-          {...calendarOptions(locale)}
-        />
-      </PopoverContent>
-    </Popover>
+        </PopoverContent>
+      </Popover>
+      {action && (
+        <Button
+          type="button"
+          variant="quiet"
+          size="xs"
+          className="absolute inset-y-0 right-1.5 my-auto"
+          onClick={action.onClick}
+        >
+          {action.label}
+        </Button>
+      )}
+    </div>
   );
 }
 

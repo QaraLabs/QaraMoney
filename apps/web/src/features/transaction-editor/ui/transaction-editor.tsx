@@ -95,6 +95,7 @@ import {
   useDeleteTransaction,
   useSaveTransaction,
   useTransaction,
+  useTransactions,
   type Transaction,
 } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -122,7 +123,8 @@ import { parseReceipt } from "../lib/receipt.ts";
 import { canSplit } from "../lib/split.ts";
 import { EditorAccount } from "./editor-account.tsx";
 import { EditorCategories } from "./editor-categories.tsx";
-import { EditorKindMenu } from "./editor-kind-menu.tsx";
+import { EditorDebtSide, EditorKind } from "./editor-kind.tsx";
+import { suggestCategories } from "../lib/suggest.ts";
 import { ReceiptScanner } from "./receipt-scanner.tsx";
 import { ReceiptDialog, ReceiptItems } from "./receipt-view.tsx";
 import { SplitDialog } from "./split-dialog.tsx";
@@ -149,6 +151,12 @@ export function problemMessage(problem: EditorProblem): string {
 }
 
 /** Whether a typed amount is a sum to work out rather than a plain number. */
+/** As many suggestions as the tiles can ever show. */
+const SUGGESTIONS = 8;
+/** History older than a year no longer says what the reader buys: its votes have faded to nothing. */
+const suggestionsSince = (now: Date) =>
+  new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+
 const isExpression = (text: string) => /[+\-*/×÷()]/.test(text.trim().replace(/^[-−]/, ""));
 
 /**
@@ -309,6 +317,30 @@ function EditorForm({
     [ledger, kind, values.categories, locale],
   );
 
+  // the tiles under the amount: this reader's usual categories, re-ranked by what has been typed
+  const now = useMemo(() => new Date(), []);
+  const history = useTransactions({ from: isoDate(suggestionsSince(now)) }).data;
+  const typed = evaluateAmount(values.amount);
+  const likely = useMemo(
+    () =>
+      history && (kind === "expense" || kind === "income")
+        ? suggestCategories(
+            history,
+            ledger,
+            {
+              kind,
+              amount:
+                typed !== null && typed > 0 ? { units: typed, instrument: amountInstrument } : null,
+              payee: values.payee,
+              today: now,
+            },
+            SUGGESTIONS,
+          )
+        : [],
+    [history, ledger, kind, typed, amountInstrument, values.payee, now],
+  );
+  const yesterday = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+
   const payees = useMemo(() => {
     const list = ledger.merchants
       .map((merchant) => ({ value: payeeValue.merchant(merchant.id), label: merchant.title }))
@@ -406,16 +438,10 @@ function EditorForm({
       }}
     >
       <div className="flex items-center gap-1 px-6 pt-5 pb-2 max-sm:px-4">
-        <form.Field name="kind">
-          {(field) => (
-            <EditorKindMenu
-              value={field.state.value}
-              kinds={kinds}
-              onValueChange={field.handleChange}
-            />
-          )}
-        </form.Field>
-        <span className="flex-1" />
+        {/* the head names the editor and holds its menu and close; the kind is the form's first field */}
+        <h2 className="mr-auto min-w-0 truncate type-title">
+          {original ? m.editor_title_edit() : m.editor_title_new()}
+        </h2>
         {original && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -495,6 +521,16 @@ function EditorForm({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-2 pb-3 max-sm:px-4">
         <FieldGroup className="gap-2">
+          <form.Field name="kind">
+            {(field) => (
+              <EditorKind
+                value={field.state.value}
+                kinds={kinds}
+                onValueChange={field.handleChange}
+                className="w-full"
+              />
+            )}
+          </form.Field>
           {kind === "transfer" ? (
             <>
               <form.Field name="from">
@@ -612,6 +648,17 @@ function EditorForm({
             </>
           ) : (
             <>
+              {debt && (
+                <form.Field name="kind">
+                  {(field) => (
+                    <EditorDebtSide
+                      value={kind}
+                      onValueChange={field.handleChange}
+                      className="mx-auto"
+                    />
+                  )}
+                </form.Field>
+              )}
               <form.Field name="amount">
                 {(field) => {
                   const error = errorOf(field.state.meta.errors);
@@ -668,10 +715,11 @@ function EditorForm({
               {!debt && (
                 <form.Field name="categories">
                   {(field) => (
-                    <div className="pb-4">
+                    <div className="pb-2">
                       <EditorCategories
                         ledger={ledger}
                         options={categories}
+                        suggested={likely}
                         value={field.state.value}
                         onValueChange={field.handleChange}
                       />
@@ -742,6 +790,15 @@ function EditorForm({
                   variant="filled"
                   value={dateOf(field.state.value)}
                   onValueChange={(date) => field.handleChange(isoDate(date))}
+                  // one press for the other day most entries are for; gone once it is the date
+                  action={
+                    field.state.value === yesterday
+                      ? undefined
+                      : {
+                          label: m.editor_yesterday(),
+                          onClick: () => field.handleChange(yesterday),
+                        }
+                  }
                 >
                   {/* ZenMoney keeps a day, not a time: the time is when the row was made */}
                   {original && formatTime(original.created, locale)}

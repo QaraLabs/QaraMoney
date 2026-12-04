@@ -9999,6 +9999,7 @@
                       "id": "VlTow",
                       "name": "Body",
                       "width": "fill_container",
+                      "height": "fit_content(646)",
                       "gap": 8,
                       "children": [
                         {
@@ -10952,119 +10953,204 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Vx7dd",
+                          "id": "E7hWj",
                           "name": "Editor",
+                          "clip": true,
                           "width": 400,
+                          "height": "fill_container",
                           "fill": "$surface",
                           "cornerRadius": 12,
                           "layout": "vertical",
-                          "gap": 20,
-                          "padding": 20,
+                          "gap": 16,
+                          "padding": [
+                            20,
+                            24
+                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "h2xo7",
-                              "name": "Editor header",
+                              "id": "vXOta",
+                              "name": "Header",
                               "width": "fill_container",
-                              "justifyContent": "space_between",
+                              "gap": 8,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "CtL01",
-                                  "name": "Type tabs",
-                                  "fill": "$surface-raised",
-                                  "cornerRadius": 8,
+                                  "id": "MBOFv",
+                                  "name": "Kind segmented",
+                                  "width": "fill_container",
+                                  "height": 36,
+                                  "cornerRadius": 18,
+                                  "stroke": "$outline",
+                                  "strokeWidth": 1,
                                   "padding": 2,
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "CdxPY",
-                                      "name": "Tab Expense",
+                                      "id": "AhwmF",
+                                      "name": "Seg Expense",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
                                       "fill": "$control-active",
-                                      "cornerRadius": 6,
-                                      "padding": [
-                                        5,
-                                        10
-                                      ],
+                                      "cornerRadius": 16,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "W0oFda",
-                                          "name": "Tab label Expense",
+                                          "id": "b2vuc",
+                                          "name": "Expense label",
                                           "fill": "$on-surface",
                                           "content": "Expense",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 12,
+                                          "fontSize": 13,
                                           "fontWeight": "500"
                                         }
                                       ]
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "rJjW7",
-                                      "name": "Tab Income",
+                                      "id": "xrtPT",
+                                      "name": "Seg Income",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
                                       "fill": "#00000000",
-                                      "cornerRadius": 6,
-                                      "padding": [
-                                        5,
-                                        10
-                                      ],
+                                      "cornerRadius": 16,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "bajcR",
-                                          "name": "Tab label Income",
+                                          "id": "iE9fg",
+                                          "name": "Income label",
                                           "fill": "$on-surface-variant",
                                           "content": "Income",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 12,
+                                          "fontSize": 13,
                                           "fontWeight": "500"
                                         }
                                       ]
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "C6N3p4",
-                                      "name": "Tab Transfer",
+                                      "id": "RcA49",
+                                      "name": "Seg Transfer",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
                                       "fill": "#00000000",
-                                      "cornerRadius": 6,
-                                      "padding": [
-                                        5,
-                                        10
-                                      ],
+                                      "cornerRadius": 16,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "S3llXS",
-                                          "name": "Tab label Transfer",
+                                          "id": "cRaxY",
+                                          "name": "Transfer label",
                                           "fill": "$on-surface-variant",
                                           "content": "Transfer",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 12,
+                                          "fontSize": 13,
                                           "fontWeight": "500"
                                         }
                                       ]
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "U3yWP",
-                                      "name": "Tab Debt",
+                                      "id": "I7UimV",
+                                      "name": "Seg Debt",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
                                       "fill": "#00000000",
-                                      "cornerRadius": 6,
-                                      "padding": [
-                                        5,
-                                        10
-                                      ],
+                                      "cornerRadius": 16,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "f3iiKq",
-                                          "name": "Tab label Debt",
+                                          "id": "i8JoW",
+                                          "name": "Debt label",
                                           "fill": "$on-surface-variant",
                                           "content": "Debt",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 12,
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "bFqNC",
+                                  "name": "x icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "x",
+                                  "library": "lucide",
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tBPGq",
+                              "name": "Body",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "EtwC4",
+                                  "name": "Amount",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "padding": [
+                                    14,
+                                    0,
+                                    10,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ywNNX",
+                                      "name": "Amount line",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Xizlk",
+                                          "name": "Sign",
+                                          "fill": "$on-surface",
+                                          "content": "−",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 40,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "MhEHR",
+                                          "name": "Amount value",
+                                          "fill": "$on-surface",
+                                          "content": "31 240",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 40,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "EFCqk",
+                                          "name": "Currency",
+                                          "fill": "$on-surface-variant",
+                                          "content": "₸",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 40,
                                           "fontWeight": "500"
                                         }
                                       ]
@@ -11073,231 +11159,298 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "mTSmC",
-                                  "name": "Close",
-                                  "gap": 6,
-                                  "alignItems": "center",
+                                  "id": "zmeLg",
+                                  "name": "Category tiles",
+                                  "width": "fill_container",
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    12,
+                                    0
+                                  ],
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "h7HZ8l",
-                                      "name": "Kbd Esc",
-                                      "fill": "$surface-raised",
-                                      "cornerRadius": 4,
+                                      "id": "O4abL",
+                                      "name": "Tile Household",
+                                      "width": "fill_container",
+                                      "fill": "$control-active",
+                                      "cornerRadius": 16,
+                                      "layout": "vertical",
+                                      "gap": 6,
                                       "padding": [
-                                        2,
-                                        5
+                                        8,
+                                        2
                                       ],
+                                      "alignItems": "center",
                                       "children": [
                                         {
+                                          "type": "frame",
+                                          "id": "j1zbm",
+                                          "name": "Chip",
+                                          "width": 44,
+                                          "height": 44,
+                                          "fill": "#4CC38A29",
+                                          "cornerRadius": 22,
+                                          "stroke": "#4CC38A",
+                                          "strokeWidth": 2,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "JwoPe",
+                                              "name": "house icon",
+                                              "width": 20,
+                                              "height": 20,
+                                              "icon": "house",
+                                              "library": "lucide",
+                                              "fill": "#4CC38A"
+                                            }
+                                          ]
+                                        },
+                                        {
                                           "type": "text",
-                                          "id": "jADCJ",
-                                          "name": "Kbd label Esc",
+                                          "id": "pykRy",
+                                          "name": "Household",
+                                          "fill": "$on-surface",
+                                          "content": "Household",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Cf9si",
+                                      "name": "Tile Groceries",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 16,
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        8,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "t0cWwv",
+                                          "name": "Chip",
+                                          "width": 44,
+                                          "height": 44,
+                                          "fill": "#4CC38A29",
+                                          "cornerRadius": 22,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "F8JN9",
+                                              "name": "shopping-basket icon",
+                                              "width": 20,
+                                              "height": 20,
+                                              "icon": "shopping-basket",
+                                              "library": "lucide",
+                                              "fill": "#4CC38A"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ZcvQO",
+                                          "name": "Groceries",
                                           "fill": "$on-surface-variant",
-                                          "content": "Esc",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 11,
+                                          "content": "Groceries",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
                                           "fontWeight": "normal"
                                         }
                                       ]
                                     },
                                     {
-                                      "type": "icon",
-                                      "id": "VYTyU",
-                                      "name": "x icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "x",
-                                      "library": "lucide",
-                                      "fill": "$on-surface-variant"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "SFaU7",
-                              "name": "Amount field",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8,
-                              "padding": [
-                                4,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "F7LY4y",
-                                  "name": "Amount line",
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "HVOLK",
-                                      "name": "Amount whole",
-                                      "fill": "$on-surface",
-                                      "content": "31 240",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 40,
-                                      "fontWeight": "500",
-                                      "letterSpacing": -1.2
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "CaUmH",
-                                      "name": "Amount minor",
-                                      "fill": "$on-surface-faint",
-                                      "content": ",00",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 40,
-                                      "fontWeight": "500",
-                                      "letterSpacing": -1.2
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "pqRTk",
-                                      "name": "Amount currency",
-                                      "fill": "$on-surface-variant",
-                                      "content": " ₸",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 40,
-                                      "fontWeight": "500",
-                                      "letterSpacing": -1.2
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "LjSwU",
-                                  "name": "Amount hint",
-                                  "fill": "$on-surface-faint",
-                                  "content": "Type math, like 25000+6240",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "eUJTy",
-                              "name": "Field Category",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "dLAk1",
-                                  "name": "Category label",
-                                  "fill": "$on-surface-variant",
-                                  "content": "Category",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Q6Jqx",
-                                  "name": "Category input",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$surface-raised",
-                                  "cornerRadius": 8,
-                                  "gap": 10,
-                                  "padding": [
-                                    0,
-                                    12
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "i5VMQs",
-                                      "name": "house icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "house",
-                                      "library": "lucide",
-                                      "fill": "#4CC38A"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "fA5RB",
-                                      "name": "Category value",
-                                      "fill": "$on-surface",
-                                      "textGrowth": "fixed-width",
+                                      "type": "frame",
+                                      "id": "OnkmN",
+                                      "name": "Tile Shopping",
                                       "width": "fill_container",
-                                      "content": "Household",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "normal"
+                                      "fill": "#00000000",
+                                      "cornerRadius": 16,
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        8,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "U2qOY2",
+                                          "name": "Chip",
+                                          "width": 44,
+                                          "height": 44,
+                                          "fill": "#5B8DEF29",
+                                          "cornerRadius": 22,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "VLFJV",
+                                              "name": "shopping-bag icon",
+                                              "width": 20,
+                                              "height": 20,
+                                              "icon": "shopping-bag",
+                                              "library": "lucide",
+                                              "fill": "#5B8DEF"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "uwBLJ",
+                                          "name": "Shopping",
+                                          "fill": "$on-surface-variant",
+                                          "content": "Shopping",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "ZzJru",
-                                      "name": "Category hint",
-                                      "fill": "$on-surface-variant",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal"
+                                      "type": "frame",
+                                      "id": "Kn1c3",
+                                      "name": "Tile Cafe",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 16,
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        8,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "j406A",
+                                          "name": "Chip",
+                                          "width": 44,
+                                          "height": 44,
+                                          "fill": "#F2994A29",
+                                          "cornerRadius": 22,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "LulsP",
+                                              "name": "utensils icon",
+                                              "width": 20,
+                                              "height": 20,
+                                              "icon": "utensils",
+                                              "library": "lucide",
+                                              "fill": "#F2994A"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "hePMd",
+                                          "name": "Cafe",
+                                          "fill": "$on-surface-variant",
+                                          "content": "Cafe",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rHagV",
+                                      "name": "Tile More",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 16,
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        8,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "MlV7Q",
+                                          "name": "Chip",
+                                          "width": 44,
+                                          "height": 44,
+                                          "fill": "$surface-raised",
+                                          "cornerRadius": 22,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "otMfO",
+                                              "name": "ellipsis icon",
+                                              "width": 20,
+                                              "height": 20,
+                                              "icon": "ellipsis",
+                                              "library": "lucide",
+                                              "fill": "$on-surface-variant"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "vHfMc",
+                                          "name": "More",
+                                          "fill": "$on-surface",
+                                          "content": "More",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "QrXLv",
-                              "name": "Field Account",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "g3yMu",
-                                  "name": "Account label",
-                                  "fill": "$on-surface-variant",
-                                  "content": "Account",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "Puq5t",
-                                  "name": "Account input",
+                                  "id": "Q51ox",
+                                  "name": "Row Kaspi Gold",
                                   "width": "fill_container",
                                   "height": 40,
                                   "fill": "$surface-raised",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 20,
                                   "gap": 10,
                                   "padding": [
                                     0,
-                                    12
+                                    14
                                   ],
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "ellipse",
-                                      "id": "L9w4a1",
-                                      "name": "Bank logo",
-                                      "fill": {
-                                        "type": "image",
-                                        "enabled": true,
-                                        "url": "icons/banks/15416.png",
-                                        "mode": "cover"
-                                      },
+                                      "id": "P3lUpU",
+                                      "name": "Account mark",
+                                      "fill": "#E9B949",
                                       "width": 20,
                                       "height": 20
                                     },
                                     {
                                       "type": "text",
-                                      "id": "IIse5",
-                                      "name": "Account value",
+                                      "id": "SOWsh",
+                                      "name": "Kaspi Gold",
                                       "fill": "$on-surface",
                                       "textGrowth": "fixed-width",
                                       "width": "fill_container",
@@ -11308,54 +11461,141 @@
                                     },
                                     {
                                       "type": "text",
-                                      "id": "kxs63",
-                                      "name": "Account hint",
+                                      "id": "erIFW",
+                                      "name": "Row end",
                                       "fill": "$on-surface-variant",
-                                      "content": "73 688 ₸ after",
+                                      "content": "73 688 ₸",
                                       "fontFamily": "$font-sans",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "woFsU",
+                                      "name": "chevron-down icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "chevron-down",
+                                      "library": "lucide",
+                                      "fill": "$on-surface-variant"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "EUPW5",
-                              "name": "Field Payee",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "LpduA",
-                                  "name": "Payee label",
-                                  "fill": "$on-surface-variant",
-                                  "content": "Payee",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "I3mR3e",
-                                  "name": "Payee input",
+                                  "id": "a4FmrY",
+                                  "name": "Date row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "mcbEE",
+                                      "name": "Date Today",
+                                      "height": 36,
+                                      "fill": "$control-active",
+                                      "cornerRadius": 18,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "F0sXei",
+                                          "name": "Today",
+                                          "fill": "$on-surface",
+                                          "content": "Today",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "h1yonF",
+                                      "name": "Date Yesterday",
+                                      "height": 36,
+                                      "fill": "$surface-raised",
+                                      "cornerRadius": 18,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hJiok",
+                                          "name": "Yesterday",
+                                          "fill": "$on-surface-variant",
+                                          "content": "Yesterday",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "xX2gU",
+                                      "name": "Date Pick a day",
+                                      "height": 36,
+                                      "fill": "$surface-raised",
+                                      "cornerRadius": 18,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "y0QcT1",
+                                          "name": "calendar icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "calendar",
+                                          "library": "lucide",
+                                          "fill": "$on-surface-variant"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "w6BIB",
+                                          "name": "Pick a day",
+                                          "fill": "$on-surface-variant",
+                                          "content": "Pick a day",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "byQXM",
+                                  "name": "Row Coffee Boom",
                                   "width": "fill_container",
                                   "height": 40,
                                   "fill": "$surface-raised",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 20,
                                   "gap": 10,
                                   "padding": [
                                     0,
-                                    12
+                                    14
                                   ],
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "icon",
-                                      "id": "ACFJF",
+                                      "id": "xfwVZ",
                                       "name": "store icon",
                                       "width": 16,
                                       "height": 16,
@@ -11365,8 +11605,8 @@
                                     },
                                     {
                                       "type": "text",
-                                      "id": "b4NtOM",
-                                      "name": "Payee value",
+                                      "id": "qgfN4",
+                                      "name": "Coffee Boom",
                                       "fill": "$on-surface",
                                       "textGrowth": "fixed-width",
                                       "width": "fill_container",
@@ -11374,107 +11614,48 @@
                                       "fontFamily": "$font-sans",
                                       "fontSize": 14,
                                       "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "o93RYL",
+                                      "name": "chevron-down icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "chevron-down",
+                                      "library": "lucide",
+                                      "fill": "$on-surface-variant"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "K5Utf",
-                              "name": "Field Date",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "gYI73",
-                                  "name": "Date label",
-                                  "fill": "$on-surface-variant",
-                                  "content": "Date",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "KoXuY",
-                                  "name": "Date input",
+                                  "id": "qcHkZ",
+                                  "name": "Row Add a comment",
                                   "width": "fill_container",
                                   "height": 40,
                                   "fill": "$surface-raised",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 20,
                                   "gap": 10,
                                   "padding": [
                                     0,
-                                    12
+                                    14
                                   ],
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "icon",
-                                      "id": "RM27H",
-                                      "name": "calendar icon",
+                                      "id": "Y0eNie",
+                                      "name": "message-square icon",
                                       "width": 16,
                                       "height": 16,
-                                      "icon": "calendar",
+                                      "icon": "message-square",
                                       "library": "lucide",
                                       "fill": "$on-surface-variant"
                                     },
                                     {
                                       "type": "text",
-                                      "id": "UA8H7",
-                                      "name": "Date value",
-                                      "fill": "$on-surface",
-                                      "textGrowth": "fixed-width",
-                                      "width": "fill_container",
-                                      "content": "Today, 2 December 2026",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "aQPYF",
-                              "name": "Field Comment",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "sWguy",
-                                  "name": "Comment label",
-                                  "fill": "$on-surface-variant",
-                                  "content": "Comment",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "lWmEJ",
-                                  "name": "Comment input",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$surface-raised",
-                                  "cornerRadius": 8,
-                                  "gap": 10,
-                                  "padding": [
-                                    0,
-                                    12
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "EyWde",
-                                      "name": "Comment value",
+                                      "id": "dV9Jp",
+                                      "name": "Add a comment",
                                       "fill": "$on-surface-faint",
                                       "textGrowth": "fixed-width",
                                       "width": "fill_container",
@@ -11484,156 +11665,2280 @@
                                       "fontWeight": "normal"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "PDGaK",
-                              "name": "Editor footer",
-                              "width": "fill_container",
-                              "padding": [
-                                8,
-                                0,
-                                0,
-                                0
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "TY3aq",
-                                  "name": "Footer secondary",
-                                  "gap": 4,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "zaJ4W",
-                                      "name": "Button Delete",
-                                      "height": 34,
-                                      "cornerRadius": 8,
-                                      "gap": 6,
-                                      "padding": [
-                                        0,
-                                        10
-                                      ],
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "Erj13",
-                                          "name": "trash-2 icon",
-                                          "width": 14,
-                                          "height": 14,
-                                          "icon": "trash-2",
-                                          "library": "lucide",
-                                          "fill": "$negative"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "cZb6u",
-                                          "name": "Delete label",
-                                          "fill": "$negative",
-                                          "content": "Delete",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "pb42L",
-                                      "name": "Button Duplicate",
-                                      "height": 34,
-                                      "cornerRadius": 8,
-                                      "gap": 6,
-                                      "padding": [
-                                        0,
-                                        10
-                                      ],
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "ZTCOn",
-                                          "name": "copy icon",
-                                          "width": 14,
-                                          "height": 14,
-                                          "icon": "copy",
-                                          "library": "lucide",
-                                          "fill": "$on-surface-variant"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "j8Ow2",
-                                          "name": "Duplicate label",
-                                          "fill": "$on-surface-variant",
-                                          "content": "Duplicate",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "VQZBY",
-                                  "name": "Save button",
-                                  "height": 34,
-                                  "fill": "$primary",
-                                  "cornerRadius": 8,
-                                  "gap": 8,
+                                  "id": "S4M6IH",
+                                  "name": "Row Scan receipt",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "fill": "$surface-raised",
+                                  "cornerRadius": 20,
+                                  "gap": 10,
                                   "padding": [
-                                    0,
-                                    8,
                                     0,
                                     14
                                   ],
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "WFkPG",
-                                      "name": "Save label",
-                                      "fill": "$on-primary",
-                                      "content": "Save",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "500"
+                                      "type": "icon",
+                                      "id": "v9skT",
+                                      "name": "qr-code icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "qr-code",
+                                      "library": "lucide",
+                                      "fill": "$on-surface-variant"
                                     },
                                     {
-                                      "type": "frame",
-                                      "id": "LajXd",
-                                      "name": "Kbd ⌘↵",
-                                      "fill": "#0B0B0C1F",
-                                      "cornerRadius": 4,
-                                      "padding": [
-                                        2,
-                                        5
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "qtfMV",
-                                          "name": "Kbd label ⌘↵",
-                                          "fill": "$on-primary",
-                                          "content": "⌘↵",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 11,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
+                                      "type": "text",
+                                      "id": "DRLvm",
+                                      "name": "Scan receipt",
+                                      "fill": "$on-surface",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Scan receipt",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "b6EuLb",
+                              "name": "Footer",
+                              "width": "fill_container",
+                              "height": 40,
+                              "fill": "$primary",
+                              "cornerRadius": 20,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Wk3io",
+                                  "name": "Save",
+                                  "fill": "$on-primary",
+                                  "content": "Save",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "O5F9E",
+                                  "name": "Kbd",
+                                  "fill": "#0B0B0C1F",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    2,
+                                    5
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "waweN",
+                                      "name": "Kbd label",
+                                      "fill": "$on-primary",
+                                      "content": "⌘↵",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WDOUP",
+              "name": "Editor · new expense",
+              "clip": true,
+              "width": 400,
+              "height": 720,
+              "fill": "$surface",
+              "cornerRadius": 12,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Pdbdt",
+                  "name": "Header",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HJtiW",
+                      "name": "Kind segmented",
+                      "width": "fill_container",
+                      "height": 36,
+                      "cornerRadius": 18,
+                      "stroke": "$outline",
+                      "strokeWidth": 1,
+                      "padding": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "glCPN",
+                          "name": "Seg Expense",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$control-active",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "I0iiIa",
+                              "name": "Expense label",
+                              "fill": "$on-surface",
+                              "content": "Expense",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c1Xoz",
+                          "name": "Seg Income",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Jh82g",
+                              "name": "Income label",
+                              "fill": "$on-surface-variant",
+                              "content": "Income",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q6vnBi",
+                          "name": "Seg Transfer",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wRhLo",
+                              "name": "Transfer label",
+                              "fill": "$on-surface-variant",
+                              "content": "Transfer",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b1DKP",
+                          "name": "Seg Debt",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "otZlp",
+                              "name": "Debt label",
+                              "fill": "$on-surface-variant",
+                              "content": "Debt",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "b1klZ",
+                      "name": "x icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$on-surface-variant"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qpfNS",
+                  "name": "Body",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "CTRKL",
+                      "name": "Amount",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        14,
+                        0,
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "osDlq",
+                          "name": "Amount line",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "d2il3Y",
+                              "name": "Sign",
+                              "fill": "$on-surface",
+                              "content": "−",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lyg0d",
+                              "name": "Amount value",
+                              "fill": "$on-surface-faint",
+                              "content": "0",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "O9yZ2d",
+                              "name": "Currency",
+                              "fill": "$on-surface-variant",
+                              "content": "₸",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pTclV",
+                      "name": "Category tiles",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        0,
+                        12,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HZNPv",
+                          "name": "Tile Groceries",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "mzGnr",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#4CC38A29",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "E1Q2Z",
+                                  "name": "shopping-basket icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "shopping-basket",
+                                  "library": "lucide",
+                                  "fill": "#4CC38A"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "whgSY",
+                              "name": "Groceries",
+                              "fill": "$on-surface-variant",
+                              "content": "Groceries",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A7NM1n",
+                          "name": "Tile Taxi",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "UHY5J",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#E9B94929",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "b0Mng",
+                                  "name": "car icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "car",
+                                  "library": "lucide",
+                                  "fill": "#E9B949"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "OPAzf",
+                              "name": "Taxi",
+                              "fill": "$on-surface-variant",
+                              "content": "Taxi",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aDDjP",
+                          "name": "Tile Cafe",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "KpZgh",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#F2994A29",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Jvk4Z",
+                                  "name": "utensils icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "utensils",
+                                  "library": "lucide",
+                                  "fill": "#F2994A"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "VvBFs",
+                              "name": "Cafe",
+                              "fill": "$on-surface-variant",
+                              "content": "Cafe",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "exuAr",
+                          "name": "Tile Coffee",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vJgas",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#C77DDB29",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "qz2f6",
+                                  "name": "coffee icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "coffee",
+                                  "library": "lucide",
+                                  "fill": "#C77DDB"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "H5tqLp",
+                              "name": "Coffee",
+                              "fill": "$on-surface-variant",
+                              "content": "Coffee",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y5DkV",
+                          "name": "Tile More",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "r0uBQG",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "xbF6p",
+                                  "name": "ellipsis icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "ellipsis",
+                                  "library": "lucide",
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "XFyp3",
+                              "name": "More",
+                              "fill": "$on-surface",
+                              "content": "More",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o5wf7",
+                      "name": "Row Kaspi Gold",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "GU5Qz",
+                          "name": "Account mark",
+                          "fill": "#E9B949",
+                          "width": 20,
+                          "height": 20
+                        },
+                        {
+                          "type": "text",
+                          "id": "uESJz",
+                          "name": "Kaspi Gold",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Kaspi Gold",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "K2pgeL",
+                          "name": "Row end",
+                          "fill": "$on-surface-variant",
+                          "content": "142 300 ₸",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "kgaWQ",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Lwkmz",
+                      "name": "Date row",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "myYnY",
+                          "name": "Date Today",
+                          "height": 36,
+                          "fill": "$control-active",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FHcBk",
+                              "name": "Today",
+                              "fill": "$on-surface",
+                              "content": "Today",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O3P2oH",
+                          "name": "Date Yesterday",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IAPZb",
+                              "name": "Yesterday",
+                              "fill": "$on-surface-variant",
+                              "content": "Yesterday",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s3ZQp2",
+                          "name": "Date Pick a day",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "NqwIK",
+                              "name": "calendar icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "calendar",
+                              "library": "lucide",
+                              "fill": "$on-surface-variant"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UsgF7",
+                              "name": "Pick a day",
+                              "fill": "$on-surface-variant",
+                              "content": "Pick a day",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C17384",
+                      "name": "Row Payee",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "oKS4v",
+                          "name": "store icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "store",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "VHypO",
+                          "name": "Payee",
+                          "fill": "$on-surface-faint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Payee",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "wrrOY",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Kh8dL",
+                      "name": "Row Add a comment",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "q1SeAB",
+                          "name": "message-square icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "message-square",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "blThb",
+                          "name": "Add a comment",
+                          "fill": "$on-surface-faint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Add a comment",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vOW8R",
+                      "name": "Row Scan receipt",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Q5fcr",
+                          "name": "qr-code icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "qr-code",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "e5qjb",
+                          "name": "Scan receipt",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Scan receipt",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b0Z0W",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "height": 40,
+                  "fill": "$primary",
+                  "cornerRadius": 20,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "u1QUA",
+                      "name": "Save",
+                      "fill": "$on-primary",
+                      "content": "Save",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LUw5O",
+                      "name": "Kbd",
+                      "fill": "#0B0B0C1F",
+                      "cornerRadius": 4,
+                      "padding": [
+                        2,
+                        5
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oqzuN",
+                          "name": "Kbd label",
+                          "fill": "$on-primary",
+                          "content": "⌘↵",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tKV91",
+              "name": "Editor · amount typed",
+              "clip": true,
+              "width": 400,
+              "height": 720,
+              "fill": "$surface",
+              "cornerRadius": 12,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "D4qmn",
+                  "name": "Header",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "H6k4G1",
+                      "name": "Kind segmented",
+                      "width": "fill_container",
+                      "height": 36,
+                      "cornerRadius": 18,
+                      "stroke": "$outline",
+                      "strokeWidth": 1,
+                      "padding": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XzPJm",
+                          "name": "Seg Expense",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$control-active",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F9MU4",
+                              "name": "Expense label",
+                              "fill": "$on-surface",
+                              "content": "Expense",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lekGi",
+                          "name": "Seg Income",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vlW3f",
+                              "name": "Income label",
+                              "fill": "$on-surface-variant",
+                              "content": "Income",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c8erC9",
+                          "name": "Seg Transfer",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yHGe3",
+                              "name": "Transfer label",
+                              "fill": "$on-surface-variant",
+                              "content": "Transfer",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YQuYy",
+                          "name": "Seg Debt",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uHewh",
+                              "name": "Debt label",
+                              "fill": "$on-surface-variant",
+                              "content": "Debt",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Q6Ae5H",
+                      "name": "x icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$on-surface-variant"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wRu32",
+                  "name": "Body",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BuSkg",
+                      "name": "Amount",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        14,
+                        0,
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "roVNY",
+                          "name": "Amount line",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DMKLQ",
+                              "name": "Sign",
+                              "fill": "$on-surface",
+                              "content": "−",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t86RgG",
+                              "name": "Amount value",
+                              "fill": "$on-surface",
+                              "content": "1 800",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "N0R3WX",
+                              "name": "Currency",
+                              "fill": "$on-surface-variant",
+                              "content": "₸",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VZ2k2",
+                      "name": "Category tiles",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        0,
+                        12,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "e5NsJ",
+                          "name": "Tile Coffee",
+                          "width": "fill_container",
+                          "fill": "$control-active",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "eACsH",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#C77DDB29",
+                              "cornerRadius": 22,
+                              "stroke": "#C77DDB",
+                              "strokeWidth": 2,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "rgX8I",
+                                  "name": "coffee icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "coffee",
+                                  "library": "lucide",
+                                  "fill": "#C77DDB"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "f67Af9",
+                              "name": "Coffee",
+                              "fill": "$on-surface",
+                              "content": "Coffee",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZBxrB",
+                          "name": "Tile Taxi",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pjJKs",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#E9B94929",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "fgZUd",
+                                  "name": "car icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "car",
+                                  "library": "lucide",
+                                  "fill": "#E9B949"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "DPmmT",
+                              "name": "Taxi",
+                              "fill": "$on-surface-variant",
+                              "content": "Taxi",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "L7wcf8",
+                          "name": "Tile Cafe",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RGjxv",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#F2994A29",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "K2dcXV",
+                                  "name": "utensils icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "utensils",
+                                  "library": "lucide",
+                                  "fill": "#F2994A"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "WdGvi",
+                              "name": "Cafe",
+                              "fill": "$on-surface-variant",
+                              "content": "Cafe",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hSqGo",
+                          "name": "Tile Groceries",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "na4r6",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#4CC38A29",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "z0CQDv",
+                                  "name": "shopping-basket icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "shopping-basket",
+                                  "library": "lucide",
+                                  "fill": "#4CC38A"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "MI2cM",
+                              "name": "Groceries",
+                              "fill": "$on-surface-variant",
+                              "content": "Groceries",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "P08dX",
+                          "name": "Tile More",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            2
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "od5rf",
+                              "name": "Chip",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$surface-raised",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Nf2aW",
+                                  "name": "ellipsis icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "ellipsis",
+                                  "library": "lucide",
+                                  "fill": "$on-surface-variant"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "C9xCZ",
+                              "name": "More",
+                              "fill": "$on-surface",
+                              "content": "More",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TNAar",
+                      "name": "Row Kaspi Gold",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "quH0t",
+                          "name": "Account mark",
+                          "fill": "#E9B949",
+                          "width": 20,
+                          "height": 20
+                        },
+                        {
+                          "type": "text",
+                          "id": "y5dnww",
+                          "name": "Kaspi Gold",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Kaspi Gold",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "k8npyE",
+                          "name": "Row end",
+                          "fill": "$on-surface-variant",
+                          "content": "140 500 ₸",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "gnBdg",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hD0Ko",
+                      "name": "Date row",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L02K7G",
+                          "name": "Date Today",
+                          "height": 36,
+                          "fill": "$control-active",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nFnNJ",
+                              "name": "Today",
+                              "fill": "$on-surface",
+                              "content": "Today",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NKmX2",
+                          "name": "Date Yesterday",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "txsxm",
+                              "name": "Yesterday",
+                              "fill": "$on-surface-variant",
+                              "content": "Yesterday",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Kb06H",
+                          "name": "Date Pick a day",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "D0x54K",
+                              "name": "calendar icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "calendar",
+                              "library": "lucide",
+                              "fill": "$on-surface-variant"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AZxPc",
+                              "name": "Pick a day",
+                              "fill": "$on-surface-variant",
+                              "content": "Pick a day",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s0SKSy",
+                      "name": "Row Coffee Boom",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "b97lhC",
+                          "name": "store icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "store",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XkVHC",
+                          "name": "Coffee Boom",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Coffee Boom",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "x9FMdl",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kTyd7",
+                      "name": "Row Add a comment",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "a86gO",
+                          "name": "message-square icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "message-square",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "V7MIX",
+                          "name": "Add a comment",
+                          "fill": "$on-surface-faint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Add a comment",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ibaI0",
+                      "name": "Row Scan receipt",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "M8u8N",
+                          "name": "qr-code icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "qr-code",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BLCMG",
+                          "name": "Scan receipt",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Scan receipt",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "U9mx6L",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "height": 40,
+                  "fill": "$primary",
+                  "cornerRadius": 20,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PrBpZ",
+                      "name": "Save",
+                      "fill": "$on-primary",
+                      "content": "Save",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o4oZB",
+                      "name": "Kbd",
+                      "fill": "#0B0B0C1F",
+                      "cornerRadius": 4,
+                      "padding": [
+                        2,
+                        5
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YfRda",
+                          "name": "Kbd label",
+                          "fill": "$on-primary",
+                          "content": "⌘↵",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WHQ37",
+              "name": "Editor · debt",
+              "clip": true,
+              "width": 400,
+              "height": 720,
+              "fill": "$surface",
+              "cornerRadius": 12,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "s67v26",
+                  "name": "Header",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kx5ro",
+                      "name": "Kind segmented",
+                      "width": "fill_container",
+                      "height": 36,
+                      "cornerRadius": 18,
+                      "stroke": "$outline",
+                      "strokeWidth": 1,
+                      "padding": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "p4Wfgn",
+                          "name": "Seg Expense",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s7cyV",
+                              "name": "Expense label",
+                              "fill": "$on-surface-variant",
+                              "content": "Expense",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mH2Li",
+                          "name": "Seg Income",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mNpYZ",
+                              "name": "Income label",
+                              "fill": "$on-surface-variant",
+                              "content": "Income",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rHGgy",
+                          "name": "Seg Transfer",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#00000000",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hRzrH",
+                              "name": "Transfer label",
+                              "fill": "$on-surface-variant",
+                              "content": "Transfer",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dbNZP",
+                          "name": "Seg Debt",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$control-active",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ej0Ze",
+                              "name": "Debt label",
+                              "fill": "$on-surface",
+                              "content": "Debt",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ZE3ZZ",
+                      "name": "x icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$on-surface-variant"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qP3UM",
+                  "name": "Body",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NVEMs",
+                      "name": "Debt direction row",
+                      "width": "fill_container",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fRPco",
+                          "name": "Debt direction",
+                          "height": 30,
+                          "cornerRadius": 15,
+                          "stroke": "$outline",
+                          "strokeWidth": 1,
+                          "padding": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EXn1R",
+                              "name": "Dir Lent",
+                              "height": "fill_container",
+                              "fill": "$control-active",
+                              "cornerRadius": 13,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "URboC",
+                                  "name": "Lent",
+                                  "fill": "$on-surface",
+                                  "content": "Lent",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e6udv",
+                              "name": "Dir Borrowed",
+                              "height": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 13,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LRZkv",
+                                  "name": "Borrowed",
+                                  "fill": "$on-surface-variant",
+                                  "content": "Borrowed",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I4OU1V",
+                      "name": "Amount",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        14,
+                        0,
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DfKdb",
+                          "name": "Amount line",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "P1rgsn",
+                              "name": "Sign",
+                              "fill": "$transfer",
+                              "content": "−",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "b7fuow",
+                              "name": "Amount value",
+                              "fill": "$on-surface",
+                              "content": "20 000",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MLMFM",
+                              "name": "Currency",
+                              "fill": "$on-surface-variant",
+                              "content": "₸",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 40,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aSfdl",
+                      "name": "Row Halyk",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "WoBSY",
+                          "name": "Account mark",
+                          "fill": "#E9B949",
+                          "width": 20,
+                          "height": 20
+                        },
+                        {
+                          "type": "text",
+                          "id": "vZfrT",
+                          "name": "Halyk",
+                          "fill": "$on-surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Halyk",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lHDaX",
+                          "name": "Row end",
+                          "fill": "$on-surface-variant",
+                          "content": "58 900 ₸",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "nayYs",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bLQHA",
+                      "name": "Date row",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tIUTF",
+                          "name": "Date Today",
+                          "height": 36,
+                          "fill": "$control-active",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IHwFX",
+                              "name": "Today",
+                              "fill": "$on-surface",
+                              "content": "Today",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Dw8c8",
+                          "name": "Date Yesterday",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "T5sWkk",
+                              "name": "Yesterday",
+                              "fill": "$on-surface-variant",
+                              "content": "Yesterday",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AuZYv",
+                          "name": "Date Pick a day",
+                          "height": 36,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 18,
+                          "gap": 6,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "drELU",
+                              "name": "calendar icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "calendar",
+                              "library": "lucide",
+                              "fill": "$on-surface-variant"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HHIlQ",
+                              "name": "Pick a day",
+                              "fill": "$on-surface-variant",
+                              "content": "Pick a day",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e0cZjT",
+                      "name": "Row Who you lent to",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "B7swR5",
+                          "name": "user icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "user",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iqbz4",
+                          "name": "Who you lent to",
+                          "fill": "$on-surface-faint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Who you lent to",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "pa9F0",
+                          "name": "chevron-down icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tPoop",
+                      "name": "Row Add a comment",
+                      "width": "fill_container",
+                      "height": 40,
+                      "fill": "$surface-raised",
+                      "cornerRadius": 20,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "IMijW",
+                          "name": "message-square icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "message-square",
+                          "library": "lucide",
+                          "fill": "$on-surface-variant"
+                        },
+                        {
+                          "type": "text",
+                          "id": "QgrRk",
+                          "name": "Add a comment",
+                          "fill": "$on-surface-faint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Add a comment",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B0p0B",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "height": 40,
+                  "fill": "$primary",
+                  "cornerRadius": 20,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F6jpG",
+                      "name": "Save",
+                      "fill": "$on-primary",
+                      "content": "Save",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NgC0g",
+                      "name": "Kbd",
+                      "fill": "#0B0B0C1F",
+                      "cornerRadius": 4,
+                      "padding": [
+                        2,
+                        5
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MSt8k",
+                          "name": "Kbd label",
+                          "fill": "$on-primary",
+                          "content": "⌘↵",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
                         }
                       ]
                     }

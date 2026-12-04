@@ -177,24 +177,24 @@ function HistoryRow({
       date: chartDate(dates[i] ?? ""),
       value: fromUnits(v.units),
     }));
+    // Only the overall row carries a line; an account row is a quiet area, so a card of many rows
+    // reads as one headline trend over a set of shapes instead of a stack of bright strokes.
+    const area = {
+      x: "date",
+      y: "value",
+      key: "key",
+      fill: color,
+      fillOpacity: AREA_OPACITY,
+    } as const;
     return defineChart({
       marks: [
         crosshair({ x: crosshairRule, y: false }),
-        decorative(
-          areaY(points, {
-            x: "date",
-            y: "value",
-            fill: color,
-            fillOpacity: overall ? AREA_OPACITY : 0.08,
-          }),
-        ),
-        lineY(points, {
-          x: "date",
-          y: "value",
-          key: "key",
-          stroke: color,
-          strokeWidth: overall ? 2 : 1.5,
-        }),
+        ...(overall
+          ? [
+              decorative(areaY(points, area)),
+              lineY(points, { x: "date", y: "value", key: "key", stroke: color, strokeWidth: 1.5 }),
+            ]
+          : [areaY(points, area)]),
       ],
       scales: {
         x: { scale: scaleUtc, axis: false },

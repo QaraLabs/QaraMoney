@@ -849,7 +849,8 @@ account group as the accounts panel groups them (cards and accounts, savings, an
 was open), each with its overall row, then a row per account, largest first, each account row
 starting with its glyph or bank logo as in the accounts panel. An account that held
 nothing all period is left out; an archived one that held something is marked Archived. Savings
-rows are in the savings colour, loans in the negative one. Each card has its own crosshair:
+rows are in the savings colour, loans in the negative one. Only the overall row has a line;
+an account row is a filled area alone, in the same tint. Each card has its own crosshair:
 hovering a row moves it across that card's rows only, and they read out that day. The period
 picker (year to date, past 12 months, last year, past 3 years, all time, or days picked) is the
 page's one switch, at the end of the title row, and on a phone the row under the title. The charts

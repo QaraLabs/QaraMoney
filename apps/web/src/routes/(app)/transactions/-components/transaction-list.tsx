@@ -115,7 +115,8 @@ export function TransactionList({
     <div
       ref={scrollRef}
       data-scroll-restoration-id="transaction-list"
-      className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-gutter:stable]"
+      // on a phone the last row scrolls clear of the floating New transaction (app-shell.tsx)
+      className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-gutter:stable] max-sm:pb-[calc(--spacing(3)+var(--fab-clearance,0px))]"
       role="list"
       aria-label={m.nav_transactions()}
     >

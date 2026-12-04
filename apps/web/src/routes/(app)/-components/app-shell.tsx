@@ -1,5 +1,6 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Outlet, useNavigate, useSearch } from "@tanstack/react-router";
+import { PlusIcon } from "@phosphor-icons/react";
+import { Outlet, useMatchRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
 import { useEffect, useRef } from "react";
@@ -10,6 +11,7 @@ import {
   CommandPalette,
   preloadCommandPalette,
 } from "#/components/blocks/command-palette/index.ts";
+import { Button } from "#/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
 import { NewTransactionSheet, useNewTransaction } from "#/features/transaction-editor/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
@@ -23,12 +25,16 @@ import { SessionBanner } from "./session-banner.tsx";
 // The three zones (DESIGN.md, Layout): rail, accounts panel, main zone. The panel is inline from
 // the `lg` breakpoint and collapses to a strip of account chips, with its toggle inside it;
 // below that it is a sheet the rail opens. On
-// a phone the rail is a bar along the bottom and the main zone takes the whole width. The
-// app-wide shortcuts live here, next to the actions they run.
+// a phone the rail is a bar along the bottom and the main zone takes the whole width, with New
+// transaction floating over its bottom right corner, one tap away on every screen that shows
+// money. The app-wide shortcuts live here, next to the actions they run.
 export function AppShell() {
   const navigate = useNavigate();
   const { account } = useSearch({ strict: false });
   const newTransaction = useNewTransaction();
+  const matchRoute = useMatchRoute();
+  // Settings, its Categories and Payees, and the token hold no transactions to add to.
+  const floatNew = !matchRoute({ to: "/settings", fuzzy: true }) && !matchRoute({ to: "/token" });
   const wide = useMediaQuery("(min-width: 1024px)");
   const collapsed = useSelector(panelCollapsed.atom);
   const hidden = useSelector(hiddenGroups.atom);
@@ -88,7 +94,11 @@ export function AppShell() {
   return (
     <div
       data-slot="app-shell"
-      className="relative flex h-dvh overflow-hidden bg-background max-sm:flex-col"
+      className={cn(
+        "relative flex h-dvh overflow-hidden bg-background max-sm:flex-col",
+        // the button's height and its gap above the bar: pages end this much lower (Page)
+        floatNew && "max-sm:[--fab-clearance:--spacing(15)]",
+      )}
     >
       <AppRail
         panelOpen={panelOpen}
@@ -123,6 +133,18 @@ export function AppShell() {
           <Outlet />
         </div>
       </div>
+      {/* After the screen and before the bar in the focus order; sheets and dialogs cover it. */}
+      {floatNew && (
+        <Button
+          variant="floating"
+          size="icon-lg"
+          aria-label={m.transactions_new()}
+          className="absolute right-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+--spacing(3))] z-10 sm:hidden"
+          onClick={newTransaction}
+        >
+          <PlusIcon />
+        </Button>
+      )}
       {!wide && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetContent

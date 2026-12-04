@@ -18,6 +18,9 @@ const buttonVariants = cva(
         // buttons beside content (the rail, a group's chevron, a field's clear button).
         quiet:
           "text-muted-foreground hover:bg-accent hover:text-foreground aria-pressed:text-foreground",
+        // The primary action floating over a screen (the phone's New transaction): a floating
+        // layer, so it is the one button that takes the shadow.
+        floating: "bg-primary text-primary-foreground shadow-2xl hover:bg-primary/90",
         destructive: "bg-destructive/12 text-destructive hover:bg-destructive/20",
         link: "text-primary underline-offset-4 hover:underline",
       },

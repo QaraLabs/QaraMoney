@@ -149,6 +149,7 @@ const buttonVariants = [
   "outline",
   "ghost",
   "quiet",
+  "floating",
   "destructive",
   "link",
 ] as const;

@@ -1,5 +1,16 @@
 # @qaramoney/web
 
+## 1.4.0
+
+### Minor Changes
+
+- 43726a3: The transaction editor picks the kind with one press and offers your likeliest categories as tiles, reordered by the amount and payee you enter; Yesterday sets the date in one press.
+- b065eed: On a phone, a New transaction button floats over every screen, so adding one is a single tap from anywhere.
+
+### Patch Changes
+
+- 7db039e: Keyboard shortcut hints are no longer shown in the phone layout.
+
 ## 1.3.1
 
 ### Patch Changes

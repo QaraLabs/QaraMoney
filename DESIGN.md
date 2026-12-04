@@ -221,7 +221,7 @@ Three zones, left to right:
   the page clears the notch and keeps an 8px gap above the bar; the shell is `100dvh`, so it
   survives the browser's collapsing toolbar. The mark, the command menu and sync stay off it: the
   screen title names the place, a phone has no keyboard to drive the menu, and sync is in
-  Settings. Key caps are not shown on a touch-first device. The demo note is one line: "Demo
+  Settings. Key caps are not shown in the phone layout or on a touch-first device. The demo note is one line: "Demo
   data" and "Leave".
 - **New transaction on a phone.** One 48px primary button with a plus floats over the bottom
   right corner of the screen, 16px from the side and 12px above the bar, on every screen but
@@ -626,7 +626,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   panel, leaving the demo), theme and language. The dialog ships with the app and opens at once; its commands
   load on their own once the browser is idle or the pointer or focus reaches the rail's button, and
   a spinner holds their place if they have not arrived.
-- **Shortcuts.** Shown as key caps beside their action, except on a touch-first device. `⌘K`
+- **Shortcuts.** Shown as key caps beside their action, except in the phone layout and on a
+  touch-first device. `⌘K`
   menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Breakdown, `⌥4` Plan, `⌥5` Savings,
   `⌥6` Trends (Alt and the digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
   Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `X` ticks a row and `⇧X` a range, `[`

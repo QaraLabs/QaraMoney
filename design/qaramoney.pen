@@ -32918,7 +32918,8 @@
                               "content": "Kaspi Gold · Landlord",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -32951,7 +32952,8 @@
                               "content": "→ 61.40 USDT",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -33015,7 +33017,8 @@
                               "content": "Kaspi Gold · Landlord",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -33048,7 +33051,8 @@
                               "content": "→ 61.40 USDT",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -33112,7 +33116,8 @@
                               "content": "Kaspi Gold · Landlord",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -33145,7 +33150,8 @@
                               "content": "→ 61.40 USDT",
                               "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font-sans",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -33232,7 +33238,8 @@
                       "content": "+1% vs October",
                       "lineHeight": 1.3846153846153846,
                       "fontFamily": "$font-sans",
-                      "fontSize": 13
+                      "fontSize": 13,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -33260,7 +33267,8 @@
                       "content": "November 2026",
                       "lineHeight": 1.3846153846153846,
                       "fontFamily": "$font-sans",
-                      "fontSize": 13
+                      "fontSize": 13,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -34770,14 +34778,18 @@
                       "ref": "cB6E5",
                       "name": "Header",
                       "width": "fill_container",
+                      "gap": 16,
                       "descendants": {
                         "hoL7e": {
-                          "content": "Plan"
+                          "content": "Plan",
+                          "textGrowth": "auto",
+                          "width": 52
                         },
                         "F6gY5": {
                           "type": "frame",
                           "id": "THTe4",
                           "name": "Header Controls",
+                          "width": "fill_container",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
@@ -34810,6 +34822,13 @@
                                   "fill": "$on-surface-variant"
                                 }
                               }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XEsPh",
+                              "name": "Spacer",
+                              "width": "fill_container",
+                              "height": 1
                             },
                             {
                               "id": "OxiwY",
@@ -35194,14 +35213,18 @@
                       "ref": "cB6E5",
                       "name": "Header",
                       "width": "fill_container",
+                      "gap": 16,
                       "descendants": {
                         "hoL7e": {
-                          "content": "Plan"
+                          "content": "Plan",
+                          "textGrowth": "auto",
+                          "width": 52
                         },
                         "F6gY5": {
                           "type": "frame",
                           "id": "xah7v",
                           "name": "Header Controls",
+                          "width": "fill_container",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
@@ -35224,6 +35247,13 @@
                                   "content": "Year"
                                 }
                               }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BzRCz",
+                              "name": "Spacer",
+                              "width": "fill_container",
+                              "height": 1
                             },
                             {
                               "id": "GwUAz",

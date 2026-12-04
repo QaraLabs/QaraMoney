@@ -2,6 +2,7 @@ import { CaretLeftIcon, CaretRightIcon, PlusIcon, WarningIcon } from "@phosphor-
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
+import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
@@ -137,7 +138,8 @@ export function PlanPage() {
   );
 }
 
-// The budget's side and month, as Breakdown has them, with the same `[` `]` shortcuts.
+// The budget's side and month, as Breakdown has them, with the same shortcuts: `E` `I` and
+// `[` `]`.
 function BudgetControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -149,22 +151,23 @@ function BudgetControls() {
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)));
   return (
     <div className="flex items-center gap-2 max-sm:contents">
-      <SegmentedControl
-        aria-label={m.analytics_kind()}
-        values={["expense", "income"] as const}
-        className="max-sm:w-full"
-        value={search.kind ?? "expense"}
-        onValueChange={(next) =>
+      <KindSwitch
+        kind={search.kind ?? "expense"}
+        onKindChange={(next) =>
           void navigate({
             search: (prev) => ({ ...prev, kind: next === "income" ? "income" : undefined }),
             replace: true,
           })
         }
-      >
-        <ToggleGroupItem value="expense">{m.overview_expenses()}</ToggleGroupItem>
-        <ToggleGroupItem value="income">{m.overview_income()}</ToggleGroupItem>
-      </SegmentedControl>
-      <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+        className="max-sm:w-full"
+      />
+      {/* On a phone the month takes the row under the view switch, where Year has its year, so
+          the picker stays put between the two views. */}
+      <MonthPicker
+        month={month}
+        onMonthChange={show}
+        className="max-sm:order-first max-sm:w-full"
+      />
     </div>
   );
 }

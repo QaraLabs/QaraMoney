@@ -1,5 +1,16 @@
 # @qaramoney/web
 
+## 1.5.0
+
+### Minor Changes
+
+- f58ea88: On Plans, the Planned / Budget / Year switch sits beside the title and no longer moves between views, and on a phone the month and the year share the same row. The `\` key switches between expenses and income on Breakdown and the budget.
+
+### Patch Changes
+
+- 2eeacdd: Breakdown's tiles and bubbles get the same room beside the list as the donut, and tiles and bubbles show a category's subcategories inside it.
+- 1a0baa3: On a phone, the Expenses / Income switch on Breakdown and on the Plan's budget view fills the row like the month under it.
+
 ## 1.4.0
 
 ### Minor Changes

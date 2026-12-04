@@ -8,9 +8,9 @@ import type { BreakdownKind } from "#/lib/breakdown.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-// Expenses or income (DESIGN.md, Breakdown and Plans): the side a page shows, in its header. Each
-// side has its own key, `E` and `I`, named in the segment's tooltip, so a press always lands on
-// the side it names whichever one is showing.
+// Expenses or income (DESIGN.md, Breakdown and Plans): the side a page shows, in its header. One
+// key, `\`, flips it, as the key after the month's `[` and `]`. The tooltip of the side that is
+// not showing names the key, since that is where a press goes.
 
 const KINDS = ["expense", "income"] as const;
 
@@ -24,8 +24,7 @@ function KindSwitch({
   className?: string;
 }) {
   const caps = useShortcutCaps();
-  useHotkey(shortcuts.showExpenses, () => onKindChange("expense"));
-  useHotkey(shortcuts.showIncome, () => onKindChange("income"));
+  useHotkey(shortcuts.switchKind, () => onKindChange(kind === "expense" ? "income" : "expense"));
   return (
     <SegmentedControl
       aria-label={m.analytics_kind()}
@@ -40,7 +39,7 @@ function KindSwitch({
         </TooltipTrigger>
         <TooltipContent>
           {m.overview_expenses()}
-          <ShortcutKeys keys={caps(shortcuts.showExpenses)} />
+          {kind !== "expense" && <ShortcutKeys keys={caps(shortcuts.switchKind)} />}
         </TooltipContent>
       </Tooltip>
       <Tooltip>
@@ -49,7 +48,7 @@ function KindSwitch({
         </TooltipTrigger>
         <TooltipContent>
           {m.overview_income()}
-          <ShortcutKeys keys={caps(shortcuts.showIncome)} />
+          {kind !== "income" && <ShortcutKeys keys={caps(shortcuts.switchKind)} />}
         </TooltipContent>
       </Tooltip>
     </SegmentedControl>

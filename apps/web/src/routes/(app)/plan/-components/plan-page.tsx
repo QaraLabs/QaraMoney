@@ -138,7 +138,7 @@ export function PlanPage() {
   );
 }
 
-// The budget's side and month, as Breakdown has them, with the same shortcuts: `E` `I` and
+// The budget's side and month, as Breakdown has them, with the same shortcuts: `\` and
 // `[` `]`.
 function BudgetControls() {
   const search = route.useSearch();

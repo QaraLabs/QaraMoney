@@ -40,9 +40,8 @@ export const shortcuts = {
   selectRange: "Shift+X",
   previousMonth: "[",
   nextMonth: "]",
-  // the side Breakdown and the budget show
-  showExpenses: "E",
-  showIncome: "I",
+  // flips Breakdown and the budget between expenses and income; the key after `[` and `]`
+  switchKind: "\\",
 } as const;
 
 export type Shortcut = (typeof shortcuts)[keyof typeof shortcuts];

@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import type { Ledger } from "#/hooks/use-ledger.ts";
+import { toUnits } from "#/lib/money.ts";
+import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
+import { buildTransaction, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
+
+import { suggestCategories, type SuggestionContext } from "./suggest";
+
+const d = demoDiff(new Date(2026, 10, 18));
+const instruments = new Map((d.instrument ?? []).map((i) => [i.id, i]));
+const all = d.account ?? [];
+const tags = (d.tag ?? []).map((t) => (t.id === demoIds.tag.gifts ? { ...t, archive: true } : t));
+const ledger: Ledger = {
+  user: (d.user ?? [])[0]!,
+  currency: demoIds.instrument.KZT,
+  instruments,
+  accounts: all.filter((a) => !a.archive),
+  accountsById: new Map(all.map((a) => [a.id, a])),
+  tags,
+  tagsById: new Map(tags.map((t) => [t.id, t])),
+  merchants: d.merchant ?? [],
+  merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
+  currencyOf: (id) => instruments.get(id) ?? { shortTitle: "?" },
+};
+const { KZT } = demoIds.instrument;
+const T = demoIds.tag;
+const card = ledger.accountsById.get(demoIds.account.card)!;
+const today = new Date(2026, 10, 18);
+
+let next = 0;
+function row(
+  category: string,
+  amount: number,
+  date: string,
+  extra: { merchant?: string; payee?: string; kind?: "expense" | "income" } = {},
+): Transaction {
+  next += 1;
+  return buildTransaction(
+    {
+      kind: extra.kind ?? "expense",
+      account: card,
+      amount: { units: toUnits(amount), instrument: KZT },
+      tags: [category],
+      date,
+      merchant: extra.merchant ?? null,
+      payee: extra.payee ?? null,
+    },
+    {
+      user: ledger.user.id,
+      now: 0,
+      id: `00000000-0000-4000-8000-${String(next).padStart(12, "0")}`,
+    },
+  );
+}
+
+const expense = (over: Partial<SuggestionContext> = {}): SuggestionContext => ({
+  kind: "expense",
+  amount: null,
+  payee: "",
+  today,
+  ...over,
+});
+const kzt = (amount: number) => ({ units: toUnits(amount), instrument: KZT });
+
+describe("suggestCategories", () => {
+  const history = [
+    row(T.groceries, 12000, "2026-11-17"),
+    row(T.groceries, 9000, "2026-11-10"),
+    row(T.groceries, 15000, "2026-11-03"),
+    row(T.coffee, 1500, "2026-11-16"),
+    row(T.coffee, 1800, "2026-11-12"),
+    row(T.taxi, 2500, "2026-11-15", { merchant: demoIds.merchant.yandexGo }),
+    row(T.salary, 650000, "2026-11-05", { kind: "income" }),
+  ];
+
+  it("leads with the categories used most, for the kind only", () => {
+    expect(suggestCategories(history, ledger, expense(), 3)).toEqual([
+      T.groceries,
+      T.coffee,
+      T.taxi,
+    ]);
+    expect(suggestCategories(history, ledger, expense({ kind: "income" }), 3)).toEqual([T.salary]);
+  });
+
+  it("moves the categories of similar amounts up as one is typed", () => {
+    expect(suggestCategories(history, ledger, expense({ amount: kzt(1600) }), 1)).toEqual([
+      T.coffee,
+    ]);
+    expect(suggestCategories(history, ledger, expense({ amount: kzt(11000) }), 1)).toEqual([
+      T.groceries,
+    ]);
+  });
+
+  it("puts the payee's usual category first", () => {
+    const yandex = `merchant:${demoIds.merchant.yandexGo}`;
+    expect(suggestCategories(history, ledger, expense({ payee: yandex }), 1)).toEqual([T.taxi]);
+  });
+
+  it("lets a habit fade with age", () => {
+    const old = [
+      row(T.cafe, 5000, "2025-06-01"),
+      row(T.cafe, 5000, "2025-06-02"),
+      row(T.cafe, 5000, "2025-06-03"),
+      row(T.shopping, 5000, "2026-11-17"),
+    ];
+    expect(suggestCategories(old, ledger, expense(), 1)).toEqual([T.shopping]);
+  });
+
+  it("leaves out deleted rows and archived categories", () => {
+    const rows = [
+      { ...row(T.cafe, 100, "2026-11-17"), deleted: true },
+      row(T.gifts, 100, "2026-11-17"),
+    ];
+    expect(suggestCategories(rows, ledger, expense(), 3)).toEqual([]);
+  });
+});

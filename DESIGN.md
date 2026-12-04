@@ -566,9 +566,11 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   picks the first day and the second the last, which applies. The calendar offers the first date
   with data to today, Monday first. The chosen preset is pressed, a picked range shows as Custom.
   The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included.
-- **Editor.** Compact, one column. The title is the kind and the menu that changes it
-  ("Expense ⌄": Expense, Income, Transfer, Lent, Borrowed); at the header's other end a More menu
-  when editing (Split, Duplicate; then the row menu's searches, the list narrowed to this payee,
+- **Editor.** Compact, one column. Its head is the title ("New transaction", "Edit
+  transaction"). The form's first field is the kind, a full-width segmented control, so changing
+  it is one press: Expense, Income, Transfer, Debt. Debt is ZenMoney's two
+  debts; a small Lent / Borrowed segmented control sits over its amount. At the header's end a
+  More menu when editing (Split, Duplicate; then the row menu's searches, the list narrowed to this payee,
   category or each account; then Delete), and the close ×. Lent and Borrowed are ZenMoney's debts,
   a transfer to or from the debt account naming the person as the payee, so they show in the
   accounts panel's Owe me and I owe; they are offered only when there is a debt account, and the
@@ -579,15 +581,21 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
     the text is a sum. For an expense or income the code is a quiet button that picks the
     operation's currency: paid in dollars from a tenge account, the amount is in dollars and a
     "Charged" row (suggested from the rate) takes what the account paid. Under the amount, an
-    expense's or income's categories as removable chips with their ZenMoney icons, and `+` to pick
-    one or add another (ZenMoney keeps several; the first is the category). A chip opens the same
-    list to swap its category in place, so the first stays first. The list is a tree: each
+    expense's or income's categories as a row of five tiles: four categories, each its ZenMoney
+    icon in a 40px chip over its name on one line, then More. The chosen ones come first
+    (ZenMoney keeps several; the first is the category), then the likeliest for this entry: every
+    expense or income of the last year votes for its category, less the older it is, more the
+    closer its amount is to the one typed, and far more when it went to the payee chosen. So the
+    tiles reorder as the amount and the payee are entered; nothing is picked for the reader. A
+    tile is a toggle on the `selected` fill when chosen. More opens the whole list, to find
+    another or pick several. The list is a tree: each
     category by name, its subcategories by name indented under it; while a search hides the
     category, a subcategory shows its full "Food › Groceries" name.
   - Then a stack of filled rows (the `filled` variant of select, input group and the date
     picker: the raised fill, no border, no label over it, the label kept for screen readers), each
     with a leading mark: the account (its logo and name, the balance after the edit muted at the
-    end, dots when its group is hidden), the date (the time the row was made muted at the end),
+    end, dots when its group is hidden), the date (the time the row was made muted at the end; inside the field's end a small
+    quiet Yesterday button (muted ink, no border) that sets it in one press and is gone once yesterday is the date),
     the payee or the person, the comment, then Scan receipt or the receipt itself.
   - A transfer is the from account with its amount row under it, a small round button between the
     pairs that swaps them, then the to account and its amount row (between currencies its own

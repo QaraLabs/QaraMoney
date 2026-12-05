@@ -3,13 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 
 import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { isoDate } from "#/lib/month.ts";
 import {
@@ -65,7 +59,6 @@ function ExportCard({ ledger }: { ledger: Ledger }) {
     <Card>
       <CardHeader>
         <CardTitle>{m.settings_export()}</CardTitle>
-        <CardDescription>{m.settings_export_description()}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
         <PeriodPicker

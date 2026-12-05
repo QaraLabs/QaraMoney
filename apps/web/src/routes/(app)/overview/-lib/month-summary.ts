@@ -3,7 +3,6 @@ import { flowOf } from "#/lib/ledger.ts";
 import {
   change,
   negate,
-  ratio,
   subtractMoney,
   sumMoney,
   transactionLegs,
@@ -13,16 +12,18 @@ import { convertAt, convertLeg } from "#/lib/rates.ts";
 import { accountGroup, type AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-// The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out, what
-// savings gained and what is left, each against the month before.
+// The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out on
+// expenses and on loans, and the month's result, with where that result sits.
 //
 // Income and expenses are `flowOf`'s, as in Breakdown and Trends: a refund lowers its category's
 // expenses instead of counting as income, and each amount is converted at the rate of its own date.
 // So the stats are the totals of the two donuts under them and of the month's bars in Trends.
 //
-// They add up: income − expenses = loans + added to savings + left over. A loan payment is not an
-// expense (the debt shrinks by what was paid) but it is money gone, so it has a figure of its own
-// rather than hiding in what is left.
+// The result is income − expenses − loans: how much all the money grew by the month's operations,
+// cards and savings together. Moving money between a card and a deposit changes where the result
+// sits, never the result: income parked on deposits the day it arrives and spent from them later is
+// not money saved and then lost. A loan payment is not an expense (the debt shrinks by it) but the
+// money is gone, so it has a figure of its own.
 
 export interface Stat {
   readonly total: Money;
@@ -31,25 +32,9 @@ export interface Stat {
 }
 
 /**
- * What the month's operations did to the savings accounts. `added` is everything that reached them:
- * transfers in, and income received on a savings account itself (a deposit's interest). `taken` is
- * everything that left: transfers out, and expenses paid from one. A transfer between two savings
- * accounts is neither. Exchange-rate change is not an operation and is not here; Savings shows it.
- */
-export interface SavingsStat extends Stat {
-  /** `added − taken`: negative in a month that took more out than it put in. */
-  readonly total: Money;
-  readonly added: Money;
-  /** Positive. */
-  readonly taken: Money;
-  /** Share of income that went to savings; null when it is not a share (`shareOfIncome`). */
-  readonly share: number | null;
-}
-
-/**
- * What the month's operations did to the loan accounts, read as savings are: `paid` is everything that
- * reached them (payments, from a card or from savings), `borrowed` everything that left (a loan paid
- * out, a purchase on the loan account). A transfer between two loan accounts is neither.
+ * What the month's operations did to the loan accounts: `paid` is everything that reached them
+ * (payments, from a card or from savings), `borrowed` everything that left (a loan paid out, a
+ * purchase on the loan account). A transfer between two loan accounts is neither.
  */
 export interface LoansStat extends Stat {
   /** `paid − borrowed`: negative in a month that borrowed more than it repaid. */
@@ -61,26 +46,24 @@ export interface LoansStat extends Stat {
   readonly withExpenses: Money;
 }
 
+/** Income − expenses − loans, split by where it sits. `inSavings + onAccounts = total`. */
+export interface Result {
+  readonly total: Money;
+  /**
+   * What the month's operations did to savings, net: transfers in and income on a savings account
+   * (a deposit's interest), minus transfers out and expenses paid from one. Exchange-rate change is
+   * not an operation and is not here; Savings shows it.
+   */
+  readonly inSavings: Money;
+  /** The rest: what the everyday accounts (and debts) gained or lost. */
+  readonly onAccounts: Money;
+}
+
 export interface MonthSummary {
   readonly income: Stat;
   readonly expenses: Stat;
   readonly loans: LoansStat;
-  readonly savings: SavingsStat;
-  /** Income minus expenses, loans and what savings gained: what stayed on everyday accounts. */
-  readonly leftOver: Stat;
-  /** Share of income left over; null when it is not a share (`shareOfIncome`). */
-  readonly leftShare: number | null;
-}
-
-/**
- * A part of income as a share of it, or null when the figure would not be one: no income, an
- * overspent month (a negative share), or a part larger than the income (more than 100%). Early in
- * a month the income so far is often a small part of what moved, and "108% of income" or "−60% of
- * income" reads as noise; the stat then compares with the month before instead.
- */
-function shareOfIncome(part: Money, income: Money): number | null {
-  const share = ratio(part, income);
-  return share === null || share < 0 || share > 1 ? null : share;
+  readonly result: Result;
 }
 
 interface Moves {
@@ -127,11 +110,10 @@ function movesOf(
 interface Totals {
   readonly income: Money;
   readonly expenses: Money;
-  readonly savings: Moves;
-  readonly saved: Money;
   readonly loans: Moves;
   readonly repaid: Money;
-  readonly left: Money;
+  readonly saved: Money;
+  readonly result: Money;
 }
 
 function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): Totals {
@@ -148,16 +130,14 @@ function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): 
   }
   const savings = movesOf(transactions, "savings", ctx);
   const loans = movesOf(transactions, "loans", ctx);
-  const saved = subtractMoney(savings.into, savings.outOf);
   const repaid = subtractMoney(loans.into, loans.outOf);
   const sums = { income: sumMoney(base, income), expenses: sumMoney(base, expenses) };
   return {
     ...sums,
-    savings,
-    saved,
     loans,
     repaid,
-    left: sumMoney(base, [sums.income, negate(sums.expenses), negate(repaid), negate(saved)]),
+    saved: subtractMoney(savings.into, savings.outOf),
+    result: sumMoney(base, [sums.income, negate(sums.expenses), negate(repaid)]),
   };
 }
 
@@ -181,13 +161,10 @@ export function monthSummary(
       borrowed: now.loans.outOf,
       withExpenses: sumMoney(ctx.rates.base, [now.expenses, now.repaid]),
     },
-    savings: {
-      ...stat(now.saved, before.saved),
-      added: now.savings.into,
-      taken: now.savings.outOf,
-      share: shareOfIncome(now.saved, now.income),
+    result: {
+      total: now.result,
+      inSavings: now.saved,
+      onAccounts: subtractMoney(now.result, now.saved),
     },
-    leftOver: stat(now.left, before.left),
-    leftShare: shareOfIncome(now.left, now.income),
   };
 }

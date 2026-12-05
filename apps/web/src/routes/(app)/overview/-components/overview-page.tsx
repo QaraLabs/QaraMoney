@@ -46,8 +46,9 @@ import {
   formatShortDate,
   formatMonthInText,
 } from "#/lib/format-date.ts";
-import { formatChange, formatPercent } from "#/lib/format-percent.ts";
-import { flowsOf, movementTone } from "#/lib/ledger.ts";
+import { formatChange } from "#/lib/format-percent.ts";
+import { flowsOf } from "#/lib/ledger.ts";
+import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
@@ -215,8 +216,9 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   if (!current || !summary || !charts) return <OverviewSkeleton />;
 
   const main = ledger.currencyOf(ledger.currency);
-  const taken = summary.savings.total.units < 0;
   const borrowed = summary.loans.total.units < 0;
+  // an open loan account with debt on it; a paid-off loan reads 0 and does not count
+  const owesOnLoans = ledger.accounts.some((a) => accountGroup(a) === "loans" && a.balance < 0);
   const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
@@ -254,9 +256,11 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
             </Stat>
             {/* What went to loans, apart from expenses: a payment shrinks a debt rather than buying
                 anything, but the money is gone all the same. With it, expenses and loans together:
-                what the month spent and repaid. Only a month that touched a loan shows it. A month
+                what the month spent and repaid. Shown while a loan is still owed, so a month
+                before its payment reads 0, and in a month that touched a loan; once every loan is
+                paid off and the month did not touch one, it is gone. A month
                 that borrowed more than it repaid shows the amount borrowed. */}
-            {(summary.loans.paid.units > 0 || summary.loans.borrowed.units > 0) && (
+            {(owesOnLoans || summary.loans.paid.units > 0 || summary.loans.borrowed.units > 0) && (
               <Stat>
                 <StatLabel>{borrowed ? m.overview_borrowed() : m.overview_loans()}</StatLabel>
                 <StatValue>
@@ -277,60 +281,37 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
                 </StatDetail>
               </Stat>
             )}
-            {/* The net of the month's moves with savings. A month that took more out than it put
-                in is the amount taken, in gold: not a negative saving. */}
+            {/* The month's result: income − expenses − loans, how much the money grew, cards and
+                savings together. Under it, where the result sits: moving money between a card and a
+                deposit changes those two, never the result. */}
             <Stat>
-              <StatLabel>{taken ? m.overview_taken() : m.overview_saved()}</StatLabel>
+              <StatLabel>{m.overview_result()}</StatLabel>
               <StatValue>
                 <Amount
-                  value={taken ? negate(summary.savings.total) : summary.savings.total}
+                  value={summary.result.total}
                   currency={main}
-                  tone={movementTone[taken ? "from-savings" : "to-savings"]}
+                  tone={summary.result.total.units < 0 ? "negative" : "plain"}
                   size="headline"
+                  signed
                 />
               </StatValue>
               <StatDetail>
-                {summary.savings.added.units > 0 && summary.savings.taken.units > 0 ? (
-                  // both ways in one month: the two amounts the net is made of
-                  <>
-                    <Amount
-                      value={summary.savings.added}
-                      currency={main}
-                      tone="muted"
-                      size="label"
-                    />{" "}
-                    {m.overview_saved_in()} ·{" "}
-                    <Amount
-                      value={summary.savings.taken}
-                      currency={main}
-                      tone="muted"
-                      size="label"
-                    />{" "}
-                    {m.overview_saved_out()}
-                  </>
-                ) : taken ? (
-                  m.overview_taken_detail()
-                ) : summary.savings.share === null ? (
-                  comparison(summary.savings)
-                ) : (
-                  m.overview_of_income({ percent: formatPercent(summary.savings.share, locale) })
-                )}
-              </StatDetail>
-            </Stat>
-            <Stat>
-              <StatLabel>{m.overview_left()}</StatLabel>
-              <StatValue>
                 <Amount
-                  value={summary.leftOver.total}
+                  value={summary.result.inSavings}
                   currency={main}
-                  tone={summary.leftOver.total.units < 0 ? "negative" : "plain"}
-                  size="headline"
-                />
-              </StatValue>
-              <StatDetail>
-                {summary.leftShare === null
-                  ? comparison(summary.leftOver)
-                  : m.overview_of_income({ percent: formatPercent(summary.leftShare, locale) })}
+                  tone="muted"
+                  size="label"
+                  signed
+                />{" "}
+                {m.overview_result_savings()} ·{" "}
+                <Amount
+                  value={summary.result.onAccounts}
+                  currency={main}
+                  tone="muted"
+                  size="label"
+                  signed
+                />{" "}
+                {m.overview_result_accounts()}
               </StatDetail>
             </Stat>
           </StatGroup>

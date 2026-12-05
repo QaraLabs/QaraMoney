@@ -745,30 +745,31 @@ next; until then they are left out rather than drawn as empty boxes.
 The stats, the spending line and the two donuts count one way, the way Breakdown and Trends do: a
 refund lowers its category's expenses and is not income, and each amount is converted at the rate
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
-totals of the donuts under them and the month's bars in Trends, and the stats add up: income
-minus expenses is what went to loans plus what was added to savings plus what is left over
-(Trends' "Kept" is the three together).
+totals of the donuts under them and the month's bars in Trends.
 
-"Loans" sits after Expenses in a month that touched a loan account, and is read as savings are:
-everything that reached a loan account (payments, from a card or straight from savings) minus
-everything that left one (a loan paid out, a purchase on the loan account). A payment is not an
-expense, as the debt shrinks by it, but the money is gone, so it has a figure of its own instead of
-hiding in what is left. Under it, expenses and loans together, "540 000 ₸ with expenses": what the
-month spent and repaid. A month that borrowed more than it repaid reads "Borrowed", the positive
-amount. A payment from savings is also money taken from savings, so both figures move and what is
-left does not.
+The stats are Income, Expenses, Loans and "Net for the month", and they add up: income minus
+expenses minus loans is the net. The net is how much all the money grew by the month's operations,
+everyday accounts and savings together. Many people park income on deposits the day it arrives
+and spend from them later, so what savings gained and what the cards kept are where the net sits,
+not two results: under the net, "+543 592.86 ₸ in savings · −303 823.65 ₸ on accounts", each
+signed. Moving money between a card and a deposit changes those two and never the net. The net is
+plain ink with its sign, red when negative: a month that spent more than came in.
 
-The third stat is what the month's operations did to savings, net: everything that reached a
-savings account (transfers in, and income received on the account itself, such as a deposit's
-interest) minus everything that left one (transfers out, expenses paid from it). A transfer
-between two savings accounts is neither, and exchange-rate change is not an operation; Savings
-shows it. A transfer from the main currency into another is worth what left the account. "Added
-to savings" is transfer blue with its share of income. A month that both added and took says so
-under the figure, "706 085.51 ₸ in · 400 000 ₸ out", the two amounts the net is made of. A month
-that took more out than it put in reads "Taken from savings": the positive amount in the gold
-`savings` colour, never a negative saving that is a share of income, with the in and out amounts
-under it, or "Added to what is left" when nothing was added. Every negative figure, percentages
-included, uses the U+2212 minus.
+What savings gained is net: everything that reached a savings account (transfers in, and income
+received on the account itself, such as a deposit's interest) minus everything that left one
+(transfers out, expenses paid from it). A transfer between two savings accounts is neither, and
+exchange-rate change is not an operation; Savings shows it. A transfer from the main currency into
+another is worth what left the account.
+
+"Loans" sits after Expenses and is read the same way: everything that reached a loan account
+(payments, from a card or straight from savings) minus everything that left one (a loan paid out, a
+purchase on the loan account). A payment is not an expense, as the debt shrinks by it, but the
+money is gone, so it has a figure of its own. Under it, expenses and loans together, "1 138 512.07 ₸
+with expenses": what the month spent and repaid. It shows while an open loan is still owed (a month
+before its payment reads 0) and in any month that touched a loan; once every loan is paid off and
+the month did not touch one, it is not there. A month that borrowed more than it repaid reads
+"Borrowed", the positive amount. Every negative figure, percentages included, uses the U+2212
+minus.
 
 The spending chart drives the transaction list. With nothing selected the list shows every
 transaction of the month, newest first. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
@@ -802,7 +803,7 @@ page's, so the box is six rows that do not scroll, with "All transactions · N" 
 empty day says so in the same box.
 
 A finished month shows the whole month: the spending line runs to the last day against the
-previous month, the fourth stat is "Left over", and planned operations show what was paid.
+previous month, the last stat is "Net for the month", and planned operations show what was paid.
 
 The current month's line stops at today, its end marked by a filled dot and a "Today" tick, while
 the month before runs on dashed to the month's end, so a month in progress does not read as an
@@ -811,7 +812,7 @@ empty chart. A selected today shows the selection's marks alone.
 The current month adds a forecast. The actual line stops at today; a dashed line continues to the
 end of the month with a shaded range around it. The forecast is planned operations still to come
 plus the average daily spend of recent months. The Expenses stat states the forecast total, and the
-fourth stat becomes "Left to spend" with a per-day figure.
+last stat becomes "Left to spend" with a per-day figure.
 
 ### Breakdown
 

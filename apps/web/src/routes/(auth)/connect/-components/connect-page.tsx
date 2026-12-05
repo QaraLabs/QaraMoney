@@ -4,14 +4,15 @@ import { EyeIcon, EyeSlashIcon, KeyIcon, WarningIcon } from "@phosphor-icons/rea
 import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import { Card, CardContent, CardTitle } from "#/components/ui/card.tsx";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "#/components/ui/field.tsx";
 import {
   InputGroup,
@@ -29,6 +30,8 @@ import { sessionErrorMessage } from "../../-lib/error-message.ts";
 const TOKEN_PAGE = "https://zerro.app/token";
 const authRoute = getRouteApi("/(auth)");
 
+// Sign in: the token form, then signing in through ZenMoney, which is not built yet and shows as a
+// disabled button, then the demo as a quiet line.
 export function ConnectPage() {
   const connect = useConnect();
   const { redirect: returnTo } = authRoute.useSearch();
@@ -45,100 +48,96 @@ export function ConnectPage() {
   return (
     <>
       <h1 className="type-headline">{m.connect_title()}</h1>
-      <Card>
-        <CardContent>
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              void form.handleSubmit();
-            }}
-          >
-            <FieldGroup>
-              <form.Field
-                name="token"
-                validators={{
-                  onChange: ({ value }) =>
-                    value.trim() === "" ? m.connect_token_required() : undefined,
-                }}
-              >
-                {(field) => {
-                  const error = shownError(field.state.meta, form.state.submissionAttempts);
-                  return (
-                    <Field data-invalid={error ? true : undefined}>
-                      <FieldLabel htmlFor={field.name}>{m.connect_token_label()}</FieldLabel>
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <KeyIcon />
-                        </InputGroupAddon>
-                        <InputGroupInput
-                          id={field.name}
-                          name={field.name}
-                          type={showToken ? "text" : "password"}
-                          autoComplete="off"
-                          spellCheck={false}
-                          placeholder={m.connect_token_placeholder()}
-                          value={field.state.value}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                          onBlur={field.handleBlur}
-                          aria-invalid={error ? true : undefined}
-                          disabled={connect.isPending}
-                        />
-                        <InputGroupAddon align="inline-end">
-                          <InputGroupButton
-                            size="icon-sm"
-                            variant="quiet"
-                            aria-label={showToken ? m.connect_token_hide() : m.connect_token_show()}
-                            aria-pressed={showToken}
-                            onClick={() => setShowToken((shown) => !shown)}
-                          >
-                            {showToken ? <EyeSlashIcon /> : <EyeIcon />}
-                          </InputGroupButton>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      {error ? (
-                        <FieldError>{error}</FieldError>
-                      ) : (
-                        <FieldDescription>
-                          {m.connect_token_help()}{" "}
-                          <a href={TOKEN_PAGE} target="_blank" rel="noreferrer">
-                            zerro.app/token
-                          </a>
-                        </FieldDescription>
-                      )}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              {connect.error && (
-                <Alert variant="destructive" role="alert">
-                  <WarningIcon />
-                  <AlertTitle>{m.connect_failed()}</AlertTitle>
-                  <AlertDescription>{sessionErrorMessage(connect.error)}</AlertDescription>
-                </Alert>
-              )}
-              <Button type="submit" size="lg" disabled={connect.isPending}>
-                {connect.isPending && <Spinner data-icon="inline-start" />}
-                {connect.isPending ? m.connect_submitting() : m.connect_submit()}
-              </Button>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-      {/* The offer is one header: the question and the button to open the demo beside it. */}
-      <Card size="sm">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>{m.connect_demo_title()}</CardTitle>
-          {/* the demo goes where connecting would have */}
-          <Button
-            variant="secondary"
-            render={<Link to="/demo" search={{ redirect: returnTo }} />}
-            nativeButton={false}
-          >
-            {m.connect_demo()}
-          </Button>
-        </CardContent>
-      </Card>
+      <FieldGroup>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        >
+          <FieldGroup>
+            <form.Field
+              name="token"
+              validators={{
+                onChange: ({ value }) =>
+                  value.trim() === "" ? m.connect_token_required() : undefined,
+              }}
+            >
+              {(field) => {
+                const error = shownError(field.state.meta, form.state.submissionAttempts);
+                return (
+                  <Field data-invalid={error ? true : undefined}>
+                    <FieldLabel htmlFor={field.name}>{m.connect_token_label()}</FieldLabel>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <KeyIcon />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        id={field.name}
+                        name={field.name}
+                        type={showToken ? "text" : "password"}
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder={m.connect_token_placeholder()}
+                        value={field.state.value}
+                        onChange={(event) => field.handleChange(event.target.value)}
+                        onBlur={field.handleBlur}
+                        aria-invalid={error ? true : undefined}
+                        disabled={connect.isPending}
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupButton
+                          size="icon-sm"
+                          variant="quiet"
+                          aria-label={showToken ? m.connect_token_hide() : m.connect_token_show()}
+                          aria-pressed={showToken}
+                          onClick={() => setShowToken((shown) => !shown)}
+                        >
+                          {showToken ? <EyeSlashIcon /> : <EyeIcon />}
+                        </InputGroupButton>
+                      </InputGroupAddon>
+                    </InputGroup>
+                    {error ? (
+                      <FieldError>{error}</FieldError>
+                    ) : (
+                      <FieldDescription>
+                        {m.connect_token_help()}{" "}
+                        <a href={TOKEN_PAGE} target="_blank" rel="noreferrer">
+                          zerro.app/token
+                        </a>
+                      </FieldDescription>
+                    )}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            {connect.error && (
+              <Alert variant="destructive" role="alert">
+                <WarningIcon />
+                <AlertTitle>{m.connect_failed()}</AlertTitle>
+                <AlertDescription>{sessionErrorMessage(connect.error)}</AlertDescription>
+              </Alert>
+            )}
+            <Button type="submit" size="lg" disabled={connect.isPending}>
+              {connect.isPending && <Spinner data-icon="inline-start" />}
+              {connect.isPending ? m.connect_submitting() : m.connect_submit()}
+            </Button>
+          </FieldGroup>
+        </form>
+        <FieldSeparator>{m.connect_or()}</FieldSeparator>
+        <Button variant="outline" size="lg" disabled>
+          {m.connect_zenmoney()}
+          <Badge variant="outline">{m.connect_soon()}</Badge>
+        </Button>
+        {/* the demo goes where signing in would have */}
+        <FieldDescription className="text-center">
+          {m.connect_demo_lead()}{" "}
+          <Link to="/demo" search={{ redirect: returnTo }}>
+            {m.connect_demo_link()}
+          </Link>
+        </FieldDescription>
+      </FieldGroup>
     </>
   );
 }

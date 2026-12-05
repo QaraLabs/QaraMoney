@@ -120,8 +120,8 @@ change with the theme. Sources are in `design/logo/`.
 
 - In the app the mark sits at the top of the rail with no tile behind it, 20px tall, centred in
   the rail's width and level with the main zone's first line. It is a link home: the Overview with
-  no filters, named for screen readers and focusable like any action. On the connect
-  screen it is 32px tall above the title. The component's view box is the mark's own
+  no filters, named for screen readers and focusable like any action. On the sign-in
+  screen it is 36px tall above the title. The component's view box is the mark's own
   bounds, a square, so a height sizes the whole mark, and the gaps between the petals are open,
   so the mark reads on any surface.
 - The app icon and favicon put the mark on a `#0B0B0C` tile: rounded for the browser tab,
@@ -523,8 +523,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   current choice ("Donut · Categories"). A screen has at most one row of switches above its first
   card on desktop, and two compact rows on a phone; the month picker and the switch beside it
   count as that row.
-- **Footer menus.** The connect screen puts language on the left of their footer and
-  theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
+- **Corner menus.** The sign-in screen puts language and theme in its top-right corner, each a
+  compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
   maps to a URL search param. On Transactions the search leads the filters' line (the period is in

@@ -15,7 +15,6 @@ import { formatShortDate } from "#/lib/format-date.ts";
 import { movementTone } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { negate } from "#/lib/money.ts";
-import { monthOf } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import type { SavingsMovement } from "../-lib/savings.ts";
@@ -98,16 +97,7 @@ export function Movements({
                     data-index={item.index}
                     className="absolute top-0 left-0"
                     style={{ transform: `translateY(${item.start}px)` }}
-                    render={
-                      <Link
-                        to="/transactions"
-                        search={{
-                          month: monthOf(mv.date, ledger.user.monthStartDay),
-                          open: mv.id,
-                          q: query,
-                        }}
-                      />
-                    }
+                    render={<Link to="/transactions" search={{ open: mv.id, q: query }} />}
                   >
                     <IconChip tone={movementTone[into ? "to-savings" : "from-savings"]}>
                       {into ? <ArrowDownLeftIcon /> : <ArrowUpRightIcon />}

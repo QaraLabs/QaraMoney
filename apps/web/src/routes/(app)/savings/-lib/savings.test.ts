@@ -366,6 +366,19 @@ describe("savings series, headline and accounts", () => {
     expect(savingsAccounts(empty, kztRates)).toEqual([]);
     expect(firstSavingsDate(transactions, defaultSavingsIds(accounts))).toBe("2025-12-10");
   });
+
+  it("keeps an opening amount dated at the epoch in the opening balance, not on a day in 1970", () => {
+    // a deposit's starting sum, as ZenMoney keeps it: income on the deposit, dated 1970-01-01
+    const withOpening = [tx("1970-01-01", "dep", 0, "dep", 40000), ...transactions];
+    const ids = defaultSavingsIds(accounts);
+    expect(firstSavingsDate(withOpening, ids)).toBe("2025-12-10");
+    const all = { from: "2025-12-10", to: "2026-02-01" };
+    const w = savingsWaterfall(input({ transactions: withOpening, period: all }));
+    const without = savingsWaterfall(input({ period: all }));
+    expect(w.opening.date).toBe("2025-12-09");
+    // nothing of it is interest or a contribution of the period
+    expect(w.buckets.map((b) => b.value)).toEqual(without.buckets.map((b) => b.value));
+  });
 });
 
 describe("savings periods of any length", () => {

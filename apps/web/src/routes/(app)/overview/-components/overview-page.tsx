@@ -61,12 +61,14 @@ import {
   formatMonthInText,
 } from "#/lib/format-date.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
+import { useFirstMonth } from "#/hooks/use-first-month.ts";
 import { flowsOf } from "#/lib/ledger.ts";
 import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { eachDay, shiftDate } from "#/lib/rates.ts";
+import { monthToSearch } from "#/lib/period.ts";
 import { monthStepOptions, shortcuts } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
@@ -101,7 +103,11 @@ export function OverviewPage() {
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next, day: undefined, to: undefined }) });
   const go = (count: number) => show(shiftMonth(month, count));
-  useHotkey(shortcuts.previousMonth, () => go(-1), monthStepOptions);
+  const first = useFirstMonth();
+  useHotkey(shortcuts.previousMonth, () => go(-1), {
+    ...monthStepOptions,
+    enabled: first === undefined || month > first,
+  });
   useHotkey(shortcuts.nextMonth, () => go(1), monthStepOptions);
   const base = state.ledger?.instruments.get(state.ledger.currency);
 
@@ -110,7 +116,7 @@ export function OverviewPage() {
       <PageHeader>
         <PageHeaderTitle>{m.nav_overview()}</PageHeaderTitle>
         <PageHeaderControls>
-          <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+          <MonthPicker month={month} first={first} onMonthChange={show} className="max-sm:w-full" />
         </PageHeaderControls>
       </PageHeader>
       {base && state.status === "ready" ? (
@@ -531,7 +537,12 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
                 variant="ghost"
                 size="sm"
                 className="-my-1.5 -mr-3.5"
-                render={<Link to="/transactions" search={{ account, month, q }} />}
+                render={
+                  <Link
+                    to="/transactions"
+                    search={{ account, ...monthToSearch(month, startDay), q }}
+                  />
+                }
                 nativeButton={false}
               >
                 {m.overview_all_transactions()}

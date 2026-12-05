@@ -533,15 +533,10 @@ function Controls() {
         </Example>
         <Example
           title="Month picker"
-          caption="Arrows step a month; the name opens a year of months. As a filter it can be cleared."
+          caption="Arrows step a month; the name opens a year of months. It stops at the first month with data."
         >
           <MonthPicker month={month} onMonthChange={setMonth} />
-          <MonthPicker
-            month={month}
-            onMonthChange={setMonth}
-            clearLabel="Show every month"
-            onClear={() => {}}
-          />
+          <MonthPicker month={month} first={month} onMonthChange={setMonth} />
         </Example>
         <Example title="Segmented control" caption="One value, always set.">
           <SegmentedControl

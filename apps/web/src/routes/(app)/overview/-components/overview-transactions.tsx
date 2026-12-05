@@ -6,6 +6,7 @@ import { DayHeader, TransactionRow, useDayList } from "#/features/transaction-ro
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { DayGroup } from "#/lib/day-groups.ts";
 import type { Month } from "#/lib/month.ts";
+import { monthToSearch } from "#/lib/period.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The Overview's list under the spending chart (DESIGN.md, Overview): every transaction of the
@@ -114,7 +115,12 @@ export function OverviewTransactions({
           variant="quiet"
           size="sm"
           className="mt-1 self-start sm:hidden"
-          render={<Link to="/transactions" search={{ account, month, q: query }} />}
+          render={
+            <Link
+              to="/transactions"
+              search={{ account, ...monthToSearch(month, ledger.user.monthStartDay), q: query }}
+            />
+          }
           nativeButton={false}
         >
           {m.overview_all_count({ count: monthCount })}

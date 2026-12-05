@@ -16,7 +16,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // A row's right-click menu: duplicate it, or turn the list into a search for its payee, its
-// category or one of its accounts. Each filter replaces the search, keeps the month, and is a
+// category or one of its accounts. Each filter replaces the search, keeps the period, and is a
 // link like the search itself, so it opens in a new tab too.
 export function RowMenu({
   transaction: t,

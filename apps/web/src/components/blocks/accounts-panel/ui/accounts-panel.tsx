@@ -28,6 +28,7 @@ import {
 import { useTouchPrimary } from "#/hooks/use-touch-primary.tsx";
 import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
+import { quoteValue } from "#/lib/transaction-query.ts";
 import { hideGroupShortcut, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import type { Account, AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
@@ -40,7 +41,7 @@ import { useAccountsPanel } from "./use-accounts-panel.ts";
 
 // The accounts panel (DESIGN.md, Layout): "Balance" on top, then the groups as ZenMoney names
 // them. Selecting an account filters the screen through the `account` search param; selecting
-// it again clears it. Shown inline on wide screens and in a sheet on narrow ones.
+// it again clears it. A person in Debts opens their rows on Transactions. Shown inline on wide screens and in a sheet on narrow ones.
 
 /** The eye toggle's label in each group header. */
 const hideLabel: Record<AccountGroup, { hide: () => string; show: () => string }> = {
@@ -164,7 +165,7 @@ function PanelContent({
             />
             <CollapsibleContent className="flex flex-col px-2">
               {group.group === "debts" ? (
-                <DebtRows ledger={ledger} debts={debts} hidden={secret} />
+                <DebtRows ledger={ledger} debts={debts} hidden={secret} onSelect={onSelect} />
               ) : (
                 <>
                   {group.accounts.map((account) => (
@@ -368,10 +369,12 @@ function DebtRows({
   ledger,
   debts,
   hidden,
+  onSelect,
 }: {
   ledger: Ledger;
   debts: Debts | null;
   hidden: boolean;
+  onSelect?: () => void;
 }) {
   if (!debts) return null;
   if (debts.owedToMePeople.length === 0 && debts.iOwePeople.length === 0) {
@@ -386,7 +389,22 @@ function DebtRows({
       {/* a quiet label over its people, as the group header names its group */}
       <span className="px-3 pt-2 pb-1 type-label text-muted-foreground">{heading}</span>
       {people.map((debt) => (
-        <Row key={debt.key} density="compact">
+        // A person opens what is behind the number: every row lent, borrowed or paid back, over all
+        // time and on every account, as the search writes it. Rows that name nobody are all the
+        // debts' rows.
+        <Row
+          key={debt.key}
+          density="compact"
+          render={
+            <Link
+              to="/transactions"
+              search={{
+                q: debt.name ? `type:debt payee:${quoteValue(debt.name)}` : "type:debt",
+              }}
+              onClick={onSelect}
+            />
+          }
+        >
           <AccountGlyph type="debt" />
           <RowContent>
             <RowTitle>{debt.name || m.accounts_someone()}</RowTitle>

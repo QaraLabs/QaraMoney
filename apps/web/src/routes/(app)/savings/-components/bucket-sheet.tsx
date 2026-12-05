@@ -12,7 +12,6 @@ import { formatDate, formatMonth, formatShortDate } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { convertAtRate, quoteAtRate, SCALE, type CurrencyInfo, type Money } from "#/lib/money.ts";
-import { monthOf } from "#/lib/month.ts";
 import type { RateQuote } from "#/lib/rates.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -144,16 +143,7 @@ function MonthList({
               key={id}
               transaction={t}
               ledger={ledger}
-              render={
-                <Link
-                  to="/transactions"
-                  search={{
-                    month: monthOf(t.date, ledger.user.monthStartDay),
-                    open: t.id,
-                    q: query,
-                  }}
-                />
-              }
+              render={<Link to="/transactions" search={{ open: t.id, q: query }} />}
             />
           )
         );
@@ -393,12 +383,7 @@ function TransferLine({
     <Row
       density="compact"
       className="items-start"
-      render={
-        <Link
-          to="/transactions"
-          search={{ month: monthOf(tx.date, ledger.user.monthStartDay), open: tx.id, q: query }}
-        />
-      }
+      render={<Link to="/transactions" search={{ open: tx.id, q: query }} />}
     >
       <RowContent>
         <RowTitle>

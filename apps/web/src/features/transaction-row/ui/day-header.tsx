@@ -4,8 +4,10 @@ import { cn } from "cn";
 import { Amount } from "#/components/money/amount.tsx";
 import type { DayGroup } from "#/lib/day-groups.ts";
 import { formatDay } from "#/lib/format-date.ts";
+import { UNDATED } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import type { CurrencyInfo } from "#/lib/money.ts";
+import { m } from "#/shared/i18n/messages.js";
 
 // The heading over a group of transactions in a list: a muted title and, at its end, the group's
 // figures (children). 44px, its text on the baseline of the rows' 12px inset.
@@ -46,7 +48,11 @@ export function DayHeader({
   const spent = group.expenses.money.units !== 0;
   const earned = group.income.money.units !== 0;
   return (
-    <GroupHeader title={title ?? formatDay(group.date, locale)} {...props}>
+    <GroupHeader
+      // rows without a date are opening amounts, not a day in 1970
+      title={title ?? (group.date <= UNDATED ? m.tx_day_undated() : formatDay(group.date, locale))}
+      {...props}
+    >
       {spent && (
         <Amount value={group.expenses.money} currency={currency} tone="muted" size="label" />
       )}

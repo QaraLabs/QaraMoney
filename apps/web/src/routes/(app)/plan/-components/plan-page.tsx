@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { useFirstMonth } from "#/hooks/use-first-month.ts";
 import {
   Page,
   PageHeader,
@@ -148,7 +149,11 @@ function BudgetControls() {
   const month = search.month ?? now;
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });
-  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)), monthStepOptions);
+  const first = useFirstMonth();
+  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)), {
+    ...monthStepOptions,
+    enabled: first === undefined || month > first,
+  });
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)), monthStepOptions);
   return (
     <div className="flex items-center gap-2 max-sm:contents">
@@ -166,6 +171,7 @@ function BudgetControls() {
           the picker stays put between the two views. */}
       <MonthPicker
         month={month}
+        first={first}
         onMonthChange={show}
         className="max-sm:order-first max-sm:w-full"
       />

@@ -15,6 +15,7 @@ import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
+import { firstDatedDay } from "#/lib/ledger.ts";
 import { hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate } from "#/lib/format-date.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
@@ -60,8 +61,9 @@ export function TrendsPage() {
     fallback: TRENDS_DEFAULT_PERIOD,
     today,
   });
-  // the first day anything happened, where the calendar starts and All opens: newest first
-  const oldest = useTransactions().data?.at(-1)?.date ?? null;
+  // the first day anything happened, where the calendar starts and All opens
+  const transactions = useTransactions().data;
+  const oldest = useMemo(() => firstDatedDay(transactions ?? []), [transactions]);
   const startDay = state.ledger?.user.monthStartDay ?? 1;
   const range = resolvePeriod(period, { today, first: oldest, unit: "month", startDay });
   // everything is valued in the main currency, which always has its instrument row

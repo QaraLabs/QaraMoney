@@ -55,11 +55,12 @@ merge; please open an issue before starting on a larger feature.
 - [AGENTS.md](AGENTS.md) — codebase conventions
 - [DESIGN.md](DESIGN.md) — design system
 
-## Other ZenMoney clients
+## Related projects
 
-- [ZenMoney](https://zenmoney.ru) — official mobile app
-- [Zerro](https://zerro.app) — open-source web app for envelope budgeting
-  ([source](https://github.com/ardov/zerro))
+Other third-party ZenMoney clients worth checking out, both of which inspired AqMoney:
+
+- [Zerro](https://zerro.app) ([source](https://github.com/ardov/zerro)) — open-source envelope
+  budgeting client
 - [Budgera](https://budgera.com) — web client for ZenMoney
 
 ## License

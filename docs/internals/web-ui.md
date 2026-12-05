@@ -1,0 +1,76 @@
+# Web UI
+
+[`DESIGN.md`](../../DESIGN.md) is the source of truth for colour, type, spacing, and component
+behaviour. This page covers how those rules are implemented in `apps/web`.
+
+## Primitives
+
+Controls come from [`components/ui`](../../apps/web/src/components/ui) (shadcn/ui on Base UI,
+`base-maia` style, preset `bbWTBFw`: Inter, Phosphor icons) and direct extensions. Those exports
+own their look.
+
+- Pick a `variant` or `size`; do not restyle a primitive with `className`. If none fits and the
+  look is generic, add a variant to the component; a look that belongs to one feature stays in
+  that feature's component, not in `components/ui`.
+- `className` at a call site is for layout only: width, flex, grid, margin, position.
+- Add primitives with `pnpm dlx shadcn@latest add`, run from `apps/web`. Do not hand-write a
+  primitive that a registry provides, and do not re-export primitives through helpers. Before
+  adding from a third-party registry, run with `--dry-run` and read the diff; vetted registries
+  are listed in [`DESIGN.md`](../../DESIGN.md).
+- Do not style a raw `<button>`, `<input>`, `<select>`, or `<textarea>` to look like a control a
+  primitive provides. Raw elements are right when the element is not that control: a semantic row,
+  a resize handle, a swatch, or anything whose behaviour or geometry differs by design.
+
+## Styles
+
+Style with Tailwind classes in the component that renders the element.
+
+- Use semantic tokens (`bg-background`, `text-muted-foreground`), never raw colours.
+- [`styles.css`](../../apps/web/src/styles.css) is only for what classes on the owning component
+  cannot express: design tokens and theme variables, type utilities, animations, and third-party
+  DOM.
+- No `style={{ ... }}` for static values a class covers. Values computed at runtime are fine.
+- Colours change by theme through tokens (`@variant dark` in `styles.css`). Do not write `dark:`
+  colour overrides in components.
+
+## Composition
+
+[`row.tsx`](../../apps/web/src/components/row.tsx),
+[`page.tsx`](../../apps/web/src/components/page.tsx), and
+[`stat.tsx`](../../apps/web/src/components/stat.tsx) are the references.
+
+- Components are small compound slots. Each slot owns its classes, accepts `className`, spreads
+  the remaining props, and merges classes with `cn`. Variants and density are props on the root
+  (such as `density="compact"` on `Row` or `layout="rows"` on `StatGroup`).
+- Prefer children for visible content. Keep navigation at the call site — interactive components
+  accept a `render` prop via Base UI's `useRender` (such as `<Row render={<Link to="…" />}>`)
+  rather than taking route paths or importing router primitives.
+- Compose or extend a component instead of copying its markup and classes. When two call sites
+  repeat a treatment, make it a variant or a slot on the shared component.
+- Keep route-local components inside the route's `-components/` folder until another route uses
+  them. Put non-visual formatting and grouping helpers in [`src/lib`](../../apps/web/src/lib) or
+  route-local `-lib/`.
+
+## Icons and artwork
+
+- UI icons come from `@phosphor-icons/react`, regular weight, filled inside a tinted chip and for
+  the active rail item.
+- Bank logos and category icons live in
+  [`shared/zenmoney-assets`](../../apps/web/src/shared/zenmoney-assets/README.md) and are rendered
+  through [`AccountGlyph`](../../apps/web/src/components/account-glyph.tsx) and
+  [`CategoryGlyph`](../../apps/web/src/components/category-glyph.tsx).
+
+## Keyboard and focus
+
+- Every action reachable by pointer is reachable by keyboard, with visible focus (`:focus-visible`
+  ring in [`styles.css`](../../apps/web/src/styles.css)).
+- Interactive list rows prevent pointer presses from focusing the row (`keepFocus` in
+  [`row.tsx`](../../apps/web/src/components/row.tsx)) so clicking a row does not light up the
+  keyboard focus ring on the next key press.
+- Keyboard shortcuts use `@tanstack/react-hotkeys`; do not add ad-hoc `keydown` listeners.
+
+## UI kit
+
+`/ui-kit` ([`routes/(dev)/ui-kit`](<../../apps/web/src/routes/(dev)/ui-kit>)) renders every
+primitive and product component. Add any new primitive or shared product component there with its
+states.

@@ -19,7 +19,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     outputs:
-      # Cloudflare, set up as DEPLOYMENT.md describes. A fork without the secret, and a PR from a
+      # Cloudflare, set up as docs/operations/deployment.md describes. A fork without the secret, and a PR from a
       # fork (which gets no secrets), skip the deploy.
       deploy: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:

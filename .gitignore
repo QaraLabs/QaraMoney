@@ -11,8 +11,8 @@ coverage/
 .nitro/
 .tanstack/
 .wrangler/
-# local-only notes, research and references: never committed
-docs/
+# local-only research notes: never committed
+docs/research/
 # local agent tooling; the release-video skill is the project's own and is committed
 .agents/*
 !.agents/skills/
@@ -25,5 +25,5 @@ skills-lock.json
 /data/
 *.snapshot.json
 # Design copies of ZenMoney's bank artwork stay local; the app's copies live in
-# apps/web/src/shared/zenmoney-assets, used with ZenMoney's permission (NOTICE.md)
+# apps/web/src/shared/zenmoney-assets, used with ZenMoney's permission
 /design/icons/banks/

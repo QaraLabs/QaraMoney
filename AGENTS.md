@@ -152,7 +152,10 @@ transactions, budgets, analytics, and a savings view the existing clients lack. 
   must be testable without the app.
 - `design/` holds the pen.dev source files. `DESIGN.md` is the written design system; the two must
   agree.
-- `docs/`, `data/`, `.agents/` and `skills-lock.json` are local-only and ignored by git, except
+- `docs/` holds project documentation ([`docs/README.md`](docs/README.md)): `docs/internals/` for
+  cross-cutting conventions and architectural constraints, and `docs/operations/` for deployment
+  and runbooks. `docs/research/` stays local-only and ignored by git.
+- `data/`, `.agents/` and `skills-lock.json` are local-only and ignored by git, except
   `.agents/skills/release-video`, the project's own skill for a short video of what a release
   changed.
 
@@ -249,39 +252,27 @@ This app handles personal finance data. These rules are requirements.
 
 ## UI
 
-- [`DESIGN.md`](DESIGN.md) is the source of truth for color, type, spacing, and component
-  behavior. Use semantic tokens (`bg-background`, `text-muted-foreground`), never raw colors.
-- `apps/web/src/components/ui` is for shadcn primitives (Base UI, `base-maia` style, preset
-  `bbWTBFw`: Inter, Phosphor icons) and direct extensions. Every control is one of them. Add
-  primitives with `pnpm dlx shadcn@latest add`, run from `apps/web`. Do not hand-write a primitive
-  that a registry provides, and do not re-export primitives through helpers.
-- Icons come from `@phosphor-icons/react`, regular weight, filled inside a tinted chip and for the
-  active rail item.
-- Before adding from a third-party registry, run the add with `--dry-run` and read the diff. The
-  vetted registries are listed in `DESIGN.md`.
-- Prefer compound components and children for visible content. Keep navigation at the call site;
-  do not pass routes into presentational components.
-- Keep route-local components local until another route uses them. Put non-visual formatting and
-  grouping helpers in `src/lib`.
-- Every action reachable by pointer is reachable by keyboard, with visible focus.
-- Controls come from `components/ui`, and those exports own their look. Pick a `variant` or
-  `size`; do not restyle one with `className`. When none fits and the look is generic, add a
-  variant to the component; a look that belongs to one feature stays in that feature's component.
-  `className` at a call site is for layout: width, flex, grid, margin, position.
-- Do not style a raw `<button>`, `<input>`, `<select>` or `<textarea>` to look like a control a
-  primitive provides. A raw element is right when it is not that control: a semantic row, a resize
-  handle, a swatch.
-- Style with Tailwind classes in the component that renders the element. `styles.css` is only for
-  what classes cannot express: tokens and theme variables, animations, third-party DOM. No
-  `style={{}}` for a static value a class covers; a value computed at runtime is fine.
-- Colours change by theme through tokens (`@variant dark` in `styles.css`). Do not write `dark:`
-  colour overrides in components.
-- Components are small compound slots. Each slot owns its classes, accepts `className`, spreads the
-  remaining props and merges with `cn`. Variants and density are props on the root. Compose or
-  extend instead of copying markup; when two call sites repeat a treatment, make it a variant or a
-  slot.
-- `/ui-kit` renders every primitive and product component. Add a new one there with its
-  states.
+- [`DESIGN.md`](DESIGN.md) is the source of truth for colour, type, spacing, and component
+  behaviour. Implementation rules for primitives, styles, slot composition, icons, focus, and
+  `/ui-kit` live in [`docs/internals/web-ui.md`](docs/internals/web-ui.md).
+- Controls come from `apps/web/src/components/ui` (shadcn/ui on Base UI, `base-maia`, preset
+  `bbWTBFw`: Inter, Phosphor icons) and own their look: pick a `variant` or `size`, never restyle
+  with `className` (reserve `className` at call sites for layout).
+- Style with Tailwind classes and semantic tokens (`@variant dark` in `styles.css`, no `dark:`
+  colour overrides in components, no static `style={{}}`).
+- Build UI as small compound slots (`row.tsx`, `page.tsx`, `stat.tsx`) and keep navigation at the
+  call site. Add new primitives or product components to `/ui-kit`.
+
+## Documentation
+
+Most code changes do not need a doc update.
+
+- `docs/internals/` is for architectural decisions, cross-cutting constraints, and conventions that
+  reading a single source file does not show. Do not catalog files, enumerate fields, or narrate
+  control flow that lives in code.
+- `docs/operations/` holds setup, deployment, and maintainer runbooks.
+- Keep local reasoning in a short nearby code comment; put it in `docs/internals/` only when it
+  spans components. Update or remove stale docs when a documented rule changes.
 
 ## Pull requests
 

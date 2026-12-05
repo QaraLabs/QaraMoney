@@ -15,7 +15,7 @@ import { bankLogoUrl } from "#/lib/bank-logo.ts";
 
 // What marks an account in a compact row, the strip and the pickers: in the 32px slot a chip
 // takes, so rows line up whatever the account. An account at a bank ZenMoney has a logo for shows
-// that logo (ZenMoney's artwork, NOTICE.md) bare, at its own shape (a shield, a badge, a round
+// that logo (ZenMoney's artwork) bare, at its own shape (a shield, a badge, a round
 // mark), 28px so shapes with a round ground of their own and bare ones weigh the same in a column;
 // cash never does. Any other account, or a logo that fails to load, shows the glyph of what it is
 // (cash, a card, a bank account, a deposit, a loan, a wallet), bare and in muted ink, as ZenMoney

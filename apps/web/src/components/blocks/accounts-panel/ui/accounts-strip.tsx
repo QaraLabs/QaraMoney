@@ -151,13 +151,18 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                     nativeButton={false}
                     aria-current={isSelected ? "true" : undefined}
                     render={
-                      <Link
-                        to="."
-                        search={(prev) => ({
-                          ...prev,
-                          account: isSelected ? undefined : account.id,
-                        })}
-                      />
+                      // a loan opens Transactions over all time, as its row in the panel does
+                      group.group === "loans" && !isSelected ? (
+                        <Link to="/transactions" search={{ account: account.id }} />
+                      ) : (
+                        <Link
+                          to="."
+                          search={(prev) => ({
+                            ...prev,
+                            account: isSelected ? undefined : account.id,
+                          })}
+                        />
+                      )
                     }
                   />
                 }

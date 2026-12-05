@@ -280,7 +280,7 @@ describe("month breakdown by payee and the month strip", () => {
 
   it("totals the months up to the chosen one", () => {
     expect(
-      monthStrip(transactions, FEB, "expense", ctx, 3).map((m) => [
+      monthStrip(transactions, FEB, "expense", ctx, { count: 3 }).map((m) => [
         m.month,
         m.total.units / 10_000,
       ]),

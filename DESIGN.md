@@ -501,7 +501,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   Both are 12px bands across the list. Used for transactions, accounts, movements and ranked
   lists.
 - **Stat.** Label in muted body, value in `headline`, optional delta. No card of its own when several sit in a row;
-  they share one surface and are separated by spacing.
+  they share one surface and are separated by spacing. Two facts under a value share one detail
+  block, each on its own line (`StatDetail layout="lines"`).
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
 - **Segmented control.** View switches, theme and language.
   `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
@@ -762,6 +763,10 @@ received on the account itself, such as a deposit's interest) minus everything t
 exchange-rate change is not an operation; Savings shows it. A transfer from the main currency into
 another is worth what left the account.
 
+Under Expenses, on the line after its comparison and in the same block, as under the net, the part
+spent on categories ZenMoney marks as optional (`required` false; null and no category count as
+required), "48 200 ₸ optional (21%)". It shows once any category is marked optional.
+
 "Loans" sits after Expenses and is read the same way: everything that reached a loan account
 (payments, from a card or straight from savings) minus everything that left one (a loan paid out, a
 purchase on the loan account). A payment is not an expense, as the debt shrinks by it, but the
@@ -824,7 +829,8 @@ Breakdown and Trends were tabs of one Analytics page, opens Trends with its rang
 
 The page header holds what changes the whole page: Expenses | Income (`\` flips it, named in
 the other side's tooltip) beside the month picker; on a phone the switch takes the row under the title
-and the month the next, both full width. The View
+and the month the next, both full width. For expenses, an "Optional only" toggle beside the
+switch narrows the whole page to optional categories (`optional` in the URL). The View
 menu (the chart: donut, by month, tiles or bubbles; the grouping: categories or payees, both in
 the URL as `chart` and `by`) changes only the chart, so it sits at the end of the chart card's
 title row ("Expenses by category"), right-aligned, the same for every chart type; on a phone it is

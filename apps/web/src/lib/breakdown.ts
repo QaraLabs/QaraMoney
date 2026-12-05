@@ -1,4 +1,4 @@
-import { categoryOf, flowOf, topCategoryOf } from "#/lib/ledger.ts";
+import { categoryOf, flowOf, isOptional, topCategoryOf } from "#/lib/ledger.ts";
 import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
 import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import {
@@ -84,10 +84,12 @@ function itemsOf(
   kind: BreakdownKind,
   grouping: BreakdownGrouping,
   ctx: AnalyticsContext,
+  optional: boolean,
 ): Item[] {
   const items: Item[] = [];
   for (const t of transactions) {
     if (t.date < range.from || t.date >= range.to) continue;
+    if (optional && !isOptional(t, ctx.tagsById)) continue;
     const flow = flowOf(t, ctx.accountsById, ctx.tagsById);
     if (flow === null || flow.side !== kind) continue;
     const valued = convertAt(flow.amount, t.date, ctx.rates);
@@ -211,18 +213,26 @@ export function monthBreakdown(
   kind: BreakdownKind,
   grouping: BreakdownGrouping,
   ctx: AnalyticsContext,
-  { largestLimit = 10 }: { largestLimit?: number } = {},
+  {
+    largestLimit = 10,
+    optional = false,
+  }: {
+    largestLimit?: number;
+    /** Only what is on categories ZenMoney marks as optional (`isOptional`). */
+    optional?: boolean;
+  } = {},
 ): MonthBreakdown {
   const base = ctx.rates.base;
   const zero: Money = { units: 0, instrument: base };
   const start = ctx.monthStartDay;
-  const current = itemsOf(transactions, monthRange(month, start), kind, grouping, ctx);
+  const current = itemsOf(transactions, monthRange(month, start), kind, grouping, ctx, optional);
   const before = itemsOf(
     transactions,
     monthRange(shiftMonth(month, -1), start),
     kind,
     grouping,
     ctx,
+    optional,
   );
   const now = groupTotals(current, base);
   const then = groupTotals(before, base);
@@ -357,7 +367,7 @@ export function monthStrip(
   last: Month,
   kind: BreakdownKind,
   ctx: AnalyticsContext,
-  count = 12,
+  { count = 12, optional = false }: { count?: number; optional?: boolean } = {},
 ): StripMonth[] {
   return Array.from({ length: count }, (_, i) => {
     const month = shiftMonth(last, i - count + 1);
@@ -367,6 +377,7 @@ export function monthStrip(
       kind,
       "category",
       ctx,
+      optional,
     );
     return {
       month,

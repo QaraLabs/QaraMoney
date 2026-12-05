@@ -87,6 +87,13 @@ export const categoryOf = (
   tagsById: ReadonlyMap<string, Tag>,
 ): Tag | undefined => (t.tag?.[0] === undefined ? undefined : tagsById.get(t.tag[0]));
 
+/**
+ * An optional expense: on a category ZenMoney marks as not required. Only `false` is optional; null
+ * counts as required, as does no category. A subcategory has a mark of its own.
+ */
+export const isOptional = (t: Pick<Transaction, "tag">, tagsById: ReadonlyMap<string, Tag>) =>
+  categoryOf(t, tagsById)?.required === false;
+
 /** The top-level category of a tag (ZenMoney allows one parent level). */
 export const topCategoryOf = (tag: Tag, tagsById: ReadonlyMap<string, Tag>): Tag =>
   (tag.parent === null ? undefined : tagsById.get(tag.parent)) ?? tag;

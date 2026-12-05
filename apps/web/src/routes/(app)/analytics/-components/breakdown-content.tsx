@@ -34,6 +34,7 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const now = currentMonth(ledger.user.monthStartDay);
   const month = search.month ?? now;
   const kind = search.kind ?? "expense";
+  const optional = kind === "expense" && search.optional === true;
   const by = search.by ?? "category";
   const chart = search.chart ?? "donut";
   const last = stripEnd(month, now);
@@ -49,13 +50,16 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const data = useMemo(() => {
     if (!transactions) return null;
     return {
-      breakdown: monthBreakdown(transactions, month, kind, by, ctx, { largestLimit: 20 }),
-      strip: monthStrip(transactions, last, kind, ctx),
+      breakdown: monthBreakdown(transactions, month, kind, by, ctx, {
+        largestLimit: 20,
+        optional,
+      }),
+      strip: monthStrip(transactions, last, kind, ctx, { optional }),
       months: Array.from({ length: 12 }, (_, i) =>
-        monthBreakdown(transactions, shiftMonth(first, i), kind, by, ctx),
+        monthBreakdown(transactions, shiftMonth(first, i), kind, by, ctx, { optional }),
       ),
     };
-  }, [transactions, month, kind, by, ctx, last, first]);
+  }, [transactions, month, kind, by, ctx, last, first, optional]);
 
   if (!data) return <BreakdownSkeleton />;
 
@@ -63,7 +67,12 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const currency = ledger.currencyOf(b.total.instrument);
   const tone = kind === "income" ? "income" : "plain";
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
-  const title = kind === "income" ? m.overview_income() : m.overview_expenses();
+  const title =
+    kind === "income"
+      ? m.overview_income()
+      : optional
+        ? m.analytics_optional_expenses()
+        : m.overview_expenses();
   const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
   const range = monthRange(month, ledger.user.monthStartDay);
   // more spending is not good news; more income is

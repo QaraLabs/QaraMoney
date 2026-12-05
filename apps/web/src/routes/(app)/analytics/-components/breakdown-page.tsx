@@ -8,6 +8,7 @@ import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/compone
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent } from "#/components/ui/card.tsx";
+import { Toggle } from "#/components/ui/toggle.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
 import { currentMonth, shiftMonth, type Month } from "#/lib/month.ts";
@@ -61,7 +62,7 @@ export function BreakdownPage() {
 }
 
 // The page's controls (DESIGN.md, Breakdown): only what changes the whole page, expenses or income
-// beside the month. The View menu changes only the chart, so it sits in the chart's card. On a
+// beside the month, and for expenses a switch to only the optional ones. The View menu changes only the chart, so it sits in the chart's card. On a
 // phone they take the row under the title, the month the next one, both full width.
 function BreakdownControls() {
   const search = route.useSearch();
@@ -85,6 +86,21 @@ function BreakdownControls() {
         }
         className="max-sm:w-full"
       />
+      {(search.kind ?? "expense") === "expense" && (
+        <Toggle
+          variant="outline"
+          pressed={search.optional === true}
+          onPressedChange={(pressed) =>
+            void navigate({
+              search: (prev) => ({ ...prev, optional: pressed || undefined }),
+              replace: true,
+            })
+          }
+          className="max-sm:w-full"
+        >
+          {m.analytics_optional_only()}
+        </Toggle>
+      )}
       <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
     </PageHeaderControls>
   );

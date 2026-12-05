@@ -66,12 +66,21 @@ function StatValue({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-// The line under the value: a comparison in words, or a DeltaPill.
-function StatDetail({ className, ...props }: React.ComponentProps<"div">) {
+// The line under the value: a comparison in words, or a DeltaPill. Two facts take `lines`: one
+// block, each child on its own line.
+function StatDetail({
+  className,
+  layout = "text",
+  ...props
+}: React.ComponentProps<"div"> & { layout?: "text" | "lines" }) {
   return (
     <div
       data-slot="stat-detail"
-      className={cn("type-label font-normal text-muted-foreground", className)}
+      data-layout={layout}
+      className={cn(
+        "type-label font-normal text-muted-foreground data-[layout=lines]:flex data-[layout=lines]:flex-col",
+        className,
+      )}
       {...props}
     />
   );

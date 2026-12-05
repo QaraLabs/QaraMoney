@@ -73,3 +73,29 @@ it("leaves a category from one payee whole", () => {
   );
   expect(b.groups[0]?.children).toEqual([]);
 });
+
+it("keeps only optional categories when asked, in the month and the month before", () => {
+  const T = demoIds.tag;
+  const spend = (id: string, amount: number, tag: string, date: string): Transaction => ({
+    ...salary(id, 0, null),
+    date,
+    income: 0,
+    outcome: amount,
+    tag: [tag],
+  });
+  const b = monthBreakdown(
+    [
+      spend("a", 300, T.cafe, "2026-10-03"),
+      spend("b", 900, T.groceries, "2026-10-03"),
+      spend("c", 100, T.cafe, "2026-09-03"),
+    ],
+    OCT,
+    "expense",
+    "category",
+    ctx,
+    { optional: true },
+  );
+  expect(b.total).toEqual(money(300, KZT));
+  expect(b.previous).toEqual(money(100, KZT));
+  expect(b.groups.map((g) => g.key)).toEqual([T.food]);
+});

@@ -46,7 +46,7 @@ import {
   formatShortDate,
   formatMonthInText,
 } from "#/lib/format-date.ts";
-import { formatChange } from "#/lib/format-percent.ts";
+import { formatChange, formatPercent } from "#/lib/format-percent.ts";
 import { flowsOf } from "#/lib/ledger.ts";
 import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -228,6 +228,8 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   // Whether the ledger has ever had a loan, archived ones too. It depends on the ledger alone, never
   // on the month, so paging through months never adds or drops a column.
   const hasLoans = [...ledger.accountsById.values()].some((a) => accountGroup(a) === "loans");
+  // like `hasLoans`, from the ledger alone: the line under Expenses never comes and goes by month
+  const hasOptional = [...ledger.tagsById.values()].some((t) => t.required === false);
   const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
@@ -262,7 +264,23 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
               <StatValue>
                 <Amount value={summary.expenses.total} currency={main} size="headline" />
               </StatValue>
-              <StatDetail>{comparison(summary.expenses)}</StatDetail>
+              <StatDetail layout="lines">
+                <span>{comparison(summary.expenses)}</span>
+                {/* the part on categories ZenMoney marks as optional, once any category is */}
+                {hasOptional && (
+                  <span>
+                    <Amount
+                      value={summary.expenses.optional}
+                      currency={main}
+                      tone="muted"
+                      size="label"
+                    />{" "}
+                    {m.overview_optional({
+                      share: formatPercent(summary.expenses.optionalShare ?? 0, locale),
+                    })}
+                  </span>
+                )}
+              </StatDetail>
             </Stat>
             {/* What went to loans, apart from expenses: a payment shrinks a debt rather than buying
                 anything, but the money is gone all the same. With it, expenses and loans together:
@@ -305,7 +323,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
                   signed
                 />
               </StatValue>
-              <StatDetail className="flex flex-col">
+              <StatDetail layout="lines">
                 <span>
                   <Amount
                     value={summary.result.inSavings}

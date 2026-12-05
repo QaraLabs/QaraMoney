@@ -47,6 +47,8 @@ import { Amount } from "#/components/money/amount.tsx";
 import { AmountInput } from "#/components/money/amount-input.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import type { BreakdownKind } from "#/lib/breakdown.ts";
+import type { CompareBase } from "#/lib/compare.ts";
+import { CompareSelect } from "#/components/compare-select.tsx";
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
@@ -375,6 +377,7 @@ function Controls() {
   const [period, setPeriod] = useState<(typeof periods)[number]>("1y");
   const [month, setMonth] = useState<Month>(currentMonth());
   const [kind, setKind] = useState<BreakdownKind>("expense");
+  const [compare, setCompare] = useState<CompareBase>("previous");
   return (
     <Section
       id="product-controls"
@@ -433,6 +436,7 @@ function Controls() {
             ))}
           </SegmentedControl>
           <KindSwitch kind={kind} onKindChange={setKind} />
+          <CompareSelect base={compare} onBaseChange={setCompare} />
           <Select items={[{ value: "KZT", label: "KZT" }]} defaultValue="KZT">
             <SelectTrigger aria-label="Currency" className="w-28">
               <SelectValue />

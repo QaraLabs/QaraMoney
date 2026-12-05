@@ -249,7 +249,7 @@
   "overview_loans": "Loans",
   "overview_borrowed": "Borrowed",
   "overview_loans_with_expenses": "with expenses",
-  "overview_no_comparison": "Nothing last month",
+  "overview_no_comparison": "Nothing to compare with",
   "overview_same": "Level with {month}",
   "overview_all_transactions": "All transactions",
   "overview_all_count": "All transactions · {count}",
@@ -670,5 +670,13 @@
   "tx_columns_reset": "Reset columns",
   "tx_column_move_left": "Move {column} left",
   "tx_column_move_right": "Move {column} right",
-  "tx_column_resize": "Resize {column}"
+  "tx_column_resize": "Resize {column}",
+  "compare_label": "Compare with",
+  "compare_previous": "Previous month",
+  "compare_year": "Same month last year",
+  "compare_average": "3-month average",
+  "compare_none": "No comparison",
+  "compare_average_vs": "the 3-month average",
+  "analytics_on_average": "a month on average over the 3 before",
+  "overview_spending_label_alone": "Running total of expenses in {month} by day"
 }

@@ -815,6 +815,15 @@ end of the month with a shaded range around it. The forecast is planned operatio
 plus the average daily spend of recent months. The Expenses stat states the forecast total, and the
 last stat becomes "Left to spend" with a per-day figure.
 
+What the month is compared with is a select beside the month picker, on Overview and Breakdown
+alike, in the URL as `compare`: the month before (the default), the same month a year earlier
+("vs March 2025"), the average of the three months before ("vs the 3-month average"), or nothing,
+which drops the captions and percentages and the spending chart's dashed line. While a month is
+running, each month it is compared with is cut to the same days, the 1st through today's day, so
+half a month is not set against a whole one; the spending chart's dashed line still runs its whole
+month, and the average is drawn as one line, day by day. Breakdown's What changed stays month against
+month: it reads the shape of six months in a row.
+
 ### Breakdown
 
 One month of expenses or income, by category or payee, as a donut, trend, tiles or bubbles, with
@@ -823,7 +832,7 @@ transactions. Its URL is `/analytics`, so old links keep working; `?tab=trends`,
 Breakdown and Trends were tabs of one Analytics page, opens Trends with its range.
 
 The page header holds what changes the whole page: Expenses | Income (`\` flips it, named in
-the other side's tooltip) beside the month picker; on a phone the switch takes the row under the title
+the other side's tooltip) and what the month is compared with (Overview) beside the month picker; on a phone the switch takes the row under the title
 and the month the next, both full width. The View
 menu (the chart: donut, by month, tiles or bubbles; the grouping: categories or payees, both in
 the URL as `chart` and `by`) changes only the chart, so it sits at the end of the chart card's

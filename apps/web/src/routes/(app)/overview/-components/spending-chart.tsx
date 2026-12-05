@@ -111,7 +111,8 @@ export function SpendingChart({
   daysInMonth: number;
   currency: CurrencyInfo;
   monthName: string;
-  previousName: string;
+  /** The line compared with; none when nothing is. */
+  previousName: string | undefined;
   /** The selected day, or the first of a selected range, as the URL holds it. */
   day: string | undefined;
   /** The last day of a selected range. */
@@ -424,7 +425,11 @@ export function SpendingChart({
         definition={definition}
         height={220}
         initialWidth={900}
-        ariaLabel={m.overview_spending_label({ month: monthName, previous: previousName })}
+        ariaLabel={
+          previousName === undefined
+            ? m.overview_spending_label_alone({ month: monthName })
+            : m.overview_spending_label({ month: monthName, previous: previousName })
+        }
         onFocusChange={(point) => {
           focused.current = point?.datum ?? null;
         }}

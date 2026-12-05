@@ -1,5 +1,5 @@
 import { categoryOf, flowOf, topCategoryOf } from "#/lib/ledger.ts";
-import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
+import { averageMoney, change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
 import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
@@ -15,7 +15,7 @@ import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 // Breakdown (DESIGN.md, Breakdown): one month of expenses or income by category or by payee, against
-// the month before, with each group's change, the largest transactions and the months around it.
+// the month before or another base (`compare`), with each group's change, the largest transactions and the months around it.
 //
 // Amounts come from `flowOf`: transfers, savings moves and debts are never income or expenses, and a refund (income in
 // an expense-only category) lowers that category's expenses rather than counting as income. A group's total can so
@@ -145,10 +145,10 @@ export interface BreakdownGroup {
   readonly payee: string | null;
   readonly total: Money;
   readonly share: number | null;
-  /** The same group in the month before. */
+  /** The same group in what the month is compared with (the month before by default). */
   readonly previous: Money;
   readonly delta: Money;
-  /** Relative change; null when the group had nothing the month before. */
+  /** Relative change; null when the group had nothing there, or nothing is compared. */
   readonly change: number | null;
   /**
    * Category grouping: the subcategories with anything this month, largest first, then what was
@@ -208,21 +208,33 @@ export function monthBreakdown(
   kind: BreakdownKind,
   grouping: BreakdownGrouping,
   ctx: AnalyticsContext,
-  { largestLimit = 10 }: { largestLimit?: number } = {},
+  {
+    largestLimit = 10,
+    compare = [monthRange(shiftMonth(month, -1))],
+  }: {
+    largestLimit?: number;
+    /** The days compared with, as `baseRanges` gives them: their totals are averaged; none, no change. */
+    compare?: readonly { readonly from: string; readonly to: string }[];
+  } = {},
 ): MonthBreakdown {
   const base = ctx.rates.base;
   const zero: Money = { units: 0, instrument: base };
   const current = itemsOf(transactions, monthRange(month), kind, grouping, ctx);
-  const before = itemsOf(transactions, monthRange(shiftMonth(month, -1)), kind, grouping, ctx);
+  const befores = compare.map((range) => itemsOf(transactions, range, kind, grouping, ctx));
   const now = groupTotals(current, base);
-  const then = groupTotals(before, base);
+  const thens = befores.map((before) => groupTotals(before, base));
   const total = sumMoney(
     base,
     current.map((i) => i.valued.money),
   );
-  const previous = sumMoney(
+  const previous = averageMoney(
     base,
-    before.map((i) => i.valued.money),
+    befores.map((before) =>
+      sumMoney(
+        base,
+        before.map((i) => i.valued.money),
+      ),
+    ),
   );
 
   const childOf = (
@@ -282,9 +294,12 @@ export function monthBreakdown(
   const group = (key: string): BreakdownGroup => {
     const entry = now.get(key);
     const list = entry?.list ?? [];
-    const sample = list[0] ?? then.get(key)?.list[0];
+    const sample = list[0];
     const value = entry?.total ?? zero;
-    const earlier = then.get(key)?.total ?? zero;
+    const earlier = averageMoney(
+      base,
+      thens.map((then) => then.get(key)?.total ?? zero),
+    );
     const children = new Map<string, Item[]>();
     if (grouping === "category")
       for (const item of list)

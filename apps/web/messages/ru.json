@@ -251,7 +251,7 @@
   "overview_loans": "Кредиты",
   "overview_borrowed": "Взято в кредит",
   "overview_loans_with_expenses": "вместе с расходами",
-  "overview_no_comparison": "В прошлом месяце пусто",
+  "overview_no_comparison": "Не с чем сравнить",
   "overview_same": "На уровне {month}",
   "overview_all_transactions": "Все операции",
   "overview_all_count": "Все операции · {count}",
@@ -682,5 +682,13 @@
   "tx_columns_reset": "Вернуть колонки как было",
   "tx_column_move_left": "Сдвинуть «{column}» влево",
   "tx_column_move_right": "Сдвинуть «{column}» вправо",
-  "tx_column_resize": "Изменить ширину «{column}»"
+  "tx_column_resize": "Изменить ширину «{column}»",
+  "compare_label": "С чем сравнивать",
+  "compare_previous": "С прошлым месяцем",
+  "compare_year": "С тем же месяцем год назад",
+  "compare_average": "Со средним за 3 месяца",
+  "compare_none": "Без сравнения",
+  "compare_average_vs": "среднего за 3 месяца",
+  "analytics_on_average": "в среднем за месяц из трёх предыдущих",
+  "overview_spending_label_alone": "Расходы за {month} нарастающим итогом по дням"
 }

@@ -2,6 +2,7 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
+import { CompareSelect } from "#/components/compare-select.tsx";
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
@@ -60,7 +61,7 @@ export function BreakdownPage() {
 }
 
 // The page's controls (DESIGN.md, Breakdown): only what changes the whole page, expenses or income
-// beside the month. The View menu changes only the chart, so it sits in the chart's card. On a
+// and what the month is compared with beside the month. The View menu changes only the chart, so it sits in the chart's card. On a
 // phone they take the row under the title, the month the next one, both full width.
 function BreakdownControls() {
   const search = route.useSearch();
@@ -79,6 +80,16 @@ function BreakdownControls() {
         onKindChange={(next) =>
           void navigate({
             search: (prev) => ({ ...prev, kind: next === "expense" ? undefined : next }),
+            replace: true,
+          })
+        }
+        className="max-sm:w-full"
+      />
+      <CompareSelect
+        base={search.compare ?? "previous"}
+        onBaseChange={(next) =>
+          void navigate({
+            search: (prev) => ({ ...prev, compare: next === "previous" ? undefined : next }),
             replace: true,
           })
         }

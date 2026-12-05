@@ -245,6 +245,12 @@ export function impliedQuote(
 }
 
 /** `a - b` in one instrument. */
+/** The mean of `items` in one instrument, to the nearest unit; zero for none. */
+export function averageMoney(instrument: InstrumentId, items: readonly Money[]): Money {
+  const total = sumMoney(instrument, items);
+  return { units: items.length === 0 ? 0 : Math.round(total.units / items.length), instrument };
+}
+
 export const subtractMoney = (a: Money, b: Money): Money => sumMoney(a.instrument, [a, negate(b)]);
 
 /** Converts every item to `to` (one rounding each) and sums the integers. */

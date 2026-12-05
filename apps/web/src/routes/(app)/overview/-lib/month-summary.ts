@@ -1,6 +1,7 @@
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
 import { flowOf } from "#/lib/ledger.ts";
 import {
+  averageMoney,
   change,
   negate,
   subtractMoney,
@@ -27,7 +28,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 export interface Stat {
   readonly total: Money;
-  /** Relative change against the month before; null when that month had nothing. */
+  /** Relative change against the base (`bases`); null when it had nothing or there is none. */
   readonly change: number | null;
 }
 
@@ -141,22 +142,26 @@ function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): 
   };
 }
 
+/**
+ * `month`'s numbers, each against the average of the same number over `bases`, the transactions
+ * of each period it is compared with (`baseRanges`); none, no change.
+ */
 export function monthSummary(
   month: readonly Transaction[],
-  previous: readonly Transaction[],
+  bases: readonly (readonly Transaction[])[],
   ctx: AnalyticsContext,
 ): MonthSummary {
   const now = totalsOf(month, ctx);
-  const before = totalsOf(previous, ctx);
-  const stat = (current: Money, earlier: Money): Stat => ({
+  const before = bases.map((b) => totalsOf(b, ctx));
+  const stat = (current: Money, pick: (t: Totals) => Money): Stat => ({
     total: current,
-    change: change(current, earlier),
+    change: change(current, averageMoney(ctx.rates.base, before.map(pick))),
   });
   return {
-    income: stat(now.income, before.income),
-    expenses: stat(now.expenses, before.expenses),
+    income: stat(now.income, (t) => t.income),
+    expenses: stat(now.expenses, (t) => t.expenses),
     loans: {
-      ...stat(now.repaid, before.repaid),
+      ...stat(now.repaid, (t) => t.repaid),
       paid: now.loans.into,
       borrowed: now.loans.outOf,
       withExpenses: sumMoney(ctx.rates.base, [now.expenses, now.repaid]),

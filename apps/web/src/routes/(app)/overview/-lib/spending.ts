@@ -1,6 +1,13 @@
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
 import { flowOf, movementOf } from "#/lib/ledger.ts";
-import { negate, sumMoney, transactionLegs, type Money } from "#/lib/money.ts";
+import {
+  averageMoney,
+  negate,
+  sumMoney,
+  transactionLegs,
+  type InstrumentId,
+  type Money,
+} from "#/lib/money.ts";
 import { monthRange, type Month } from "#/lib/month.ts";
 import { convertAt, eachDay, shiftDate } from "#/lib/rates.ts";
 import type { ReminderMarker } from "#/shared/api/zenmoney/reminders.ts";
@@ -46,6 +53,31 @@ export function spendingByDay(
     running = sumMoney(base, [running, spent]);
     return { day: i + 1, date, spent, total: running };
   });
+}
+
+/**
+ * Several months' lines as one, for comparing with their average: each day the mean of what they
+ * spent that day and of their running totals, a shorter month adding nothing after its last day.
+ * Dated by the longest month.
+ */
+export function averageSpending(
+  lines: readonly (readonly SpendingDay[])[],
+  instrument: InstrumentId,
+): SpendingDay[] {
+  const longest = lines.reduce<readonly SpendingDay[]>((a, l) => (l.length > a.length ? l : a), []);
+  const zero: Money = { units: 0, instrument };
+  return longest.map(({ day, date }, i) => ({
+    day,
+    date,
+    spent: averageMoney(
+      instrument,
+      lines.map((l) => l[i]?.spent ?? zero),
+    ),
+    total: averageMoney(
+      instrument,
+      lines.map((l) => (l[i] ?? l.at(-1))?.total ?? zero),
+    ),
+  }));
 }
 
 export interface PlannedDay {

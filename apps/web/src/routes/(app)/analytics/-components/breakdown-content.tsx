@@ -11,6 +11,7 @@ import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, monthStrip } from "#/lib/breakdown.ts";
 import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
+import { baseMonths, baseRanges } from "#/lib/compare.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
@@ -36,6 +37,7 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const kind = search.kind ?? "expense";
   const by = search.by ?? "category";
   const chart = search.chart ?? "donut";
+  const compare = search.compare ?? "previous";
   const last = stripEnd(month, now);
   const first = shiftMonth(last, -11);
   const today = isoDate(new Date());
@@ -49,20 +51,24 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const data = useMemo(() => {
     if (!transactions) return null;
     return {
-      breakdown: monthBreakdown(transactions, month, kind, by, ctx, { largestLimit: 20 }),
+      breakdown: monthBreakdown(transactions, month, kind, by, ctx, {
+        largestLimit: 20,
+        compare: baseRanges(month, compare, today),
+      }),
       strip: monthStrip(transactions, last, kind, ctx),
       months: Array.from({ length: 12 }, (_, i) =>
         monthBreakdown(transactions, shiftMonth(first, i), kind, by, ctx),
       ),
     };
-  }, [transactions, month, kind, by, ctx, last, first]);
+  }, [transactions, month, kind, by, ctx, last, first, compare, today]);
 
   if (!data) return <BreakdownSkeleton />;
 
   const { breakdown: b } = data;
   const currency = ledger.currencyOf(b.total.instrument);
   const tone = kind === "income" ? "income" : "plain";
-  const previousName = formatMonthInText(shiftMonth(month, -1), locale);
+  const bases = baseMonths(month, compare);
+  const baseMonth = bases.length === 1 ? bases[0] : undefined;
   const title = kind === "income" ? m.overview_income() : m.overview_expenses();
   const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
   const range = monthRange(month);
@@ -89,10 +95,15 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
                 </DeltaPill>
               )}
             </div>
-            <div className="type-label font-normal text-muted-foreground">
-              <Amount value={b.previous} currency={currency} tone="muted" size="label" />{" "}
-              {m.analytics_in_month({ month: previousName })}
-            </div>
+            {/* what it is compared with; nothing when nothing is */}
+            {bases.length > 0 && (
+              <div className="type-label font-normal text-muted-foreground">
+                <Amount value={b.previous} currency={currency} tone="muted" size="label" />{" "}
+                {baseMonth
+                  ? m.analytics_in_month({ month: formatMonthInText(baseMonth, locale) })
+                  : m.analytics_on_average()}
+              </div>
+            )}
           </div>
           <MonthStrip
             strip={data.strip}

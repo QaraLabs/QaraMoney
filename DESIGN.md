@@ -927,7 +927,8 @@ month or the year is always the second row, so it stays put between Budget and Y
 budget's side is the third.
 
 - **Planned.** Coming up: every planned operation due in the next month, overdue ones first under
-  an Overdue heading in the negative colour, then by day. Each is a transaction row with two quiet
+  an Overdue heading in the negative colour, then by day, under the Transactions list's day
+  headings with what each day will spend and earn. Each is a transaction row with two quiet
   icon buttons beside it: Record (a transaction with the plan's legs, dated as planned or today if
   that is later) and Skip this time. Then All plans: each plan still running, its category, how
   often, when next and its payee. A row opens the plan editor, a dialog with the transaction

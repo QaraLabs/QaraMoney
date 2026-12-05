@@ -16,10 +16,16 @@ import {
 } from "#/components/ui/empty.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
-import { CategoryChip, TransactionRow } from "#/features/transaction-row/index.ts";
+import {
+  CategoryChip,
+  DayHeader,
+  TransactionRow,
+  transactionParts,
+} from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { formatDate, formatDay } from "#/lib/format-date.ts";
-import { categoryOf, movementOf, shownAmount } from "#/lib/ledger.ts";
+import type { DayGroup } from "#/lib/day-groups.ts";
+import { formatDate } from "#/lib/format-date.ts";
+import { flowsOf, movementTone, shownAmount } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { isoDate } from "#/lib/month.ts";
 import { shiftDate } from "#/lib/rates.ts";
@@ -43,7 +49,8 @@ import { repeatLabel } from "./plan-editor.tsx";
 
 // Planned operations (DESIGN.md, Plans): what is due, the overdue first, for the next month, each
 // recorded or skipped where it stands; then every plan still running, with how often and when
-// next. A row opens its plan in the editor.
+// next. A row opens its plan in the editor. Both lists are laid out as the Transactions list is:
+// the same day headings with the day's totals, and rows whose chips line up with the card's title.
 
 /** How far ahead the list of what is due looks. */
 const UPCOMING_DAYS = 31;
@@ -79,11 +86,28 @@ export function PlannedOperations({
       .filter((r) => next.has(r.id) || r.endDate === null || r.endDate >= today)
       .filter((r) => next.has(r.id) || repeatOf(r) !== "once")
       .sort((a, b) => (next.get(a.id) ?? "9999").localeCompare(next.get(b.id) ?? "9999"));
+    const context = {
+      currency: ledger.currency,
+      rates: ledger.instruments,
+      accountsById: ledger.accountsById,
+    };
     return {
-      due: [...days].sort(([a], [b]) => a.localeCompare(b)),
+      due: [...days]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, list]) => {
+          const transactions = list.map((mk) => transactionOf(mk, mk.date));
+          const flows = flowsOf(transactions, context);
+          const group: DayGroup = {
+            date: key === "" ? (list[0]?.date ?? today) : key,
+            transactions,
+            expenses: flows.expenses,
+            income: flows.income,
+          };
+          return { overdue: key === "", group, markers: list };
+        }),
       plans: running.map((r) => ({ reminder: r, next: next.get(r.id) })),
     };
-  }, [reminders, markers, today]);
+  }, [reminders, markers, today, ledger]);
 
   const apply = (changes: DiffPayload, done: string) =>
     save.mutate(changes, {
@@ -119,44 +143,53 @@ export function PlannedOperations({
         <CardHeader>
           <CardTitle>{m.plan_upcoming()}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent>
           {due.length === 0 && <p className="text-muted-foreground">{m.plan_upcoming_empty()}</p>}
-          {due.map(([day, list]) => (
-            <section key={day} className="flex flex-col">
-              <h2
-                className={
-                  day === "" ? "type-label text-negative" : "type-label text-muted-foreground"
-                }
+          {/* rows 12px out, as in every card that lists rows; the actions take a column of their
+              own, so the day's totals stay over the amounts */}
+          <div className="-mx-3 -mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
+            {due.map(({ overdue, group, markers: list }) => (
+              <section
+                key={overdue ? "" : group.date}
+                className="col-span-full grid grid-cols-subgrid"
               >
-                {day === "" ? m.plan_overdue() : formatDay(day, locale)}
-              </h2>
-              {list.map((mk) => (
-                <div key={mk.id} className="flex items-center gap-1">
-                  <TransactionRow
-                    className="min-w-0 flex-1"
-                    transaction={transactionOf(mk, mk.date)}
-                    ledger={ledger}
-                    render={<button type="button" onClick={() => onOpen(mk.reminder)} />}
-                    aria-label={
-                      day === "" ? `${m.plan_overdue()}, ${formatDate(mk.date, locale)}` : undefined
-                    }
-                  />
-                  <IconAction
-                    label={m.plan_record()}
-                    onClick={() => apply(processMarkerChanges(mk, today), m.plan_recorded())}
-                  >
-                    <CheckIcon />
-                  </IconAction>
-                  <IconAction
-                    label={m.plan_skip()}
-                    onClick={() => apply(skipMarkerChanges(mk), m.plan_skipped())}
-                  >
-                    <SkipForwardIcon />
-                  </IconAction>
-                </div>
-              ))}
-            </section>
-          ))}
+                <DayHeader
+                  group={group}
+                  currency={ledger.currencyOf(ledger.currency)}
+                  title={
+                    overdue ? <span className="text-negative">{m.plan_overdue()}</span> : undefined
+                  }
+                />
+                <span />
+                {list.map((mk) => (
+                  <div key={mk.id} className="col-span-full grid grid-cols-subgrid items-center">
+                    <TransactionRow
+                      transaction={transactionOf(mk, mk.date)}
+                      ledger={ledger}
+                      render={<button type="button" onClick={() => onOpen(mk.reminder)} />}
+                      aria-label={
+                        overdue ? `${m.plan_overdue()}, ${formatDate(mk.date, locale)}` : undefined
+                      }
+                    />
+                    <div className="flex gap-1">
+                      <IconAction
+                        label={m.plan_record()}
+                        onClick={() => apply(processMarkerChanges(mk, today), m.plan_recorded())}
+                      >
+                        <CheckIcon />
+                      </IconAction>
+                      <IconAction
+                        label={m.plan_skip()}
+                        onClick={() => apply(skipMarkerChanges(mk), m.plan_skipped())}
+                      >
+                        <SkipForwardIcon />
+                      </IconAction>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
         </CardContent>
       </Card>
       {plans.length > 0 && (
@@ -164,7 +197,7 @@ export function PlannedOperations({
           <CardHeader>
             <CardTitle>{m.plan_all()}</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col">
+          <CardContent className="-mx-3 flex flex-col">
             {plans.map(({ reminder, next }) => (
               <PlanRow
                 key={reminder.id}
@@ -215,28 +248,21 @@ function PlanRow({
   onOpen: () => void;
 }) {
   const locale = useSelector(localeAtom);
-  const movement = movementOf(r, ledger.accountsById);
-  const category = categoryOf(r, ledger.tagsById);
-  const merchant = r.merchant === null ? undefined : ledger.merchantsById.get(r.merchant);
-  const from = ledger.accountsById.get(r.outcomeAccount)?.title ?? m.tx_unknown_account();
-  const to = ledger.accountsById.get(r.incomeAccount)?.title ?? m.tx_unknown_account();
-  const income = movement === "income" || movement === "expense";
-  // as a transaction row has it: the category, or `A → B` for a transfer; the payee goes below
-  const title = income
-    ? (category?.title ?? (movement === "income" ? m.tx_income() : m.tx_no_category()))
-    : `${from} → ${to}`;
-  const payee = income ? (merchant?.title ?? r.payee) : null;
-  const amount = shownAmount(r, movement);
+  // named as its transactions will be: the category, or `A → B` for a transfer; the payee goes below
+  const t = transactionOf(r, next ?? r.startDate);
+  const { movement, category, label, account, payee } = transactionParts(t, ledger);
+  const transfer = movement !== "income" && movement !== "expense";
+  const amount = shownAmount(t, movement);
   return (
     <Row render={<button type="button" onClick={onOpen} />}>
       <CategoryChip movement={movement} category={category} tagsById={ledger.tagsById} />
       <RowContent>
-        <RowTitle>{title}</RowTitle>
+        <RowTitle>{transfer ? account : label}</RowTitle>
         <RowDescription>
           {[
             repeatLabel(r),
             next ? m.plan_next({ date: formatDate(next, locale) }) : m.plan_no_next(),
-            payee,
+            transfer ? label : payee,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -246,7 +272,7 @@ function PlanRow({
         <Amount
           value={amount}
           currency={ledger.currencyOf(amount.instrument)}
-          tone={movement === "income" ? "income" : "plain"}
+          tone={movementTone[movement]}
         />
       </RowTrailing>
     </Row>

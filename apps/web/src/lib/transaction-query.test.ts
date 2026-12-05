@@ -6,10 +6,12 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import {
   applySuggestion,
   matchesQuery,
+  narrowsToUncategorised,
   parseQuery,
   suggest,
   tokenAt,
   tokenize,
+  toggleUncategorised,
 } from "./transaction-query.ts";
 
 const d = demoDiff(new Date(2026, 10, 18));
@@ -112,6 +114,40 @@ describe("qualifiers", () => {
   it("narrow nothing while the value is still to come; an unknown key is a word", () => {
     expect(matches("account:")).toBe(true);
     expect(parseQuery("foo:bar")).toEqual({ terms: [], words: ["foo:bar"] });
+  });
+});
+
+describe("category:none", () => {
+  const uncategorised = { ...groceries, tag: null };
+  const none = (t: Transaction, query = "category:none") =>
+    matchesQuery(t, parseQuery(query), lookups);
+
+  it("takes an expense or income with no category, or a deleted one", () => {
+    expect(none(uncategorised)).toBe(true);
+    expect(none({ ...uncategorised, income: 500, outcome: 0 })).toBe(true);
+    expect(none({ ...groceries, tag: ["deleted-category"] })).toBe(true);
+    expect(none(groceries)).toBe(false);
+    expect(none(groceries, "-category:none")).toBe(true);
+  });
+
+  it("never takes a transfer or a debt", () => {
+    const transfer = {
+      ...uncategorised,
+      incomeAccount: demoIds.account.wallet,
+      income: 31240.5,
+    };
+    expect(none(transfer)).toBe(false);
+    expect(none({ ...uncategorised, incomeAccount: demoIds.account.debt })).toBe(false);
+  });
+
+  it("goes in and out of a query as the chip toggles it", () => {
+    expect(toggleUncategorised("kaspi", true)).toBe("kaspi category:none");
+    expect(toggleUncategorised("", true)).toBe("category:none");
+    expect(narrowsToUncategorised(parseQuery("kaspi category:None"))).toBe(true);
+    expect(narrowsToUncategorised(parseQuery("-category:none"))).toBe(false);
+    expect(toggleUncategorised("category:none kaspi -category:none", false)).toBe(
+      "kaspi -category:none",
+    );
   });
 });
 

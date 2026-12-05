@@ -1,6 +1,6 @@
 ---
 version: "alpha"
-name: "QaraMoney"
+name: "AqMoney"
 description: "Ink-black ledger with quiet neutrals, four money colors that each mean one thing, tabular numerals that never show a zero fraction, and charts you can hover."
 colors:
   background: "#0B0B0C"
@@ -88,13 +88,13 @@ spacing:
   pane: 420px
 ---
 
-# QaraMoney
+# AqMoney
 
 > A ledger on black. Neutral surfaces, numbers set like a bank statement, and color spent only
 > where money changes meaning: earned, lost, saved, moved.
 
-"Qara" is Kazakh for black. The app is dark-first, with a light theme that keeps the same roles.
-The pen.dev source is [`design/qaramoney.pen`](design/qaramoney.pen); its variables carry the same
+"Aq" is Kazakh for white, the colour of a clean ledger page. The app is dark-first, with a light theme that keeps the same roles.
+The pen.dev source is [`design/aqmoney.pen`](design/aqmoney.pen); its variables carry the same
 names as the tokens above.
 
 ## What we take from the analogs, and what we fix
@@ -111,16 +111,17 @@ names as the tokens above.
 
 ## Logo
 
-The mark is a lowercase `qm`: the `q` in gold `#E9B949`, the `m` in the text colour. Gold is the
-logo's one fixed colour and does not change with the theme. Sources are in `design/logo/`; the
-single-colour version is for places where gold cannot be used.
+The mark is a tört qulaq, the four-petal "four ears" of Kazakh ornament: four rounded petals that
+meet at their points. The top-left and bottom-right petals are gold `#E9B949`, the other two the
+text colour. It is a symbol only, with no letters. Gold is the logo's one fixed colour and does not
+change with the theme. Sources are in `design/logo/`.
 
 - In the app the mark sits at the top of the rail with no tile behind it, 20px tall, centred in
   the rail's width and level with the main zone's first line. It is a link home: the Overview with
   no filters, named for screen readers and focusable like any action. On the connect
-  screen it is 28px tall above the title. The component's view box is the mark's own
-  bounds, so a height sizes the whole mark, and the counter of the `q` is a hole, so the mark
-  reads on any surface.
+  screen it is 32px tall above the title. The component's view box is the mark's own
+  bounds, a square, so a height sizes the whole mark, and the gaps between the petals are open,
+  so the mark reads on any surface.
 - The app icon and favicon put the mark on a `#0B0B0C` tile: rounded for the browser tab,
   full-bleed square for touch icons, which the system masks itself.
 - Favicon files live in `apps/web/public`: `favicon.ico` (32px), `icon.svg`,
@@ -309,7 +310,7 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
   exists closes quietly, and an unknown path shows "Page not found" in the shell with a link to
   the Overview.
 - **Titles name the place and its state**, most specific first, in the reader's language:
-  "Edit transaction · Transactions · December 2026 · QaraMoney", so tabs and the history list
+  "Edit transaction · Transactions · December 2026 · AqMoney", so tabs and the history list
   read well.
 - **Nothing takes a gesture it cannot use.** The document keeps the browser's overscroll (the
   sideways swipe is Back and Forward, a pull from the top reloads on a phone); a sideways

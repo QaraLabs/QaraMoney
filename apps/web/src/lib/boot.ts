@@ -5,6 +5,7 @@
 // The hint is one word in localStorage and says nothing about the data; a wrong guess only shows
 // the other skeleton and loads the other screen's code, or the landing page.
 
+// Stored names keep the `qaramoney-` prefix from before the rename, so saved choices survive it.
 const STORAGE_KEY = "qaramoney-boot";
 
 /** "The demo is on" in this tab's sessionStorage; the session sets it, and a reload re-enters it. */

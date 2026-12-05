@@ -128,7 +128,7 @@ function pullsWhenShown(session: Session, pulls: () => number) {
 
 let n = 0;
 const freshChannel = () => {
-  channelName = `qaramoney-test-${n++}`;
+  channelName = `aqmoney-test-${n++}`;
 };
 
 describe("session", () => {

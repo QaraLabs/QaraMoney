@@ -169,6 +169,7 @@ export function memoryStorage(): DataStorage & { readonly records: Map<string, u
   };
 }
 
+// The name predates the rename to AqMoney. Renaming it would sign everyone out and drop the cache.
 export const DATABASE = "qaramoney-data";
 const STORE = "records";
 

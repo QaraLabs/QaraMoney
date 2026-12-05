@@ -8,6 +8,7 @@ import { z } from "zod/mini";
 export const themePreferences = ["system", "dark", "light"] as const;
 export type ThemePreference = (typeof themePreferences)[number];
 
+// From before the rename to AqMoney; kept so the saved theme survives it.
 const STORAGE_KEY = "qaramoney-theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const preferenceSchema = z.enum(themePreferences);

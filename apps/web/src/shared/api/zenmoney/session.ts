@@ -362,7 +362,7 @@ function defaultDeps(): SessionDeps {
     demoSource,
     channel:
       browser && typeof BroadcastChannel !== "undefined"
-        ? () => new BroadcastChannel("qaramoney")
+        ? () => new BroadcastChannel("aqmoney")
         : null,
     autoSync: browser ? browserAutoSyncEnv() : null,
     demoFlag: {

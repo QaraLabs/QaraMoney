@@ -1,10 +1,10 @@
 {
-  "name": "qaramoney",
+  "name": "aqmoney",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp run @qaramoney/web#dev",
+    "dev": "vp run @aqmoney/web#dev",
     "ready": "vp check && vp run -r test && vp run -r build"
   },
   "devDependencies": {

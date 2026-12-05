@@ -364,7 +364,7 @@ interface RowRef {
 /** Across tabs too: one tab pulls or pushes at a time, the others wait their turn (no Web Locks: this tab only). */
 const exclusive = <T>(job: () => Promise<T>): Promise<T> =>
   typeof navigator !== "undefined" && navigator.locks
-    ? navigator.locks.request("qaramoney-sync", job)
+    ? navigator.locks.request("aqmoney-sync", job)
     : job();
 
 const SERVICE_SENSITIVE: readonly EntityName[] = ["account", "reminder", "reminderMarker"];

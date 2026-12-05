@@ -33,10 +33,10 @@ export function UiKitPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-10 pb-24">
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="type-display">QaraMoney design system</h1>
+          <h1 className="type-display">AqMoney design system</h1>
           <p className="max-w-prose text-muted-foreground">
             DESIGN.md rendered with the kit: shadcn/ui in the maia style on Base UI, Inter and
-            Phosphor, themed with QaraMoney's tokens. Tokens live in styles.css, primitives in
+            Phosphor, themed with AqMoney's tokens. Tokens live in styles.css, primitives in
             components/ui, product components in components.
           </p>
         </div>

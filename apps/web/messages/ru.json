@@ -145,6 +145,8 @@
   "tx_from_savings": "Снято со сбережений",
   "tx_search_label": "Поиск по операциям",
   "tx_search_placeholder": "Поиск и фильтры",
+  "editor_refund": "Возврат покупки",
+  "tx_refund": "Возврат: {category}",
   "tx_new_short": "Новая",
   "tx_filter_month": "Фильтр по месяцу",
   "tx_filter_remove_month": "Показать все месяцы",

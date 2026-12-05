@@ -1,5 +1,5 @@
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { categoryOf, movementOf, type Movement } from "#/lib/ledger.ts";
+import { categoryOf, categorySide, movementOf, type Movement } from "#/lib/ledger.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -26,7 +26,19 @@ export function transactionParts(t: Transaction, ledger: Ledger): TransactionPar
 
   switch (movement) {
     case "income":
-      return { movement, category, label: category?.title ?? m.tx_income(), account: to, payee };
+      return {
+        movement,
+        category,
+        // income in an expense category lowers that category's spending (`flowOf`); say so
+        label:
+          category === undefined
+            ? m.tx_income()
+            : categorySide(category) === "expense"
+              ? m.tx_refund({ category: category.title })
+              : category.title,
+        account: to,
+        payee,
+      };
     case "expense":
       return {
         movement,

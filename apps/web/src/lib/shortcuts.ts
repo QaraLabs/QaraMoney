@@ -40,9 +40,8 @@ export const shortcuts = {
   selectRange: "Shift+X",
   previousMonth: "ArrowLeft",
   nextMonth: "ArrowRight",
-  // flips Breakdown and the budget between expenses and income; those screens have no search, so
-  // `/` is free there
-  switchKind: "/",
+  // toggles Breakdown and the budget between expenses and income
+  switchKind: "T",
 } as const;
 
 // Options for the month (and year) steps. A focused control that moves with the arrow keys keeps

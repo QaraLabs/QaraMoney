@@ -4,7 +4,7 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 import { money, toUnits } from "#/lib/money.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 
-import { balanceAfter, newValues, toDraft, transactionFrom, valuesOf } from "./draft";
+import { balanceAfter, newPayee, newValues, toDraft, transactionFrom, valuesOf } from "./draft";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const instruments = new Map((d.instrument ?? []).map((i) => [i.id, i]));
@@ -210,5 +210,28 @@ describe("editor draft", () => {
     expect(balanceAfter(usdt, values, undefined, ledger)).toEqual(
       money(usdt.balance + 61.4, usdt.instrument),
     );
+  });
+});
+
+describe("newPayee", () => {
+  const initial = newValues(ledger, A.card, today);
+
+  it("makes a payee record of a name typed in", () => {
+    const made = newPayee({ ...initial, payee: "payee: Corner Bakery " }, initial, 7);
+    expect(made).toMatchObject({ title: "Corner Bakery", user: 7 });
+  });
+
+  it("makes none for a known payee, an empty field or a transfer", () => {
+    const known = `merchant:${demoIds.merchant.magnum}`;
+    expect(newPayee({ ...initial, payee: known }, initial, 7)).toBeNull();
+    expect(newPayee(initial, initial, 7)).toBeNull();
+    expect(
+      newPayee({ ...initial, kind: "transfer", payee: "payee:Bakery" }, initial, 7),
+    ).toBeNull();
+  });
+
+  it("leaves a text the row already had without a record", () => {
+    const imported = { ...initial, payee: "payee:Green Bazaar" };
+    expect(newPayee({ ...imported, comment: "flowers" }, imported, 7)).toBeNull();
   });
 });

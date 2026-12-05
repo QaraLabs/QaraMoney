@@ -438,6 +438,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     expense(6, daysAgo(45), A.wallet, KZT, 3200, [T.cafe], {
       merchant: M.coffeeBoom,
       payee: "Coffee Boom",
+      originalPayee: "COFFEEBOOM.KZ",
     }),
     transfer(7, daysAgo(44), A.card, KZT, 30000, A.wallet, KZT, 30000, { comment: "ATM" }),
     // cross-currency transfer: each leg in its own account's currency
@@ -465,6 +466,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     expense(14, daysAgo(12), A.card, KZT, 2350, [T.taxi], {
       merchant: M.yandexGo,
       payee: "Yandex Go",
+      originalPayee: "GO.YANDEX TAXI",
     }),
     expense(15, daysAgo(15), A.usdCard, USD, 18.99, [T.utilities], {
       payee: "Apple",
@@ -549,6 +551,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(900, 700), [T.coffee], {
             merchant: M.coffeeBoom,
             payee: "Coffee Boom",
+            originalPayee: "COFFEEBOOM.KZ",
           }),
         );
       if (i % 9 === 4)
@@ -556,6 +559,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(6500, 5000), [T.cafe], {
             merchant: M.wolt,
             payee: "Wolt",
+            originalPayee: "WOLT.COM ALMATY",
           }),
         );
       if (i % 10 === 2)
@@ -563,6 +567,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(15000, 4000), [T.fuel], {
             merchant: M.helios,
             payee: "Helios",
+            originalPayee: "HELIOS.KZ AZS 31",
           }),
         );
       if (i % 14 === 5)
@@ -570,6 +575,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(4000, 5000), [T.household], {
             merchant: M.technodom,
             payee: "Technodom",
+            originalPayee: "TECHNODOM.KZ",
           }),
         );
       if (i % 15 === 7)
@@ -581,6 +587,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(3000, 4000), [T.health], {
             merchant: M.europharma,
             payee: "Europharma",
+            originalPayee: "EUROPHARMA.KZ 124",
           }),
         );
       if (i % 16 === 10)
@@ -588,6 +595,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(3500, 3000), [T.leisure], {
             merchant: M.kinopark,
             payee: "Kinopark",
+            originalPayee: "KINOPARK.KZ",
           }),
         );
       if (i % 11 === 3)
@@ -595,6 +603,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, date, A.card, KZT, vary(14000, 26000), [T.shopping], {
             merchant: M.kaspiShop,
             payee: "Kaspi Shop",
+            originalPayee: "KASPI.KZ SHOP",
           }),
         );
       if (date.endsWith("-02"))
@@ -662,12 +671,14 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
         expense(n++, on(9), A.card, KZT, vary(3500, 2500, 5), [T.cafe], {
           merchant: M.wolt,
           payee: "Wolt",
+          originalPayee: "WOLT.COM ALMATY",
         }),
       );
       rows.push(
         expense(n++, on(17), A.card, KZT, vary(2200, 1800, 6), [T.taxi], {
           merchant: M.yandexGo,
           payee: "Yandex Go",
+          originalPayee: "GO.YANDEX TAXI",
         }),
       );
       rows.push(
@@ -690,6 +701,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
           expense(n++, on(d), A.card, KZT, vary(900, 700, d), [T.coffee], {
             merchant: M.coffeeBoom,
             payee: "Coffee Boom",
+            originalPayee: "COFFEEBOOM.KZ",
           }),
         );
       const at = (merchant: string, payee: string) => ({ merchant, payee });

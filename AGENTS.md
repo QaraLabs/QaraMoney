@@ -174,6 +174,10 @@ This app handles personal finance data. These rules are requirements.
 - The ZenMoney token and the cached copy of the data are stored unencrypted in this browser's
   IndexedDB (`qaramoney-data`, `apps/web/src/shared/api/zenmoney/storage.ts`); signing out deletes
   them. They leave the browser only for ZenMoney and the receipt call below.
+- A payee's logo is its website's icon, loaded from Google's favicon service
+  (`apps/web/src/components/merchant-glyph.tsx`). The request names that website's domain, read
+  from the payee's name or bank wording, and nothing else: no amount, account, date or referrer.
+  Send no other part of the data to a third party this way.
 - Finance data and the ZenMoney token stay in the browser. Nothing in this repository sends them to
   a log, an analytics service, or an error tracker. The one exception to "nothing reaches a server
   we operate" is the receipt call, `POST /api/receipt` (`apps/web/src/routes/api/receipt`): ZenMoney

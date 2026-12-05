@@ -13,6 +13,7 @@ import {
 } from "#/lib/money.ts";
 import { isoDate } from "#/lib/month.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
+import { buildMerchant, type Merchant } from "#/shared/api/zenmoney/merchants.ts";
 import {
   buildTransaction,
   InvalidDraftError,
@@ -302,6 +303,21 @@ export function toDraft(values: EditorValues, ledger: Ledger): DraftResult {
     original,
     tags: values.categories,
   });
+}
+
+/**
+ * The payee record a save creates: a name typed into the editor becomes one of ZenMoney's payees, as its own apps make
+ * it, so it is listed, found and renamed like the rest. A text the row already had (`initial`: a bank import's
+ * wording with no record) is left as it is.
+ */
+export function newPayee(
+  values: EditorValues,
+  initial: EditorValues,
+  user: number,
+): Merchant | null {
+  if (values.kind === "transfer" || values.payee === initial.payee) return null;
+  const title = values.payee.startsWith("payee:") ? values.payee.slice("payee:".length).trim() : "";
+  return title ? buildMerchant({ title }, { user }) : null;
 }
 
 /** Runs the builder's own checks, so the editor reports exactly what saving would refuse. */

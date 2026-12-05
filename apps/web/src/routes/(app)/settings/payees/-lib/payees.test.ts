@@ -1,26 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
+import type { MerchantUsage } from "#/lib/merchant-usage.ts";
 import { buildMerchant } from "#/shared/api/zenmoney/merchants.ts";
 
-import { merchantUsage, payeeEntries } from "./payees.ts";
-
-const d = demoDiff(new Date(2026, 10, 18));
-const transactions = d.transaction ?? [];
-const M = demoIds.merchant;
-
-describe("merchantUsage", () => {
-  it("counts live linked transactions; a typed payee without a record is not counted", () => {
-    const usage = merchantUsage(transactions);
-    const linked = transactions.filter((t) => !t.deleted && t.merchant === M.magnum);
-    expect(usage.get(M.magnum)).toBe(linked.length);
-    expect(linked.length).toBeGreaterThan(0);
-    const total = [...usage.values()].reduce((a, b) => a + b, 0);
-    expect(total).toBe(transactions.filter((t) => !t.deleted && t.merchant !== null).length);
-    // soft-deleted rows do not count
-    expect(merchantUsage(linked.map((t) => ({ ...t, deleted: true }))).size).toBe(0);
-  });
-});
+import { payeeEntries } from "./payees.ts";
 
 describe("payeeEntries", () => {
   const context = { user: 1, now: 0 };
@@ -30,7 +13,14 @@ describe("payeeEntries", () => {
     buildMerchant({ title: "GREEN MARKET" }, { ...context, id: "a" }),
     buildMerchant({ title: "Ёлка" }, { ...context, id: "d" }),
   ];
-  const usage = new Map([["a", 3]]);
+  const used: MerchantUsage = {
+    count: 3,
+    place: true,
+    person: false,
+    terms: ["grn mkt 015"],
+    domain: "green.example",
+  };
+  const usage = new Map([["a", used]]);
 
   it("sorts by name, case aside, so duplicates sit together, with their counts", () => {
     expect(payeeEntries(merchants, usage, "", "en").map((e) => [e.merchant.id, e.count])).toEqual([
@@ -48,5 +38,11 @@ describe("payeeEntries", () => {
     ]);
     expect(payeeEntries(merchants, usage, "елка", "ru").map((e) => e.merchant.id)).toEqual(["d"]);
     expect(payeeEntries(merchants, usage, "nothing", "en")).toEqual([]);
+  });
+
+  it("finds a payee by the bank's wording of it", () => {
+    expect(payeeEntries(merchants, usage, "mkt 015", "en")).toEqual([
+      { merchant: merchants[2], count: 3, domain: "green.example" },
+    ]);
   });
 });

@@ -10,6 +10,7 @@ import {
   DotsThreeVerticalIcon,
   FunnelSimpleIcon,
   MagnifyingGlassIcon,
+  PlusIcon,
   QrCodeIcon,
   ReceiptIcon,
   StorefrontIcon,
@@ -23,6 +24,7 @@ import { AccountGlyph } from "#/components/account-glyph.tsx";
 import { DatePicker } from "#/components/date-picker.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { AmountInput } from "#/components/money/amount-input.tsx";
+import { MerchantGlyph, MerchantLogo } from "#/components/merchant-glyph.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import {
   AlertDialog,
@@ -78,10 +80,12 @@ import { Spinner } from "#/components/ui/spinner.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
+import { useMerchantUsage } from "#/hooks/use-merchant-usage.ts";
 import { categorySide, isUndated } from "#/lib/ledger.ts";
 import { currencyFormat, hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate, formatDateTime, formatTime } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
+import { foldPayee, payeeMatch, websiteDomain } from "#/lib/merchant-usage.ts";
 import {
   amountInputText,
   evaluateAmount,
@@ -95,7 +99,7 @@ import { filterLabel, filtersOf, quoteValue } from "#/lib/transaction-query.ts";
 import { accountGroup, type Account } from "#/shared/api/zenmoney/accounts.ts";
 import {
   useDeleteTransaction,
-  useSaveTransaction,
+  useSaveTransactionWithPayee,
   useTransaction,
   useTransactions,
   type Transaction,
@@ -109,6 +113,7 @@ import {
   debtAccountOf,
   EDITOR_KINDS,
   isDebtKind,
+  newPayee,
   newValues,
   originalCurrency,
   payeeValue,
@@ -251,7 +256,7 @@ function EditorForm({
   const format = useSelector(currencyFormat.atom);
   const hidden = useSelector(hiddenGroups.atom);
   const caps = useShortcutCaps();
-  const save = useSaveTransaction();
+  const save = useSaveTransactionWithPayee();
   const remove = useDeleteTransaction();
   const [dialog, setDialog] = useState<"delete" | "split" | "receipt" | "scan" | null>(null);
 
@@ -276,16 +281,24 @@ function EditorForm({
     onSubmit: ({ value }) => {
       const result = toDraft(value, ledger);
       if (!result.ok) return;
-      const row = transactionFrom(result.draft, original, ledger.user.id);
+      // a name typed here becomes a payee record, saved with the row that names it
+      const merchant = newPayee(value, initial, ledger.user.id) ?? undefined;
+      const draft = merchant
+        ? { ...result.draft, merchant: merchant.id, payee: merchant.title }
+        : result.draft;
+      const transaction = transactionFrom(draft, original, ledger.user.id);
       // saved here at once; ZenMoney is told in the background, and a refusal undoes it here too
-      save.mutate(row, {
-        onError: () =>
-          toast.add({
-            title: m.editor_save_failed(),
-            description: m.editor_undone(),
-            type: "error",
-          }),
-      });
+      save.mutate(
+        { transaction, merchant },
+        {
+          onError: () =>
+            toast.add({
+              title: m.editor_save_failed(),
+              description: m.editor_undone(),
+              type: "error",
+            }),
+        },
+      );
       if (onSaved) onSaved(value);
       else onClose();
     },
@@ -360,16 +373,42 @@ function EditorForm({
     return list;
   }, [ledger, values.payee, locale]);
 
-  // A payee the reader types that is not in the list is offered as a new one, first.
+  // The payee list as the reader types. A payee is found by its name first, then by how the bank
+  // words it on its transactions; a name that is neither is offered as a new one, last, so Enter
+  // takes a match. With nothing typed the ones that fit the kind come first: people owed for a
+  // debt, everyone else otherwise.
+  const { usage } = useMerchantUsage(ledger);
+  const usageOf = (value: string) =>
+    value.startsWith("merchant:") ? usage.get(value.slice("merchant:".length)) : undefined;
+  /** A payee only ever named on debts, or a name typed for one: drawn as a person. */
+  const isPerson = (value: string) => {
+    const used = usageOf(value);
+    return used ? used.person && !used.place : debt;
+  };
   const [payeeQuery, setPayeeQuery] = useState("");
   const payeeItems = useMemo(() => {
-    const values = payees.map((p) => p.value);
     const typed = payeeQuery.trim();
-    const known = payees.some(
-      (p) => p.label.toLocaleLowerCase(locale) === typed.toLocaleLowerCase(locale),
-    );
-    return typed && !known ? [payeeValue.text(typed), ...values] : values;
-  }, [payees, payeeQuery, locale]);
+    // the field shows the chosen payee's name until the reader types over it: not a search
+    const words =
+      typed === labelOf(payees, values.payee) ? [] : foldPayee(typed).split(" ").filter(Boolean);
+    if (words.length === 0) {
+      // a text the row holds without a record stays first, whatever the kind
+      const fits = (value: string) =>
+        !value.startsWith("merchant:") ||
+        (debt ? usageOf(value)?.person === true : !isPerson(value));
+      return payees.map((p) => p.value).sort((a, b) => Number(fits(b)) - Number(fits(a)));
+    }
+    const matches = payees
+      .map((p) => ({ value: p.value, rank: payeeMatch(p.label, usageOf(p.value), words) }))
+      .filter((match) => match.rank !== null)
+      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+      .map((match) => match.value);
+    const known = payees.some((p) => foldPayee(p.label) === foldPayee(typed));
+    return known ? matches : [...matches, payeeValue.text(typed)];
+  }, [payees, payeeQuery, values.payee, usage, debt]);
+  /** The website a payee option's logo comes from: the record's, or one a typed text names. */
+  const payeeDomain = (value: string) =>
+    value.startsWith("merchant:") ? usageOf(value)?.domain : websiteDomain(labelOf(payees, value));
 
   /** What the edit leaves on an account, muted at its row's end; dots when its group is hidden. */
   const balanceAfterOn = (accountId: string) => {
@@ -846,6 +885,8 @@ function EditorForm({
                     </FieldLabel>
                     <Combobox
                       items={payeeItems}
+                      // the list above is already the answer to what was typed
+                      filter={null}
                       itemToStringLabel={(value: string) => labelOf(payees, value)}
                       value={field.state.value || null}
                       onValueChange={(next: string | null) => field.handleChange(next ?? "")}
@@ -866,19 +907,32 @@ function EditorForm({
                         className="w-full"
                       >
                         <InputGroupAddon>
-                          <Icon />
+                          <MerchantLogo domain={payeeDomain(field.state.value)} className="size-4">
+                            <Icon />
+                          </MerchantLogo>
                         </InputGroupAddon>
                       </ComboboxInput>
                       <ComboboxContent>
                         <ComboboxEmpty>{m.editor_payee_empty()}</ComboboxEmpty>
                         <ComboboxList>
-                          {(value: string) => (
-                            <ComboboxItem key={value} value={value}>
-                              {payees.some((p) => p.value === value)
-                                ? labelOf(payees, value)
-                                : m.editor_payee_new({ name: labelOf(payees, value) })}
-                            </ComboboxItem>
-                          )}
+                          {(value: string) =>
+                            payees.some((p) => p.value === value) ? (
+                              <ComboboxItem key={value} value={value}>
+                                <MerchantGlyph
+                                  domain={payeeDomain(value)}
+                                  person={isPerson(value)}
+                                />
+                                {labelOf(payees, value)}
+                              </ComboboxItem>
+                            ) : (
+                              <ComboboxItem key={value} value={value}>
+                                <span className="flex size-chip-sm shrink-0 items-center justify-center">
+                                  <PlusIcon />
+                                </span>
+                                {m.editor_payee_new({ name: labelOf(payees, value) })}
+                              </ComboboxItem>
+                            )
+                          }
                         </ComboboxList>
                       </ComboboxContent>
                     </Combobox>

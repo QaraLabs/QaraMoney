@@ -618,6 +618,14 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
     end, dots when its group is hidden), the date (the time the row was made muted at the end; inside the field's end a small
     quiet Yesterday button (muted ink, no border) that sets it in one press and is gone once yesterday is the date),
     the payee or the person, the comment, then Scan receipt or the receipt itself.
+  - The payee list marks each payee as an account is marked, in a 32px slot: its logo at 24px
+    (its website's icon, for the website its name or the bank's wording names), else a shop glyph,
+    or a person for someone only ever named on debts, bare in muted ink. The chosen payee's logo
+    leads the field. Typing finds a payee by its name first, then by the payee text or bank
+    wording of its transactions ("cash carry" finds Magnum). A name that is no payee's is offered
+    last as "Add …", and saving it creates the payee record with the transaction, as ZenMoney's
+    apps do; a text a bank import left without a record stays as it is until changed. With
+    nothing typed, people owed come first for a debt and everyone else first otherwise.
   - A transfer is the from account with its amount row under it, a small round button between the
     pairs that swaps them, then the to account and its amount row (between currencies its own
     amount, else the same one), then date and comment.
@@ -1014,8 +1022,9 @@ back link to Settings before it, and the column is Settings' width.
   end of the title row.
 - **Payees.** ZenMoney's payee records only: a payee typed into one transaction without a record
   is not one and is not listed. A search at the end of the title row (`q`, `/` focuses it), then a
-  card with the payees by name, case aside, so duplicates sit next to each other; each row is an
-  initial chip, the name and how many transactions use it. The list can run to thousands, so it is
+  card with the payees by name, case aside, so duplicates sit next to each other; the search
+  matches the name and the bank's wording. Each row is a chip with the payee's logo, or its
+  initial when it has none, the name and how many transactions use it. The list can run to thousands, so it is
   virtualised and scrolls inside its card, one row in the tab order and the arrows moving it.
 - **The editor** is a sheet from the right (`EditorSheet`, the pane's width, the whole screen on a
   phone), open while `open` holds the record's id (or `new`): a link opens it, Back, Esc, × or a

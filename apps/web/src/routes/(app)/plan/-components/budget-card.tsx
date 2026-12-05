@@ -1,3 +1,4 @@
+import { useSelector } from "@tanstack/react-store";
 import { useMemo } from "react";
 
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
@@ -9,6 +10,8 @@ import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, type BreakdownKind } from "#/lib/breakdown.ts";
 import { categoryColor } from "#/lib/category.ts";
+import { formatMonthInText } from "#/lib/format-date.ts";
+import { localeAtom } from "#/lib/locale.ts";
 import { subtractMoney } from "#/lib/money.ts";
 import { isoDate, type Month } from "#/lib/month.ts";
 import { useBudgets } from "#/shared/api/zenmoney/budgets.ts";
@@ -16,10 +19,12 @@ import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { budgetView, usedShare, type BudgetLine } from "../-lib/budget.ts";
+import { budgetPace, budgetView, usedShare, type BudgetLine } from "../-lib/budget.ts";
+import { BudgetPaceChart } from "./budget-pace-chart.tsx";
 import { PlanField } from "./plan-field.tsx";
 
-// The month's budget (DESIGN.md, Plans): the total planned against the total, then each category
+// The month's budget (DESIGN.md, Plans): the total planned against the total, the two as running
+// totals over the month (`BudgetPaceChart`, when there is a plan), then each category
 // with its bar, what it took of its plan and what is left, its subcategories under it, and its plan
 // typed in place (`PlanField`). Amounts are in the main currency, as ZenMoney keeps budgets.
 
@@ -35,6 +40,7 @@ export function BudgetCard({
   kind: BreakdownKind;
 }) {
   const today = isoDate(new Date());
+  const locale = useSelector(localeAtom);
   const { transactions, ctx } = useAnalyticsData(ledger, base, month, month, today);
   const budgets = useBudgets(month, month).data;
   const markers = useReminderMarkers().data;
@@ -57,6 +63,13 @@ export function BudgetCard({
           })
         : undefined,
     [transactions, budgets, markers, month, kind, ledger, ctx],
+  );
+  const pace = useMemo(
+    () =>
+      transactions && view && view.plan.units > 0
+        ? budgetPace(transactions, month, kind, ctx, view.plan, today)
+        : undefined,
+    [transactions, view, month, kind, ctx, today],
   );
   if (!view) return null;
   const currency = ledger.currencyOf(ledger.currency);
@@ -97,6 +110,14 @@ export function BudgetCard({
             </dd>
           </div>
         </dl>
+        {pace && (
+          <BudgetPaceChart
+            pace={pace}
+            kind={kind}
+            currency={currency}
+            monthName={formatMonthInText(month, locale)}
+          />
+        )}
         <div className="flex flex-col gap-5">
           {view.groups.map((group) => (
             <section key={group.tag.id} className="flex flex-col gap-3">

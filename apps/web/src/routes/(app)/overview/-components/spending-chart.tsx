@@ -41,6 +41,7 @@ import {
 } from "#/components/charts/chart-tooltip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { Button } from "#/components/ui/button.tsx";
+import type { FlowDay } from "#/lib/breakdown.ts";
 import { formatDay, formatShortDate } from "#/lib/format-date.ts";
 import { formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -48,7 +49,7 @@ import { fromUnits, negate, sumMoney, type CurrencyInfo } from "#/lib/money.ts";
 import { isoDate } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
+import type { PlannedDay } from "../-lib/spending.ts";
 
 // Spending this month (DESIGN.md, Overview): the running total of the month's expenses as a line,
 // over the month before as a dashed line, day against day. Hover reads out the day: spent that day,
@@ -86,9 +87,9 @@ interface Point {
   readonly total: number;
   readonly date: string;
   /** A day that has happened; a day ahead has its plan instead. */
-  readonly current: SpendingDay | undefined;
+  readonly current: FlowDay | undefined;
   readonly planned: PlannedDay | undefined;
-  readonly previous: SpendingDay | undefined;
+  readonly previous: FlowDay | undefined;
 }
 
 export function SpendingChart({
@@ -104,10 +105,10 @@ export function SpendingChart({
   onDayChange,
   onRangeChange,
 }: {
-  current: readonly SpendingDay[];
+  current: readonly FlowDay[];
   /** The days ahead by the plan, after the last of `current`; empty for a month that has ended. */
   planned: readonly PlannedDay[];
-  previous: readonly SpendingDay[];
+  previous: readonly FlowDay[];
   daysInMonth: number;
   currency: CurrencyInfo;
   monthName: string;
@@ -145,15 +146,15 @@ export function SpendingChart({
     ? {
         date: `${formatShortDate(range[0], locale)} – ${formatShortDate(range[1], locale)}`,
         amount: sumMoney(
-          current[0]?.spent.instrument ?? 0,
-          inRange.map((c) => c.spent),
+          current[0]?.total.instrument ?? 0,
+          inRange.map((c) => c.amount),
         ),
         label: m.overview_pin_those_days(),
       }
     : selected
       ? {
           date: formatShortDate(selected.date, locale),
-          amount: selected.spent,
+          amount: selected.amount,
           label: m.overview_pin_that_day(),
         }
       : selectedPlan
@@ -496,7 +497,7 @@ export function SpendingChart({
               <ChartTooltipTitle>{formatDay(p.current.date, locale)}</ChartTooltipTitle>
               <ChartTooltipRow>
                 <ChartTooltipLabel>{m.overview_spent_that_day()}</ChartTooltipLabel>
-                <Amount value={p.current.spent} currency={currency} size="label" />
+                <Amount value={p.current.amount} currency={currency} size="label" />
               </ChartTooltipRow>
               <ChartTooltipRow total>
                 <ChartSwatch color={money.ink} />

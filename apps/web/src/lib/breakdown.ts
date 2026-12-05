@@ -3,6 +3,7 @@ import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.
 import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
+  eachDay,
   noteOf,
   shiftDate,
   type RateNote,
@@ -204,6 +205,45 @@ const groupTotals = (items: readonly Item[], base: number) => {
     ]),
   );
 };
+
+export interface FlowDay {
+  /** Day of the month, from 1 on the month's first day (`monthRange`). */
+  readonly day: number;
+  readonly date: string;
+  /** Spent or received on this day. */
+  readonly amount: Money;
+  /** From the month's first day through this day. */
+  readonly total: Money;
+}
+
+/** Every day of `month` up to `through` (inclusive, when it falls inside the month), in `ctx.rates.base`. */
+export function flowByDay(
+  transactions: readonly Transaction[],
+  month: Month,
+  kind: BreakdownKind,
+  ctx: AnalyticsContext,
+  through?: string,
+): FlowDay[] {
+  const { from, to } = monthRange(month, ctx.monthStartDay);
+  const last = through !== undefined && through < to ? through : shiftDate(to, -1);
+  const base = ctx.rates.base;
+  const byDate = new Map<string, Money[]>();
+  for (const t of transactions) {
+    if (t.date < from || t.date > last) continue;
+    const flow = flowOf(t, ctx.accountsById, ctx.tagsById);
+    if (flow === null || flow.side !== kind) continue;
+    byDate.set(t.date, [
+      ...(byDate.get(t.date) ?? []),
+      convertAt(flow.amount, t.date, ctx.rates).money,
+    ]);
+  }
+  let running: Money = { units: 0, instrument: base };
+  return eachDay(from, last).map((date, i) => {
+    const amount = sumMoney(base, byDate.get(date) ?? []);
+    running = sumMoney(base, [running, amount]);
+    return { day: i + 1, date, amount, total: running };
+  });
+}
 
 export function monthBreakdown(
   transactions: readonly Transaction[],

@@ -6,7 +6,7 @@ import { monthSchema } from "#/lib/month.ts";
 import { buildRateTable } from "#/lib/rates.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 
-import { budgetRow, budgetView } from "./budget.ts";
+import { budgetPace, budgetRow, budgetView } from "./budget.ts";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const NOV = monthSchema.parse("2026-11");
@@ -68,5 +68,31 @@ describe("budget", () => {
     expect(
       budgetRow({ month: NOV, tag: T.salary, kind: "expense", amount: null }, row, 1),
     ).toMatchObject({ outcome: 0, outcomeLock: false, incomeLock: true });
+  });
+
+  it("runs the actual to today and the plan evenly to the month's end", () => {
+    const expense = view("expense");
+    const pace = budgetPace(d.transaction ?? [], NOV, "expense", ctx, expense.plan, "2026-11-18");
+    expect(pace).toHaveLength(30);
+    expect(pace[14]?.plan.units).toBe(toUnits(130000));
+    expect(pace.at(-1)?.plan).toEqual(expense.plan);
+    // through today the line ends where the month's total is; after today there is no actual
+    expect(pace[17]?.actual).toEqual(expense.actual);
+    expect(pace[18]?.actual).toBeUndefined();
+    // a month that starts on the 25th runs to the 24th of the next
+    const late = budgetPace(
+      [],
+      NOV,
+      "expense",
+      { ...ctx, monthStartDay: 25 },
+      expense.plan,
+      "2026-11-18",
+    );
+    expect([late[0]?.date, late.at(-1)?.date, late.length]).toEqual([
+      "2026-11-25",
+      "2026-12-24",
+      30,
+    ]);
+    expect(late[0]?.actual).toBeUndefined();
   });
 });

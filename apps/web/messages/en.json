@@ -563,6 +563,7 @@
   "plan_budget_own": "{name}, not in a subcategory",
   "plan_budget_progress": "{name}: share of the plan",
   "plan_budget_field": "Plan for {name}",
+  "plan_budget_pace_label": "{actual} against the plan in {month}, as running totals",
   "plan_year": "Year",
   "plan_year_title": "Budgets for {year}",
   "plan_year_currency": "Amounts in {currency}",

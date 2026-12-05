@@ -569,6 +569,7 @@
   "plan_budget_own": "{name} без подкатегории",
   "plan_budget_progress": "{name}: доля от плана",
   "plan_budget_field": "План на «{name}»",
+  "plan_budget_pace_label": "{actual} и план за {month} нарастающим итогом",
   "plan_year": "Год",
   "plan_year_title": "Бюджеты на {year} год",
   "plan_year_currency": "Суммы в {currency}",

@@ -38,7 +38,12 @@ import {
 import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
-import { analyticsRange, monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
+import {
+  analyticsRange,
+  monthBreakdown,
+  type AnalyticsContext,
+  flowByDay,
+} from "#/lib/breakdown.ts";
 import {
   formatComparedMonth,
   formatDay,
@@ -63,7 +68,7 @@ import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
-import { plannedByDay, spendingByDay } from "../-lib/spending.ts";
+import { plannedByDay } from "../-lib/spending.ts";
 import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart } from "./spending-chart.tsx";
 
@@ -175,7 +180,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   );
   const charts = useMemo(() => {
     if (!current || !previous) return null;
-    const spending = spendingByDay(current, month, analytics, today);
+    const spending = flowByDay(current, month, "expense", analytics, today);
     // the plan of the account the screen is filtered by, as its transactions are
     const plans = (markers ?? []).filter(
       (p) => account === undefined || p.incomeAccount === account || p.outcomeAccount === account,
@@ -191,7 +196,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
         today,
         spending.at(-1)?.total ?? { units: 0, instrument: analytics.rates.base },
       ),
-      before: spendingByDay(previous, shiftMonth(month, -1), analytics),
+      before: flowByDay(previous, shiftMonth(month, -1), "expense", analytics),
     };
   }, [current, previous, markers, account, month, analytics, today]);
   const query = useMemo(() => parseQuery(q ?? ""), [q]);

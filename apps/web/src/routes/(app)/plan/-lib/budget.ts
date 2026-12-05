@@ -1,9 +1,15 @@
-import type { BreakdownKind, MonthBreakdown } from "#/lib/breakdown.ts";
+import {
+  flowByDay,
+  type AnalyticsContext,
+  type BreakdownKind,
+  type MonthBreakdown,
+} from "#/lib/breakdown.ts";
 import { categoryOf, flowOf } from "#/lib/ledger.ts";
 import {
   convert,
   fromUnits,
   money,
+  shareOf,
   sumMoney,
   type InstrumentId,
   type Money,
@@ -11,10 +17,12 @@ import {
   type Units,
 } from "#/lib/money.ts";
 import { monthRange, type Month } from "#/lib/month.ts";
+import { eachDay, shiftDate } from "#/lib/rates.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import { buildBudget, type Budget } from "#/shared/api/zenmoney/budgets.ts";
 import type { ReminderMarker } from "#/shared/api/zenmoney/reminders.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
+import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 // A month's budget by category (DESIGN.md, Plans): what each category may take (or bring), against
 // what it did. ZenMoney keeps one budget row per category and month, in the main currency. A
@@ -184,3 +192,36 @@ export function copiedRow(
 /** The share of the plan used, for the bar; null with no plan. */
 export const usedShare = (line: Pick<BudgetLine, "plan" | "actual">): number | null =>
   line.plan.units <= 0 ? null : Math.max(0, line.actual.units) / line.plan.units;
+
+export interface PaceDay {
+  /** Day of the month, from 1 on the month's first day (`monthRange`). */
+  readonly day: number;
+  readonly date: string;
+  /** The month's plan spread evenly over its days, from its first day through this one. */
+  readonly plan: Money;
+  /** Recorded from the month's first day through this day, as Breakdown counts it; undefined for a day after `today`. */
+  readonly actual: Money | undefined;
+}
+
+/**
+ * The month's actual against its plan as running totals, every day of `month`, in `ctx.rates.base`. The plan has
+ * no dates of its own, so it runs as a straight line from nothing before the month to `plan` on its last day.
+ */
+export function budgetPace(
+  transactions: readonly Transaction[],
+  month: Month,
+  kind: BreakdownKind,
+  ctx: AnalyticsContext,
+  plan: Money,
+  today: string,
+): PaceDay[] {
+  const { from, to } = monthRange(month, ctx.monthStartDay);
+  const recorded = flowByDay(transactions, month, kind, ctx, today);
+  const days = eachDay(from, shiftDate(to, -1));
+  return days.map((date, i) => ({
+    day: i + 1,
+    date,
+    plan: { units: shareOf(plan.units, i + 1, days.length), instrument: plan.instrument },
+    actual: recorded[i]?.total,
+  }));
+}

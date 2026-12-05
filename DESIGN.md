@@ -929,7 +929,9 @@ budget's side is the third.
   Saving writes the plan and its operations a year ahead, as ZenMoney's apps do; deleting a plan
   that something was recorded from ends it instead, so those transactions keep their plan.
 - **Budget.** Expenses or income and the month, as Breakdown has them. Planned, spent and left for
-  the month, then each category with a bar of what it took of its plan, its subcategories indented
+  the month, then the two as running totals over the month when there is a plan: the actual as a
+  line up to today, the plan as an even line from nothing to the month's plan, dashed after today.
+  Then each category with a bar of what it took of its plan, its subcategories indented
   under it and a line for what was recorded on the category itself. A plan is typed in the field
   at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's
   unlocked plan: the month's planned operations in that category, shown as the placeholder. Over

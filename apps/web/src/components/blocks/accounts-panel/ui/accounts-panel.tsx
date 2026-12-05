@@ -225,8 +225,9 @@ function AccountRow({
   ledger: Ledger;
   savings: boolean;
   /**
-   * A loan: selecting it opens Transactions over all time, as a person in Debts does. A loan moves
-   * a few times a month at most, so one month of any other screen filtered by it is nearly empty.
+   * A loan: it opens Transactions searched by the account over all time, as a person in Debts
+   * opens their rows, instead of filtering the screen. A loan moves a few times a month at most,
+   * so one month of any other screen filtered by it is nearly empty.
    */
   history: boolean;
   hidden: boolean;
@@ -243,8 +244,12 @@ function AccountRow({
       selected={isSelected}
       aria-current={isSelected ? "true" : undefined}
       render={
-        history && !isSelected ? (
-          <Link to="/transactions" search={{ account: account.id }} onClick={onSelect} />
+        history ? (
+          <Link
+            to="/transactions"
+            search={{ q: `account:${quoteValue(account.title)}` }}
+            onClick={onSelect}
+          />
         ) : (
           <Link
             to="."

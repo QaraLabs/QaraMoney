@@ -747,12 +747,12 @@ refund lowers its category's expenses and is not income, and each amount is conv
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
 totals of the donuts under them and the month's bars in Trends.
 
-The stats are Income, Expenses, Loans and "Net for the month", and they add up: income minus
+The stats are Income, Expenses, Loans and "Net", and they add up: income minus
 expenses minus loans is the net. The net is how much all the money grew by the month's operations,
 everyday accounts and savings together. Many people park income on deposits the day it arrives
 and spend from them later, so what savings gained and what the cards kept are where the net sits,
-not two results: under the net, "+543 592.86 ₸ in savings · −303 823.65 ₸ on accounts", each
-signed. Moving money between a card and a deposit changes those two and never the net. The net is
+not two results: under the net, "+543 592.86 ₸ in savings" and "−303 823.65 ₸ on accounts", each
+signed and on its own line, so the detail is two lines in every month and the card keeps its height. Moving money between a card and a deposit changes those two and never the net. The net is
 plain ink with its sign, red when negative: a month that spent more than came in.
 
 What savings gained is net: everything that reached a savings account (transfers in, and income
@@ -765,9 +765,9 @@ another is worth what left the account.
 (payments, from a card or straight from savings) minus everything that left one (a loan paid out, a
 purchase on the loan account). A payment is not an expense, as the debt shrinks by it, but the
 money is gone, so it has a figure of its own. Under it, expenses and loans together, "1 138 512.07 ₸
-with expenses": what the month spent and repaid. It shows while an open loan is still owed (a month
-before its payment reads 0) and in any month that touched a loan; once every loan is paid off and
-the month did not touch one, it is not there. A month that borrowed more than it repaid reads
+with expenses": what the month spent and repaid. It shows in every month once the ledger has a
+loan, archived ones too, and a month without a payment reads 0: paging through months never adds
+or drops a column. A month that borrowed more than it repaid reads
 "Borrowed", the positive amount. Every negative figure, percentages included, uses the U+2212
 minus.
 
@@ -803,7 +803,7 @@ page's, so the box is six rows that do not scroll, with "All transactions · N" 
 empty day says so in the same box.
 
 A finished month shows the whole month: the spending line runs to the last day against the
-previous month, the last stat is "Net for the month", and planned operations show what was paid.
+previous month, the last stat is "Net", and planned operations show what was paid.
 
 The current month's line stops at today, its end marked by a filled dot and a "Today" tick, while
 the month before runs on dashed to the month's end, so a month in progress does not read as an

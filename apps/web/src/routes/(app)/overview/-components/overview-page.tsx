@@ -217,8 +217,9 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
 
   const main = ledger.currencyOf(ledger.currency);
   const borrowed = summary.loans.total.units < 0;
-  // an open loan account with debt on it; a paid-off loan reads 0 and does not count
-  const owesOnLoans = ledger.accounts.some((a) => accountGroup(a) === "loans" && a.balance < 0);
+  // Whether the ledger has ever had a loan, archived ones too. It depends on the ledger alone, never
+  // on the month, so paging through months never adds or drops a column.
+  const hasLoans = [...ledger.accountsById.values()].some((a) => accountGroup(a) === "loans");
   const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
@@ -256,11 +257,10 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
             </Stat>
             {/* What went to loans, apart from expenses: a payment shrinks a debt rather than buying
                 anything, but the money is gone all the same. With it, expenses and loans together:
-                what the month spent and repaid. Shown while a loan is still owed, so a month
-                before its payment reads 0, and in a month that touched a loan; once every loan is
-                paid off and the month did not touch one, it is gone. A month
-                that borrowed more than it repaid shows the amount borrowed. */}
-            {(owesOnLoans || summary.loans.paid.units > 0 || summary.loans.borrowed.units > 0) && (
+                what the month spent and repaid. Shown in every month of a ledger that has a loan,
+                so a month without a payment reads 0. A month that borrowed more than it repaid
+                shows the amount borrowed. */}
+            {hasLoans && (
               <Stat>
                 <StatLabel>{borrowed ? m.overview_borrowed() : m.overview_loans()}</StatLabel>
                 <StatValue>
@@ -283,7 +283,8 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
             )}
             {/* The month's result: income − expenses − loans, how much the money grew, cards and
                 savings together. Under it, where the result sits: moving money between a card and a
-                deposit changes those two, never the result. */}
+                deposit changes those two, never the result. Each on its own line, so the detail
+                is two lines in every month and the card keeps its height. */}
             <Stat>
               <StatLabel>{m.overview_result()}</StatLabel>
               <StatValue>
@@ -295,23 +296,27 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
                   signed
                 />
               </StatValue>
-              <StatDetail>
-                <Amount
-                  value={summary.result.inSavings}
-                  currency={main}
-                  tone="muted"
-                  size="label"
-                  signed
-                />{" "}
-                {m.overview_result_savings()} ·{" "}
-                <Amount
-                  value={summary.result.onAccounts}
-                  currency={main}
-                  tone="muted"
-                  size="label"
-                  signed
-                />{" "}
-                {m.overview_result_accounts()}
+              <StatDetail className="flex flex-col">
+                <span>
+                  <Amount
+                    value={summary.result.inSavings}
+                    currency={main}
+                    tone="muted"
+                    size="label"
+                    signed
+                  />{" "}
+                  {m.overview_result_savings()}
+                </span>
+                <span>
+                  <Amount
+                    value={summary.result.onAccounts}
+                    currency={main}
+                    tone="muted"
+                    size="label"
+                    signed
+                  />{" "}
+                  {m.overview_result_accounts()}
+                </span>
               </StatDetail>
             </Stat>
           </StatGroup>

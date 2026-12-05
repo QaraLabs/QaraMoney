@@ -18,6 +18,7 @@ colors:
   brand: "#E9B949"
   income: "#4CC38A"
   negative: "#F2685F"
+  caution: "#E9B949"
   savings: "#E9B949"
   transfer: "#6FA8DC"
 colors-light:
@@ -36,6 +37,7 @@ colors-light:
   brand: "#E9B949"
   income: "#1F9D63"
   negative: "#D93F36"
+  caution: "#B7820F"
   savings: "#B7820F"
   transfer: "#3B7CC0"
 typography:
@@ -336,6 +338,7 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
 | `on-surface-faint`   | Disabled text, placeholders, chart axes.             |
 | `income`             | Income amounts and positive deltas.                  |
 | `negative`           | Negative balances, overspend, destructive actions.   |
+| `caution`            | The middle of a scale, between income and negative.  |
 | `savings`            | Money taken out of savings; the Savings screen line. |
 | `transfer`           | Moves between own accounts, into savings too.        |
 | `brand`              | Logo gold: focus ring, text selection, checked.      |
@@ -787,12 +790,12 @@ amount.
 
 "Spending rate" is expenses as a part of income, a whole percent, with a word for it under the
 figure: "Well within income" under half, "Moderate spending" to 80%, "High spending" past it. At
-the card's foot the same on one 6px bar (`SpendMeter`): the bar is the income, the part spent in
-plain ink, as expenses are everywhere, and the part kept in the income colour. A month that spent
-more than came in reads "More than came in" and turns the bar around: it is the expenses, in ink
-up to the income and in the negative colour past it. Loans are not in it, as they are not in
-Expenses. A month nothing came in reads a dash and "No income this month", the bar an empty
-track. Every negative figure, percentages included, uses the U+2212
+the card's foot the same on a field of a hundred dots, one per percent, four rows of twenty-five
+(`SpendMeter`), filled column by column from the left. The field is the scale: `income` up to
+half, `caution` to 80%, `negative` past it, so the colour the fill reaches reads before the
+number; the dots not reached are `outline`. Past 100% the field is full and the line reads "More
+than came in". Loans are not in it, as they are not in Expenses. A month nothing came in reads a
+dash and "No income this month", the field empty. Every negative figure, percentages included, uses the U+2212
 minus.
 
 Over the spending chart, a row of chips (outlined toggles, each with its category's colour swatch)

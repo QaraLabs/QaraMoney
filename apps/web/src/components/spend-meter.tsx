@@ -1,56 +1,64 @@
 import { cn } from "cn";
 
-// How much of the income the month spent, as one bar split in two (DESIGN.md, Overview). The bar
-// is the income: the part spent in plain ink, as expenses are everywhere, and the part kept in
-// the income colour. A month that spent more than came in turns it around: the bar is the
-// expenses, in ink up to the income and in the negative colour past it.
+// How much of the income the month spent, as a field of a hundred dots, one per percent
+// (DESIGN.md, Overview). The dots fill column by column from the left, and the field is the scale:
+// its first half is the income colour, the next stretch the caution colour and the end the
+// negative one, so the colour the fill reaches says how the month is going before the number is
+// read. Spending past the income fills the field and stops there.
 
-/** Where spending reads as moderate and as high, as parts of the income. */
+/** Where the caution stretch and the negative stretch begin, as parts of the income. */
 const MODERATE = 0.5;
 const HIGH = 0.8;
 
 type SpendLevel = "low" | "moderate" | "high" | "over";
 
-/** The word for a share of income spent; `over` is more than came in. */
+/** The stretch of the scale a share of income falls in; `over` is more than came in. */
 function spendLevel(share: number): SpendLevel {
   if (share > 1) return "over";
   if (share >= HIGH) return "high";
   return share >= MODERATE ? "moderate" : "low";
 }
 
+const DOTS = Array.from({ length: 100 }, (_, dot) => dot);
+
 function SpendMeter({
   value,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
-  /** Expenses as a part of income: 0.7 is 70%. Null when nothing came in: an empty track. */
+  /** Expenses as a part of income: 0.7 is 70%. Null when nothing came in: an empty field. */
   value: number | null;
 }) {
-  const share = value === null ? null : Math.max(value, 0);
-  // the ink part of the bar; the rest is what was kept, or what was spent past the income
-  const ink = share === null ? 0 : share > 1 ? 1 / share : share;
+  const filled = Math.round(Math.min(Math.max(value ?? 0, 0), 1) * 100);
   return (
     <div
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(Math.min(share ?? 0, 1) * 100)}
+      aria-valuenow={filled}
       data-slot="spend-meter"
-      className={cn("flex h-1.5 gap-0.5", className)}
+      // four rows of twenty-five; capped, so a wide card does not blow the dots up
+      className={cn(
+        "grid w-full max-w-56 grid-flow-col grid-cols-[repeat(25,1fr)] grid-rows-4 gap-[3px]",
+        className,
+      )}
       {...props}
     >
-      {ink > 0 && (
-        <div className="min-w-1.5 rounded-full bg-foreground" style={{ flexGrow: ink }} />
-      )}
-      {ink < 1 && (
-        <div
+      {DOTS.map((dot) => (
+        <span
+          key={dot}
           className={cn(
-            "min-w-1.5 rounded-full",
-            share === null ? "bg-outline" : share > 1 ? "bg-negative" : "bg-income",
+            "aspect-square rounded-full",
+            dot >= filled
+              ? "bg-outline"
+              : dot < MODERATE * 100
+                ? "bg-income"
+                : dot < HIGH * 100
+                  ? "bg-caution"
+                  : "bg-negative",
           )}
-          style={{ flexGrow: 1 - ink }}
         />
-      )}
+      ))}
     </div>
   );
 }

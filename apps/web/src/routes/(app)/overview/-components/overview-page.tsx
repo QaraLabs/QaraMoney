@@ -362,7 +362,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
             </StatFacts>
           )}
         </StatCard>
-        {/* Expenses as a part of income, and the same on a bar: loans are not in it, as they
+        {/* Expenses as a part of income, and the same in dots: loans are not in it, as they
               are not in Expenses. A month nothing came in has no share to show. */}
         <StatCard>
           <StatLabel>{m.overview_spent()}</StatLabel>

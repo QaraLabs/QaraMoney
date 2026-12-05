@@ -249,7 +249,7 @@ function Amounts() {
         </Example>
         <Example
           title="Stat cards"
-          caption="A screen's headline figures take a card each. The smaller figures a value breaks into are facts at the card's foot; the spend meter is the income, split into the part spent and the part kept."
+          caption="A screen's headline figures take a card each. The smaller figures a value breaks into are facts at the card's foot; the spend meter is a hundred dots, one per percent of income spent."
           stage="page"
           className="lg:col-span-2"
         >
@@ -295,6 +295,7 @@ function Amounts() {
               [
                 [0.28, "Well within income"],
                 [0.64, "Moderate spending"],
+                [0.86, "High spending"],
                 [1.12, "More than came in"],
               ] as const
             ).map(([share, level]) => (

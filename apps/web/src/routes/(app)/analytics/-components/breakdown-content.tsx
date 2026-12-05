@@ -19,7 +19,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { stripEnd } from "../-lib/view.ts";
 import { BreakdownLayout, BreakdownSkeleton } from "./breakdown-layout.tsx";
-import { CategoryTrend } from "./category-trend.tsx";
+import { CategoryTrend } from "#/components/breakdown/category-trend.tsx";
 import { Largest } from "./largest.tsx";
 import { MonthChanges } from "./month-changes.tsx";
 import { MonthStrip } from "./month-strip.tsx";

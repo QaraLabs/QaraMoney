@@ -4,6 +4,7 @@ import {
   CalendarBlankIcon,
   CoinsIcon,
   MagnifyingGlassIcon,
+  ProhibitIcon,
   StorefrontIcon,
   TagIcon,
 } from "@phosphor-icons/react";
@@ -47,6 +48,7 @@ const KEYS = {
   type: { label: m.search_key_type, Icon: ArrowsLeftRightIcon },
   amount: { label: m.search_key_amount, Icon: CoinsIcon },
   date: { label: m.search_key_date, Icon: CalendarBlankIcon },
+  no: { label: m.search_key_no, Icon: ProhibitIcon },
 } satisfies Record<FilterKey, unknown>;
 
 const TYPES = {
@@ -199,6 +201,14 @@ function ValueOption({ value: s }: { value: Extract<Suggestion, { kind: "value" 
     return (
       <>
         <span className="flex-1 truncate">{TYPES[s.value]()}</span>
+        <span className="text-muted-foreground">{s.value}</span>
+      </>
+    );
+  }
+  if (s.key === "no" && s.value === "category") {
+    return (
+      <>
+        <span className="flex-1 truncate">{m.search_no_category()}</span>
         <span className="text-muted-foreground">{s.value}</span>
       </>
     );

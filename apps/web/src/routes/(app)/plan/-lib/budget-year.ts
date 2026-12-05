@@ -1,6 +1,6 @@
 import type { BreakdownKind, MonthBreakdown } from "#/lib/breakdown.ts";
 import { money, subtractMoney, type InstrumentId, type Money, type Rate } from "#/lib/money.ts";
-import { monthSchema, type Month } from "#/lib/month.ts";
+import { yearMonths, type Month } from "#/lib/month.ts";
 import type { Account } from "#/shared/api/zenmoney/accounts.ts";
 import type { Budget } from "#/shared/api/zenmoney/budgets.ts";
 import type { ReminderMarker } from "#/shared/api/zenmoney/reminders.ts";
@@ -48,12 +48,6 @@ export interface YearView {
   /** Income minus expenses, per month. */
   readonly net: readonly Pick<YearCell, "plan" | "actual">[];
 }
-
-/** The twelve months of `year`. */
-export const yearMonths = (year: number): Month[] =>
-  Array.from({ length: 12 }, (_, i) =>
-    monthSchema.parse(`${year}-${String(i + 1).padStart(2, "0")}`),
-  );
 
 /** What is left of a plan: the plan less what was spent, or what was received over it. */
 export const leftOf = (kind: BreakdownKind, cell: Pick<YearCell, "plan" | "actual">): Money =>

@@ -17,16 +17,28 @@ import { m } from "#/shared/i18n/messages.js";
 //   type:expense                      expense, income, transfer (savings moves too) or debt
 //   amount:>5000  amount:100..500     the row's amount in its own currency
 //   date:2026-01  date:>=2026-01-15   a day, a month, or a range of days
+//   no:category                       has no category (GitHub's `no:label`)
 //   -category:Taxi                    a leading minus excludes
 //
 // Qualifiers of one key are alternatives (`type:income type:expense`); different keys, the words,
 // and every excluded qualifier must all hold. A key this search does not know reads as a word.
 
-export const FILTER_KEYS = ["account", "category", "payee", "type", "amount", "date"] as const;
+export const FILTER_KEYS = [
+  "account",
+  "category",
+  "payee",
+  "type",
+  "amount",
+  "date",
+  "no",
+] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 export const TYPE_VALUES = ["expense", "income", "transfer", "debt"] as const;
 export type TypeValue = (typeof TYPE_VALUES)[number];
+
+/** What `no:` can say a row lacks. */
+export const NO_VALUES = ["category"] as const;
 
 export interface FilterTerm {
   readonly key: FilterKey;
@@ -166,6 +178,8 @@ function matchesTerm(t: Transaction, term: FilterTerm, lookups: Lookups): boolea
     }
     case "type":
       return typeOf(t, lookups.accountsById) === value;
+    case "no":
+      return value === "category" && categoryOf(t, lookups.tagsById) === undefined;
     case "amount":
       return compare(
         shownAmount(t, movementOf(t, lookups.accountsById)).units,
@@ -321,7 +335,8 @@ export function suggest(token: QueryToken, candidates: Candidates): Suggestion[]
     }));
   }
   if (term.key === "amount" || term.key === "date") return [];
-  const values: readonly string[] = term.key === "type" ? TYPE_VALUES : candidates[term.key];
+  const values: readonly string[] =
+    term.key === "type" ? TYPE_VALUES : term.key === "no" ? NO_VALUES : candidates[term.key];
   const typed = fold(term.value);
   const seen = new Set<string>();
   const out: Suggestion[] = [];

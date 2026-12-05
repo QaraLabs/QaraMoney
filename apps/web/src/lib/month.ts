@@ -45,6 +45,10 @@ export const currentMonth = (startDay = 1, now: Date = new Date()): Month =>
 
 export const currentYear = (now: Date = new Date()): number => now.getFullYear();
 
+/** The twelve calendar months of `year`, January first. */
+export const yearMonths = (year: number): Month[] =>
+  Array.from({ length: 12 }, (_, i) => monthSchema.parse(`${year}-${pad(i + 1)}`));
+
 function parts(month: Month): [number, number] {
   const [year = 0, m = 1] = month.split("-").map(Number);
   return [year, m];

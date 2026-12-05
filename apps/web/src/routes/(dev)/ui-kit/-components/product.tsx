@@ -50,6 +50,7 @@ import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import type { BreakdownKind } from "#/lib/breakdown.ts";
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { YearStepper } from "#/components/year-stepper.tsx";
 import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
@@ -99,7 +100,7 @@ import { currencyFormat } from "#/lib/device-preferences.ts";
 import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
-import { currentMonth, isoDate, type Month } from "#/lib/month.ts";
+import { currentMonth, currentYear, isoDate, type Month } from "#/lib/month.ts";
 import { resolvePeriod, type Period } from "#/lib/period.ts";
 import { shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
@@ -471,6 +472,7 @@ function Rows() {
 function Controls() {
   const [period, setPeriod] = useState<(typeof periods)[number]>("1y");
   const [month, setMonth] = useState<Month>(currentMonth());
+  const [year, setYear] = useState(currentYear());
   const [kind, setKind] = useState<BreakdownKind>("expense");
   return (
     <Section
@@ -559,6 +561,19 @@ function Controls() {
         >
           <MonthPicker month={month} onMonthChange={setMonth} />
           <MonthPicker month={month} first={month} onMonthChange={setMonth} />
+        </Example>
+        <Example
+          title="Year stepper"
+          caption="Arrows step a year (Plans' table, Year in review). It stops at the first year with data and, where nothing lies ahead, at this year."
+        >
+          <YearStepper year={year} label="Year" onYearChange={setYear} />
+          <YearStepper
+            year={year}
+            first={year - 1}
+            last={year}
+            label="Year"
+            onYearChange={setYear}
+          />
         </Example>
         <Example title="Segmented control" caption="One value, always set.">
           <SegmentedControl

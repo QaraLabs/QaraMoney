@@ -1,10 +1,11 @@
-import { CaretLeftIcon, CaretRightIcon, PlusIcon, WarningIcon } from "@phosphor-icons/react";
+import { PlusIcon, WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { useFirstMonth } from "#/hooks/use-first-month.ts";
+import { YearStepper } from "#/components/year-stepper.tsx";
 import {
   Page,
   PageHeader,
@@ -200,31 +201,11 @@ function YearControls() {
   });
   useHotkey(shortcuts.nextMonth, () => show(year + 1), monthStepOptions);
   return (
-    <div
-      role="group"
-      aria-label={m.plan_year()}
-      className="flex h-control items-center gap-1 rounded-4xl border border-input p-px max-sm:w-full max-sm:justify-between"
-    >
-      <Button
-        variant="quiet"
-        size="icon-sm"
-        aria-label={m.month_picker_previous_year()}
-        disabled={!canGoBack}
-        onClick={() => show(year - 1)}
-      >
-        <CaretLeftIcon />
-      </Button>
-      <span className="min-w-14 text-center type-control tabular-nums" aria-live="polite">
-        {year}
-      </span>
-      <Button
-        variant="quiet"
-        size="icon-sm"
-        aria-label={m.month_picker_next_year()}
-        onClick={() => show(year + 1)}
-      >
-        <CaretRightIcon />
-      </Button>
-    </div>
+    <YearStepper
+      year={year}
+      first={first === undefined ? undefined : Number(first.slice(0, 4))}
+      label={m.plan_year()}
+      onYearChange={show}
+    />
   );
 }

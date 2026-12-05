@@ -1,12 +1,18 @@
-import { WarningIcon } from "@phosphor-icons/react";
-import { getRouteApi } from "@tanstack/react-router";
+import { CalendarCheckIcon, WarningIcon } from "@phosphor-icons/react";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import { useMemo, useState } from "react";
 
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
-import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
+import {
+  Page,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderControls,
+  PageHeaderTitle,
+} from "#/components/page.tsx";
 import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -89,6 +95,12 @@ export function TrendsPage() {
             }
           />
         </PageHeaderControls>
+        <PageHeaderActions>
+          <Button variant="secondary" nativeButton={false} render={<Link to="/review" />}>
+            <CalendarCheckIcon data-icon="inline-start" />
+            {m.nav_review()}
+          </Button>
+        </PageHeaderActions>
       </PageHeader>
       {base && state.status === "ready" ? (
         <TrendsContent ledger={state.ledger} base={base} range={range} />

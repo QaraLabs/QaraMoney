@@ -295,6 +295,12 @@ export function shareOf(units: Units, part: Units, whole: Units): Units {
   return Math.round((units * part) / whole);
 }
 
+/** `total` shared evenly over `count` items (an average receipt), rounded to whole units; null for none. */
+export function averageMoney(total: Money, count: number): Money | null {
+  if (count <= 0) return null;
+  return { units: Math.round(total.units / count), instrument: total.instrument };
+}
+
 /** Relative change from `previous` to `current` (0.04 for 4% more), or null when `previous` is zero. */
 export function change(current: Money, previous: Money): number | null {
   if (current.instrument !== previous.instrument)

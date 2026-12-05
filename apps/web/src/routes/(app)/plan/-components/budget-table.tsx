@@ -42,6 +42,7 @@ import {
   monthRange,
   monthSchema,
   shiftMonth,
+  yearMonths,
   type Month,
 } from "#/lib/month.ts";
 import { useBudgets, useSaveBudget } from "#/shared/api/zenmoney/budgets.ts";
@@ -53,7 +54,6 @@ import { copiedRow } from "../-lib/budget.ts";
 import {
   budgetYear,
   leftOf,
-  yearMonths,
   type YearCell,
   type YearLine,
   type YearView,

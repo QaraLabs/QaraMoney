@@ -537,10 +537,11 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   amount, so words and an amount combine ("taxi 1500"); `key:value`
   qualifiers narrow by one field: `account:`, `category:` (a parent takes its subcategories),
   `payee:`, `type:` (expense, income, transfer, debt), `amount:` and `date:` (`>5000`, `<=100`,
-  `100..500`; a date is a day, a month or a year). A value with a space is quoted, a leading `-`
+  `100..500`; a date is a day, a month or a year), and `no:category` for rows without one, as
+  GitHub writes `no:label`. A value with a space is quoted, a leading `-`
   excludes, two qualifiers of one key are alternatives and everything else must all hold. Keys
   stay English in every language, like code; the list names them in the reader's. While the caret
-  is in a word, a list under the field offers the keys it could start (all six, with their icons,
+  is in a word, a list under the field offers the keys it could start (all seven, with their icons,
   in an empty word) and after `key:` that key's values from the ledger, first one highlighted;
   picking a key keeps the list open on its values, picking a value ends the token. The whole query
   is the `q` param, so a filtered list is a link. Transactions and the Overview's list use it; `/`
@@ -756,6 +757,7 @@ TanStack Charts. Load its Intent skills before building one.
 | Savings      | How much have I saved, where did it come from, and where did it go? |
 | Breakdown    | Where did the money go this month, by category or payee?            |
 | Trends       | How are my net worth, income and expenses moving over months?       |
+| Year review  | How did this year go, against the last one?                         |
 | Plans        | What is coming up, and am I within this month's plan?               |
 | Account      | What happened on this account?                                      |
 | Categories   | Which categories do I sort by, and how do they look?                |
@@ -930,7 +932,45 @@ hovering a row moves it across that card's rows only, and they read out that day
 picker (year to date, past 12 months, last year, past 3 years, all time, or days picked) is the
 page's one switch, at the end of the title row, and on a phone the row under the title. The charts
 draw the calendar months the period touches and count only its days; the change in net worth runs
-from the evening before its first day. Year in review is not designed yet.
+from the evening before its first day. "Year in review", at the end of the title row, opens
+this year's review.
+
+### Year in review
+
+One calendar year, 1 January to 31 December whatever day the user's months start on, told in the
+order a reader asks about it. It is a report, not a show: the app's own cards, stats and charts,
+no slides, confetti or animation, and nothing leaves the browser. Its URL is `/review`, with the
+year as `year` (this year without it; a year ahead shows this one). The year stepper at the end
+of the title row (`YearStepper`, the Plans table's) and `←` `→` move between years, from the
+year of the first transaction to this one.
+
+Each figure counts as Breakdown and Trends do: refunds lower their category, transfers, savings
+moves and debts are neither side, each amount converted at the rate of its own date. Each is set
+against the year before; while the year runs, against the same days of the year before ("+12% vs
+1 Jan – 5 Dec 2025"), so a part of a year never meets a whole one.
+
+Top to bottom:
+
+- Four stat cards: Earned (green), Spent (ink), Kept (earned less spent, signed, red when
+  negative) and the change in net worth over the year, each with its change against the year
+  before. At the net worth's foot, the change in savings and net worth at the year's end (or
+  today). Net worth and savings follow the hidden groups as on Trends: dots, and no percentage
+  under a hidden figure.
+- When income or expenses of the year have no category, a quiet alert says how many, with "Show
+  them": Transactions over the year's days, searched for `type:expense type:income no:category`.
+- "Earned by month": the Trend chart of Breakdown over the twelve months, stacked by the year's
+  income categories, every month in full colour.
+- "Where it came from" and "Where it went": the donut and ranked list of the year's income and
+  expenses by category, side by side from `xl`, each line with its change against the year
+  before. A category opens to its subcategories in place and "N more" opens the rest, so every
+  category is one press away without a second view.
+- "Top payee", the payee the year spent most at (refunds netted): its logo and name, what went
+  there, how many purchases (refunds not counted) and the average one, and a link to its
+  expenses on Transactions; beside it "Largest purchases", the six largest expenses, each
+  opening in Transactions.
+
+It is reached from Trends at every time of year, and from the Overview's title row in December
+(this year) and January (the year just ended), when a reader is likely to look back.
 
 ### Savings
 

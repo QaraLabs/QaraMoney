@@ -79,6 +79,14 @@ describe("qualifiers", () => {
     expect(matches("type:income")).toBe(false);
   });
 
+  it("find what has no category with no:category", () => {
+    const uncategorised = { ...groceries, tag: null };
+    const query = parseQuery("no:category");
+    expect(matchesQuery(uncategorised, query, lookups)).toBe(true);
+    expect(matches("no:category")).toBe(false);
+    expect(matches("-no:category")).toBe(true);
+  });
+
   it("take alternatives within a key and every key together", () => {
     expect(matches("type:income type:expense")).toBe(true);
     expect(matches("type:expense payee:magnum")).toBe(true);
@@ -125,7 +133,7 @@ describe("suggestions", () => {
 
   it("offer the keys a token could start, then the values of its key", () => {
     const candidates = { account: [card], category: ["Eating out", "Taxi"], payee: [] };
-    expect(suggest(tokenAt("", 0), candidates).map((s) => s.kind)).toHaveLength(6);
+    expect(suggest(tokenAt("", 0), candidates).map((s) => s.kind)).toHaveLength(7);
     expect(suggest(tokenAt("ca", 2), candidates)).toEqual([{ kind: "key", key: "category" }]);
     expect(suggest(tokenAt("category:eat", 12), candidates)).toEqual([
       { kind: "value", key: "category", value: "Eating out" },

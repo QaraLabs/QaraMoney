@@ -87,10 +87,11 @@ jobs:
         env:
           APP_DOMAIN: ${{ vars.APP_DOMAIN }}
         # Cloudflare lists the deployment as the build's version, as the build names it
-        # (vite.config.ts): the last release, plus the commits on top past it.
+        # (vite.config.ts): the last release, plus the commits on top past it. Before the first
+        # release tag `git describe` fails, and the message is the commit instead.
         run: |
           set -o pipefail
-          version=$(git describe --tags --match '@aqmoney/web@*' 2>/dev/null \
+          version=$({ git describe --tags --match '@aqmoney/web@*' 2>/dev/null || true; } \
             | sed -E 's|^@aqmoney/web@||; s|-([0-9]+)-g([0-9a-f]+)$|+\1.\2|')
           vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"} --message "${version:-${GITHUB_SHA::7}}" | tee deploy.log
           url=${APP_DOMAIN:+https://$APP_DOMAIN}

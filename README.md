@@ -10,7 +10,7 @@ big screen. Try the demo from the landing page or connect your ZenMoney account.
 - Add and edit transactions, plans and budgets. Changes sync back to ZenMoney, so your phone sees
   them too.
 
-[Open AqMoney](https://qaramoney.romanv.dev) · [Deploy your own](DEPLOYMENT.md) ·
+[Open AqMoney](https://aqmoney.app) · [Deploy your own](DEPLOYMENT.md) ·
 [Report a bug](https://github.com/QaraLabs/aqmoney/issues)
 
 <!-- The landing page's own screenshot (apps/web/public/landing), so the two never drift apart. -->

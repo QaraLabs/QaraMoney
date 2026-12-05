@@ -42,7 +42,7 @@ import { Tiles } from "./tiles.tsx";
 // `steady` keeps the block one size whatever it shows (Breakdown, where a card sits beside it):
 // every chart takes the same column, the width the list of at most 28rem leaves, so switching the
 // chart moves nothing and tiles and bubbles get the room the donut does; the donut and its readout
-// sit centred in it. From `sm` the list is a box of eight lines, the most it shows folded, so
+// sit centred in it as one block, so a readout wrapped under the ring starts where the ring does. From `sm` the list is a box of eight lines, the most it shows folded, so
 // a month or a chart type of fewer lines changes no height, and an opened category scrolls inside
 // it instead of growing it. On a phone, where an inner scroller would fight the page's and empty
 // rows would leave a band of nothing, the list is as long as its lines.
@@ -106,7 +106,7 @@ export function BreakdownBlock({
     />
   );
   return (
-    <div className={cn("@container", className)}>
+    <div className={cn("@container/block", className)}>
       <div
         className={cn(
           "grid items-center gap-6",
@@ -140,39 +140,49 @@ export function BreakdownBlock({
             />
           ) : (
             // The readout beside the ring, not in its hole: a total of seven figures and a long
-            // name do not fit in a hole, and beside it they need not shrink. It is at least as
-            // wide as a large total, so hovering from line to line moves nothing. When the column
-            // has no room for both, the readout wraps under the ring instead of pushing it out of
-            // the card (centred, it would spill past both edges).
-            <div
-              className={cn("flex flex-wrap items-center gap-6", steady && "@3xl:justify-center")}
-            >
-              <div className="shrink-0" style={{ width: donutSize, height: donutSize }}>
-                <Donut
-                  items={items}
-                  size={donutSize}
-                  label={label}
-                  onActiveChange={setChartActive}
-                  link={link}
-                />
-              </div>
-              <div aria-live="polite" className="flex min-w-48 flex-col gap-0.5">
-                <span className="truncate type-label font-normal text-muted-foreground">
-                  {hovered?.label ?? title}
-                </span>
-                <Amount
-                  value={hovered?.total ?? breakdown.total}
-                  currency={currency}
-                  tone={tone}
-                  size="title"
-                />
-                <span className="truncate type-label font-normal text-muted-foreground">
-                  {hovered
-                    ? hovered.share === null
-                      ? ""
-                      : formatPercent(hovered.share, locale)
-                    : (detail ?? "")}
-                </span>
+            // name do not fit in a hole, and beside it they need not shrink. It is as wide as the
+            // total or 12rem, whichever is more, and its names truncate inside that, so hovering
+            // from line to line moves nothing. The ring takes what the readout leaves, up to
+            // `donutSize`; below 10rem it gives up the row and the readout wraps under it
+            // (10rem + 1.5rem gap + 12rem = 23.5rem). Centred, a wrapped readout centres under the
+            // ring. Only `steady` sits in a column of its own width to query: an `auto` column
+            // sizes to its content, which a query container cannot report.
+            <div className={cn(steady && "@container/donut")}>
+              <div
+                className={cn(
+                  "flex flex-wrap items-center gap-6",
+                  steady && "@3xl/block:justify-center",
+                )}
+              >
+                <div
+                  // grows from 10rem to `donutSize`; its intrinsic width is `donutSize`, so an `auto`
+                  // grid column sizes to a full ring rather than to whatever the chart last measured
+                  className="min-w-40 grow basis-40 contain-inline-size"
+                  style={{ maxWidth: donutSize, containIntrinsicInlineSize: donutSize }}
+                >
+                  <Donut items={items} label={label} onActiveChange={setChartActive} link={link} />
+                </div>
+                <div
+                  aria-live="polite"
+                  className="flex min-w-48 flex-col gap-0.5 @3xl/block:@max-[23.5rem]/donut:items-center @3xl/block:@max-[23.5rem]/donut:text-center"
+                >
+                  <span className="w-0 min-w-full truncate type-label font-normal text-muted-foreground">
+                    {hovered?.label ?? title}
+                  </span>
+                  <Amount
+                    value={hovered?.total ?? breakdown.total}
+                    currency={currency}
+                    tone={tone}
+                    size="title"
+                  />
+                  <span className="w-0 min-w-full truncate type-label font-normal text-muted-foreground">
+                    {hovered
+                      ? hovered.share === null
+                        ? ""
+                        : formatPercent(hovered.share, locale)
+                      : (detail ?? "")}
+                  </span>
+                </div>
               </div>
             </div>
           ))}

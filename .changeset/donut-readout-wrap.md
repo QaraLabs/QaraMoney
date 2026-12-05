@@ -2,4 +2,4 @@
 "@qaramoney/web": patch
 ---
 
-The Breakdown donut no longer slips off the card's left edge in a narrow window: its total moves under the ring instead.
+The Breakdown and Overview donuts fit their cards at any width: the ring shrinks to leave room for its total, and only in a narrow column does the total move under it, centred.

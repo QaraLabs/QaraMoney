@@ -3,7 +3,14 @@ import { expect, it } from "vite-plus/test";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { monthBreakdown, PAYEE_CHILD, type AnalyticsContext } from "./breakdown.ts";
+import {
+  daysSoFar,
+  firstDays,
+  monthBreakdown,
+  PAYEE_CHILD,
+  sameDays,
+  type AnalyticsContext,
+} from "./breakdown.ts";
 import { money } from "./money.ts";
 import { monthSchema } from "./month.ts";
 import { buildRateTable } from "./rates.ts";
@@ -98,4 +105,36 @@ it("keeps only optional categories when asked, in the month and the month before
   expect(b.total).toEqual(money(300, KZT));
   expect(b.previous).toEqual(money(100, KZT));
   expect(b.groups.map((g) => g.key)).toEqual([T.food]);
+});
+
+it("counts a running month's days so far, and none for a month that has ended", () => {
+  expect(daysSoFar(OCT, "2026-10-05", 1)).toBe(5);
+  expect(daysSoFar(OCT, "2026-11-01", 1)).toBeNull();
+  expect(daysSoFar(OCT, "2026-09-30", 1)).toBeNull();
+  // from the month start day: 2026-10 runs 25 Oct to 24 Nov
+  expect(daysSoFar(OCT, "2026-10-28", 25)).toBe(4);
+  expect(daysSoFar(OCT, "2026-11-02", 25)).toBe(9);
+});
+
+it("cuts an earlier month to the same days, or keeps a shorter one whole", () => {
+  const FEB = monthSchema.parse("2026-02");
+  expect(firstDays(FEB, 5, 1)).toEqual({ from: "2026-02-01", to: "2026-02-06" });
+  expect(firstDays(FEB, 30, 1)).toEqual({ from: "2026-02-01", to: "2026-03-01" });
+  expect(firstDays(FEB, 9, 25)).toEqual({ from: "2026-02-25", to: "2026-03-06" });
+});
+
+it("compares a running month with the same days of the month before", () => {
+  const on = (id: string, date: string, amount: number) => ({ ...salary(id, amount, null), date });
+  const transactions = [
+    on("a", "2026-10-03", 100),
+    on("b", "2026-10-20", 900),
+    on("c", "2026-11-02", 150),
+    on("d", "2026-11-28", 50),
+  ];
+  const NOV = monthSchema.parse("2026-11");
+  const b = monthBreakdown(sameDays(transactions, NOV, 5, 1), NOV, "income", "category", ctx);
+  // the whole of the running month, against 1–5 October only
+  expect(b.total).toEqual(money(200, KZT));
+  expect(b.previous).toEqual(money(100, KZT));
+  expect(b.change).toBeCloseTo(1);
 });

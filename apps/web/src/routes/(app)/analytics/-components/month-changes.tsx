@@ -46,6 +46,7 @@ export function MonthChanges({
   selected,
   breakdown: b,
   ledger,
+  sameDays,
 }: {
   /** Consecutive months, oldest first, with `selected` among them. */
   months: readonly MonthBreakdown[];
@@ -53,6 +54,8 @@ export function MonthChanges({
   /** The chosen month's breakdown, which names and colours the lines. */
   breakdown: MonthBreakdown;
   ledger: Ledger;
+  /** The months are cut to the days the running month has had (`sameDays`), as the caption says. */
+  sameDays: boolean;
 }) {
   const locale = useSelector(localeAtom);
   const trends = lineTrends(months, selected);
@@ -69,7 +72,9 @@ export function MonthChanges({
             month: formatComparedMonth(shiftMonth(selected, -1), locale),
           })}
         </CardTitle>
-        <CardDescription>{m.analytics_trend_caption()}</CardDescription>
+        <CardDescription>
+          {sameDays ? m.analytics_trend_caption_days() : m.analytics_trend_caption()}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {sections.length === 0 ? (

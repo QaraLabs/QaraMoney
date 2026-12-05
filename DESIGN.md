@@ -771,6 +771,11 @@ against the month before, the month's transactions (or a picked day's), and "Whe
 and "Where it went" as donut and ranked list blocks. Planned operations and the forecast come
 next; until then they are left out rather than drawn as empty boxes.
 
+While the month is running, every "vs" sets its days so far against the same days of the month
+before: on the 5th, the first five days from the month start day, or the whole month before when
+it is shorter. The caption names them ("−12% vs 1–5 November"). A finished month compares whole
+months. The spending chart still draws the month before whole.
+
 The stats, the spending line and the two donuts count one way, the way Breakdown and Trends do: a
 refund lowers its category's expenses and is not income, and each amount is converted at the rate
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
@@ -915,6 +920,12 @@ it is good news (less spending, more income), plain ink where it is not. One mon
 how much; the group says whether it is a trend. A line takes one row of the card's full width,
 never a column of two, so its name is read whole. The card is as long as its lines. The rows do
 not link anywhere.
+
+While the month is running, the change pill, the previous month's figure ("84 000 ₸ on 1–5
+November"), each line's change and What changed compare the same days: each earlier month is cut
+to as many days, from its own start day, as the running month has had, so the six months are
+grouped like against like, and What changed's caption says so. The strip and the chart's trend
+show whole months.
 
 ### Trends
 

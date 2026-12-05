@@ -9,12 +9,13 @@ import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { monthBreakdown, monthStrip } from "#/lib/breakdown.ts";
-import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
+import { daysSoFar, firstDays, monthBreakdown, monthStrip, sameDays } from "#/lib/breakdown.ts";
+import { formatComparedDays, formatMonth, formatMonthInText } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
+import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { stripEnd } from "../-lib/view.ts";
@@ -47,26 +48,41 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });
 
+  // While the month is running, every change it shows is against the same days of earlier months:
+  // the month before for the total and each line, and each of the six for What changed, so its
+  // groups set like against like. The strip and the trend chart still show whole months.
+  const startDay = ledger.user.monthStartDay;
+  const days = daysSoFar(month, today, startDay);
   const data = useMemo(() => {
     if (!transactions) return null;
+    const compared = days === null ? transactions : sameDays(transactions, month, days, startDay);
+    const monthsOf = (list: readonly Transaction[]) =>
+      Array.from({ length: 12 }, (_, i) =>
+        monthBreakdown(list, shiftMonth(first, i), kind, by, ctx, { optional }),
+      );
+    const months = monthsOf(transactions);
     return {
-      breakdown: monthBreakdown(transactions, month, kind, by, ctx, {
+      breakdown: monthBreakdown(compared, month, kind, by, ctx, {
         largestLimit: 20,
         optional,
       }),
       strip: monthStrip(transactions, last, kind, ctx, { optional }),
-      months: Array.from({ length: 12 }, (_, i) =>
-        monthBreakdown(transactions, shiftMonth(first, i), kind, by, ctx, { optional }),
-      ),
+      months,
+      changes: days === null ? months : monthsOf(compared),
     };
-  }, [transactions, month, kind, by, ctx, last, first, optional]);
+  }, [transactions, days, startDay, month, kind, by, ctx, last, first, optional]);
 
   if (!data) return <BreakdownSkeleton />;
 
   const { breakdown: b } = data;
   const currency = ledger.currencyOf(b.total.instrument);
   const tone = kind === "income" ? "income" : "plain";
-  const previousName = formatMonthInText(shiftMonth(month, -1), locale);
+  const previousLine =
+    days === null
+      ? m.analytics_in_month({ month: formatMonthInText(shiftMonth(month, -1), locale) })
+      : m.analytics_in_days({
+          days: formatComparedDays(firstDays(shiftMonth(month, -1), days, startDay), locale),
+        });
   const title =
     kind === "income"
       ? m.overview_income()
@@ -74,7 +90,7 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
         ? m.analytics_optional_expenses()
         : m.overview_expenses();
   const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
-  const range = monthRange(month, ledger.user.monthStartDay);
+  const range = monthRange(month, startDay);
   // more spending is not good news; more income is
   const better = (delta: number) => (kind === "income" ? delta > 0 : delta < 0);
 
@@ -100,7 +116,7 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
             </div>
             <div className="type-label font-normal text-muted-foreground">
               <Amount value={b.previous} currency={currency} tone="muted" size="label" />{" "}
-              {m.analytics_in_month({ month: previousName })}
+              {previousLine}
             </div>
           </div>
           <MonthStrip
@@ -151,7 +167,15 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
           </CardContent>
         </>
       }
-      changes={<MonthChanges months={data.months} selected={month} breakdown={b} ledger={ledger} />}
+      changes={
+        <MonthChanges
+          months={data.changes}
+          selected={month}
+          breakdown={b}
+          ledger={ledger}
+          sameDays={days !== null}
+        />
+      }
       largest={
         <Largest
           largest={b.largest}

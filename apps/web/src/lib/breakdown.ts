@@ -1,8 +1,9 @@
 import { categoryOf, flowOf, isOptional, topCategoryOf } from "#/lib/ledger.ts";
 import { change, ratio, subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
-import { monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { monthOf, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
+  eachDay,
   noteOf,
   shiftDate,
   type RateNote,
@@ -51,6 +52,54 @@ export const analyticsRange = (
   first: shiftDate(monthRange(first, startDay).from, -1),
   last: monthEnd(last, today, startDay),
 });
+
+/**
+ * How many days `month` has had on `today`, its first day through today, while it is running; null
+ * when it has ended or not begun, and a whole month is compared with whole months.
+ */
+export function daysSoFar(month: Month, today: string, startDay: number): number | null {
+  const { from, to } = monthRange(month, startDay);
+  return today < from || today >= to ? null : eachDay(from, today).length;
+}
+
+/**
+ * The part of `month` a running month is compared in: its first `days` days, counted from its own
+ * first day (the month start day), or the whole of it when it is shorter.
+ */
+export function firstDays(
+  month: Month,
+  days: number,
+  startDay: number,
+): { from: string; to: string } {
+  const range = monthRange(month, startDay);
+  const end = shiftDate(range.from, days);
+  return { from: range.from, to: end < range.to ? end : range.to };
+}
+
+/**
+ * `transactions` with every month before `month` cut to its first `days` days (`firstDays`), so a
+ * running month's days so far are set against the same days of the months before it, never against
+ * whole ones. `month` itself and anything after it are kept whole.
+ */
+export function sameDays<T extends Transaction>(
+  transactions: readonly T[],
+  month: Month,
+  days: number,
+  startDay: number,
+): T[] {
+  const start = monthRange(month, startDay).from;
+  const ends = new Map<Month, string>();
+  return transactions.filter((t) => {
+    if (t.date >= start) return true;
+    const of = monthOf(t.date, startDay);
+    let end = ends.get(of);
+    if (end === undefined) {
+      end = firstDays(of, days, startDay).to;
+      ends.set(of, end);
+    }
+    return t.date < end;
+  });
+}
 
 export type BreakdownKind = "income" | "expense";
 export type BreakdownGrouping = "category" | "payee";

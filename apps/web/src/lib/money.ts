@@ -135,6 +135,12 @@ export function sumMoney(instrument: InstrumentId, items: Iterable<Money>): Mone
   return { units, instrument };
 }
 
+/** The mean of `items` in one instrument, to the nearest unit; zero for none. */
+export function averageMoney(instrument: InstrumentId, items: readonly Money[]): Money {
+  const total = sumMoney(instrument, items);
+  return { units: items.length === 0 ? 0 : Math.round(total.units / items.length), instrument };
+}
+
 export interface Conversion {
   /** The amount in the target instrument. */
   readonly money: Money;

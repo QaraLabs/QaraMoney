@@ -50,6 +50,42 @@ const toSavings = (amount: number) =>
   row({ outcomeAccount: A.card, incomeAccount: A.deposit, outcome: amount, income: amount });
 
 describe("month summary", () => {
+  it("counts loan payments apart from expenses and savings, so the figures still add up", () => {
+    const summary = monthSummary(
+      [
+        income(1000),
+        expense(300),
+        toSavings(400),
+        // a payment from the card and one straight from savings
+        row({ outcomeAccount: A.card, incomeAccount: A.loan, outcome: 100, income: 100 }),
+        row({ outcomeAccount: A.deposit, incomeAccount: A.loan, outcome: 50, income: 50 }),
+      ],
+      [],
+      context,
+    );
+    expect(summary.expenses.total).toEqual(money(300, KZT));
+    expect(summary.loans.total).toEqual(money(150, KZT));
+    expect(summary.loans.paid).toEqual(money(150, KZT));
+    expect(summary.loans.borrowed).toEqual(money(0, KZT));
+    expect(summary.loans.withExpenses).toEqual(money(450, KZT));
+    // the payment from savings is money taken from them
+    expect(summary.savings.total).toEqual(money(350, KZT));
+    // 1000 − 300 − 150 − 350
+    expect(summary.leftOver.total).toEqual(money(200, KZT));
+  });
+
+  it("nets a loan paid out against what was repaid", () => {
+    const summary = monthSummary(
+      [row({ outcomeAccount: A.loan, incomeAccount: A.card, outcome: 600, income: 600 })],
+      [],
+      context,
+    );
+    expect(summary.loans.total).toEqual(money(-600, KZT));
+    expect(summary.loans.borrowed).toEqual(money(600, KZT));
+    // the borrowed money sits on the card
+    expect(summary.leftOver.total).toEqual(money(600, KZT));
+  });
+
   it("leaves transfers out of income and expenses and keeps what was saved apart", () => {
     const summary = monthSummary(
       [

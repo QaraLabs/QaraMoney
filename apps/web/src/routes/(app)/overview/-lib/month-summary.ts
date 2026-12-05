@@ -1,5 +1,5 @@
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
-import { flowOf, isSavingsAccount } from "#/lib/ledger.ts";
+import { flowOf } from "#/lib/ledger.ts";
 import {
   change,
   negate,
@@ -10,6 +10,7 @@ import {
   type Money,
 } from "#/lib/money.ts";
 import { convertAt, convertLeg } from "#/lib/rates.ts";
+import { accountGroup, type AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
 // The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out, what
@@ -19,7 +20,9 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 // expenses instead of counting as income, and each amount is converted at the rate of its own date.
 // So the stats are the totals of the two donuts under them and of the month's bars in Trends.
 //
-// The four add up: income − expenses = added to savings + left over.
+// They add up: income − expenses = loans + added to savings + left over. A loan payment is not an
+// expense (the debt shrinks by what was paid) but it is money gone, so it has a figure of its own
+// rather than hiding in what is left.
 
 export interface Stat {
   readonly total: Money;
@@ -43,11 +46,27 @@ export interface SavingsStat extends Stat {
   readonly share: number | null;
 }
 
+/**
+ * What the month's operations did to the loan accounts, read as savings are: `paid` is everything that
+ * reached them (payments, from a card or from savings), `borrowed` everything that left (a loan paid
+ * out, a purchase on the loan account). A transfer between two loan accounts is neither.
+ */
+export interface LoansStat extends Stat {
+  /** `paid − borrowed`: negative in a month that borrowed more than it repaid. */
+  readonly total: Money;
+  readonly paid: Money;
+  /** Positive. */
+  readonly borrowed: Money;
+  /** Expenses and loans together: what the month spent and repaid. */
+  readonly withExpenses: Money;
+}
+
 export interface MonthSummary {
   readonly income: Stat;
   readonly expenses: Stat;
+  readonly loans: LoansStat;
   readonly savings: SavingsStat;
-  /** Income minus expenses minus what savings gained: what stayed outside savings. */
+  /** Income minus expenses, loans and what savings gained: what stayed on everyday accounts. */
   readonly leftOver: Stat;
   /** Share of income left over; null when it is not a share (`shareOfIncome`). */
   readonly leftShare: number | null;
@@ -64,12 +83,54 @@ function shareOfIncome(part: Money, income: Money): number | null {
   return share === null || share < 0 || share > 1 ? null : share;
 }
 
+interface Moves {
+  /** What reached the group's accounts. */
+  readonly into: Money;
+  /** What left them. */
+  readonly outOf: Money;
+}
+
+/**
+ * The month's operations against one group of accounts: transfers in and out, and income or an
+ * expense on one of its accounts itself (a deposit's interest, a purchase on a loan account). A
+ * transfer inside the group is neither. Exchange-rate change is not an operation and is not here.
+ */
+function movesOf(
+  transactions: readonly Transaction[],
+  group: AccountGroup,
+  ctx: AnalyticsContext,
+): Moves {
+  const into: Money[] = [];
+  const outOf: Money[] = [];
+  const inGroup = (id: string | null) => {
+    const account = id === null ? undefined : ctx.accountsById.get(id);
+    return account !== undefined && accountGroup(account) === group;
+  };
+  for (const t of transactions) {
+    if (t.deleted) continue;
+    const to = inGroup(t.incomeAccount);
+    const from = inGroup(t.outcomeAccount);
+    if (!to && !from) continue;
+    const legs = transactionLegs(t);
+    if (t.incomeAccount === t.outcomeAccount) {
+      if (legs.income.units > 0) into.push(convertAt(legs.income, t.date, ctx.rates).money);
+      if (legs.outcome.units > 0) outOf.push(convertAt(legs.outcome, t.date, ctx.rates).money);
+    } else if (to && !from) {
+      into.push(convertLeg(legs.income, legs.outcome, t.date, ctx.rates).money);
+    } else if (from && !to) {
+      outOf.push(convertLeg(legs.outcome, legs.income, t.date, ctx.rates).money);
+    }
+  }
+  return { into: sumMoney(ctx.rates.base, into), outOf: sumMoney(ctx.rates.base, outOf) };
+}
+
 interface Totals {
   readonly income: Money;
   readonly expenses: Money;
-  readonly added: Money;
-  readonly taken: Money;
+  readonly savings: Moves;
   readonly saved: Money;
+  readonly loans: Moves;
+  readonly repaid: Money;
   readonly left: Money;
 }
 
@@ -77,8 +138,6 @@ function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): 
   const base = ctx.rates.base;
   const income: Money[] = [];
   const expenses: Money[] = [];
-  const added: Money[] = [];
-  const taken: Money[] = [];
   for (const t of transactions) {
     if (t.deleted) continue;
     const flow = flowOf(t, ctx.accountsById, ctx.tagsById);
@@ -86,32 +145,19 @@ function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): 
       (flow.side === "income" ? income : expenses).push(
         convertAt(flow.amount, t.date, ctx.rates).money,
       );
-
-    const into = isSavingsAccount(ctx.accountsById.get(t.incomeAccount ?? ""));
-    const outOf = isSavingsAccount(ctx.accountsById.get(t.outcomeAccount ?? ""));
-    if (!into && !outOf) continue;
-    const legs = transactionLegs(t);
-    if (t.incomeAccount === t.outcomeAccount) {
-      // income or an expense on the savings account itself
-      if (legs.income.units > 0) added.push(convertAt(legs.income, t.date, ctx.rates).money);
-      if (legs.outcome.units > 0) taken.push(convertAt(legs.outcome, t.date, ctx.rates).money);
-    } else if (into && !outOf) {
-      added.push(convertLeg(legs.income, legs.outcome, t.date, ctx.rates).money);
-    } else if (outOf && !into) {
-      taken.push(convertLeg(legs.outcome, legs.income, t.date, ctx.rates).money);
-    }
   }
-  const sums = {
-    income: sumMoney(base, income),
-    expenses: sumMoney(base, expenses),
-    added: sumMoney(base, added),
-    taken: sumMoney(base, taken),
-  };
-  const saved = subtractMoney(sums.added, sums.taken);
+  const savings = movesOf(transactions, "savings", ctx);
+  const loans = movesOf(transactions, "loans", ctx);
+  const saved = subtractMoney(savings.into, savings.outOf);
+  const repaid = subtractMoney(loans.into, loans.outOf);
+  const sums = { income: sumMoney(base, income), expenses: sumMoney(base, expenses) };
   return {
     ...sums,
+    savings,
     saved,
-    left: sumMoney(base, [sums.income, negate(sums.expenses), negate(saved)]),
+    loans,
+    repaid,
+    left: sumMoney(base, [sums.income, negate(sums.expenses), negate(repaid), negate(saved)]),
   };
 }
 
@@ -129,10 +175,16 @@ export function monthSummary(
   return {
     income: stat(now.income, before.income),
     expenses: stat(now.expenses, before.expenses),
+    loans: {
+      ...stat(now.repaid, before.repaid),
+      paid: now.loans.into,
+      borrowed: now.loans.outOf,
+      withExpenses: sumMoney(ctx.rates.base, [now.expenses, now.repaid]),
+    },
     savings: {
       ...stat(now.saved, before.saved),
-      added: now.added,
-      taken: now.taken,
+      added: now.savings.into,
+      taken: now.savings.outOf,
       share: shareOfIncome(now.saved, now.income),
     },
     leftOver: stat(now.left, before.left),

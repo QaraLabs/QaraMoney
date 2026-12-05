@@ -745,8 +745,18 @@ next; until then they are left out rather than drawn as empty boxes.
 The stats, the spending line and the two donuts count one way, the way Breakdown and Trends do: a
 refund lowers its category's expenses and is not income, and each amount is converted at the rate
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
-totals of the donuts under them and the month's bars in Trends, and the four stats add up: income
-minus expenses is what was added to savings plus what is left over (Trends' "Kept").
+totals of the donuts under them and the month's bars in Trends, and the stats add up: income
+minus expenses is what went to loans plus what was added to savings plus what is left over
+(Trends' "Kept" is the three together).
+
+"Loans" sits after Expenses in a month that touched a loan account, and is read as savings are:
+everything that reached a loan account (payments, from a card or straight from savings) minus
+everything that left one (a loan paid out, a purchase on the loan account). A payment is not an
+expense, as the debt shrinks by it, but the money is gone, so it has a figure of its own instead of
+hiding in what is left. Under it, expenses and loans together, "540 000 ₸ with expenses": what the
+month spent and repaid. A month that borrowed more than it repaid reads "Borrowed", the positive
+amount. A payment from savings is also money taken from savings, so both figures move and what is
+left does not.
 
 The third stat is what the month's operations did to savings, net: everything that reached a
 savings account (transfers in, and income received on the account itself, such as a deposit's

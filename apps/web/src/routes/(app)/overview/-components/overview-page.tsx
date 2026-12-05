@@ -216,6 +216,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
 
   const main = ledger.currencyOf(ledger.currency);
   const taken = summary.savings.total.units < 0;
+  const borrowed = summary.loans.total.units < 0;
   const before = formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
@@ -251,6 +252,31 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
               </StatValue>
               <StatDetail>{comparison(summary.expenses)}</StatDetail>
             </Stat>
+            {/* What went to loans, apart from expenses: a payment shrinks a debt rather than buying
+                anything, but the money is gone all the same. With it, expenses and loans together:
+                what the month spent and repaid. Only a month that touched a loan shows it. A month
+                that borrowed more than it repaid shows the amount borrowed. */}
+            {(summary.loans.paid.units > 0 || summary.loans.borrowed.units > 0) && (
+              <Stat>
+                <StatLabel>{borrowed ? m.overview_borrowed() : m.overview_loans()}</StatLabel>
+                <StatValue>
+                  <Amount
+                    value={borrowed ? negate(summary.loans.total) : summary.loans.total}
+                    currency={main}
+                    size="headline"
+                  />
+                </StatValue>
+                <StatDetail>
+                  <Amount
+                    value={summary.loans.withExpenses}
+                    currency={main}
+                    tone="muted"
+                    size="label"
+                  />{" "}
+                  {m.overview_loans_with_expenses()}
+                </StatDetail>
+              </Stat>
+            )}
             {/* The net of the month's moves with savings. A month that took more out than it put
                 in is the amount taken, in gold: not a negative saving. */}
             <Stat>

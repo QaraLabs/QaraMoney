@@ -18,15 +18,22 @@ import { m } from "#/shared/i18n/messages.js";
 //   amount:>5000  amount:100..500     the row's amount in its own currency
 //   date:2026-01  date:>=2026-01-15   a day, a month, or a range of days
 //   -category:Taxi                    a leading minus excludes
+//   show:deleted                      deleted rows too, on Transactions only
 //
 // Qualifiers of one key are alternatives (`type:income type:expense`); different keys, the words,
 // and every excluded qualifier must all hold. A key this search does not know reads as a word.
+// `show:` is the one key that widens instead: the list leaves deleted rows out unless it is there
+// (`showsDeleted`), and it narrows nothing, so the other keys and the words still filter them.
 
-export const FILTER_KEYS = ["account", "category", "payee", "type", "amount", "date"] as const;
+/** The keys that narrow by a field of the row, which every list with a search offers. */
+export const ROW_FILTER_KEYS = ["account", "category", "payee", "type", "amount", "date"] as const;
+export const FILTER_KEYS = [...ROW_FILTER_KEYS, "show"] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 export const TYPE_VALUES = ["expense", "income", "transfer", "debt"] as const;
 export type TypeValue = (typeof TYPE_VALUES)[number];
+
+export const SHOW_VALUES = ["deleted"] as const;
 
 export interface FilterTerm {
   readonly key: FilterKey;
@@ -133,10 +140,26 @@ export function filterLabel({ key, value }: TransactionFilter): string {
   return m.tx_menu_account({ account: value });
 }
 
-/** Whether a transaction matches the whole query. */
+/** Whether the query asks for deleted rows to be listed with the rest (`show:deleted`). */
+export const showsDeleted = (query: ParsedQuery): boolean =>
+  query.terms.some((t) => t.key === "show" && !t.negated && fold(t.value) === "deleted");
+
+/** The query with `show:deleted` added, or every `show:deleted` taken out of it. */
+export function withShowDeleted(query: string, show: boolean): string {
+  const rest = tokenize(query)
+    .filter((token) => {
+      const term = qualifierOf(token.text);
+      return !(term?.key === "show" && fold(term.value) === "deleted");
+    })
+    .map((token) => token.text);
+  return [...rest, ...(show ? ["show:deleted"] : [])].join(" ");
+}
+
+/** Whether a transaction matches the whole query. `show:` lists rows and filters none (`showsDeleted`). */
 export function matchesQuery(t: Transaction, query: ParsedQuery, lookups: Lookups): boolean {
   const byKey = new Map<FilterKey, FilterTerm[]>();
   for (const term of query.terms) {
+    if (term.key === "show") continue;
     if (term.negated) {
       if (matchesTerm(t, term, lookups)) return false;
     } else byKey.set(term.key, [...(byKey.get(term.key) ?? []), term]);
@@ -174,6 +197,8 @@ function matchesTerm(t: Transaction, term: FilterTerm, lookups: Lookups): boolea
       );
     case "date":
       return compare(t.date, term.value, (v) => (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(v) ? v : null));
+    case "show":
+      return true;
   }
 }
 
@@ -306,22 +331,26 @@ export interface Candidates {
 const MAX_VALUES = 50;
 
 /**
- * What to offer for the token being typed: the keys it could start (all of them in an empty
+ * What to offer for the token being typed: the keys it could start (all of `keys` in an empty
  * token), or, after `key:`, the values that contain what follows. Amounts and dates are typed.
  */
-export function suggest(token: QueryToken, candidates: Candidates): Suggestion[] {
+export function suggest(
+  token: QueryToken,
+  candidates: Candidates,
+  keys: readonly FilterKey[] = FILTER_KEYS,
+): Suggestion[] {
   const text = token.text.replace(/^-/, "");
   const term = qualifierOf(token.text);
   if (!term) {
     if (text.includes(":") || text.includes('"')) return [];
     const typed = text.toLowerCase();
-    return FILTER_KEYS.filter((key) => key.startsWith(typed) && key !== typed).map((key) => ({
-      kind: "key",
-      key,
-    }));
+    return keys
+      .filter((key) => key.startsWith(typed) && key !== typed)
+      .map((key) => ({ kind: "key", key }));
   }
-  if (term.key === "amount" || term.key === "date") return [];
-  const values: readonly string[] = term.key === "type" ? TYPE_VALUES : candidates[term.key];
+  if (term.key === "amount" || term.key === "date" || !keys.includes(term.key)) return [];
+  const values: readonly string[] =
+    term.key === "type" ? TYPE_VALUES : term.key === "show" ? SHOW_VALUES : candidates[term.key];
   const typed = fold(term.value);
   const seen = new Set<string>();
   const out: Suggestion[] = [];

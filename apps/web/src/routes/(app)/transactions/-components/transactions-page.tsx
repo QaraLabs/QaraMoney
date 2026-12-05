@@ -2,9 +2,11 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
 import {
+  ArrowCounterClockwiseIcon,
   ChartBarIcon,
   MagnifyingGlassIcon,
   PlusIcon,
+  TrashIcon,
   TrayIcon,
   WarningIcon,
   XIcon,
@@ -34,6 +36,7 @@ import {
   EmptyTitle,
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { toast } from "#/components/ui/toast.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
@@ -46,9 +49,18 @@ import { firstDatedDay } from "#/lib/ledger.ts";
 import { isoDate } from "#/lib/month.ts";
 import { periodFromSearch, periodToSearch } from "#/lib/period.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
-import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
+import {
+  matchesQuery,
+  parseQuery,
+  showsDeleted,
+  withShowDeleted,
+} from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
-import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
+import {
+  useRestoreTransaction,
+  useTransactions,
+  type Transaction,
+} from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
@@ -182,6 +194,43 @@ function SummaryToggle() {
 }
 
 /**
+ * Show deleted, beside Summary: pressed while the search holds `show:deleted`, which it adds or
+ * takes out, so the search stays the one place the list's filters are written.
+ */
+function ShowDeletedToggle() {
+  const { q } = route.useSearch();
+  const navigate = route.useNavigate();
+  const pressed = useMemo(() => showsDeleted(parseQuery(q ?? "")), [q]);
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Toggle
+            variant="outline"
+            size="icon"
+            pressed={pressed}
+            onPressedChange={(next) =>
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  q: withShowDeleted(prev.q ?? "", next) || undefined,
+                }),
+                replace: true,
+              })
+            }
+            aria-label={m.tx_show_deleted()}
+            className="shrink-0"
+          />
+        }
+      >
+        <TrashIcon />
+      </TooltipTrigger>
+      <TooltipContent>{m.tx_show_deleted()}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
  * New transaction, a link so it opens in a new tab too; it ends the search's row. Not on a phone,
  * where the shell floats it over every screen.
  */
@@ -206,7 +255,13 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const { period, filter } = usePeriod();
-  const all = useTransactions({ account: search.account, ...filter }).data;
+  const query = useMemo(() => parseQuery(search.q ?? ""), [search.q]);
+  // deleted rows are listed only when the search asks for them; no total counts them either way
+  const all = useTransactions({
+    account: search.account,
+    ...filter,
+    includeDeleted: showsDeleted(query),
+  }).data;
 
   const context = useMemo(
     () => ({
@@ -216,7 +271,6 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
     }),
     [ledger],
   );
-  const query = useMemo(() => parseQuery(search.q ?? ""), [search.q]);
   const shown = useMemo(
     () => (all ?? []).filter((t) => matchesQuery(t, query, ledger)),
     [all, query, ledger],
@@ -258,6 +312,10 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const [merging, setMerging] = useState<readonly Transaction[]>([]);
   const [mergeOpen, setMergeOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const restore = useRestoreTransaction();
+  // A selection with deleted rows offers only Restore: changing or merging a deleted row would
+  // write it back still deleted.
+  const deletedSelected = selected.filter((t) => t.deleted);
 
   return (
     <>
@@ -288,25 +346,46 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               <span className="type-body text-foreground" aria-live="polite">
                 {m.tx_selected_count({ count: selection.size })}
               </span>
-              <Button
-                variant="secondary"
-                className="ml-auto"
-                onClick={() => {
-                  setMerging(selected);
-                  setEditOpen(true);
-                }}
-              >
-                {m.bulk_action()}
-              </Button>
-              <Button
-                disabled={selected.length < 2}
-                onClick={() => {
-                  setMerging(selected);
-                  setMergeOpen(true);
-                }}
-              >
-                {m.merge_action()}
-              </Button>
+              {deletedSelected.length > 0 ? (
+                <Button
+                  className="ml-auto"
+                  onClick={() => {
+                    restore.mutateAsync(deletedSelected).catch(() =>
+                      toast.add({
+                        title: m.tx_restore_failed(),
+                        description: m.editor_undone(),
+                        type: "error",
+                      }),
+                    );
+                    clearSelection();
+                  }}
+                >
+                  <ArrowCounterClockwiseIcon data-icon="inline-start" />
+                  {m.tx_restore()}
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    variant="secondary"
+                    className="ml-auto"
+                    onClick={() => {
+                      setMerging(selected);
+                      setEditOpen(true);
+                    }}
+                  >
+                    {m.bulk_action()}
+                  </Button>
+                  <Button
+                    disabled={selected.length < 2}
+                    onClick={() => {
+                      setMerging(selected);
+                      setMergeOpen(true);
+                    }}
+                  >
+                    {m.merge_action()}
+                  </Button>
+                </>
+              )}
             </div>
           ) : (
             <ScrollRow wrap={false}>
@@ -334,6 +413,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
               )}
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 {advanced && <ColumnsMenu />}
+                <ShowDeletedToggle />
                 <SummaryToggle />
                 {/* the advanced view's form is always beside the list */}
                 {!advanced && <NewTransaction />}
@@ -444,7 +524,14 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
         <EditorPane ledger={ledger} />
       ) : (
         search.summary &&
-        all !== undefined && <SummaryPane transactions={shown} ledger={ledger} context={context} />
+        all !== undefined && (
+          // deleted rows are listed, never summed or counted
+          <SummaryPane
+            transactions={shown.filter((t) => !t.deleted)}
+            ledger={ledger}
+            context={context}
+          />
+        )
       )}
       {/* the advanced view's form takes the editor's place, on the right */}
       {advanced && <EntryPane ledger={ledger} />}

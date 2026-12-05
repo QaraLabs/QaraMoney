@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { ShellSkeleton } from "#/components/boot-skeleton.tsx";
 import { rememberBootScreen } from "#/lib/boot.ts";
@@ -13,7 +13,9 @@ import { AppShell } from "./-components/app-shell.tsx";
 // only. The selected account lives here, so every screen below filters by it.
 export const Route = createFileRoute("/(app)")({
   ssr: false,
-  validateSearch: z.object({ account: z.string().min(1).optional().catch(undefined) }),
+  validateSearch: z.object({
+    account: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
+  }),
   beforeLoad: async ({ context, location }) => {
     const state = await ensureSessionState(context.queryClient).catch(() => "empty" as const);
     if (state === "empty") {

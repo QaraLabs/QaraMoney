@@ -1,6 +1,6 @@
 import { createBrowserHistory, useLocation, useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 // How the app moves through the browser's history (DESIGN.md, Navigation and history). The policy
 // lives here, in the history the router writes through, so a link or a `navigate` call anywhere
@@ -33,13 +33,13 @@ export type Overlay = (typeof OVERLAYS)[number];
 // across reloads, so it is parsed like any other outside data.
 const entrySchema = z.object({
   /** The overlay this entry shows. */
-  overlay: z.enum(OVERLAYS).optional().catch(undefined),
+  overlay: z.catch(z.optional(z.enum(OVERLAYS)), undefined),
   /** The href of the entry this one was pushed from. */
-  from: z.string().optional().catch(undefined),
+  from: z.catch(z.optional(z.string()), undefined),
   /** The document that pushed it: an entry from before a reload belongs to a page now gone. */
-  doc: z.string().optional().catch(undefined),
+  doc: z.catch(z.optional(z.string()), undefined),
   /** When the month last changed in this entry. */
-  stepAt: z.number().optional().catch(undefined),
+  stepAt: z.catch(z.optional(z.number()), undefined),
 });
 export type EntryState = z.infer<typeof entrySchema>;
 

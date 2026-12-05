@@ -1,5 +1,5 @@
 import { createAtom } from "@tanstack/react-store";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { CURRENCY_FORMATS } from "#/lib/money.ts";
 import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
@@ -10,7 +10,7 @@ import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 
 const PREFIX = "qaramoney-";
 
-function persistedAtom<T>(key: string, schema: z.ZodType<T>, fallback: T) {
+function persistedAtom<T>(key: string, schema: z.ZodMiniType<T>, fallback: T) {
   let initial = fallback;
   if (typeof window !== "undefined") {
     try {
@@ -62,7 +62,7 @@ export function setGroupHidden(group: AccountGroup, hidden: boolean) {
  * The accounts the Savings screen counts, by id; null for the default set (`defaultSavingsIds`:
  * accounts marked as savings, and deposits), so a new savings account joins without a visit here.
  */
-export const savingsSet = persistedAtom("savings-set", z.array(z.string()).nullable(), null);
+export const savingsSet = persistedAtom("savings-set", z.nullable(z.array(z.string())), null);
 
 /** The accounts panel folded away on wide screens. */
 export const panelCollapsed = persistedAtom("panel-collapsed", z.boolean(), false);

@@ -1,4 +1,5 @@
 export { NewTransactionSheet } from "./ui/new-transaction-sheet.tsx";
+export { LazyTransactionEditor, preloadTransactionEditor } from "./ui/lazy-transaction-editor.tsx";
 export { TransactionEditor, AccountField, problemMessage } from "./ui/transaction-editor.tsx";
 export { TransactionEditorSheet } from "./ui/transaction-editor-sheet.tsx";
 export { CategoryCombobox } from "./ui/category-combobox.tsx";

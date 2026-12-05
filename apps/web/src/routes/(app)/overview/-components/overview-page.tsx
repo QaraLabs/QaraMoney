@@ -31,7 +31,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import {
-  TransactionEditor,
+  LazyTransactionEditor,
   TransactionEditorSheet,
   useNewTransaction,
 } from "#/features/transaction-editor/index.ts";
@@ -494,7 +494,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
           Transactions; `open` is a detail in history, so Back closes it too. */}
       {open && (
         <TransactionEditorSheet onClose={closeEditor}>
-          <TransactionEditor
+          <LazyTransactionEditor
             key={open}
             ledger={ledger}
             open={open}

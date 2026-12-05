@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { formatMonth } from "#/lib/format-date.ts";
@@ -18,12 +18,12 @@ import { BREAKDOWN_CHARTS, BREAKDOWN_GROUPINGS, BREAKDOWN_KINDS } from "./-lib/v
 // opens Trends, with its range and the selected account; `tab` is read only for that.
 export const Route = createFileRoute("/(app)/analytics/")({
   validateSearch: z.object({
-    month: monthSchema.optional().catch(undefined),
-    kind: z.enum(BREAKDOWN_KINDS).optional().catch(undefined),
-    by: z.enum(BREAKDOWN_GROUPINGS).optional().catch(undefined),
-    chart: z.enum(BREAKDOWN_CHARTS).optional().catch(undefined),
-    tab: z.enum(["breakdown", "trends"]).optional().catch(undefined),
-    range: z.enum(TREND_RANGES).optional().catch(undefined),
+    month: z.catch(z.optional(monthSchema), undefined),
+    kind: z.catch(z.optional(z.enum(BREAKDOWN_KINDS)), undefined),
+    by: z.catch(z.optional(z.enum(BREAKDOWN_GROUPINGS)), undefined),
+    chart: z.catch(z.optional(z.enum(BREAKDOWN_CHARTS)), undefined),
+    tab: z.catch(z.optional(z.enum(["breakdown", "trends"])), undefined),
+    range: z.catch(z.optional(z.enum(TREND_RANGES)), undefined),
   }),
   beforeLoad: ({ search }) => {
     if (search.tab === "trends")

@@ -3,7 +3,7 @@
 // CORS headers. This forwards that call and nothing else, to that one URL. It keeps nothing: no
 // storage, no logs (observability is off in wrangler.jsonc); the user's token and the receipt's QR
 // text pass through and are never read beyond the checks below, or kept.
-import { z } from "zod";
+import { z } from "zod/mini";
 
 /** Cloudflare's rate limiting binding (`ratelimits` in wrangler.jsonc). */
 export interface RateLimit {
@@ -16,7 +16,9 @@ const RECEIPT_URL = "https://api.zenmoney.ru/parse_qr_code/";
 const UPSTREAM_TIMEOUT_MS = 50_000;
 
 // A receipt QR is a short URL or query string; anything longer is not one.
-const bodySchema = z.object({ code: z.string().trim().min(1).max(2048) });
+const bodySchema = z.object({
+  code: z.string().check(z.trim(), z.minLength(1), z.maxLength(2048)),
+});
 
 const reply = (status: number, error: string, headers: Record<string, string> = {}) =>
   Response.json({ error }, { status, headers: { "Cache-Control": "no-store", ...headers } });

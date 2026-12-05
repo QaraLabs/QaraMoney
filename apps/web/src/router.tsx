@@ -1,7 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 
 import { getContext } from "./integrations/tanstack-query/root-provider";
 import { localeAtom } from "./lib/locale";
@@ -28,6 +28,11 @@ export function getRouter() {
     ],
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    // App pages never render on the server, so there is no query state to dehydrate; the router
+    // only provides the client to the hooks.
+    Wrap: ({ children }) => (
+      <QueryClientProvider client={context.queryClient}>{children}</QueryClientProvider>
+    ),
   });
   router.subscribe("onBeforeLoad", (event) => {
     screenChanged = event.pathChanged;
@@ -39,8 +44,6 @@ export function getRouter() {
     titled = locale;
     void router.invalidate();
   });
-
-  setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient });
 
   return router;
 }

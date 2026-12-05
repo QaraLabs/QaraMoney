@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 // Calendar months as the URL carries them ('YYYY-MM') and the date ranges they cover. ZenMoney dates are local
 // calendar dates ('YYYY-MM-DD') with no time zone, so everything here is string and calendar arithmetic.
@@ -14,9 +14,10 @@ const LAST = `${LAST_YEAR}-12`;
 
 /** 'YYYY-MM', checked and kept within the app's range: every Month value went through this schema. */
 export const monthSchema = z
-  .string()
-  .regex(MONTH)
-  .transform((month) => (month < FIRST ? FIRST : month > LAST ? LAST : month))
+  .pipe(
+    z.string().check(z.regex(MONTH)),
+    z.transform((month) => (month < FIRST ? FIRST : month > LAST ? LAST : month)),
+  )
   .brand<"Month">();
 export type Month = z.infer<typeof monthSchema>;
 

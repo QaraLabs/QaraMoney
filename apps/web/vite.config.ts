@@ -16,13 +16,16 @@ import tailwindcss from "@tailwindcss/vite";
 
 const clientOutDir = fileURLToPath(new URL("dist/client/", import.meta.url));
 
-// The prerendered shell is the same page for every URL, so the framework preloads only the code
-// every screen needs; a screen's own code would load only once that code has run and matched the
-// route, a full round trip later. The client build records, per screen, the chunks its route
-// components need beyond the entry, and the shell gets a head script that preloads those of the
-// screen this reader will get: the URL's for the app, else connect (`data-boot`, set by
+// The prerendered shell is the same page for every URL. The framework renders it for `/_shell`,
+// which the app's catch-all route matches, so it would preload the app layout's code (the whole
+// app shell) for every reader, the connect screen's included; the shell keeps only the preloads of
+// the entry's own static imports. A screen's own code would then load only once that code has run
+// and matched the route, a full round trip later. The client build records, per screen, the chunks
+// its route components need beyond the entry, and the shell gets a head script that preloads those
+// of the screen this reader will get: the URL's for the app, else connect (`data-boot`, set by
 // `bootScript` in src/lib/boot.ts just before).
 const screenChunks = new Map<string, string[]>();
+const entryChunks = new Set<string>();
 
 function screenPreloads(): Plugin {
   return {
@@ -53,6 +56,8 @@ function screenPreloads(): Plugin {
             [...closure(chunk.fileName)].filter((f) => !initial.has(f)),
           );
       }
+      entryChunks.clear();
+      for (const file of initial) entryChunks.add(file);
       screenChunks.clear();
       for (const [route, files] of byRoute) {
         const leaf = route.match(/^\((app|auth)\)\/([^/]+)\/index$/);
@@ -134,7 +139,12 @@ const config = defineConfig({
           onSuccess: async ({ html }) => {
             await writeFile(
               `${clientOutDir}index.html`,
-              html.replace("</head>", `${screenPreloadScript()}</head>`),
+              html
+                .replace(
+                  /<link rel="modulepreload" href="\/([^"]+)"[^>]*>/g,
+                  (link, file: string) => (entryChunks.has(file) ? link : ""),
+                )
+                .replace("</head>", `${screenPreloadScript()}</head>`),
             );
           },
         },

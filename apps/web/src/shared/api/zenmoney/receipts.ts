@@ -1,31 +1,29 @@
 // A fiscal receipt's items, as ZenMoney's apps read them: POST /parse_qr_code/ with the QR text.
 // That endpoint sends no CORS headers, so the browser reaches it through the app's own server
 // (routes/api/receipt), which forwards the call and keeps nothing.
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { fromUnits, shareOf, toUnits } from "#/lib/money";
 
 // Numbers may come as strings; a missing price or quantity is left out rather than guessed.
 const amount = z.union([
   z.number(),
-  z
-    .string()
-    .regex(/^-?\d+(\.\d+)?$/)
-    .transform(Number),
+  z.pipe(z.string().check(z.regex(/^-?\d+(\.\d+)?$/)), z.transform(Number)),
 ]);
 export const receiptDetailsSchema = z.object({
-  payee: z.string().nullish(),
-  date: z.string().nullish(),
-  items: z
-    .array(
+  payee: z.nullish(z.string()),
+  date: z.nullish(z.string()),
+  items: z._default(
+    z.array(
       z.object({
         name: z.string(),
-        quantity: amount.nullish(),
-        price: amount.nullish(),
+        quantity: z.nullish(amount),
+        price: z.nullish(amount),
         sum: amount,
       }),
-    )
-    .default([]),
+    ),
+    [],
+  ),
 });
 export type ReceiptDetails = z.infer<typeof receiptDetailsSchema>;
 export type ReceiptItem = ReceiptDetails["items"][number];

@@ -103,6 +103,7 @@
   --color-brand-foreground: var(--on-brand);
   --color-income: var(--income);
   --color-negative: var(--negative);
+  --color-caution: var(--caution);
   --color-savings: var(--savings);
   --color-transfer: var(--transfer);
   --color-scrim: var(--scrim);
@@ -164,8 +165,9 @@
   letter-spacing: -0.03em;
 }
 @utility type-headline {
-  /* 26px from a tablet up; it steps down on a phone, where two stats share a row. */
-  font-size: clamp(20px, 1.6vw + 14px, 26px);
+  /* 26px from a tablet up; it steps down on a phone, where two stats share a row, and wherever a
+     parent sets `--headline-fit` to what its width leaves (stat cards four to a row). */
+  font-size: min(clamp(20px, 1.6vw + 14px, 26px), var(--headline-fit, 26px));
   line-height: 1.24;
   font-weight: var(--tw-font-weight, 500);
   letter-spacing: -0.02em;
@@ -206,6 +208,7 @@
   --on-primary: #ffffff;
   --income: #1f9d63;
   --negative: #d93f36;
+  --caution: #b7820f;
   --savings: #b7820f;
   --transfer: #3b7cc0;
   --scrim: rgb(17 17 19 / 0.32);
@@ -274,6 +277,7 @@
     --on-primary: #0b0b0c;
     --income: #4cc38a;
     --negative: #f2685f;
+    --caution: #e9b949;
     --savings: #e9b949;
     --transfer: #6fa8dc;
     --scrim: rgb(0 0 0 / 0.64);

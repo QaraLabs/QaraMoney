@@ -54,7 +54,20 @@ import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
-import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
+import { SpendMeter } from "#/components/spend-meter.tsx";
+import {
+  Stat,
+  StatCard,
+  StatCards,
+  StatDetail,
+  StatFact,
+  StatFactLabel,
+  StatFactValue,
+  StatFacts,
+  StatGroup,
+  StatLabel,
+  StatValue,
+} from "#/components/stat.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import {
@@ -82,6 +95,7 @@ import { ToggleGroupItem } from "#/components/ui/toggle-group.tsx";
 import { tagColor } from "#/lib/category.ts";
 import { categoryIconAsset } from "#/lib/category-icon.ts";
 import { currencyFormat } from "#/lib/device-preferences.ts";
+import { formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
 import { currentMonth, isoDate, type Month } from "#/lib/month.ts";
@@ -232,6 +246,67 @@ function Amounts() {
               </div>
             ))}
           </div>
+        </Example>
+        <Example
+          title="Stat cards"
+          caption="A screen's headline figures take a card each. The smaller figures a value breaks into are facts at the card's foot; the spend meter is a hundred dots, one per percent of income spent."
+          stage="page"
+          className="lg:col-span-2"
+        >
+          <StatCards className="w-full">
+            <StatCard>
+              <StatLabel>Net</StatLabel>
+              <StatValue>
+                <Amount
+                  value={money(235400, KZT)}
+                  currency={currencyOf(money(0, KZT))}
+                  size="headline"
+                  signed
+                />
+              </StatValue>
+              <StatFacts>
+                <StatFact>
+                  <StatFactLabel>Saved</StatFactLabel>
+                  <StatFactValue>
+                    <Amount
+                      value={money(160000, KZT)}
+                      currency={currencyOf(money(0, KZT))}
+                      tone="muted"
+                      size="label"
+                      signed
+                    />
+                  </StatFactValue>
+                </StatFact>
+                <StatFact>
+                  <StatFactLabel>On accounts</StatFactLabel>
+                  <StatFactValue>
+                    <Amount
+                      value={money(75400, KZT)}
+                      currency={currencyOf(money(0, KZT))}
+                      tone="muted"
+                      size="label"
+                      signed
+                    />
+                  </StatFactValue>
+                </StatFact>
+              </StatFacts>
+            </StatCard>
+            {(
+              [
+                [0.28, "Well within income"],
+                [0.64, "Moderate spending"],
+                [0.86, "High spending"],
+                [1.12, "More than came in"],
+              ] as const
+            ).map(([share, level]) => (
+              <StatCard key={share}>
+                <StatLabel>Spending rate</StatLabel>
+                <StatValue>{formatPercent(share, locale)}</StatValue>
+                <StatDetail>{level}</StatDetail>
+                <SpendMeter value={share} aria-label="Spending rate" className="mt-2.5" />
+              </StatCard>
+            ))}
+          </StatCards>
         </Example>
       </div>
     </Section>
@@ -742,10 +817,7 @@ function Screen() {
                       size="headline"
                     />
                   </StatValue>
-                  <StatDetail layout="lines">
-                    <span>8% less than the month before</span>
-                    <span>86 400 ₸ optional (21%)</span>
-                  </StatDetail>
+                  <StatDetail>8% less than the month before</StatDetail>
                 </Stat>
                 <Stat>
                   <StatLabel>Moved to savings</StatLabel>

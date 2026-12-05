@@ -53,6 +53,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
 import { tickRows } from "../-lib/selection.ts";
+import { BulkEditDialog } from "./bulk-edit-dialog.tsx";
 import { MergeDialog } from "./merge-dialog.tsx";
 import { EntryPane } from "./entry-pane.tsx";
 import { SummaryPane } from "./summary-pane.tsx";
@@ -249,6 +250,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   // the rows as Merge was pressed, so the dialog keeps them while it closes
   const [merging, setMerging] = useState<readonly Transaction[]>([]);
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   return (
     <>
@@ -280,7 +282,16 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                 {m.tx_selected_count({ count: selection.size })}
               </span>
               <Button
+                variant="secondary"
                 className="ml-auto"
+                onClick={() => {
+                  setMerging(selected);
+                  setEditOpen(true);
+                }}
+              >
+                {m.bulk_action()}
+              </Button>
+              <Button
                 disabled={selected.length < 2}
                 onClick={() => {
                   setMerging(selected);
@@ -378,6 +389,13 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
           )}
         </Card>
       </div>
+      <BulkEditDialog
+        ledger={ledger}
+        transactions={merging}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSaved={clearSelection}
+      />
       <MergeDialog
         ledger={ledger}
         transactions={merging}

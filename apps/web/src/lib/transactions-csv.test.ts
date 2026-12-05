@@ -83,4 +83,17 @@ describe("transactionsCsv", () => {
     expect(lines(csv)[1]?.startsWith("2026-11-02")).toBe(true);
     expect(lines(csv)[2]?.startsWith("2026-11-10")).toBe(true);
   });
+
+  it("leaves the date of an opening amount blank and lists it first", () => {
+    const csv = transactionsCsv(
+      [row({ date: "2026-11-02" }), row({ date: "1970-01-01", id: "opening" })],
+      ledger,
+    );
+    expect(
+      lines(csv)
+        .slice(1)
+        .map((line) => line.split(",")[0]),
+    ).toEqual(["", "2026-11-02"]);
+    expect(csv).not.toContain("1970");
+  });
 });

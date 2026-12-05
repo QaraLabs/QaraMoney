@@ -35,7 +35,7 @@ import type { Account, AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { balanceOf, type Debt, type Debts, type PanelGroup } from "../lib/panel.ts";
+import { balanceOf, debtQuery, type Debt, type Debts, type PanelGroup } from "../lib/panel.ts";
 import { PanelToggle } from "./accounts-strip.tsx";
 import { useAccountsPanel } from "./use-accounts-panel.ts";
 
@@ -406,21 +406,11 @@ function DebtRows({
       {/* a quiet label over its people, as the group header names its group */}
       <span className="px-3 pt-2 pb-1 type-label text-muted-foreground">{heading}</span>
       {people.map((debt) => (
-        // A person opens what is behind the number: every row lent, borrowed or paid back, over all
-        // time and on every account, as the search writes it. Rows that name nobody are all the
-        // debts' rows.
+        // a person opens what is behind the number (`debtQuery`)
         <Row
           key={debt.key}
           density="compact"
-          render={
-            <Link
-              to="/transactions"
-              search={{
-                q: debt.name ? `type:debt payee:${quoteValue(debt.name)}` : "type:debt",
-              }}
-              onClick={onSelect}
-            />
-          }
+          render={<Link to="/transactions" search={{ q: debtQuery(debt) }} onClick={onSelect} />}
         >
           <AccountGlyph type="debt" />
           <RowContent>

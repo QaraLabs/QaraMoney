@@ -569,7 +569,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   month from the first one with a transaction can be picked, with data or without, and arrows
   move through the grid. Before that first month there is nothing to show, so the step back, the
   months before it and `←` are disabled there. It writes the same `month` search param as the
-  arrows and `←` `→`.
+  arrows and `←` `→`. The year on Plans stops at that month's year in the same way.
 - **Period picker.** The span Savings, Trends and Transactions cover, as one outlined control in the page header
   naming it ("Past 12 months", "1 Jan – 30 Jun 2026") with a calendar icon, at least as wide as
   the longest preset so switching presets moves nothing. It opens the screen's presets in a list
@@ -580,11 +580,13 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included. Transactions
   opens on all time, so a search, an account or a person's debts shows its whole history; a link
   from a screen that goes by month ("All transactions" on the Overview) opens that month as its
-  days.
+  days. A list a narrower period leaves empty offers "Show all time" in its empty state.
 - **Rows without a date.** A transaction dated 1 January 1970 has no date: it is how an opening
   amount of a deposit or a loan is kept. It is part of every balance and of no day, so "All time"
   opens on the first dated transaction, no chart starts in 1970, and the list heads such rows
-  "Opening balances".
+  "Opening balances". It is what the account started with, so it is never income, an expense or
+  money saved: no total counts it, in the Summary pane, a day's heading or any report. The
+  editor's date field reads "No date" for it, and the CSV export leaves its date blank.
 - **Editor.** Compact, one column. Its head is the title ("New transaction", "Edit
   transaction"). The form's first field is the kind, a full-width segmented control, so changing
   it is one press: Expense, Income, Transfer, Debt. Debt is ZenMoney's two

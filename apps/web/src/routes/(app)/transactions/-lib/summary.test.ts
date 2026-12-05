@@ -44,3 +44,11 @@ it("sums expenses by top-level category, largest first, and leaves transfers out
     [null, money(20, demoIds.instrument.KZT)],
   ]);
 });
+
+it("leaves an opening amount dated at the epoch out of the expenses", () => {
+  const lines = expensesByCategory(
+    [expense(100, demoIds.tag.groceries), { ...expense(700, null), date: "1970-01-01" }],
+    context,
+  );
+  expect(lines.map((l) => l.total.money)).toEqual([money(100, demoIds.instrument.KZT)]);
+});

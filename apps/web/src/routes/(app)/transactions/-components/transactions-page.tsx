@@ -365,7 +365,7 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                   </EmptyDescription>
                 )}
               </EmptyHeader>
-              <EmptyContent>
+              <EmptyContent className="flex-row flex-wrap justify-center gap-2">
                 {search.q ? (
                   <Button
                     variant="secondary"
@@ -382,6 +382,28 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                   >
                     <PlusIcon data-icon="inline-start" />
                     {m.transactions_new()}
+                  </Button>
+                )}
+                {/* A month opened from another screen, or a period left on, can hide every row of
+                    an account or a search: the whole history is one press away. */}
+                {period !== "all" && (
+                  <Button
+                    variant="secondary"
+                    render={
+                      <Link
+                        to="/transactions"
+                        search={(prev) => ({
+                          ...prev,
+                          ...periodToSearch(
+                            TRANSACTIONS_DEFAULT_PERIOD,
+                            TRANSACTIONS_DEFAULT_PERIOD,
+                          ),
+                        })}
+                      />
+                    }
+                    nativeButton={false}
+                  >
+                    {m.tx_show_all_time()}
                   </Button>
                 )}
               </EmptyContent>

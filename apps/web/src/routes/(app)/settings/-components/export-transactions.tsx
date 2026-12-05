@@ -1,10 +1,12 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { getRouteApi } from "@tanstack/react-router";
+import { useMemo } from "react";
 
 import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
+import { firstDatedDay } from "#/lib/ledger.ts";
 import { isoDate } from "#/lib/month.ts";
 import {
   PERIOD_PRESETS,
@@ -38,10 +40,13 @@ function ExportCard({ ledger }: { ledger: Ledger }) {
     fallback: DEFAULT_PERIOD,
     today,
   });
-  // newest first, so the last row is the first date with data
-  const first = transactions?.at(-1)?.date ?? null;
+  // Where "All time" and the calendar start. Opening amounts have no date (`isUndated`), so they
+  // are no day to start from; all time still exports them, with every other row up to today.
+  const first = useMemo(() => firstDatedDay(transactions ?? []), [transactions]);
   const range = resolvePeriod(period, { today, first });
-  const rows = transactions?.filter((t) => t.date >= range.from && t.date < range.to) ?? [];
+  const rows =
+    transactions?.filter((t) => (period === "all" || t.date >= range.from) && t.date < range.to) ??
+    [];
 
   const download = () => {
     const { first: from, last: to } = rangeDays(range);

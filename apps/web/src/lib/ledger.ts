@@ -98,6 +98,16 @@ export const isOptional = (t: Pick<Transaction, "tag">, tagsById: ReadonlyMap<st
 export const topCategoryOf = (tag: Tag, tagsById: ReadonlyMap<string, Tag>): Tag =>
   (tag.parent === null ? undefined : tagsById.get(tag.parent)) ?? tag;
 
+/**
+ * The date of a row that has none: the Unix epoch's first day. It is how an opening amount is kept
+ * in ZenMoney where `startBalance` cannot hold it (a deposit's or a loan's starting sum is a row on
+ * the account itself, dated here). Such a row is part of every balance and belongs to no day, and
+ * it is what the account started with, so it is never income or an expense of any period.
+ */
+export const UNDATED = "1970-01-01";
+
+export const isUndated = (t: Pick<Transaction, "date">): boolean => t.date <= UNDATED;
+
 export interface Flows {
   readonly income: ConvertedTotal;
   readonly expenses: ConvertedTotal;
@@ -110,7 +120,7 @@ export interface Flows {
 /**
  * The plain sums of a list of live transactions as its rows read, at ZenMoney's current rates: what the Transactions
  * list totals under its rows. A refund counts on the side its row is on. Reports net refunds and convert at the rate
- * of each date instead (`flowOf`).
+ * of each date instead (`flowOf`). An opening amount (`isUndated`) is listed and counts in none of the sums.
  */
 export function flowsOf(transactions: Iterable<Transaction>, context: LedgerContext): Flows {
   const income: Money[] = [];
@@ -118,7 +128,7 @@ export function flowsOf(transactions: Iterable<Transaction>, context: LedgerCont
   const transfers: Money[] = [];
   const debts: Money[] = [];
   for (const t of transactions) {
-    if (t.deleted) continue;
+    if (t.deleted || isUndated(t)) continue;
     const movement = movementOf(t, context.accountsById);
     const legs = transactionLegs(t);
     switch (movement) {
@@ -170,15 +180,16 @@ export interface Flow {
 
 /**
  * Income or expense of one live transaction for reports, refunds netted against their category. Null for
- * transfers, savings moves and debts, which are never income or expenses. A category on both sides (or none) keeps
- * the transaction on its own side. A planned operation (a reminder marker) has the same legs and no `deleted`.
+ * transfers, savings moves and debts, which are never income or expenses, and for an opening amount (`isUndated`).
+ * A category on both sides (or none) keeps the transaction on its own side. A planned operation (a reminder marker)
+ * has the same legs and no `deleted`.
  */
 export function flowOf(
-  t: Legs & Pick<Transaction, "tag"> & { readonly deleted?: boolean },
+  t: Legs & Pick<Transaction, "tag" | "date"> & { readonly deleted?: boolean },
   accountsById: ReadonlyMap<string, Account>,
   tagsById: ReadonlyMap<string, Tag>,
 ): Flow | null {
-  if (t.deleted) return null;
+  if (t.deleted || isUndated(t)) return null;
   const movement = movementOf(t, accountsById);
   if (movement !== "income" && movement !== "expense") return null;
   const value = shownAmount(t, movement);
@@ -198,15 +209,6 @@ export function balanceEffect(t: Transaction, accountId: string): number {
     (t.outcomeAccount === accountId ? legs.outcome.units : 0)
   );
 }
-
-/**
- * The date of a row that has none: the Unix epoch's first day. It is how an opening amount is kept
- * in ZenMoney where `startBalance` cannot hold it (a deposit's or a loan's starting sum is a row on
- * the account itself, dated here). Such a row is part of every balance and belongs to no day.
- */
-export const UNDATED = "1970-01-01";
-
-export const isUndated = (t: Pick<Transaction, "date">): boolean => t.date <= UNDATED;
 
 /**
  * The first day anything happened, where "All time" opens and a period calendar starts: the oldest

@@ -22,13 +22,16 @@ import { isoDate } from "#/lib/month.ts";
 function DatePicker({
   id,
   value,
+  placeholder,
   onValueChange,
   variant = "outline",
   action,
   children,
 }: {
   id?: string;
-  value: Date;
+  /** Undefined for a row that has no date: the field then reads `placeholder`. */
+  value: Date | undefined;
+  placeholder?: string;
   onValueChange: (date: Date) => void;
   variant?: "outline" | "filled";
   action?: { label: string; onClick: () => void };
@@ -49,7 +52,9 @@ function DatePicker({
           }
         >
           <CalendarBlankIcon data-icon="inline-start" className="text-muted-foreground" />
-          <span className="truncate">{formatDate(isoDate(value), locale)}</span>
+          <span className="truncate">
+            {value ? formatDate(isoDate(value), locale) : placeholder}
+          </span>
           {children && (
             <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">{children}</span>
           )}

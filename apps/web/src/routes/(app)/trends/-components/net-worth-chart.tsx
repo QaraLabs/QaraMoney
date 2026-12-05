@@ -130,9 +130,9 @@ export function NetWorthChart({
             line: false,
             ticks: {
               size: 0,
-              count: 4,
-              // with every group off there is nothing to scale: one line at zero, not 0 to 1
-              ...(segments.length === 0 && { values: [0] }),
+              // with every group off there is nothing to scale: one line at zero, not 0 to 1.
+              // Ticks take a count or values, not both.
+              ...(segments.length === 0 ? { values: [0] } : { count: 4 }),
               format: (v: number) => formatCompact(v, locale),
             },
             tickLabels,

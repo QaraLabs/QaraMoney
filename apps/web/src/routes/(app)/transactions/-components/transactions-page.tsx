@@ -46,7 +46,13 @@ import { firstDatedDay } from "#/lib/ledger.ts";
 import { isoDate } from "#/lib/month.ts";
 import { periodFromSearch, periodToSearch } from "#/lib/period.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
-import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
+import {
+  isUncategorised,
+  matchesQuery,
+  narrowsToUncategorised,
+  parseQuery,
+  toggleUncategorised,
+} from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -222,6 +228,11 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
     [all, query, ledger],
   );
   const groups = useMemo(() => groupByDay(shown, context), [shown, context]);
+  // the period's (and the account's) uncategorised rows, whatever the search shows
+  const uncategorised = useMemo(
+    () => (all ?? []).filter((t) => isUncategorised(t, ledger)).length,
+    [all, ledger],
+  );
   const account = search.account ? ledger.accountsById.get(search.account) : undefined;
   // The advanced view (Settings, Experiments) needs the room for its form, its columns and a pane;
   // below that it is the standard list.
@@ -331,6 +342,25 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                     }
                   />
                 </FilterChip>
+              )}
+              {uncategorised > 0 && (
+                // the inbox of rows still to categorise; it goes once none are left
+                <Toggle
+                  variant="outline"
+                  pressed={narrowsToUncategorised(query)}
+                  onPressedChange={(pressed) =>
+                    void navigate({
+                      search: (prev) => ({
+                        ...prev,
+                        q: toggleUncategorised(prev.q ?? "", pressed) || undefined,
+                      }),
+                    })
+                  }
+                  className="shrink-0"
+                >
+                  {m.tx_no_category()}
+                  <span className="tabular-nums">{uncategorised}</span>
+                </Toggle>
               )}
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 {advanced && <ColumnsMenu />}

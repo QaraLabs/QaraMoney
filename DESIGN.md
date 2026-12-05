@@ -530,12 +530,16 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   maps to a URL search param. On Transactions the search leads the filters' line (the period is in
   the page header, as on every screen), then the chips, then Summary and New at its end; the line
   does not wrap (a line that does not fit scrolls sideways), so a chip coming or going, or a pane
-  opening, never moves the list. The totals are not a line over the list: each day's heading
+  opening, never moves the list. While any expense or income in the period and account has no
+  category, an outlined toggle "No category N" follows the chips: pressing it adds `category:none`
+  to the search, pressing again takes it out, and it goes once none are left. Transfers and debts
+  never count. The totals are not a line over the list: each day's heading
   carries its own, and Summary has the whole list's.
 - **Transaction search.** One field for words and filters, written as GitHub's issue search is:
   free words match the payee, comment, category or account, and a number also the start of an
   amount, so words and an amount combine ("taxi 1500"); `key:value`
-  qualifiers narrow by one field: `account:`, `category:` (a parent takes its subcategories),
+  qualifiers narrow by one field: `account:`, `category:` (a parent takes its subcategories; `none`, an expense or income
+  without one),
   `payee:`, `type:` (expense, income, transfer, debt), `amount:` and `date:` (`>5000`, `<=100`,
   `100..500`; a date is a day, a month or a year). A value with a space is quoted, a leading `-`
   excludes, two qualifiers of one key are alternatives and everything else must all hold. Keys

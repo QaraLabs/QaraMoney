@@ -13,6 +13,7 @@ import { m } from "#/shared/i18n/messages.js";
 //
 //   kaspi coffee                      every word in the payee, comment, category, account or amount
 //   category:"Eating out"             the category, or every subcategory of it
+//   category:none                     an expense or income with no category
 //   account:Kaspi payee:Magnum        the account on either leg; the payee or merchant
 //   type:expense                      expense, income, transfer (savings moves too) or debt
 //   amount:>5000  amount:100..500     the row's amount in its own currency
@@ -155,6 +156,7 @@ function matchesTerm(t: Transaction, term: FilterTerm, lookups: Lookups): boolea
         (id) => fold(lookups.accountsById.get(id ?? "")?.title ?? "") === value,
       );
     case "category": {
+      if (value === UNCATEGORISED_VALUE) return isUncategorised(t, lookups);
       const category = categoryOf(t, lookups.tagsById);
       if (!category) return false;
       const top = topCategoryOf(category, lookups.tagsById);
@@ -175,6 +177,41 @@ function matchesTerm(t: Transaction, term: FilterTerm, lookups: Lookups): boolea
     case "date":
       return compare(t.date, term.value, (v) => (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(v) ? v : null));
   }
+}
+
+// `category:none`: the word stays English like the keys, and a category of that name is not
+// reachable by `category:` (its words still find it)
+const UNCATEGORISED_VALUE = "none";
+export const UNCATEGORISED_TERM = `category:${UNCATEGORISED_VALUE}`;
+
+/**
+ * An expense or income that has no category, or one since deleted. Transfers (savings moves too)
+ * and debts never take a category, so they are never uncategorised.
+ */
+export function isUncategorised(
+  t: Transaction,
+  lookups: Pick<Lookups, "tagsById" | "accountsById">,
+): boolean {
+  const type = typeOf(t, lookups.accountsById);
+  return (type === "expense" || type === "income") && !categoryOf(t, lookups.tagsById);
+}
+
+/** Whether the query narrows to uncategorised rows, as the Transactions chip shows it. */
+export const narrowsToUncategorised = (query: ParsedQuery) =>
+  query.terms.some(
+    (term) => term.key === "category" && !term.negated && fold(term.value) === UNCATEGORISED_VALUE,
+  );
+
+/** The query with `category:none` added, or taken out wherever it is (the chip's toggle). */
+export function toggleUncategorised(query: string, on: boolean): string {
+  if (on) return `${query.trim()} ${UNCATEGORISED_TERM}`.trim();
+  return tokenize(query)
+    .filter((token) => {
+      const term = qualifierOf(token.text);
+      return !(term && narrowsToUncategorised({ terms: [term], words: [] }));
+    })
+    .map((token) => token.text)
+    .join(" ");
 }
 
 /** The type a row is filtered by: a move into or out of savings is a transfer. */

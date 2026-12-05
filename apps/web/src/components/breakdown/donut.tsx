@@ -27,13 +27,11 @@ const dimUnlit = [
 
 export function Donut({
   items,
-  size,
   label,
   onActiveChange,
   link,
 }: {
   items: readonly BreakdownItem[];
-  size: number;
   label: string;
   onActiveChange: (key: string | null) => void;
   link: FocusLink;
@@ -91,8 +89,8 @@ export function Donut({
     <ChartFrame>
       <Chart
         definition={definition}
-        width={size}
-        height={size}
+        // as wide as the block gives it, and as tall as wide
+        aspectRatio={1}
         ariaLabel={label}
         onRender={({ scene, interaction }) => {
           link.current = (key) =>

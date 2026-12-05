@@ -2,6 +2,9 @@
 
 An open-source web client for [ZenMoney](https://zenmoney.ru).
 
+AqMoney runs in your browser and talks to the ZenMoney API directly, with no separate user accounts
+or analytics.
+
 [Web app](https://aqmoney.app) · [Self-hosting](docs/operations/deployment.md) ·
 [Docs](docs/README.md) · [Issues](https://github.com/QaraLabs/aqmoney/issues)
 
@@ -23,11 +26,6 @@ An open-source web client for [ZenMoney](https://zenmoney.ru).
 - **Two-way sync** — reads from and writes back to the ZenMoney API directly.
 
 You can try it with synthetic demo data from the landing page before connecting a ZenMoney account.
-
-## How it works
-
-AqMoney runs in your browser and talks to the ZenMoney API directly, with no separate user accounts
-or analytics.
 
 ## Known limitations
 

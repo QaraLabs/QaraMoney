@@ -58,6 +58,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "#/components/ui/field.tsx";
+import { Switch } from "#/components/ui/switch.tsx";
 import {
   InputGroup,
   InputGroupAddon,
@@ -77,6 +78,7 @@ import { Spinner } from "#/components/ui/spinner.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
+import { categorySide } from "#/lib/ledger.ts";
 import { currencyFormat, hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate, formatDateTime, formatTime } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -312,9 +314,16 @@ function EditorForm({
   useHotkey(shortcuts.close, onClose, { enabled: !onSaved });
 
   const optionsFor = (current: string) => accountOptions(ledger, current, m.tx_unknown_account());
+  // A refund is income in an expense category (`flowOf` nets it against that category), so a
+  // refund offers expense categories. It starts on when the saved income already has one.
+  const [refund, setRefund] = useState(
+    () => categorySide(ledger.tagsById.get(values.categories[0] ?? "")) === "expense",
+  );
+  const isRefund = kind === "income" && refund;
+  const side = isRefund ? "expense" : kind;
   const categories = useMemo(
-    () => categoryOptions(ledger, kind, values.categories, locale),
-    [ledger, kind, values.categories, locale],
+    () => categoryOptions(ledger, side, values.categories, locale),
+    [ledger, side, values.categories, locale],
   );
 
   // the tiles under the amount: this reader's usual categories, re-ranked by what has been typed
@@ -323,12 +332,12 @@ function EditorForm({
   const typed = evaluateAmount(values.amount);
   const likely = useMemo(
     () =>
-      history && (kind === "expense" || kind === "income")
+      history && (side === "expense" || side === "income")
         ? suggestCategories(
             history,
             ledger,
             {
-              kind,
+              kind: side,
               amount:
                 typed !== null && typed > 0 ? { units: typed, instrument: amountInstrument } : null,
               payee: values.payee,
@@ -337,7 +346,7 @@ function EditorForm({
             SUGGESTIONS,
           )
         : [],
-    [history, ledger, kind, typed, amountInstrument, values.payee, now],
+    [history, ledger, side, typed, amountInstrument, values.payee, now],
   );
   const yesterday = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 
@@ -723,6 +732,20 @@ function EditorForm({
                         value={field.state.value}
                         onValueChange={field.handleChange}
                       />
+                      {kind === "income" && (
+                        <Field orientation="horizontal" className="justify-between pt-3">
+                          <FieldLabel htmlFor="editor-refund">{m.editor_refund()}</FieldLabel>
+                          <Switch
+                            id="editor-refund"
+                            checked={refund}
+                            onCheckedChange={(checked) => {
+                              setRefund(checked);
+                              // a category of the other side would undo the choice
+                              field.handleChange([]);
+                            }}
+                          />
+                        </Field>
+                      )}
                     </div>
                   )}
                 </form.Field>

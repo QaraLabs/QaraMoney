@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { AuthSkeleton } from "#/components/boot-skeleton.tsx";
 import { rememberBootScreen } from "#/lib/boot.ts";

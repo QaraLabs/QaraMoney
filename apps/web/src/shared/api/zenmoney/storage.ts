@@ -12,7 +12,7 @@
 // leaves the previous state whole, and a cache that cannot be read whole is dropped for a full sync.
 //
 // Storage sits behind `DataStorage`: IndexedDB in the browser, a Map in tests.
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import type { Snapshot } from "./replica";
 import { ENTITY_NAMES, rowParsers, type Entities, type EntityName } from "./schema";
@@ -51,8 +51,8 @@ const SIGN_IN = "sign-in";
 const CURSOR = "cursor";
 const collectionKey = (name: EntityName) => `collection:${name}`;
 
-const signInSchema = z.object({ id: z.string(), token: z.string().min(1) });
-const cursorSchema = z.number().int().nonnegative();
+const signInSchema = z.object({ id: z.string(), token: z.string().check(z.minLength(1)) });
+const cursorSchema = z.int().check(z.nonnegative());
 
 /** Rows validated between two yields: a few milliseconds of work even on a slow phone. */
 const PARSE_BATCH = 2000;

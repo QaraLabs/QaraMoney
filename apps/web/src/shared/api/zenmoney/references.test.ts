@@ -1,6 +1,6 @@
 // Deleting and merging categories and payees: the rewrite each plans, and the one diff it sends.
 import { describe, expect, it } from "vite-plus/test";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { demoDiff, demoIds } from "./fixture";
 import { planMerchantDeletion, planMerchantMerge } from "./merchants";
@@ -41,7 +41,7 @@ const only = (transaction: Transaction[]): Referrers => ({
   reminder: [],
   reminderMarker: [],
 });
-const requestSchema = diffResponseSchema.extend({ currentClientTimestamp: z.number() });
+const requestSchema = z.extend(diffResponseSchema, { currentClientTimestamp: z.number() });
 
 function live(rows: readonly Transaction[]): Transaction[] {
   return rows.filter((t) => !t.deleted);

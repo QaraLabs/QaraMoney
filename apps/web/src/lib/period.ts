@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { dateLocale } from "./format-date.ts";
 import { dateOf } from "./month.ts";
@@ -51,9 +51,12 @@ function isCalendarDate(value: string): boolean {
  * dropped; `periodFromSearch` decides what the rest means.
  */
 export const periodSearchSchema = {
-  period: z.string().toLowerCase().pipe(z.enum(PERIOD_PRESETS)).optional().catch(undefined),
-  from: z.string().refine(isCalendarDate).optional().catch(undefined),
-  to: z.string().refine(isCalendarDate).optional().catch(undefined),
+  period: z.catch(
+    z.optional(z.pipe(z.string().check(z.toLowerCase()), z.enum(PERIOD_PRESETS))),
+    undefined,
+  ),
+  from: z.catch(z.optional(z.string().check(z.refine(isCalendarDate))), undefined),
+  to: z.catch(z.optional(z.string().check(z.refine(isCalendarDate))), undefined),
 };
 
 export interface PeriodSearch {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -10,7 +10,7 @@ import { CategoriesPage } from "./-components/categories-page.tsx";
 // Back closes it.
 export const Route = createFileRoute("/(app)/settings/categories/")({
   validateSearch: z.object({
-    open: z.string().min(1).optional().catch(undefined),
+    open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
   }),
   head: ({ match: { search } }) => ({
     meta: [

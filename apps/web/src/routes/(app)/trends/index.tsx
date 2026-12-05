@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { isoDate } from "#/lib/month.ts";
@@ -17,7 +17,7 @@ import { TREND_RANGES, TRENDS_DEFAULT_PERIOD, TRENDS_PRESETS } from "./-lib/view
 export const Route = createFileRoute("/(app)/trends/")({
   validateSearch: z.object({
     ...periodSearchSchema,
-    range: z.enum(TREND_RANGES).optional().catch(undefined),
+    range: z.catch(z.optional(z.enum(TREND_RANGES)), undefined),
   }),
   beforeLoad: ({ search }) => {
     if (search.range === undefined) return;

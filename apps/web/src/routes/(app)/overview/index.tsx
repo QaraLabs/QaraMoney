@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { formatDate, formatMonth } from "#/lib/format-date.ts";
@@ -13,23 +13,15 @@ import { OverviewPage } from "./-components/overview-page.tsx";
 // a month, the current one.
 export const Route = createFileRoute("/(app)/overview/")({
   validateSearch: z.object({
-    month: monthSchema.optional().catch(undefined),
+    month: z.catch(z.optional(monthSchema), undefined),
     // a day picked on the spending chart: the list shows its transactions
-    day: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .optional()
-      .catch(undefined),
+    day: z.catch(z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), undefined),
     // the search over the month's list, as on Transactions (DESIGN.md, Transaction search)
     // the last day of a range dragged on the chart; `day` is its first
-    to: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .optional()
-      .catch(undefined),
-    q: z.string().optional().catch(undefined),
+    to: z.catch(z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), undefined),
+    q: z.catch(z.optional(z.string()), undefined),
     // a transaction from the list, open in the editor over the Overview
-    open: z.string().min(1).optional().catch(undefined),
+    open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
   }),
   head: ({ match: { search } }) => ({
     meta: [

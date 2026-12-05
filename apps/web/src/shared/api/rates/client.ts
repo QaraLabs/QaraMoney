@@ -14,7 +14,7 @@
 //   ranges are asked for a calendar year at a time.
 // - Crypto is limited to coins with CME futures (BTC, ETH, SOL, XRP…) plus USDT and USDC. Other coins are not listed,
 //   and value at ZenMoney's current rate.
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import type { RatesDay } from "#/lib/rates.ts";
 
@@ -22,7 +22,7 @@ export const RATES_API = "https://api.frankfurter.dev/v2";
 
 const currenciesSchema = z.array(z.looseObject({ iso_code: z.string() }));
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const isoDate = z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/));
 /** A row with an unusable rate is dropped, not fatal: one bad value must not lose the whole year. */
 const rowsSchema = z.array(z.looseObject({ date: isoDate, quote: z.string(), rate: z.unknown() }));
 

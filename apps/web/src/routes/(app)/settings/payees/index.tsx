@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -10,8 +10,8 @@ import { PayeesPage } from "./-components/payees-page.tsx";
 // closes the payee.
 export const Route = createFileRoute("/(app)/settings/payees/")({
   validateSearch: z.object({
-    q: z.string().optional().catch(undefined),
-    open: z.string().min(1).optional().catch(undefined),
+    q: z.catch(z.optional(z.string()), undefined),
+    open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
   }),
   head: ({ match: { search } }) => ({
     meta: [

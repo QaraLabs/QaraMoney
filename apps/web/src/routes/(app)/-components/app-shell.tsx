@@ -13,7 +13,11 @@ import {
 } from "#/components/blocks/command-palette/index.ts";
 import { Button } from "#/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetTitle } from "#/components/ui/sheet.tsx";
-import { NewTransactionSheet, useNewTransaction } from "#/features/transaction-editor/index.ts";
+import {
+  NewTransactionSheet,
+  preloadTransactionEditor,
+  useNewTransaction,
+} from "#/features/transaction-editor/index.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { hiddenGroups, setGroupHidden, panelCollapsed } from "#/lib/device-preferences.ts";
 import { useOverlay } from "#/lib/navigation.ts";
@@ -61,14 +65,18 @@ export function AppShell() {
     );
   };
 
-  // The palette's commands load on their own (command-palette.tsx): fetch them once the browser
-  // is idle after the first screen, so the first ⌘K has them.
+  // The palette's commands and the new-transaction editor load on their own: fetch them once the
+  // browser is idle after the first screen, so the first ⌘K or N has them.
   useEffect(() => {
+    const preload = () => {
+      preloadCommandPalette();
+      preloadTransactionEditor();
+    };
     if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(preloadCommandPalette, { timeout: 4000 });
+      const id = requestIdleCallback(preload, { timeout: 4000 });
       return () => cancelIdleCallback(id);
     }
-    const id = setTimeout(preloadCommandPalette, 2000);
+    const id = setTimeout(preload, 2000);
     return () => clearTimeout(id);
   }, []);
 

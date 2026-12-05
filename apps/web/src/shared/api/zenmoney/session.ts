@@ -5,7 +5,7 @@
 //
 // Wiring (for the app shell):
 // - Nothing to register. The controller is created lazily for the QueryClient the hooks find through
-//   `useQueryClient()`, i.e. the one `src/router.tsx` already provides through `setupRouterSsrQueryIntegration`.
+//   `useQueryClient()`, i.e. the one `src/router.tsx` already provides through its `Wrap`.
 //   Non-hook code (route `beforeLoad`) reaches the same controller with `ensureSessionState(context.queryClient)`.
 // - Routes that render finance data must not render on the server: set `ssr: false` on them (or on their layout).
 //   The token and the data are in IndexedDB (see storage.ts), so the session state is only known in the browser; on
@@ -29,7 +29,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { createAtom, useSelector } from "@tanstack/react-store";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { DEMO_FLAG_KEY } from "#/lib/boot.ts";
 

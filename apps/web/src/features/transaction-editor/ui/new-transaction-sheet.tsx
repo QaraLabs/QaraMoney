@@ -4,7 +4,7 @@ import { useLedger } from "#/hooks/use-ledger.ts";
 import { useOverlay } from "#/lib/navigation.ts";
 
 import { useOnTransactions } from "../lib/new-transaction.ts";
-import { TransactionEditor } from "./transaction-editor.tsx";
+import { LazyTransactionEditor } from "./lazy-transaction-editor.tsx";
 import { TransactionEditorSheet } from "./transaction-editor-sheet.tsx";
 
 /** A new transaction over a screen other than Transactions (`useNewTransaction`). */
@@ -18,7 +18,7 @@ export function NewTransactionSheet() {
   const close = () => setOpen(false);
   return (
     <TransactionEditorSheet onClose={close}>
-      <TransactionEditor ledger={state.ledger} open="new" account={account} onClose={close} />
+      <LazyTransactionEditor ledger={state.ledger} open="new" account={account} onClose={close} />
     </TransactionEditorSheet>
   );
 }

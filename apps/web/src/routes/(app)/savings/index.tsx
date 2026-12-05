@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { isoDate } from "#/lib/month.ts";
@@ -23,13 +23,9 @@ import {
 export const Route = createFileRoute("/(app)/savings/")({
   validateSearch: z.object({
     ...periodSearchSchema,
-    currency: z
-      .string()
-      .regex(/^[A-Za-z0-9]{2,10}$/)
-      .optional()
-      .catch(undefined),
-    view: z.enum(GROWTH_VIEWS).optional().catch(undefined),
-    bucket: z.enum(WATERFALL_KINDS).optional().catch(undefined),
+    currency: z.catch(z.optional(z.string().check(z.regex(/^[A-Za-z0-9]{2,10}$/))), undefined),
+    view: z.catch(z.optional(z.enum(GROWTH_VIEWS)), undefined),
+    bucket: z.catch(z.optional(z.enum(WATERFALL_KINDS)), undefined),
   }),
   head: ({ match: { search } }) => {
     const today = isoDate(new Date());

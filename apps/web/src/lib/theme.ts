@@ -1,5 +1,5 @@
 import { createAtom } from "@tanstack/react-store";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 // The colour theme: the reader's stored choice, or the system's when they never chose one. The
 // choice lives in localStorage on this device only. The `dark` class on <html> is what the

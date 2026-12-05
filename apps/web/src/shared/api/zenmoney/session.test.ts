@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { ZenMoneyError } from "./client";
 import { demoDiff, demoIds } from "./fixture";
@@ -264,7 +264,7 @@ describe("session across tabs", () => {
     await stale.save({ transaction: [{ ...t, comment: "stale tab" }] }).catch(() => {});
     expect(a.storage.records.get("sign-in")).toEqual(signIn);
     const cached = z
-      .array(z.object({ id: z.string(), comment: z.string().nullable() }))
+      .array(z.object({ id: z.string(), comment: z.nullable(z.string()) }))
       .parse(a.storage.records.get("collection:transaction"));
     expect(cached.find((row) => row.id === t.id)?.comment).not.toBe("stale tab");
   });

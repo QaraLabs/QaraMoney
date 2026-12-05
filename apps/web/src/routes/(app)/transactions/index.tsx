@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { documentTitle } from "#/lib/document-title.ts";
 import { formatMonth } from "#/lib/format-date.ts";
@@ -13,15 +13,12 @@ import { TransactionsPage } from "./-components/transactions-page.tsx";
 // search text with its filters, the Summary pane, and the open transaction ("new" for a new one, `copy` to start from another).
 export const Route = createFileRoute("/(app)/transactions/")({
   validateSearch: z.object({
-    month: z
-      .union([monthSchema, z.literal("all")])
-      .optional()
-      .catch(undefined),
-    q: z.string().optional().catch(undefined),
-    open: z.string().min(1).optional().catch(undefined),
-    copy: z.string().min(1).optional().catch(undefined),
+    month: z.catch(z.optional(z.union([monthSchema, z.literal("all")])), undefined),
+    q: z.catch(z.optional(z.string()), undefined),
+    open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
+    copy: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
     // the Summary pane beside the list, while no transaction is open
-    summary: z.boolean().optional().catch(undefined),
+    summary: z.catch(z.optional(z.boolean()), undefined),
   }),
   head: ({ match: { search } }) => ({
     meta: [

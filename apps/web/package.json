@@ -3,6 +3,9 @@
   "version": "1.6.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "imports": {
     "#/*": "./src/*"
   },
@@ -29,7 +32,6 @@
     "@tanstack/react-query-devtools": "5.108.4",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-router-devtools": "1.167.4",
-    "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.170.0",
     "@tanstack/react-store": "0.11.4",
     "@tanstack/react-table": "9.3.1",

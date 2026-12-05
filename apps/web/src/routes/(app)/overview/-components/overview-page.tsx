@@ -5,6 +5,8 @@ import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon, XIcon } from "@ph
 import { useCallback, useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
+import { lineOf } from "#/components/breakdown/items.ts";
+import { ChartLegend } from "#/components/charts/chart-legend.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
@@ -29,6 +31,7 @@ import {
   EmptyTitle,
 } from "#/components/ui/empty.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { Toggle } from "#/components/ui/toggle.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import {
   LazyTransactionEditor,
@@ -63,9 +66,10 @@ import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
+import { categorySpending } from "../-lib/category-spending.ts";
 import { plannedByDay, spendingByDay } from "../-lib/spending.ts";
 import { OverviewTransactions } from "./overview-transactions.tsx";
-import { SpendingChart } from "./spending-chart.tsx";
+import { SpendingChart, type CategoryLine } from "./spending-chart.tsx";
 
 const route = getRouteApi("/(app)/overview/");
 
@@ -116,7 +120,7 @@ export function OverviewPage() {
 }
 
 function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; month: Month }) {
-  const { account, day, to, q, open } = route.useSearch();
+  const { account, day, to, q, open, categories: pickedCategories } = route.useSearch();
   // the days picked on the chart: one, a range, or none
   const last = to ?? day;
   const picked = (date: string) =>
@@ -192,8 +196,50 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
         spending.at(-1)?.total ?? { units: 0, instrument: analytics.rates.base },
       ),
       before: spendingByDay(previous, shiftMonth(month, -1), analytics),
+      expensesBefore: monthBreakdown(
+        previous,
+        shiftMonth(month, -1),
+        "expense",
+        "category",
+        analytics,
+      ),
     };
   }, [current, previous, markers, account, month, analytics, today]);
+  // The categories to draw beside the month's line: every one either month spent on, this
+  // month's largest first, and the lines of those picked. Uncategorised spending is not one.
+  const categoryLines = useMemo(() => {
+    if (!charts || !current || !previous) return null;
+    const { expenses, expensesBefore } = charts;
+    const all = [
+      ...new Map(
+        [expenses, expensesBefore].flatMap((b) =>
+          b.groups
+            .filter((g) => g.key !== "")
+            .map((g) => {
+              const { label, color } = lineOf(b, g, ledger);
+              return [g.key, { key: g.key, label, color }] as const;
+            }),
+        ),
+      ).values(),
+    ];
+    const both = [...current, ...previous];
+    const shown = all
+      .filter((c) => pickedCategories?.includes(c.key))
+      .map((c): CategoryLine => ({
+        ...c,
+        previousColor: `color-mix(in oklab, ${c.color} 50%, var(--surface))`,
+        ...categorySpending(both, expenses, expensesBefore, c.key, analytics, today),
+      }));
+    return { all, shown };
+  }, [charts, current, previous, ledger, pickedCategories, analytics, today]);
+  const toggleCategory = (key: string, on: boolean) =>
+    void navigate({
+      search: (prev) => {
+        const rest = (prev.categories ?? []).filter((k) => k !== key);
+        return { ...prev, categories: on ? [...rest, key] : rest.length ? rest : undefined };
+      },
+      replace: true,
+    });
   const query = useMemo(() => parseQuery(q ?? ""), [q]);
   const groups = useMemo(() => {
     if (!current) return [];
@@ -370,9 +416,26 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
             </span>
           </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
+          {categoryLines && categoryLines.all.length > 0 && (
+            <ChartLegend aria-label={m.overview_spending_categories()}>
+              {categoryLines.all.map((c) => (
+                <Toggle
+                  key={c.key}
+                  variant="outline"
+                  size="sm"
+                  pressed={pickedCategories?.includes(c.key) ?? false}
+                  onPressedChange={(on) => toggleCategory(c.key, on)}
+                >
+                  <ChartSwatch color={c.color} />
+                  {c.label}
+                </Toggle>
+              ))}
+            </ChartLegend>
+          )}
           <SpendingChart
             current={charts.spending}
+            categories={categoryLines?.shown ?? []}
             planned={charts.planned}
             previous={charts.before}
             daysInMonth={daysInMonth}

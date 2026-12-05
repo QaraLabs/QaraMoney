@@ -71,6 +71,10 @@ import type { PlannedDay, SpendingDay } from "../-lib/spending.ts";
 // the expenses ZenMoney's planned operations still hold, and hovering such a day reads out the
 // plan through it: expenses, income and the net moved to savings.
 //
+// Categories picked in the chips above the chart each add a line in their colour, solid through
+// today, over their month before dashed in a quieter step of it. They are context for the month's
+// line, which still owns hover, the selection and the plan; hovering a day reads them out too.
+//
 // The solid line stops at today. Its end is marked as today: a filled dot on the line and a "Today"
 // tick under it, so the chart reads as a month in progress. A selected today keeps the selection's
 // marks alone.
@@ -91,8 +95,20 @@ interface Point {
   readonly previous: SpendingDay | undefined;
 }
 
+/** A picked category's line: its running totals this month and the month before. */
+export interface CategoryLine {
+  readonly key: string;
+  readonly label: string;
+  readonly color: string;
+  /** The dashed month before; a quieter step of `color`. */
+  readonly previousColor: string;
+  readonly current: readonly SpendingDay[];
+  readonly previous: readonly SpendingDay[];
+}
+
 export function SpendingChart({
   current,
+  categories,
   planned,
   previous,
   daysInMonth,
@@ -105,6 +121,8 @@ export function SpendingChart({
   onRangeChange,
 }: {
   current: readonly SpendingDay[];
+  /** The categories picked to draw beside the month's line, in the chips' order. */
+  categories: readonly CategoryLine[];
   /** The days ahead by the plan, after the last of `current`; empty for a month that has ended. */
   planned: readonly PlannedDay[];
   previous: readonly SpendingDay[];
@@ -202,6 +220,22 @@ export function SpendingChart({
     const before = previous
       .filter((p) => p.day <= daysInMonth)
       .map((p) => ({ day: p.day, total: fromUnits(p.total.units) }));
+    const categoryMarks = categories.map((line) => ({
+      line,
+      days: line.current.map((c) => ({ day: c.day, total: fromUnits(c.total.units) })),
+      dots: line.current.map((c): Point => ({
+        key: `${line.key}:${c.date}`,
+        day: c.day,
+        total: fromUnits(c.total.units),
+        date: c.date,
+        current: c,
+        planned: undefined,
+        previous: undefined,
+      })),
+      before: line.previous
+        .filter((p) => p.day <= daysInMonth)
+        .map((p) => ({ day: p.day, total: fromUnits(p.total.units) })),
+    }));
     const chosen = all.find((p) => p.key === day);
     const ends = range
       ? all.filter((p) => p.key === range[0] || p.key === range[1]).map((p) => p.day)
@@ -240,6 +274,36 @@ export function SpendingChart({
             ? [decorative(ruleX([chosen.day], { stroke: money.muted, strokeWidth: 1.5 }))]
             : []),
         crosshair({ x: crosshairRule, y: false }),
+        // the picked categories under the month's line, each its own marks as a mark's stroke is
+        // one colour; decorative, so hover, the selection and the arrow keys stay on the month's days
+        ...categoryMarks.flatMap(({ line, days, dots, before: earlier }) => [
+          decorative(
+            lineY(earlier, {
+              x: "day",
+              y: "total",
+              stroke: line.previousColor,
+              strokeWidth: 1.5,
+              strokeDasharray: "4 4",
+            }),
+          ),
+          decorative(
+            lineY(days, { x: "day", y: "total", stroke: line.color, strokeWidth: LINE_WIDTH }),
+          ),
+          whenFocused(
+            decorative(
+              // the month's point shape, so the chart's points stay one type
+              dot(dots, {
+                x: "day",
+                y: "total",
+                r: 3.5,
+                fill: "var(--surface)",
+                stroke: line.color,
+                strokeWidth: 2,
+              }),
+            ),
+            { match: "x" },
+          ),
+        ]),
         decorative(
           lineY(before, {
             x: "day",
@@ -350,7 +414,18 @@ export function SpendingChart({
         offset: 16,
       },
     });
-  }, [current, planned, previous, daysInMonth, locale, day, onDayChange, range?.[0], range?.[1]]);
+  }, [
+    current,
+    categories,
+    planned,
+    previous,
+    daysInMonth,
+    locale,
+    day,
+    onDayChange,
+    range?.[0],
+    range?.[1],
+  ]);
 
   const focusSelected = () => {
     const point = pinPoint.current;
@@ -510,6 +585,15 @@ export function SpendingChart({
                   <Amount value={p.previous.total} currency={currency} size="label" />
                 </ChartTooltipRow>
               )}
+              {categories.map((line) => (
+                <CategoryRows
+                  key={line.key}
+                  line={line}
+                  day={p.day}
+                  currency={currency}
+                  previousName={previousName}
+                />
+              ))}
             </ChartTooltip>
           );
         }}
@@ -560,5 +644,38 @@ function SpendingPin({
         <XIcon />
       </Button>
     </div>
+  );
+}
+
+/** A picked category on the hovered day: spent so far, then the month before by the same day. */
+function CategoryRows({
+  line,
+  day,
+  currency,
+  previousName,
+}: {
+  line: CategoryLine;
+  day: number;
+  currency: CurrencyInfo;
+  previousName: string;
+}) {
+  const current = line.current[day - 1];
+  const previous = line.previous[day - 1];
+  if (!current) return null;
+  return (
+    <>
+      <ChartTooltipRow total>
+        <ChartSwatch color={line.color} />
+        <ChartTooltipLabel>{line.label}</ChartTooltipLabel>
+        <Amount value={current.total} currency={currency} size="label" />
+      </ChartTooltipRow>
+      {previous && (
+        <ChartTooltipRow>
+          <ChartSwatch color={line.previousColor} shape="dashed" />
+          <ChartTooltipLabel>{previousName}</ChartTooltipLabel>
+          <Amount value={previous.total} currency={currency} size="label" />
+        </ChartTooltipRow>
+      )}
+    </>
   );
 }

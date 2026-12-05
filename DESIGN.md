@@ -777,6 +777,17 @@ or drops a column. A month that borrowed more than it repaid reads
 "Borrowed", the positive amount. Every negative figure, percentages included, uses the U+2212
 minus.
 
+Over the spending chart, a row of chips (outlined toggles, each with its category's colour swatch)
+names every top-level category either month spent on, this month's largest first; uncategorised
+spending is not one. Picking categories, several at once, draws each beside the month's line in its
+category colour, solid through today, over its month before dashed in a quieter step of that
+colour, so categories compare against each other and against their own last month. They are
+context: the month's line keeps hover, the selection and the plan, and hovering a day lists each
+picked category so far and the month before by then, under the month's own figures. A category's
+line ends at the figure Breakdown shows for it. The picks are in the URL as `categories` and stay
+when the month changes. The row is one line that scrolls sideways when it does not fit, as legends
+do.
+
 The spending chart drives the transaction list. With nothing selected the list shows every
 transaction of the month, newest first. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
 the list shows that day's transactions, with a control to clear the day. The selected day stays

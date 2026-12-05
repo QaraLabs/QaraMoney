@@ -433,6 +433,7 @@
   "breakdown_share_of_parent": "{share} of {category}",
   "analytics_all_accounts": "All cards and accounts",
   "analytics_all_savings": "All savings",
+  "overview_spending_categories": "Categories to draw on the chart",
   "overview_spending": "Spending",
   "overview_spending_label": "Running total of expenses in {month} by day, against {previous}",
   "analytics_all_loans": "All loans",

@@ -1,4 +1,24 @@
-# @qaramoney/web
+# @aqmoney/web
+
+## 1.7.0
+
+### Minor Changes
+
+- 0fc2b1a: QaraMoney is now AqMoney, with a new logo: the tört qulaq, the four-petal sign of Kazakh ornament. Nothing changes for your data or settings, and you stay signed in.
+- 955cdd5: Settings can export the transactions of a period, or all of them, to a CSV file. It is built in the browser; the data does not leave it.
+- f9f3d8e: Overview shows how much of the month's expenses went to categories marked optional, and Breakdown can show only those.
+- 353b125: The Overview's month figures are four cards: Income, Expenses, Spending rate and Net. Loans is now a line under Expenses, and Spending rate shows how much of the month's income was spent.
+- f270b91: Payees have logos: the icon of the website a payee's name or bank wording names, in the transaction editor and on the Payees page. The payee field also finds a payee by the bank's wording, lists people first for a debt, and a new name typed there becomes a payee record.
+
+### Patch Changes
+
+- 36804df: The left and right arrow keys step to the previous and next month, in place of `[` and `]`. `T` switches Breakdown and the budget between expenses and income, in place of `\`.
+- ccfd032: The app loads faster: the connect screen no longer downloads the whole app, and every screen loads the transaction editor only when it opens.
+- 175654e: The landing page says plainly what AqMoney does, and its GitHub link opens the repository in a new tab.
+- 908dc15: Opening amounts of deposits and loans no longer count as income or expenses or show as 1 January 1970, in the Summary pane, a month opened by its URL, the editor and the CSV export. A person's chip in the collapsed accounts strip opens their debts, an empty filtered list on Transactions offers all time, and the year on Plans stops at the first year with data.
+- a37dbe8: Planned operations line up and read like the Transactions list, with each day's totals.
+- 781baac: Plan moves up to third in the sidebar, after Transactions, and its shortcut is now Option or Alt and 3. Breakdown moves to 4.
+- 4e15ea5: The Overview stats keep their place when you change the month: Loans no longer appears and disappears, and the net, now just "Net", keeps its height.
 
 ## 1.6.0
 

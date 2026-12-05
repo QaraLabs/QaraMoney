@@ -2,6 +2,7 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 
+import { ComparePicker } from "#/components/compare-picker.tsx";
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { useFirstMonth } from "#/hooks/use-first-month.ts";
@@ -12,7 +13,9 @@ import { Card, CardContent } from "#/components/ui/card.tsx";
 import { Toggle } from "#/components/ui/toggle.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
-import { currentMonth, shiftMonth, type Month } from "#/lib/month.ts";
+import { comparisons, type Comparison } from "#/lib/compare.ts";
+import type { Money } from "#/lib/money.ts";
+import { currentMonth, isoDate, shiftMonth, type Month } from "#/lib/month.ts";
 import { monthStepOptions, shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
@@ -34,32 +37,47 @@ export function BreakdownPage() {
 
   return (
     <Page>
-      <PageHeader>
-        {/* the switch follows the title, so the title does not push it to the end */}
-        <PageHeaderTitle className="mr-0">{m.nav_breakdown()}</PageHeaderTitle>
-        <BreakdownControls />
-      </PageHeader>
       {base && state.status === "ready" ? (
-        <BreakdownContent ledger={state.ledger} base={base} />
+        <BreakdownContent ledger={state.ledger} base={base} header={breakdownHeader} />
       ) : state.status === "error" ? (
-        <Card>
-          <CardContent>
-            <Alert variant="destructive">
-              <WarningIcon />
-              <AlertTitle>{m.region_error_title()}</AlertTitle>
-              <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
-              <AlertAction>
-                <Button variant="secondary" size="sm" onClick={() => syncNow.mutate()}>
-                  {m.sync_retry()}
-                </Button>
-              </AlertAction>
-            </Alert>
-          </CardContent>
-        </Card>
+        <>
+          {breakdownHeader()}
+          <Card>
+            <CardContent>
+              <Alert variant="destructive">
+                <WarningIcon />
+                <AlertTitle>{m.region_error_title()}</AlertTitle>
+                <AlertDescription>{syncErrorMessage(state.error.code)}</AlertDescription>
+                <AlertAction>
+                  <Button variant="secondary" size="sm" onClick={() => syncNow.mutate()}>
+                    {m.sync_retry()}
+                  </Button>
+                </AlertAction>
+              </Alert>
+            </CardContent>
+          </Card>
+        </>
       ) : (
-        <BreakdownSkeleton />
+        <>
+          {breakdownHeader()}
+          <BreakdownSkeleton />
+        </>
       )}
     </Page>
+  );
+}
+
+/**
+ * The title and the page's controls. The content renders it once its month has loaded, so the
+ * comparison's options can say what each base comes to (`valueOf`).
+ */
+function breakdownHeader(valueOf?: (c: Comparison) => Money | undefined) {
+  return (
+    <PageHeader>
+      {/* the switch follows the title, so the title does not push it to the end */}
+      <PageHeaderTitle className="mr-0">{m.nav_breakdown()}</PageHeaderTitle>
+      <BreakdownControls valueOf={valueOf} />
+    </PageHeader>
   );
 }
 
@@ -68,10 +86,17 @@ export function BreakdownPage() {
 // optional ones and the month are at the row's end. The View menu changes only the chart, so it
 // sits in the chart's card. On a phone they take the rows under the title, the switch first, all
 // full width.
-function BreakdownControls() {
+function BreakdownControls({
+  valueOf,
+}: {
+  /** What the page's total comes to under a base; none while loading. */
+  valueOf: ((c: Comparison) => Money | undefined) | undefined;
+}) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const now = currentMonth(useMonthStartDay());
+  const ledger = useLedger().ledger;
+  const startDay = useMonthStartDay();
+  const now = currentMonth(startDay);
   const month = search.month ?? now;
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });
@@ -81,6 +106,7 @@ function BreakdownControls() {
     enabled: first === undefined || month > first,
   });
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)), monthStepOptions);
+  const options = comparisons(month, { today: isoDate(new Date()), startDay, first });
 
   return (
     <>
@@ -111,6 +137,22 @@ function BreakdownControls() {
           >
             {m.analytics_optional_only()}
           </Toggle>
+        )}
+        {ledger && (
+          <ComparePicker
+            month={month}
+            base={search.compare ?? "previous"}
+            comparisons={options}
+            valueOf={valueOf ?? (() => undefined)}
+            currency={ledger.currencyOf(ledger.currency)}
+            onBaseChange={(next) =>
+              void navigate({
+                search: (prev) => ({ ...prev, compare: next === "previous" ? undefined : next }),
+                replace: true,
+              })
+            }
+            className="max-sm:w-full"
+          />
         )}
         <MonthPicker month={month} first={first} onMonthChange={show} className="max-sm:w-full" />
       </PageHeaderControls>

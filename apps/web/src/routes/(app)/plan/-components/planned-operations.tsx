@@ -2,8 +2,6 @@ import { CalendarPlusIcon, CheckIcon, SkipForwardIcon } from "@phosphor-icons/re
 import { useSelector } from "@tanstack/react-store";
 import { useMemo } from "react";
 
-import { Amount } from "#/components/money/amount.tsx";
-import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import {
@@ -16,16 +14,11 @@ import {
 } from "#/components/ui/empty.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
-import {
-  CategoryChip,
-  DayHeader,
-  TransactionRow,
-  transactionParts,
-} from "#/features/transaction-row/index.ts";
+import { DayHeader, TransactionRow, transactionParts } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { DayGroup } from "#/lib/day-groups.ts";
 import { formatDate } from "#/lib/format-date.ts";
-import { flowsOf, movementTone, shownAmount } from "#/lib/ledger.ts";
+import { flowsOf } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { isoDate } from "#/lib/month.ts";
 import { shiftDate } from "#/lib/rates.ts";
@@ -235,7 +228,8 @@ function IconAction({
   );
 }
 
-// A plan: what it is, how often and when next, and its amount.
+// A plan, named as its transactions will be, with how often and when next under it in place of
+// the account.
 function PlanRow({
   reminder: r,
   next,
@@ -248,33 +242,22 @@ function PlanRow({
   onOpen: () => void;
 }) {
   const locale = useSelector(localeAtom);
-  // named as its transactions will be: the category, or `A → B` for a transfer; the payee goes below
   const t = transactionOf(r, next ?? r.startDate);
-  const { movement, category, label, account, payee } = transactionParts(t, ledger);
-  const transfer = movement !== "income" && movement !== "expense";
-  const amount = shownAmount(t, movement);
+  const { movement, label, payee } = transactionParts(t, ledger);
+  // what the title leaves out: the payee of an expense or income, the kind of any other move
+  const detail = movement === "income" || movement === "expense" ? payee : label;
   return (
-    <Row render={<button type="button" onClick={onOpen} />}>
-      <CategoryChip movement={movement} category={category} tagsById={ledger.tagsById} />
-      <RowContent>
-        <RowTitle>{transfer ? account : label}</RowTitle>
-        <RowDescription>
-          {[
-            repeatLabel(r),
-            next ? m.plan_next({ date: formatDate(next, locale) }) : m.plan_no_next(),
-            transfer ? label : payee,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </RowDescription>
-      </RowContent>
-      <RowTrailing>
-        <Amount
-          value={amount}
-          currency={ledger.currencyOf(amount.instrument)}
-          tone={movementTone[movement]}
-        />
-      </RowTrailing>
-    </Row>
+    <TransactionRow
+      transaction={t}
+      ledger={ledger}
+      description={[
+        repeatLabel(r),
+        next ? m.plan_next({ date: formatDate(next, locale) }) : m.plan_no_next(),
+        detail,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      render={<button type="button" onClick={onOpen} />}
+    />
   );
 }

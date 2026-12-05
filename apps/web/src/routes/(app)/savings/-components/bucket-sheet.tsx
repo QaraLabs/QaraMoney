@@ -6,7 +6,7 @@ import { Amount } from "#/components/money/amount.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SheetDescription, SheetHeader, SheetTitle } from "#/components/ui/sheet.tsx";
-import { TransactionRow } from "#/features/transaction-row/index.ts";
+import { GroupHeader, TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { formatDate, formatMonth, formatShortDate } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
@@ -126,8 +126,7 @@ function MonthList({
   const byId = useMemo(() => new Map(transactions.map((t) => [t.id, t])), [transactions]);
   return months.map((group) => (
     <section key={group.month} aria-label={formatMonth(group.month, locale)}>
-      <Heading>
-        <span className="truncate">{formatMonth(group.month, locale)}</span>
+      <GroupHeader title={formatMonth(group.month, locale)}>
         <Amount
           value={group.total}
           currency={currency}
@@ -136,7 +135,7 @@ function MonthList({
           signed
           hidden={hidden}
         />
-      </Heading>
+      </GroupHeader>
       {group.transactionIds.map((id) => {
         const t = byId.get(id);
         return (
@@ -161,15 +160,6 @@ function MonthList({
       })}
     </section>
   ));
-}
-
-/** A list's group heading: a muted label with its figure at the end, as the transaction list's days. */
-function Heading({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="flex h-11 items-end justify-between gap-3 px-3 pb-2 type-label text-muted-foreground">
-      {children}
-    </h3>
-  );
 }
 
 function Exchange({
@@ -211,8 +201,7 @@ function Exchange({
       ))}
       {fx.transfers.length > 0 && (
         <section aria-label={m.savings_fx_transfers()}>
-          <Heading>
-            <span className="truncate">{m.savings_fx_transfers()}</span>
+          <GroupHeader title={m.savings_fx_transfers()}>
             <Amount
               value={fx.transfersTotal}
               currency={currency}
@@ -221,7 +210,7 @@ function Exchange({
               signed
               hidden={hidden}
             />
-          </Heading>
+          </GroupHeader>
           {fx.transfers.map((t) => (
             <TransferLine
               key={t.transaction.id}

@@ -1,55 +1,69 @@
 # AqMoney
 
-See where your money went and what you have kept. AqMoney is an independent, open-source web app
-for [ZenMoney](https://zenmoney.ru) that puts your accounts, transactions, budgets and savings on a
-big screen. Try the demo from the landing page or connect your ZenMoney account.
+An open-source web client for [ZenMoney](https://zenmoney.ru).
 
-- See every account and currency in one balance, the month at a glance, and receipts down to the
-  line.
-- Follow your savings: what you put in, the interest it earned and what exchange rates did to it.
-- Add and edit transactions, plans and budgets. Changes sync back to ZenMoney, so your phone sees
-  them too.
-
-[Open AqMoney](https://aqmoney.app) · [Deploy your own](DEPLOYMENT.md) ·
-[Report a bug](https://github.com/QaraLabs/aqmoney/issues)
+[Web app](https://aqmoney.app) · [Self-hosting](DEPLOYMENT.md) ·
+[Issues](https://github.com/QaraLabs/aqmoney/issues)
 
 <!-- The landing page's own screenshot (apps/web/public/landing), so the two never drift apart. -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/landing/en/overview-dark.webp">
-  <img alt="AqMoney's month overview, showing the demo data" src="apps/web/public/landing/en/overview-light.webp">
+  <img alt="AqMoney month overview with demo data" src="apps/web/public/landing/en/overview-light.webp">
 </picture>
 
-## Privacy
+## What it does
 
-AqMoney runs in your browser and syncs with the ZenMoney API directly. It keeps your token and its
-copy of your data in this browser's storage, unencrypted, until you sign out. There is nothing to sign
-up for and no analytics.
+- **Accounts and overview** — balances across accounts and currencies, monthly totals, and daily
+  spending.
+- **Transactions and receipts** — search, filter, edit, split, merge, and view items from scanned
+  fiscal receipts.
+- **Savings and trends** — track contributions, interest, exchange-rate changes, and net worth over
+  time.
+- **Plans and budgets** — manage recurring plans and monthly or yearly category budgets.
+- **Two-way sync** — reads from and writes back to the ZenMoney API directly.
 
-A browser cannot read a receipt's items, because ZenMoney's receipt endpoint does not allow calls
-from websites. For that one call, the app's own server forwards your token and the receipt's QR
-text to ZenMoney and keeps nothing.
+You can try it with synthetic demo data from the landing page before connecting a ZenMoney account.
+
+## How it works
+
+AqMoney runs in your browser and talks to the ZenMoney API directly. Your ZenMoney token and a
+cached copy of your data stay in the browser's IndexedDB (unencrypted) until you sign out. There are
+no user accounts and no analytics.
+
+One exception: ZenMoney's fiscal receipt endpoint does not allow cross-origin browser requests, so
+`POST /api/receipt` forwards your token and the receipt QR text to ZenMoney without storing or
+logging either.
+
+## Development
+
+Requires [Vite+](https://viteplus.dev) (`vp`):
+
+```bash
+vp install
+vp run dev
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, releases, and PR guidelines, and
+[DEPLOYMENT.md](DEPLOYMENT.md) for deploying your own instance.
 
 ## Contributing
 
-AqMoney is a small project with limited review time. Small, focused fixes are the most likely to
-be merged. Open an issue before you start on a feature.
+AqMoney is a small project with limited review bandwidth. Small, focused fixes are the easiest to
+merge; please open an issue before starting on a larger feature.
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
-- Report bugs and suggest features in [Issues](https://github.com/QaraLabs/aqmoney/issues).
-- Build from source with the [development setup](CONTRIBUTING.md#development).
-  [AGENTS.md](AGENTS.md) covers the code and [DESIGN.md](DESIGN.md) the design system.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development setup and PR workflow
+- [AGENTS.md](AGENTS.md) — codebase conventions
+- [DESIGN.md](DESIGN.md) — design system
 
-## Inspired by
+## Other ZenMoney clients
 
-AqMoney learns from other ZenMoney clients. Try them too:
-
-- [ZenMoney](https://zenmoney.ru), the official mobile app.
-- [Zerro](https://zerro.app), an open-source web app for envelope budgeting with ZenMoney
-  ([source](https://github.com/ardov/zerro)).
-- [Budgera](https://budgera.com), a web version of ZenMoney.
+- [ZenMoney](https://zenmoney.ru) — official mobile app
+- [Zerro](https://zerro.app) — open-source web app for envelope budgeting
+  ([source](https://github.com/ardov/zerro))
+- [Budgera](https://budgera.com) — web client for ZenMoney
 
 ## License
 
-The source code in this repository is licensed under the [MIT License](LICENSE). The bank logos and
-category icons in `apps/web/src/shared/zenmoney-assets/` are ZenMoney's artwork, used with
-ZenMoney's permission and not covered by the MIT License. See [NOTICE.md](NOTICE.md).
+Source code is licensed under the [MIT License](LICENSE). Bank logos and category icons in
+`apps/web/src/shared/zenmoney-assets/` are ZenMoney artwork, used with permission and not covered by
+the MIT License. See [NOTICE.md](NOTICE.md).

@@ -1,4 +1,4 @@
-import { StarIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { cn } from "cn";
 
@@ -62,8 +62,8 @@ export function LandingPage() {
               render={<a href={REPOSITORY} target="_blank" rel="noreferrer" />}
               nativeButton={false}
             >
-              <StarIcon weight="fill" data-icon="inline-start" className="text-savings" />
               {m.landing_nav_github()}
+              <ArrowSquareOutIcon data-icon="inline-end" />
             </Button>
           </div>
         </Column>

@@ -93,10 +93,10 @@ export function AppShell() {
     shortcuts.transactions,
     () => void navigate({ to: "/transactions", search: { account } }),
   );
-  useHotkey(shortcuts.savings, () => void navigate({ to: "/savings", search: { account } }));
-  useHotkey(shortcuts.breakdown, () => void navigate({ to: "/analytics", search: { account } }));
-  useHotkey(shortcuts.trends, () => void navigate({ to: "/trends", search: { account } }));
   useHotkey(shortcuts.plan, () => void navigate({ to: "/plan", search: { account } }));
+  useHotkey(shortcuts.breakdown, () => void navigate({ to: "/analytics", search: { account } }));
+  useHotkey(shortcuts.savings, () => void navigate({ to: "/savings", search: { account } }));
+  useHotkey(shortcuts.trends, () => void navigate({ to: "/trends", search: { account } }));
   useHotkey(shortcuts.newTransaction, newTransaction);
 
   return (

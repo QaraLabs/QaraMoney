@@ -94,6 +94,17 @@ export function AppRail({
           <ArrowsLeftRightIcon />
         </Button>
       </RailItem>
+      <RailItem label={m.nav_plan()} shortcut={shortcuts.plan} side={side} active={planActive}>
+        <Button
+          variant="quiet"
+          size="icon-lg"
+          className="max-sm:hidden"
+          render={<Link to="/plan" search={{ account }} />}
+          nativeButton={false}
+        >
+          <CalendarCheckIcon />
+        </Button>
+      </RailItem>
       <RailItem
         label={m.nav_breakdown()}
         shortcut={shortcuts.breakdown}
@@ -107,17 +118,6 @@ export function AppRail({
           nativeButton={false}
         >
           <ChartPieSliceIcon />
-        </Button>
-      </RailItem>
-      <RailItem label={m.nav_plan()} shortcut={shortcuts.plan} side={side} active={planActive}>
-        <Button
-          variant="quiet"
-          size="icon-lg"
-          className="max-sm:hidden"
-          render={<Link to="/plan" search={{ account }} />}
-          nativeButton={false}
-        >
-          <CalendarCheckIcon />
         </Button>
       </RailItem>
       <RailItem

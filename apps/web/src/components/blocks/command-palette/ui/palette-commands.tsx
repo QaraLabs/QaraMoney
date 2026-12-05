@@ -95,18 +95,18 @@ export function PaletteCommands({
           onSelect: () => void navigate({ to: "/transactions", search: { account } }),
         },
         {
-          id: "breakdown",
-          label: m.nav_breakdown(),
-          icon: ChartPieSliceIcon,
-          shortcut: shortcuts.breakdown,
-          onSelect: () => void navigate({ to: "/analytics", search: { account } }),
-        },
-        {
           id: "plan",
           label: m.nav_plan(),
           icon: CalendarCheckIcon,
           shortcut: shortcuts.plan,
           onSelect: () => void navigate({ to: "/plan", search: { account } }),
+        },
+        {
+          id: "breakdown",
+          label: m.nav_breakdown(),
+          icon: ChartPieSliceIcon,
+          shortcut: shortcuts.breakdown,
+          onSelect: () => void navigate({ to: "/analytics", search: { account } }),
         },
         {
           id: "savings",

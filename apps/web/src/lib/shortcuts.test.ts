@@ -8,8 +8,8 @@ describe("shortcuts", () => {
     expect([
       shortcuts.overview,
       shortcuts.transactions,
-      shortcuts.breakdown,
       shortcuts.plan,
+      shortcuts.breakdown,
       shortcuts.savings,
       shortcuts.trends,
     ]).toEqual([

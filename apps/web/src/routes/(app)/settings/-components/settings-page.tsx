@@ -54,8 +54,8 @@ export function SettingsPage() {
   const screens = [
     [m.nav_overview(), caps(shortcuts.overview)],
     [m.nav_transactions(), caps(shortcuts.transactions)],
-    [m.nav_breakdown(), caps(shortcuts.breakdown)],
     [m.nav_plan(), caps(shortcuts.plan)],
+    [m.nav_breakdown(), caps(shortcuts.breakdown)],
     [m.nav_savings(), caps(shortcuts.savings)],
     [m.nav_trends(), caps(shortcuts.trends)],
   ] as const;

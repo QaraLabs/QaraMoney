@@ -30586,20 +30586,6 @@
                       }
                     },
                     {
-                      "id": "eOZps",
-                      "type": "ref",
-                      "ref": "scFsa",
-                      "name": "Nav Breakdown",
-                      "variant": {
-                        "state": "default"
-                      },
-                      "descendants": {
-                        "nVLqW": {
-                          "icon": "chart-pie-slice"
-                        }
-                      }
-                    },
-                    {
                       "id": "rsIcs",
                       "type": "ref",
                       "ref": "scFsa",
@@ -30610,6 +30596,20 @@
                       "descendants": {
                         "nVLqW": {
                           "icon": "calendar-check"
+                        }
+                      }
+                    },
+                    {
+                      "id": "eOZps",
+                      "type": "ref",
+                      "ref": "scFsa",
+                      "name": "Nav Breakdown",
+                      "variant": {
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "nVLqW": {
+                          "icon": "chart-pie-slice"
                         }
                       }
                     },

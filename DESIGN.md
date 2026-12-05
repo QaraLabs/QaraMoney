@@ -150,7 +150,7 @@ change with the theme. Sources are in `design/logo/`.
 
 Three zones, left to right:
 
-- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Breakdown, Plan,
+- **Rail, 72px.** Logo, then the screens that exist: Overview, Transactions, Plan, Breakdown,
   Savings and Trends; Budgets joins when it is built, never as a placeholder. At the bottom: the accounts
   sheet (only below `lg`, where the panel is a sheet), the command menu, sync state (sync now on press, the last sync or the
   error in the tooltip) and Settings. 48px buttons with 24px icons and tooltips that name the
@@ -630,7 +630,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   a spinner holds their place if they have not arrived.
 - **Shortcuts.** Shown as key caps beside their action, except in the phone layout and on a
   touch-first device. `⌘K`
-  menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Breakdown, `⌥4` Plan, `⌥5` Savings,
+  menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Plan, `⌥4` Breakdown, `⌥5` Savings,
   `⌥6` Trends (Alt and the digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
   Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `X` ticks a row and `⇧X` a range, `[`
   `]` previous and next month, `\` switches between expenses and income on Breakdown and the budget, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or

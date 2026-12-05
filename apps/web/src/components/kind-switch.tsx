@@ -9,8 +9,8 @@ import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // Expenses or income (DESIGN.md, Breakdown and Plans): the side a page shows, in its header. One
-// key, `\`, flips it, as the key after the month's `[` and `]`. The tooltip of the side that is
-// not showing names the key, since that is where a press goes.
+// key, `T`, toggles it. The tooltip of the side that is not showing names the key, since that is
+// where a press goes.
 
 const KINDS = ["expense", "income"] as const;
 

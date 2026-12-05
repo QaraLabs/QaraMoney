@@ -35,8 +35,8 @@ export interface Stat {
 /** Expenses, and the part of them on categories ZenMoney marks as optional. */
 export interface ExpensesStat extends Stat {
   readonly optional: Money;
-  /** Of the expenses; null when they are zero. */
-  readonly optionalShare: number | null;
+  /** Expenses as a part of the month's income (0.7 for 70%); null when nothing came in. */
+  readonly ofIncome: number | null;
 }
 
 /**
@@ -50,8 +50,6 @@ export interface LoansStat extends Stat {
   readonly paid: Money;
   /** Positive. */
   readonly borrowed: Money;
-  /** Expenses and loans together: what the month spent and repaid. */
-  readonly withExpenses: Money;
 }
 
 /** Income − expenses − loans, split by where it sits. `inSavings + onAccounts = total`. */
@@ -171,13 +169,12 @@ export function monthSummary(
     expenses: {
       ...stat(now.expenses, before.expenses),
       optional: now.optional,
-      optionalShare: ratio(now.optional, now.expenses),
+      ofIncome: ratio(now.expenses, now.income),
     },
     loans: {
       ...stat(now.repaid, before.repaid),
       paid: now.loans.into,
       borrowed: now.loans.outOf,
-      withExpenses: sumMoney(ctx.rates.base, [now.expenses, now.repaid]),
     },
     result: {
       total: now.result,

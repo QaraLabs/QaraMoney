@@ -244,7 +244,8 @@ Three zones, left to right:
   edge, bleeds to the screen's or the card's edge so the next switch peeks in, fades over that
   bleed, snaps to a switch and draws no scrollbar. Chart legends scroll the same way inside their
   card, at every width.
-  Three stats sit one per line, label left and figure right; four sit two to a row. A screen
+  Three stats on one surface sit one per line, label left and figure right; four sit two to a
+  row. Stat cards stack one per line. A screen
   starts at its top, and comes back where it was left.
 - **The phone step of the scale.** One step tighter, set in tokens, not per screen: cards 16px
   inside (24px from `sm`), rows 52px and compact rows 44px (`--spacing-row`), controls 36px and
@@ -500,9 +501,10 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   that a linked chart points at (`highlighted`), is the wash; selection is the `selected` fill.
   Both are 12px bands across the list. Used for transactions, accounts, movements and ranked
   lists.
-- **Stat.** Label in muted body, value in `headline`, optional delta. No card of its own when several sit in a row;
-  they share one surface and are separated by spacing. Two facts under a value share one detail
-  block, each on its own line (`StatDetail layout="lines"`).
+- **Stat.** Label in muted body, value in `headline`, optional delta. Stats that describe one
+  thing (a deposit, a period) share one surface, separated by spacing; a screen's own headline
+  figures (the Overview's month) take a card each. The smaller figures a value breaks into are
+  `StatFacts` at the card's foot: one per line, name left and figure right.
 - **Delta pill.** `+6,7%` on a 12% tint of its money color, full radius.
 - **Segmented control.** View switches, theme and language.
   `SegmentedControl`, on the outline ToggleGroup with no spacing: an outlined group of joined
@@ -749,13 +751,21 @@ refund lowers its category's expenses and is not income, and each amount is conv
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
 totals of the donuts under them and the month's bars in Trends.
 
-The stats are Income, Expenses, Loans and "Net", and they add up: income minus
-expenses minus loans is the net. The net is how much all the money grew by the month's operations,
-everyday accounts and savings together. Many people park income on deposits the day it arrives
-and spend from them later, so what savings gained and what the cards kept are where the net sits,
-not two results: under the net, "+543 592.86 ₸ in savings" and "−303 823.65 ₸ on accounts", each
-signed and on its own line, so the detail is two lines in every month and the card keeps its height. Moving money between a card and a deposit changes those two and never the net. The net is
-plain ink with its sign, red when negative: a month that spent more than came in.
+The stats are Income, Expenses, "Spending rate" and "Net", a card each (`StatCards`): four in a
+row, two by two when the row is narrower than 896px, one per line on a phone. The row goes by its
+own width, as the accounts panel opens and closes, and in a narrow card the figure steps down
+towards 20px so a seven-figure amount with its cents stays on one line. A card holds the stat's name,
+its figure and one muted line in words; the smaller figures a value breaks into sit at the card's
+foot, one per line with the name on the left and the figure on the right (`StatFacts`), so every
+figure shares the card's right edge and the facts of neighbouring cards line up.
+
+They add up: income minus expenses minus loans is the net. The net is how much all the money grew
+by the month's operations, everyday accounts and savings together. Many people park income on
+deposits the day it arrives and spend from them later, so what savings gained and what the cards
+kept are where the net sits, not two results: at the foot of the net, "Saved +543 592.86 ₸"
+and "On accounts −303 823.65 ₸", each signed. Moving money between a card and a deposit changes
+those two and never the net. The net is plain ink with its sign, red when negative: a month that
+spent more than came in.
 
 What savings gained is net: everything that reached a savings account (transfers in, and income
 received on the account itself, such as a deposit's interest) minus everything that left one
@@ -763,18 +773,26 @@ received on the account itself, such as a deposit's interest) minus everything t
 exchange-rate change is not an operation; Savings shows it. A transfer from the main currency into
 another is worth what left the account.
 
-Under Expenses, on the line after its comparison and in the same block, as under the net, the part
-spent on categories ZenMoney marks as optional (`required` false; null and no category count as
-required), "48 200 ₸ optional (21%)". It shows once any category is marked optional.
+At the foot of Expenses, the part spent on categories ZenMoney marks as optional (`required`
+false; null and no category count as required), "Optional" and its amount. It shows once any
+category is marked optional.
 
-"Loans" sits after Expenses and is read the same way: everything that reached a loan account
-(payments, from a card or straight from savings) minus everything that left one (a loan paid out, a
-purchase on the loan account). A payment is not an expense, as the debt shrinks by it, but the
-money is gone, so it has a figure of its own. Under it, expenses and loans together, "1 138 512.07 ₸
-with expenses": what the month spent and repaid. It shows in every month once the ledger has a
-loan, archived ones too, and a month without a payment reads 0: paging through months never adds
-or drops a column. A month that borrowed more than it repaid reads
-"Borrowed", the positive amount. Every negative figure, percentages included, uses the U+2212
+Under it, "Loans": everything that reached a loan account (payments, from a card or straight from
+savings) minus everything that left one (a loan paid out, a purchase on the loan account). A
+payment is not an expense, as the debt shrinks by it, but the money is gone, so it is a line of
+its own beside the expenses and not part of their total. It shows in every month once the ledger
+has a loan, archived ones too, and a month without a payment reads 0: paging through months never
+adds or drops a line. A month that borrowed more than it repaid reads "Borrowed", the positive
+amount.
+
+"Spending rate" is expenses as a part of income, a whole percent, with a word for it under the
+figure: "Well within income" under half, "Moderate spending" to 80%, "High spending" past it. At
+the card's foot the same on one 6px bar (`SpendMeter`): the bar is the income, the part spent in
+plain ink, as expenses are everywhere, and the part kept in the income colour. A month that spent
+more than came in reads "More than came in" and turns the bar around: it is the expenses, in ink
+up to the income and in the negative colour past it. Loans are not in it, as they are not in
+Expenses. A month nothing came in reads a dash and "No income this month", the bar an empty
+track. Every negative figure, percentages included, uses the U+2212
 minus.
 
 Over the spending chart, a row of chips (outlined toggles, each with its category's colour swatch)

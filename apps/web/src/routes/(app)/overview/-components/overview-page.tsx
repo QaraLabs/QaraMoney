@@ -11,7 +11,18 @@ import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
-import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
+import { SpendMeter, spendLevel } from "#/components/spend-meter.tsx";
+import {
+  StatCard,
+  StatCards,
+  StatDetail,
+  StatFact,
+  StatFactLabel,
+  StatFactValue,
+  StatFacts,
+  StatLabel,
+  StatValue,
+} from "#/components/stat.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -72,6 +83,13 @@ import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart, type CategoryLine } from "./spending-chart.tsx";
 
 const route = getRouteApi("/(app)/overview/");
+
+const spentLevels = {
+  low: m.overview_spent_low,
+  moderate: m.overview_spent_moderate,
+  high: m.overview_spent_high,
+  over: m.overview_spent_over,
+};
 
 export function OverviewPage() {
   const search = route.useSearch();
@@ -271,6 +289,7 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
 
   const main = ledger.currencyOf(ledger.currency);
   const borrowed = summary.loans.total.units < 0;
+  const spent = summary.expenses.ofIncome;
   // Whether the ledger has ever had a loan, archived ones too. It depends on the ledger alone, never
   // on the month, so paging through months never adds or drops a column.
   const hasLoans = [...ledger.accountsById.values()].some((a) => accountGroup(a) === "loans");
@@ -290,111 +309,111 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
 
   return (
     <>
-      <Card>
-        <CardContent>
-          <StatGroup>
-            <Stat>
-              <StatLabel>{m.overview_income()}</StatLabel>
-              <StatValue>
-                <Amount
-                  value={summary.income.total}
-                  currency={main}
-                  tone="income"
-                  size="headline"
-                />
-              </StatValue>
-              <StatDetail>{comparison(summary.income)}</StatDetail>
-            </Stat>
-            <Stat>
-              <StatLabel>{m.overview_expenses()}</StatLabel>
-              <StatValue>
-                <Amount value={summary.expenses.total} currency={main} size="headline" />
-              </StatValue>
-              <StatDetail layout="lines">
-                <span>{comparison(summary.expenses)}</span>
-                {/* the part on categories ZenMoney marks as optional, once any category is */}
-                {hasOptional && (
-                  <span>
+      {/* the month's figures, a card each (DESIGN.md, Overview) */}
+      <StatCards>
+        <StatCard>
+          <StatLabel>{m.overview_income()}</StatLabel>
+          <StatValue>
+            <Amount value={summary.income.total} currency={main} tone="income" size="headline" />
+          </StatValue>
+          <StatDetail>{comparison(summary.income)}</StatDetail>
+        </StatCard>
+        <StatCard>
+          <StatLabel>{m.overview_expenses()}</StatLabel>
+          <StatValue>
+            <Amount value={summary.expenses.total} currency={main} size="headline" />
+          </StatValue>
+          <StatDetail>{comparison(summary.expenses)}</StatDetail>
+          {(hasOptional || hasLoans) && (
+            <StatFacts>
+              {/* the part on categories ZenMoney marks as optional, once any category is */}
+              {hasOptional && (
+                <StatFact>
+                  <StatFactLabel>{m.overview_optional()}</StatFactLabel>
+                  <StatFactValue>
                     <Amount
                       value={summary.expenses.optional}
                       currency={main}
                       tone="muted"
                       size="label"
-                    />{" "}
-                    {m.overview_optional({
-                      share: formatPercent(summary.expenses.optionalShare ?? 0, locale),
-                    })}
-                  </span>
-                )}
-              </StatDetail>
-            </Stat>
-            {/* What went to loans, apart from expenses: a payment shrinks a debt rather than buying
-                anything, but the money is gone all the same. With it, expenses and loans together:
-                what the month spent and repaid. Shown in every month of a ledger that has a loan,
-                so a month without a payment reads 0. A month that borrowed more than it repaid
-                shows the amount borrowed. */}
-            {hasLoans && (
-              <Stat>
-                <StatLabel>{borrowed ? m.overview_borrowed() : m.overview_loans()}</StatLabel>
-                <StatValue>
-                  <Amount
-                    value={borrowed ? negate(summary.loans.total) : summary.loans.total}
-                    currency={main}
-                    size="headline"
-                  />
-                </StatValue>
-                <StatDetail>
-                  <Amount
-                    value={summary.loans.withExpenses}
-                    currency={main}
-                    tone="muted"
-                    size="label"
-                  />{" "}
-                  {m.overview_loans_with_expenses()}
-                </StatDetail>
-              </Stat>
-            )}
-            {/* The month's result: income − expenses − loans, how much the money grew, cards and
-                savings together. Under it, where the result sits: moving money between a card and a
-                deposit changes those two, never the result. Each on its own line, so the detail
-                is two lines in every month and the card keeps its height. */}
-            <Stat>
-              <StatLabel>{m.overview_result()}</StatLabel>
-              <StatValue>
+                    />
+                  </StatFactValue>
+                </StatFact>
+              )}
+              {/* What went to loans, on top of the expenses: a payment shrinks a debt rather
+                        than buying anything, but the money is gone all the same. Shown in every
+                        month of a ledger that has a loan, so a month without a payment reads 0. A
+                        month that borrowed more than it repaid shows the amount borrowed. */}
+              {hasLoans && (
+                <StatFact>
+                  <StatFactLabel>
+                    {borrowed ? m.overview_borrowed() : m.overview_loans()}
+                  </StatFactLabel>
+                  <StatFactValue>
+                    <Amount
+                      value={borrowed ? negate(summary.loans.total) : summary.loans.total}
+                      currency={main}
+                      tone="muted"
+                      size="label"
+                    />
+                  </StatFactValue>
+                </StatFact>
+              )}
+            </StatFacts>
+          )}
+        </StatCard>
+        {/* Expenses as a part of income, and the same on a bar: loans are not in it, as they
+              are not in Expenses. A month nothing came in has no share to show. */}
+        <StatCard>
+          <StatLabel>{m.overview_spent()}</StatLabel>
+          <StatValue>{spent === null ? "—" : formatPercent(spent, locale)}</StatValue>
+          <StatDetail className="mb-1">
+            {spent === null ? m.overview_spent_no_income() : spentLevels[spendLevel(spent)]()}
+          </StatDetail>
+          <SpendMeter value={spent} aria-label={m.overview_spent()} className="mt-auto" />
+        </StatCard>
+        {/* The month's result: income − expenses − loans, how much the money grew, cards and
+              savings together. Under it, where the result sits: moving money between a card and a
+              deposit changes those two, never the result. */}
+        <StatCard>
+          <StatLabel>{m.overview_result()}</StatLabel>
+          <StatValue>
+            <Amount
+              value={summary.result.total}
+              currency={main}
+              tone={summary.result.total.units < 0 ? "negative" : "plain"}
+              size="headline"
+              signed
+            />
+          </StatValue>
+          <StatFacts>
+            <StatFact>
+              <StatFactLabel>{m.overview_result_savings()}</StatFactLabel>
+              <StatFactValue>
                 <Amount
-                  value={summary.result.total}
+                  value={summary.result.inSavings}
                   currency={main}
-                  tone={summary.result.total.units < 0 ? "negative" : "plain"}
-                  size="headline"
+                  tone="muted"
+                  size="label"
                   signed
                 />
-              </StatValue>
-              <StatDetail layout="lines">
-                <span>
-                  <Amount
-                    value={summary.result.inSavings}
-                    currency={main}
-                    tone="muted"
-                    size="label"
-                    signed
-                  />{" "}
-                  {m.overview_result_savings()}
-                </span>
-                <span>
-                  <Amount
-                    value={summary.result.onAccounts}
-                    currency={main}
-                    tone="muted"
-                    size="label"
-                    signed
-                  />{" "}
-                  {m.overview_result_accounts()}
-                </span>
-              </StatDetail>
-            </Stat>
-          </StatGroup>
-        </CardContent>
-      </Card>
+              </StatFactValue>
+            </StatFact>
+            <StatFact>
+              <StatFactLabel>{m.overview_result_accounts()}</StatFactLabel>
+              <StatFactValue>
+                <Amount
+                  value={summary.result.onAccounts}
+                  currency={main}
+                  tone="muted"
+                  size="label"
+                  signed
+                />
+              </StatFactValue>
+            </StatFact>
+          </StatFacts>
+        </StatCard>
+      </StatCards>
 
       <Card>
         <CardHeader>
@@ -643,17 +662,15 @@ function DayNet({ value, currency }: { value: Money; currency: CurrencyInfo }) {
 function OverviewSkeleton() {
   return (
     <div className="flex flex-col gap-3 max-sm:gap-2" aria-busy aria-label={m.status_loading()}>
-      <Card>
-        <CardContent className="grid grid-cols-2 gap-8 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-          {[0, 1, 2, 3].map((stat) => (
-            <div key={stat} className="flex flex-col gap-2">
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="h-8 w-32" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <StatCards>
+        {[0, 1, 2, 3].map((stat) => (
+          <StatCard key={stat}>
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-4 w-24" />
+          </StatCard>
+        ))}
+      </StatCards>
       <Card>
         <CardContent className="flex flex-col">
           {[0, 1, 2, 3].map((row) => (

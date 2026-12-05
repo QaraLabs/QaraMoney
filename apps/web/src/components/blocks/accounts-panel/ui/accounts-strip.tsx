@@ -17,6 +17,7 @@ import { formatDate } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { convert, formatMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { quoteValue } from "#/lib/transaction-query.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { balanceOf, type Debt } from "../lib/panel.ts";
@@ -151,13 +152,21 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
                     nativeButton={false}
                     aria-current={isSelected ? "true" : undefined}
                     render={
-                      <Link
-                        to="."
-                        search={(prev) => ({
-                          ...prev,
-                          account: isSelected ? undefined : account.id,
-                        })}
-                      />
+                      // a loan opens Transactions over all time, as its row in the panel does
+                      group.group === "loans" ? (
+                        <Link
+                          to="/transactions"
+                          search={{ q: `account:${quoteValue(account.title)}` }}
+                        />
+                      ) : (
+                        <Link
+                          to="."
+                          search={(prev) => ({
+                            ...prev,
+                            account: isSelected ? undefined : account.id,
+                          })}
+                        />
+                      )
                     }
                   />
                 }

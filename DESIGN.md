@@ -187,7 +187,10 @@ Three zones, left to right:
   in Debts show a glyph by type, bare in muted ink (a piggy bank for savings), with no chip.
   The same mark stands for an account wherever it is listed. Then the name, and the native
   balance, on a 48px row. "Balance" is a headline figure. Selecting an account filters the main
-  zone and is stored in the URL; selecting it again clears it.
+  zone and is stored in the URL; selecting it again clears it. A loan opens Transactions
+  searched by it over all time instead (`account:Name`, in the search field like any filter), as
+  a person in Debts opens their rows: a loan moves a few
+  times a month at most, so one month of another screen would be nearly empty.
 - **Hiding balances.** Every group header has a compact eye toggle (28px) after the group name,
   shown while the header is hovered or holds focus, always while the group is hidden and always on
   a touch screen; unseen it keeps its place, so nothing moves when it appears. It is remembered on

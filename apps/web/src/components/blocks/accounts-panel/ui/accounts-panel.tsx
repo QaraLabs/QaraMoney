@@ -41,7 +41,7 @@ import { useAccountsPanel } from "./use-accounts-panel.ts";
 
 // The accounts panel (DESIGN.md, Layout): "Balance" on top, then the groups as ZenMoney names
 // them. Selecting an account filters the screen through the `account` search param; selecting
-// it again clears it. A person in Debts opens their rows on Transactions. Shown inline on wide screens and in a sheet on narrow ones.
+// it again clears it. A loan, and a person in Debts, open their rows on Transactions over all time. Shown inline on wide screens and in a sheet on narrow ones.
 
 /** The eye toggle's label in each group header. */
 const hideLabel: Record<AccountGroup, { hide: () => string; show: () => string }> = {
@@ -174,6 +174,7 @@ function PanelContent({
                       account={account}
                       ledger={ledger}
                       savings={group.group === "savings"}
+                      history={group.group === "loans"}
                       hidden={secret}
                       onSelect={onSelect}
                     />
@@ -191,6 +192,7 @@ function PanelContent({
                             account={account}
                             ledger={ledger}
                             savings={group.group === "savings"}
+                            history={group.group === "loans"}
                             hidden={secret}
                             archived
                             onSelect={onSelect}
@@ -214,6 +216,7 @@ function AccountRow({
   account,
   ledger,
   savings,
+  history,
   hidden,
   archived = false,
   onSelect,
@@ -221,6 +224,12 @@ function AccountRow({
   account: Account;
   ledger: Ledger;
   savings: boolean;
+  /**
+   * A loan: it opens Transactions searched by the account over all time, as a person in Debts
+   * opens their rows, instead of filtering the screen. A loan moves a few times a month at most,
+   * so one month of any other screen filtered by it is nearly empty.
+   */
+  history: boolean;
   hidden: boolean;
   archived?: boolean;
   onSelect?: () => void;
@@ -235,11 +244,19 @@ function AccountRow({
       selected={isSelected}
       aria-current={isSelected ? "true" : undefined}
       render={
-        <Link
-          to="."
-          search={(prev) => ({ ...prev, account: isSelected ? undefined : account.id })}
-          onClick={onSelect}
-        />
+        history ? (
+          <Link
+            to="/transactions"
+            search={{ q: `account:${quoteValue(account.title)}` }}
+            onClick={onSelect}
+          />
+        ) : (
+          <Link
+            to="."
+            search={(prev) => ({ ...prev, account: isSelected ? undefined : account.id })}
+            onClick={onSelect}
+          />
+        )
       }
     >
       <AccountGlyph type={account.type} company={account.company} savings={savings} />

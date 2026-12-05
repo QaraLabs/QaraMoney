@@ -1,8 +1,9 @@
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
-import { flowOf } from "#/lib/ledger.ts";
+import { flowOf, isOptional } from "#/lib/ledger.ts";
 import {
   change,
   negate,
+  ratio,
   subtractMoney,
   sumMoney,
   transactionLegs,
@@ -29,6 +30,13 @@ export interface Stat {
   readonly total: Money;
   /** Relative change against the month before; null when that month had nothing. */
   readonly change: number | null;
+}
+
+/** Expenses, and the part of them on categories ZenMoney marks as optional. */
+export interface ExpensesStat extends Stat {
+  readonly optional: Money;
+  /** Of the expenses; null when they are zero. */
+  readonly optionalShare: number | null;
 }
 
 /**
@@ -61,7 +69,7 @@ export interface Result {
 
 export interface MonthSummary {
   readonly income: Stat;
-  readonly expenses: Stat;
+  readonly expenses: ExpensesStat;
   readonly loans: LoansStat;
   readonly result: Result;
 }
@@ -110,6 +118,7 @@ function movesOf(
 interface Totals {
   readonly income: Money;
   readonly expenses: Money;
+  readonly optional: Money;
   readonly loans: Moves;
   readonly repaid: Money;
   readonly saved: Money;
@@ -120,18 +129,23 @@ function totalsOf(transactions: readonly Transaction[], ctx: AnalyticsContext): 
   const base = ctx.rates.base;
   const income: Money[] = [];
   const expenses: Money[] = [];
+  const optional: Money[] = [];
   for (const t of transactions) {
     if (t.deleted) continue;
     const flow = flowOf(t, ctx.accountsById, ctx.tagsById);
-    if (flow !== null)
-      (flow.side === "income" ? income : expenses).push(
-        convertAt(flow.amount, t.date, ctx.rates).money,
-      );
+    if (flow === null) continue;
+    const value = convertAt(flow.amount, t.date, ctx.rates).money;
+    (flow.side === "income" ? income : expenses).push(value);
+    if (flow.side === "expense" && isOptional(t, ctx.tagsById)) optional.push(value);
   }
   const savings = movesOf(transactions, "savings", ctx);
   const loans = movesOf(transactions, "loans", ctx);
   const repaid = subtractMoney(loans.into, loans.outOf);
-  const sums = { income: sumMoney(base, income), expenses: sumMoney(base, expenses) };
+  const sums = {
+    income: sumMoney(base, income),
+    expenses: sumMoney(base, expenses),
+    optional: sumMoney(base, optional),
+  };
   return {
     ...sums,
     loans,
@@ -154,7 +168,11 @@ export function monthSummary(
   });
   return {
     income: stat(now.income, before.income),
-    expenses: stat(now.expenses, before.expenses),
+    expenses: {
+      ...stat(now.expenses, before.expenses),
+      optional: now.optional,
+      optionalShare: ratio(now.optional, now.expenses),
+    },
     loans: {
       ...stat(now.repaid, before.repaid),
       paid: now.loans.into,

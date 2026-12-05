@@ -169,4 +169,17 @@ describe("month summary", () => {
     expect(summary.result.inSavings).toEqual(money(51000, KZT));
     expect(summary.result.onAccounts).toEqual(money(9000, KZT));
   });
+
+  it("counts optional spending only on categories marked not required, refunds lowering it", () => {
+    const T = demoIds.tag;
+    const refund = income(500, T.cafe);
+    const summary = monthSummary(
+      [expense(3000, T.cafe), expense(1000, T.groceries), expense(1000), refund],
+      [],
+      context,
+    );
+    expect(summary.expenses.total).toEqual(money(4500, KZT));
+    expect(summary.expenses.optional).toEqual(money(2500, KZT));
+    expect(summary.expenses.optionalShare).toBeCloseTo(2500 / 4500);
+  });
 });

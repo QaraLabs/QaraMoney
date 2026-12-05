@@ -161,7 +161,13 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       icon = null,
       color = null,
       income = false,
-    }: { icon?: string | null; color?: number | null; income?: boolean } = {},
+      required = null,
+    }: {
+      icon?: string | null;
+      color?: number | null;
+      income?: boolean;
+      required?: boolean | null;
+    } = {},
   ): Tag => ({
     id,
     changed: changedAt,
@@ -175,7 +181,7 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     showOutcome: !income,
     budgetIncome: income,
     budgetOutcome: !income,
-    required: null,
+    required,
     archive: false,
     staticId: null,
   });
@@ -1031,20 +1037,25 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
     account: accounts,
     tag: [
       // Home, Food, Transport and Side income are split into subcategories; Salary, Health,
-      // Leisure and Gifts are not, so the breakdowns show both kinds
+      // Leisure and Gifts are not, so the breakdowns show both kinds. Restaurants, Coffee, Taxi,
+      // Leisure and Shopping are optional spending; the rest are required.
       tag(T.food, "Food", null, { icon: "1008_lunch", color: 0xffe0a13a }),
       tag(T.groceries, "Groceries", T.food, { icon: "1001_bunch_ingredients" }),
-      tag(T.cafe, "Restaurants", T.food, { icon: "1006_pizza" }),
-      tag(T.coffee, "Coffee", T.food, { icon: "1016_coffee_cup" }),
+      tag(T.cafe, "Restaurants", T.food, { icon: "1006_pizza", required: false }),
+      tag(T.coffee, "Coffee", T.food, { icon: "1016_coffee_cup", required: false }),
       tag(T.transport, "Transport", null, { icon: "3010_bus", color: 0xff9b7fe6 }),
-      tag(T.taxi, "Taxi", T.transport, { icon: "3004_taxi" }),
+      tag(T.taxi, "Taxi", T.transport, { icon: "3004_taxi", required: false }),
       tag(T.fuel, "Fuel", T.transport, { icon: "3505_gasoline" }),
       tag(T.home, "Home", null, { icon: "5401_exterior", color: 0xffe57373 }),
       tag(T.rent, "Rent", T.home, { icon: "3504_hotel" }),
       tag(T.utilities, "Utilities", T.home, { icon: "5507_lamp" }),
       tag(T.household, "Household", T.home, { icon: "5511_washing_machine" }),
       tag(T.health, "Health", null, { icon: "6502_pill", color: 0xff4db6ac }),
-      tag(T.leisure, "Leisure", null, { icon: "2003_film_reel", color: 0xfff06292 }),
+      tag(T.leisure, "Leisure", null, {
+        icon: "2003_film_reel",
+        color: 0xfff06292,
+        required: false,
+      }),
       tag(T.salary, "Salary", null, { icon: "9013_portfolio", color: 0xff4cc38a, income: true }),
       tag(T.sideIncome, "Side income", null, {
         icon: "9002_money_bag",
@@ -1053,7 +1064,11 @@ export function demoDiff(now: Date = new Date()): DiffResponse {
       }),
       tag(T.freelance, "Freelance", T.sideIncome, { icon: "5505_laptop", income: true }),
       tag(T.interest, "Interest", T.sideIncome, { icon: "9014_percentage", income: true }),
-      tag(T.shopping, "Shopping", null, { icon: "5006_shopping", color: 0xff6fa8dc }),
+      tag(T.shopping, "Shopping", null, {
+        icon: "5006_shopping",
+        color: 0xff6fa8dc,
+        required: false,
+      }),
       tag(T.sport, "Sport", null, { icon: "2506_fitness", color: 0xff81c784 }),
       tag(T.gifts, "Gifts", null),
     ],

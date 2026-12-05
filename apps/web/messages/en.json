@@ -683,5 +683,8 @@
   "tx_columns_reset": "Reset columns",
   "tx_column_move_left": "Move {column} left",
   "tx_column_move_right": "Move {column} right",
-  "tx_column_resize": "Resize {column}"
+  "tx_column_resize": "Resize {column}",
+  "overview_optional": "optional ({share})",
+  "analytics_optional_only": "Optional only",
+  "analytics_optional_expenses": "Optional expenses"
 }

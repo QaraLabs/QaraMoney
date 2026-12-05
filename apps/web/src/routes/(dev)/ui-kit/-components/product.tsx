@@ -742,7 +742,10 @@ function Screen() {
                       size="headline"
                     />
                   </StatValue>
-                  <StatDetail>8% less than the month before</StatDetail>
+                  <StatDetail layout="lines">
+                    <span>8% less than the month before</span>
+                    <span>86 400 ₸ optional (21%)</span>
+                  </StatDetail>
                 </Stat>
                 <Stat>
                   <StatLabel>Moved to savings</StatLabel>

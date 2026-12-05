@@ -22,6 +22,8 @@ export const Route = createFileRoute("/(app)/analytics/")({
     kind: z.catch(z.optional(z.enum(BREAKDOWN_KINDS)), undefined),
     by: z.catch(z.optional(z.enum(BREAKDOWN_GROUPINGS)), undefined),
     chart: z.catch(z.optional(z.enum(BREAKDOWN_CHARTS)), undefined),
+    // expenses only on categories ZenMoney marks as optional; ignored for income
+    optional: z.catch(z.optional(z.boolean()), undefined),
     tab: z.catch(z.optional(z.enum(["breakdown", "trends"])), undefined),
     range: z.catch(z.optional(z.enum(TREND_RANGES)), undefined),
   }),
@@ -44,7 +46,11 @@ export const Route = createFileRoute("/(app)/analytics/")({
       {
         title: documentTitle(
           m.nav_breakdown(),
-          search.kind === "income" ? m.overview_income() : m.overview_expenses(),
+          search.kind === "income"
+            ? m.overview_income()
+            : search.optional
+              ? m.analytics_optional_expenses()
+              : m.overview_expenses(),
           formatMonth(search.month ?? currentMonth(), getLocale()),
         ),
       },

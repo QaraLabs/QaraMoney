@@ -10,6 +10,7 @@ import { ChartLegend } from "#/components/charts/chart-legend.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { PeriodEnd } from "#/components/period-end-card.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { SpendMeter, spendLevel } from "#/components/spend-meter.tsx";
 import {
@@ -420,6 +421,10 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
           </StatFacts>
         </StatCard>
       </StatCards>
+
+      {/* Will the money last: only the period running now has an end still ahead. It is about the
+          whole balance, so it leaves the account filter aside. */}
+      {month === currentMonth(startDay) && <PeriodEnd ledger={ledger} base={base} />}
 
       <Card>
         <CardHeader>

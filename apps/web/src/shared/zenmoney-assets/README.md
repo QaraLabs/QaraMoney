@@ -1,7 +1,7 @@
 # ZenMoney artwork
 
-ZenMoney's own bank logos and category icons, unedited. They are not covered by this repository's
-MIT licence; see [`NOTICE.md`](../../../../../NOTICE.md) before reusing them anywhere.
+ZenMoney's own bank logos and category icons, unedited. They are used with ZenMoney's permission
+and are not covered by this repository's MIT licence.
 
 - `banks/ic_bank_<company id>_54px.svg`: a bank's logo, in its own colours, looked up by
   `account.company` in [`lib/bank-logo.ts`](../../lib/bank-logo.ts). An account with no logo, or

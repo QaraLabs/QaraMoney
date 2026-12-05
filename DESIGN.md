@@ -180,7 +180,7 @@ Three zones, left to right:
   shows owed to me / I owe in its header, and under "Owe me" and "I owe" sub-headings one row per
   person with the plain name and the amount. Each row marks the account in a 32px slot: the
   bank's logo when ZenMoney has one for the account's company (ZenMoney's artwork, used with its
-  permission, `NOTICE.md`), drawn bare at its own shape and 28px, with no circle or backing behind
+  permission), drawn bare at its own shape and 28px, with no circle or backing behind
   it and nothing cut away (on the dark surface the few near-black logos take a fine light
   outline, `--logo-halo`, so they read); cash, an account without a logo, a logo that fails to load and a person
   in Debts show a glyph by type, bare in muted ink (a piggy bank for savings), with no chip.
@@ -355,8 +355,8 @@ Rules:
   colour is always opaque. A category without a colour takes its parent's, else one of eight
   palette colours (`--category-1` to `--category-8`, set for each theme) picked by the top-level
   category's id, so it keeps its colour everywhere.
-- The chip shows the category's ZenMoney icon, ZenMoney's own artwork used with its permission
-  (`NOTICE.md`), drawn in the category colour. An id ZenMoney's artwork lacks falls back to our
+- The chip shows the category's ZenMoney icon, ZenMoney's own artwork used with its permission,
+  drawn in the category colour. An id ZenMoney's artwork lacks falls back to our
   reading of it as a Phosphor icon (`category-icon.ts`); a category without either takes its
   parent's, and else shows its initial. Transfers, savings moves and debts show their own icon in
   their money color.

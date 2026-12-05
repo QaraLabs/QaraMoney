@@ -1,0 +1,17 @@
+# AqMoney docs
+
+Start with [`CONTRIBUTING.md`](../CONTRIBUTING.md) for development setup and PR workflow,
+[`AGENTS.md`](../AGENTS.md) for codebase conventions, and [`DESIGN.md`](../DESIGN.md) for the
+design system.
+
+Internal docs capture architectural decisions, cross-cutting constraints, and conventions that
+reading a single source file does not show. Most code changes do not need a doc update; see
+[Documentation](../AGENTS.md#documentation) before adding or editing pages.
+
+## Internals
+
+- [Web UI](./internals/web-ui.md) — UI primitives, styling, compound slots, focus, and `/ui-kit`
+
+## Operations
+
+- [Deployment](./operations/deployment.md) — self-hosting on Cloudflare Workers and CI previews

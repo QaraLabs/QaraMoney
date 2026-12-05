@@ -1,4 +1,4 @@
-// ZenMoney's bank logos, keyed by `account.company` (NOTICE.md). The API sends only the company
+// ZenMoney's bank logos, keyed by `account.company`. The API sends only the company
 // id, so the logo is the file named after it: `ic_bank_<companyId>_54px.svg`.
 //
 // `?no-inline` keeps every logo a separate hashed file under the app's base path: most are under

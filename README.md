@@ -2,8 +2,11 @@
 
 An open-source web client for [ZenMoney](https://zenmoney.ru).
 
-[Web app](https://aqmoney.app) · [Self-hosting](DEPLOYMENT.md) ·
-[Issues](https://github.com/QaraLabs/aqmoney/issues)
+AqMoney runs in your browser and talks to the ZenMoney API directly, with no separate user accounts
+or analytics.
+
+[Web app](https://aqmoney.app) · [Self-hosting](docs/operations/deployment.md) ·
+[Docs](docs/README.md) · [Issues](https://github.com/QaraLabs/aqmoney/issues)
 
 <!-- The landing page's own screenshot (apps/web/public/landing), so the two never drift apart. -->
 <picture>
@@ -24,11 +27,6 @@ An open-source web client for [ZenMoney](https://zenmoney.ru).
 
 You can try it with synthetic demo data from the landing page before connecting a ZenMoney account.
 
-## How it works
-
-AqMoney runs in your browser and talks to the ZenMoney API directly, with no separate user accounts
-or analytics.
-
 ## Known limitations
 
 ZenMoney's receipt endpoint does not allow browser requests directly, so loading a receipt forwards
@@ -42,6 +40,7 @@ need an approved discussion first.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup and PR workflow
 - [AGENTS.md](AGENTS.md) — codebase conventions
 - [DESIGN.md](DESIGN.md) — design system
+- [docs/](docs/README.md) — internals and operations docs
 
 ## Related projects
 
@@ -56,4 +55,4 @@ Other third-party ZenMoney clients worth checking out, both of which inspired Aq
 Source code is licensed under the [MIT License](LICENSE).
 
 Bank logos and category icons are ZenMoney artwork, used with permission and not covered by the MIT
-License. See [NOTICE.md](NOTICE.md).
+License.

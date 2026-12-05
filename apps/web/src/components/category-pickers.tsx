@@ -10,7 +10,7 @@ import { CATEGORY_ICON_IDS, categoryIconAsset } from "#/lib/category-icon.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // How a category looks, picked from what ZenMoney offers: one of its icons (its own artwork, the
-// set AqMoney ships, NOTICE.md) and a colour. Each is a single choice that may be empty, laid out
+// set AqMoney ships) and a colour. Each is a single choice that may be empty, laid out
 // as a wrapping grid of one-control squares; Tab reaches the grid, the arrows move through it, and
 // Enter or Space picks. The chosen square sits on `selected`.
 

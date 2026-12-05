@@ -296,9 +296,9 @@ This app handles personal finance data. These rules are requirements.
   `CONTRIBUTING.md` shows; never commit them to a code branch. Take them on the branch's preview
   (below) or a local build. "Could not upload" is not a reason to leave them out. No videos or
   recordings, and do not use the release-video skill for a PR.
-- Every pushed branch gets a Cloudflare preview at
-  `https://<branch>-aqmoney.daca-service.workers.dev`; the PR links it as its deployment. Check
-  the change there before asking for review.
+- Every PR from this repository gets a Cloudflare preview at
+  `https://<branch>-aqmoney.daca-service.workers.dev`, linked as its deployment and in a comment.
+  Open the PR as a draft to get one early. Check the change there before asking for review.
 - No AI attribution, "Created with…" line, or co-author trailer, even when a tool adds one by
   default.
 - Fix a description that breaks these rules when you push to the PR again.

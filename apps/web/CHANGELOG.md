@@ -1,5 +1,12 @@
 # @qaramoney/web
 
+## 1.5.1
+
+### Patch Changes
+
+- 3509326: The Breakdown and Overview donuts fit their cards at any width: the ring shrinks to leave room for its total, and only in a narrow column does the total move under it, centred.
+- d009bae: A transaction whose category, account or payee is cut short in a narrow list now shows the full text on hover.
+
 ## 1.5.0
 
 ### Minor Changes

@@ -772,6 +772,13 @@ or drops a column. A month that borrowed more than it repaid reads
 "Borrowed", the positive amount. Every negative figure, percentages included, uses the U+2212
 minus.
 
+In the current month a last stat, "Free at month end", answers whether the money lasts: the
+in-balance accounts now (the panel's Balance) plus what the month's operations still planned will
+do to them, overdue ones included, at today's rates. Only the in-balance side of a plan counts, so a
+transfer between two in-balance accounts changes nothing and one to a deposit kept out of the
+balance takes its amount away. Under it, that planned change, signed, "still planned". Red when
+negative.
+
 The spending chart drives the transaction list. With nothing selected the list shows every
 transaction of the month, newest first. Clicking a day (or Enter on it) selects it, stored in the URL as `day`, and
 the list shows that day's transactions, with a control to clear the day. The selected day stays
@@ -920,7 +927,8 @@ the row under the title, and the view's controls take the rows after it, each fu
 month or the year is always the second row, so it stays put between Budget and Year, and the
 budget's side is the third.
 
-- **Planned.** Coming up: every planned operation due in the next month, overdue ones first under
+- **Planned.** First the month's end as the Overview has it, three stats: Free at month end,
+  Spent since the 1st (the month's expenses, refunds netted) and Still planned, signed. Then coming up: every planned operation due in the next month, overdue ones first under
   an Overdue heading in the negative colour, then by day. Each is a transaction row with two quiet
   icon buttons beside it: Record (a transaction with the plan's legs, dated as planned or today if
   that is later) and Skip this time. Then All plans: each plan still running, its category, how

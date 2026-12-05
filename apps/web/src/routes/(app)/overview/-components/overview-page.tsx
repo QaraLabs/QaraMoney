@@ -7,6 +7,7 @@ import { useCallback, useMemo } from "react";
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { Amount } from "#/components/money/amount.tsx";
+import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { Stat, StatDetail, StatGroup, StatLabel, StatValue } from "#/components/stat.tsx";
@@ -50,6 +51,7 @@ import { formatChange } from "#/lib/format-percent.ts";
 import { flowsOf } from "#/lib/ledger.ts";
 import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { localeAtom } from "#/lib/locale.ts";
+import { monthEnd, rateNoteOf } from "#/lib/month-end.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { shiftDate } from "#/lib/rates.ts";
@@ -186,6 +188,14 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
       before: spendingByDay(previous, shiftMonth(month, -1), analytics),
     };
   }, [current, previous, markers, account, month, analytics, today]);
+  // only this month has an end still ahead
+  const end = useMemo(
+    () =>
+      markers && month === currentMonth()
+        ? monthEnd(ledger.accounts, markers, month, ledger.currency, ledger.instruments)
+        : null,
+    [markers, month, ledger],
+  );
   const query = useMemo(() => parseQuery(q ?? ""), [q]);
   const groups = useMemo(() => {
     if (!current) return [];
@@ -319,6 +329,32 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
                 </span>
               </StatDetail>
             </Stat>
+            {/* Will the money last: the in-balance accounts now plus the month's operations still
+                planned, on this month only. */}
+            {end && (
+              <Stat>
+                <StatLabel>{m.month_end_free()}</StatLabel>
+                <StatValue>
+                  <ValuedAmount
+                    value={end.free}
+                    currency={main}
+                    rates={rateNoteOf(end.now, end.planned)}
+                    tone={end.free.units < 0 ? "negative" : "plain"}
+                    size="headline"
+                  />
+                </StatValue>
+                <StatDetail>
+                  <Amount
+                    value={end.planned.money}
+                    currency={main}
+                    tone="muted"
+                    size="label"
+                    signed
+                  />{" "}
+                  {m.month_end_still_planned()}
+                </StatDetail>
+              </Stat>
+            )}
           </StatGroup>
         </CardContent>
       </Card>

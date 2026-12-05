@@ -26,6 +26,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { BudgetCard } from "./budget-card.tsx";
 import { BudgetTable } from "./budget-table.tsx";
+import { MonthEndCard } from "./month-end-card.tsx";
 import { PlanEditor } from "./plan-editor.tsx";
 import { PlannedOperations } from "./planned-operations.tsx";
 
@@ -100,6 +101,7 @@ export function PlanPage() {
           />
         ) : (
           <>
+            <MonthEndCard ledger={state.ledger} />
             <PlannedOperations ledger={state.ledger} onOpen={open} />
             {search.open !== undefined && (
               <PlanEditor

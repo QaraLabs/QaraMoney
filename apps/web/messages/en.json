@@ -145,6 +145,7 @@
   "tx_from_savings": "Taken from savings",
   "tx_search_label": "Search transactions",
   "tx_search_placeholder": "Search or filter",
+  "tx_refund": "Refund: {category}",
   "tx_new_short": "New",
   "tx_filter_month": "Filter by month",
   "tx_filter_remove_month": "Show every month",

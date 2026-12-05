@@ -6,6 +6,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 
 import { IconChip } from "#/components/icon-chip.tsx";
+import { MerchantLogo } from "#/components/merchant-glyph.tsx";
 import { Page, PageHeader, PageHeaderControls } from "#/components/page.tsx";
 import { Row, RowContent, RowDescription, RowTitle } from "#/components/row.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
@@ -23,14 +24,14 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/in
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
+import { useMerchantUsage } from "#/hooks/use-merchant-usage.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
-import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { SubpageTitle } from "../../-components/subpage-title.tsx";
-import { merchantUsage, payeeEntries, type PayeeEntry } from "../-lib/payees.ts";
+import { payeeEntries, type PayeeEntry } from "../-lib/payees.ts";
 import { PayeeEditor } from "./payee-editor.tsx";
 
 const route = getRouteApi("/(app)/settings/payees/");
@@ -38,7 +39,7 @@ const route = getRouteApi("/(app)/settings/payees/");
 const ROW_HEIGHT = 56;
 
 // Payees (DESIGN.md, Categories and payees): ZenMoney's payee records by name, searchable, each
-// with how many transactions use it, each row opening its editor in a sheet. An account can hold
+// with its logo and how many transactions use it, each row opening its editor in a sheet. An account can hold
 // thousands, so the list is virtualised and scrolls inside its card, as Transactions does.
 export function PayeesPage() {
   const state = useLedger();
@@ -122,8 +123,7 @@ function Header() {
 function PayeeList({ ledger }: { ledger: Ledger }) {
   const { q, open } = route.useSearch();
   const locale = useSelector(localeAtom);
-  const transactions = useTransactions().data;
-  const usage = useMemo(() => merchantUsage(transactions ?? []), [transactions]);
+  const { usage, counted } = useMerchantUsage(ledger);
   const entries = useMemo(
     () => payeeEntries(ledger.merchants, usage, q ?? "", locale),
     [ledger.merchants, usage, q, locale],
@@ -146,7 +146,7 @@ function PayeeList({ ledger }: { ledger: Ledger }) {
       </Empty>
     );
   }
-  return <VirtualList entries={entries} open={open} counted={transactions !== undefined} />;
+  return <VirtualList entries={entries} open={open} counted={counted} />;
 }
 
 // One row at a time is in the tab order; the arrows inside the list move it and Enter opens it.
@@ -205,7 +205,7 @@ function VirtualList({
         {virtualizer.getVirtualItems().map((virtual) => {
           const entry = entries[virtual.index];
           if (!entry) return null;
-          const { merchant, count } = entry;
+          const { merchant, count, domain } = entry;
           return (
             <div
               key={virtual.key}
@@ -227,9 +227,11 @@ function VirtualList({
                 }
               >
                 <IconChip>
-                  <span className="type-label">
-                    {merchant.title.trim().charAt(0).toLocaleUpperCase()}
-                  </span>
+                  <MerchantLogo domain={domain} className="size-6">
+                    <span className="type-label">
+                      {merchant.title.trim().charAt(0).toLocaleUpperCase()}
+                    </span>
+                  </MerchantLogo>
                 </IconChip>
                 <RowContent>
                   <RowTitle>{merchant.title}</RowTitle>

@@ -14,7 +14,7 @@ import { fromUnits, type Money } from "#/lib/money";
 
 import { zenmoneyKeys } from "./keys";
 import { ReceiptUnavailableError } from "./receipts";
-import type { Account, Transaction } from "./schema";
+import type { Account, Merchant, Transaction } from "./schema";
 import { liveResult, sessionFor, toRows, useCollections, useReplica } from "./session";
 
 export type { Transaction };
@@ -96,6 +96,27 @@ export function useSaveTransaction() {
   return useMutation({
     mutationFn: (rows: Transaction | readonly Transaction[]) =>
       replica().save({ transaction: toRows(rows) }),
+  });
+}
+
+/**
+ * Saves a row and, when it names a payee for the first time, that payee's record with it, in one save: refused, both
+ * are undone.
+ */
+export function useSaveTransactionWithPayee() {
+  const replica = useReplica();
+  return useMutation({
+    mutationFn: ({
+      transaction,
+      merchant,
+    }: {
+      readonly transaction: Transaction;
+      readonly merchant?: Merchant;
+    }) =>
+      replica().save({
+        ...(merchant && { merchant: [merchant] }),
+        transaction: [transaction],
+      }),
   });
 }
 

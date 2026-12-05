@@ -19,6 +19,7 @@ import { useSelector } from "@tanstack/react-store";
 import { useState } from "react";
 
 import { AccountGlyph } from "#/components/account-glyph.tsx";
+import { MerchantGlyph, MerchantLogo } from "#/components/merchant-glyph.tsx";
 import { CategoryColorPicker, CategoryIconPicker } from "#/components/category-pickers.tsx";
 import { DatePicker } from "#/components/date-picker.tsx";
 import {
@@ -245,6 +246,27 @@ function Amounts() {
                 })}
               </div>
             ))}
+          </div>
+        </Example>
+        <Example
+          title="Payee logos"
+          caption="A payee's logo is its website's icon, 24px in a 32px slot in a picker; a payee with no website named, or one with no icon, shows a shop, or a person for someone owed. On the Payees list the logo sits in the chip, over the initial it replaces."
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <MerchantGlyph domain="wolt.com" />
+            <MerchantGlyph domain="technodom.kz" />
+            <MerchantGlyph domain={null} />
+            <MerchantGlyph domain={null} person />
+            <IconChip>
+              <MerchantLogo domain="kaspi.kz" className="size-6">
+                <span className="type-label">K</span>
+              </MerchantLogo>
+            </IconChip>
+            <IconChip>
+              <MerchantLogo domain={null} className="size-6">
+                <span className="type-label">L</span>
+              </MerchantLogo>
+            </IconChip>
           </div>
         </Example>
         <Example

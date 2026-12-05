@@ -12,7 +12,7 @@ import { formatDate, formatMonth, formatShortDate } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { convertAtRate, quoteAtRate, SCALE, type CurrencyInfo, type Money } from "#/lib/money.ts";
-import type { RateQuote } from "#/lib/rates.ts";
+import { noteOf, type RateQuote } from "#/lib/rates.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import {
@@ -26,7 +26,9 @@ import {
 import {
   BUCKET_TYPE,
   savingsQuery,
+  writeOffs,
   type SavingsInput,
+  type SavingsWriteOff,
   type WaterfallBucket,
 } from "../-lib/savings.ts";
 import { FxChart } from "./fx-chart.tsx";
@@ -40,6 +42,8 @@ import { bucketLabel } from "./what-changed.tsx";
 // what its money cost against what it is worth, the split between money held all period and
 // money moved, and the accounts); then the transfers between savings accounts whose conversion
 // left a spread, each opening its transaction; then any rounding. The figures add up to the bar.
+// Archived accounts have no transactions either: it lists each account whose leftover balance
+// stopped counting after its last transaction, and when.
 
 export function BucketSheetBody({
   bucket,
@@ -58,13 +62,21 @@ export function BucketSheetBody({
     () => (bucket.kind === "exchange-rate" ? explainExchange(input) : null),
     [bucket.kind, input],
   );
+  const archived = useMemo(
+    () => (bucket.kind === "archived" ? writeOffs(input) : null),
+    [bucket.kind, input],
+  );
   const months = useMemo(
-    () => (bucket.kind === "exchange-rate" ? [] : bucketMonths(input, bucket.kind)),
+    () =>
+      bucket.kind === "exchange-rate" || bucket.kind === "archived"
+        ? []
+        : bucketMonths(input, bucket.kind),
     [bucket.kind, input],
   );
   const count = fx ? fx.transfers.length : bucket.transactionIds.length;
   // the search a row opens the transaction list with, so the list shows this sheet's kind of row
   const query = useMemo(() => {
+    if (bucket.kind === "archived") return "";
     const byId = new Map(input.transactions.map((t) => [t.id, t]));
     const listed = fx
       ? fx.transfers.map((t) => t.transaction)
@@ -83,12 +95,14 @@ export function BucketSheetBody({
             signed
             hidden={hidden}
           />
-          {!fx && <span>· {m.savings_transactions_count({ count })}</span>}
+          {!fx && !archived && <span>· {m.savings_transactions_count({ count })}</span>}
         </SheetDescription>
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4">
         {fx ? (
           <Exchange fx={fx} query={query} ledger={ledger} currency={currency} hidden={hidden} />
+        ) : archived ? (
+          <Archived writeOffs={archived} currency={currency} hidden={hidden} />
         ) : months.length === 0 ? (
           <p className="px-3 py-2 text-muted-foreground">{m.savings_bucket_none()}</p>
         ) : (
@@ -102,6 +116,44 @@ export function BucketSheetBody({
           />
         )}
       </div>
+    </>
+  );
+}
+
+function Archived({
+  writeOffs: list,
+  currency,
+  hidden,
+}: {
+  writeOffs: readonly SavingsWriteOff[];
+  currency: CurrencyInfo;
+  hidden: boolean;
+}) {
+  const locale = useSelector(localeAtom);
+  return (
+    <>
+      <p className="px-3 pb-2 type-label font-normal text-muted-foreground">
+        {m.savings_archived_how()}
+      </p>
+      {list.map((w) => (
+        <Row key={w.account.id} density="compact">
+          <RowContent>
+            <RowTitle>{w.account.title}</RowTitle>
+            <RowDescription>
+              {m.savings_archived_last_used({ date: formatShortDate(w.lastUsed, locale) })}
+            </RowDescription>
+          </RowContent>
+          <RowTrailing>
+            <ValuedAmount
+              value={w.money}
+              rates={noteOf([w])}
+              currency={currency}
+              signed
+              hidden={hidden}
+            />
+          </RowTrailing>
+        </Row>
+      ))}
     </>
   );
 }

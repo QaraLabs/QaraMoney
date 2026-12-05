@@ -1,10 +1,5 @@
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import {
-  foldGroups,
-  PAYEE_CHILD,
-  type BreakdownGroup,
-  type MonthBreakdown,
-} from "#/lib/breakdown.ts";
+import { foldGroups, PAYEE_CHILD, type BreakdownGroup, type Breakdown } from "#/lib/breakdown.ts";
 import { categoryColor, paletteIndex } from "#/lib/category.ts";
 import type { Money } from "#/lib/money.ts";
 import type { Tag } from "#/shared/api/zenmoney/tags.ts";
@@ -64,7 +59,7 @@ export function subcategoryTint(color: string, index: number, count: number): st
 
 /** A group's key, name and colour, as its line, its marks and its chip show them. */
 export function lineOf(
-  b: MonthBreakdown,
+  b: Breakdown,
   g: BreakdownGroup,
   ledger: Ledger,
 ): Pick<BreakdownSlice, "key" | "label" | "color" | "tag"> {
@@ -83,7 +78,7 @@ export function lineOf(
   return { key: g.key === "" ? NONE_KEY : g.key, label, color, tag: g.tag };
 }
 
-export function breakdownItems(b: MonthBreakdown, ledger: Ledger, limit = 8): BreakdownItem[] {
+export function breakdownItems(b: Breakdown, ledger: Ledger, limit = 8): BreakdownItem[] {
   const { top, rest } = foldGroups(b, limit);
   const items = top.map((g): BreakdownItem => {
     const { key, label, color } = lineOf(b, g, ledger);

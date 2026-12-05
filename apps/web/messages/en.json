@@ -697,5 +697,45 @@
   "tx_column_resize": "Resize {column}",
   "overview_optional": "Optional",
   "analytics_optional_only": "Optional only",
-  "analytics_optional_expenses": "Optional expenses"
+  "analytics_optional_expenses": "Optional expenses",
+  "search_key_no": "Missing",
+  "search_no_category": "Category",
+  "nav_review": "Year in review",
+  "review_year": "Year",
+  "review_link": "{year} in review",
+  "review_earned": "Earned",
+  "review_spent": "Spent",
+  "review_kept": "Kept",
+  "review_net_worth": "Net worth",
+  "review_vs_year": "{change} vs {year}",
+  "review_vs_days": "{change} vs {days}",
+  "review_same_year": "Level with {year}",
+  "review_same_days": "Level with {days}",
+  "review_no_comparison": "Nothing the year before",
+  "review_worth_end": "At year’s end",
+  "review_worth_today": "Today",
+  "review_savings_change": "Savings",
+  "review_earned_by_month": "Earned by month",
+  "review_top_payee": "Top payee",
+  "review_top_payee_spent": "Spent there",
+  "review_purchases": "Purchases",
+  "review_average_receipt": "Average receipt",
+  "review_payee_transactions": "Show transactions",
+  "review_no_payee": "No expense this year names a payee",
+  "review_largest": "Largest purchases",
+  "review_nothing_spent": "Nothing spent this year",
+  "review_uncategorised": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} transaction has no category",
+        "countPlural=*": "{count} transactions have no category"
+      }
+    }
+  ],
+  "review_uncategorised_detail": "They count in the totals as Uncategorised. Give them a category to see where that money went.",
+  "review_uncategorised_show": "Show them",
+  "review_nothing": "Nothing recorded in {year}",
+  "review_nothing_detail": "Pick another year, or add this year’s transactions."
 }

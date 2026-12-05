@@ -16,6 +16,7 @@ import { Route as appSplatIndexRouteImport } from './routes/(app)/$/index'
 import { Route as appAnalyticsIndexRouteImport } from './routes/(app)/analytics/index'
 import { Route as appOverviewIndexRouteImport } from './routes/(app)/overview/index'
 import { Route as appPlanIndexRouteImport } from './routes/(app)/plan/index'
+import { Route as appReviewIndexRouteImport } from './routes/(app)/review/index'
 import { Route as appSavingsIndexRouteImport } from './routes/(app)/savings/index'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
 import { Route as appTokenIndexRouteImport } from './routes/(app)/token/index'
@@ -59,6 +60,11 @@ const appOverviewIndexRoute = appOverviewIndexRouteImport.update({
 const appPlanIndexRoute = appPlanIndexRouteImport.update({
   id: '/plan/',
   path: '/plan/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appReviewIndexRoute = appReviewIndexRouteImport.update({
+  id: '/review/',
+  path: '/review/',
   getParentRoute: () => appRouteRoute,
 } as any)
 const appSavingsIndexRoute = appSavingsIndexRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/analytics/': typeof appAnalyticsIndexRoute
   '/overview/': typeof appOverviewIndexRoute
   '/plan/': typeof appPlanIndexRoute
+  '/review/': typeof appReviewIndexRoute
   '/savings/': typeof appSavingsIndexRoute
   '/settings/': typeof appSettingsIndexRoute
   '/token/': typeof appTokenIndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof appAnalyticsIndexRoute
   '/overview': typeof appOverviewIndexRoute
   '/plan': typeof appPlanIndexRoute
+  '/review': typeof appReviewIndexRoute
   '/savings': typeof appSavingsIndexRoute
   '/settings': typeof appSettingsIndexRoute
   '/token': typeof appTokenIndexRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/(app)/analytics/': typeof appAnalyticsIndexRoute
   '/(app)/overview/': typeof appOverviewIndexRoute
   '/(app)/plan/': typeof appPlanIndexRoute
+  '/(app)/review/': typeof appReviewIndexRoute
   '/(app)/savings/': typeof appSavingsIndexRoute
   '/(app)/settings/': typeof appSettingsIndexRoute
   '/(app)/token/': typeof appTokenIndexRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/analytics/'
     | '/overview/'
     | '/plan/'
+    | '/review/'
     | '/savings/'
     | '/settings/'
     | '/token/'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/overview'
     | '/plan'
+    | '/review'
     | '/savings'
     | '/settings'
     | '/token'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/(app)/analytics/'
     | '/(app)/overview/'
     | '/(app)/plan/'
+    | '/(app)/review/'
     | '/(app)/savings/'
     | '/(app)/settings/'
     | '/(app)/token/'
@@ -291,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/plan'
       fullPath: '/plan/'
       preLoaderRoute: typeof appPlanIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/review/': {
+      id: '/(app)/review/'
+      path: '/review'
+      fullPath: '/review/'
+      preLoaderRoute: typeof appReviewIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(app)/savings/': {
@@ -378,6 +397,7 @@ interface appRouteRouteChildren {
   appAnalyticsIndexRoute: typeof appAnalyticsIndexRoute
   appOverviewIndexRoute: typeof appOverviewIndexRoute
   appPlanIndexRoute: typeof appPlanIndexRoute
+  appReviewIndexRoute: typeof appReviewIndexRoute
   appSavingsIndexRoute: typeof appSavingsIndexRoute
   appSettingsIndexRoute: typeof appSettingsIndexRoute
   appTokenIndexRoute: typeof appTokenIndexRoute
@@ -392,6 +412,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appAnalyticsIndexRoute: appAnalyticsIndexRoute,
   appOverviewIndexRoute: appOverviewIndexRoute,
   appPlanIndexRoute: appPlanIndexRoute,
+  appReviewIndexRoute: appReviewIndexRoute,
   appSavingsIndexRoute: appSavingsIndexRoute,
   appSettingsIndexRoute: appSettingsIndexRoute,
   appTokenIndexRoute: appTokenIndexRoute,

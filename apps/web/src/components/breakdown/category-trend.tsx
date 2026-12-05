@@ -19,7 +19,7 @@ import {
 } from "#/components/charts/chart-tooltip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import type { MonthBreakdown } from "#/lib/breakdown.ts";
+import type { Breakdown, MonthBreakdown } from "#/lib/breakdown.ts";
 import { formatMonth } from "#/lib/format-date.ts";
 import { formatAxisDate, formatCompact } from "#/lib/format-number.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -28,9 +28,9 @@ import type { Month } from "#/lib/month.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // Trend (DESIGN.md, Charts): the same breakdown month by month, bars stacked by the lines of the
-// chosen month (the rest folded into one), with a dashed line at the twelve months' average. The
-// chosen month is in full colour, the others quieter. Hover lists every line of that month and
-// its total.
+// chosen month (the rest folded into one), with a dashed line at the months' average. The chosen
+// month is in full colour, the others quieter. Hover lists every line of that month and its total.
+// Year in review chooses no month: its bars stack by the year's lines (`lines`), all in full colour.
 
 interface Segment {
   readonly key: string;
@@ -46,14 +46,17 @@ interface Segment {
 export function CategoryTrend({
   months,
   selected,
+  lines: stackBy,
   ledger,
 }: {
   months: readonly MonthBreakdown[];
-  selected: Month;
+  selected?: Month | undefined;
+  /** The breakdown whose lines the bars stack by; the chosen month's when none is given. */
+  lines?: Breakdown | undefined;
   ledger: Ledger;
 }) {
   const locale = useSelector(localeAtom);
-  const current = months.find((b) => b.month === selected) ?? months.at(-1);
+  const current = stackBy ?? months.find((b) => b.month === selected) ?? months.at(-1);
   const definition = useMemo(() => {
     const chosen = current ? breakdownItems(current, ledger) : [];
     // every group outside the chosen month's lines folds into Other, in every month, so each bar
@@ -108,7 +111,9 @@ export function CategoryTrend({
           states: [
             {
               when: (ctx) =>
-                ctx.datum.month !== selected && ctx.focus.primary.datum.month !== ctx.datum.month,
+                selected !== undefined &&
+                ctx.datum.month !== selected &&
+                ctx.focus.primary.datum.month !== ctx.datum.month,
               style: { fillOpacity: 0.4 },
             },
           ],

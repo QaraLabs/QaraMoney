@@ -13,7 +13,7 @@ import {
 } from "#/components/ui/collapsible.tsx";
 import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import type { MonthBreakdown } from "#/lib/breakdown.ts";
+import type { Breakdown } from "#/lib/breakdown.ts";
 import { formatChange, formatPercent } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -31,7 +31,7 @@ import {
 import { LineChip } from "./line-chip.tsx";
 import { Tiles } from "./tiles.tsx";
 
-// A month's breakdown as a chart and a ranked list side by side (DESIGN.md, Charts), never behind a
+// A month's (or a year's) breakdown as a chart and a ranked list side by side (DESIGN.md, Charts), never behind a
 // toggle: on the Overview for income and expenses, in Analytics with a choice of chart. The two are
 // linked: hovering a slice, arc, tile or bubble highlights its row (a subcategory's row, and its
 // category's), and hovering or focusing a row highlights its mark. Beside the donut, a readout
@@ -61,7 +61,7 @@ export function BreakdownBlock({
   steady = false,
   className,
 }: {
-  breakdown: MonthBreakdown;
+  breakdown: Breakdown;
   ledger: Ledger;
   /** The readout's caption when nothing is hovered: "Expenses". */
   title: string;

@@ -1,7 +1,14 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { MagnifyingGlassIcon, PlusIcon, TrayIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import {
+  CalendarCheckIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  TrayIcon,
+  WarningIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useCallback, useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
@@ -10,7 +17,13 @@ import { ChartLegend } from "#/components/charts/chart-legend.tsx";
 import { ChartSwatch } from "#/components/charts/chart-swatch.tsx";
 import { Amount } from "#/components/money/amount.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
-import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
+import {
+  Page,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderControls,
+  PageHeaderTitle,
+} from "#/components/page.tsx";
 import { SpendMeter, spendLevel } from "#/components/spend-meter.tsx";
 import {
   StatCard,
@@ -110,6 +123,15 @@ export function OverviewPage() {
   });
   useHotkey(shortcuts.nextMonth, () => go(1), monthStepOptions);
   const base = state.ledger?.instruments.get(state.ledger.currency);
+  // Year in review is offered around the turn of the year: in December the year ending, in
+  // January the one just ended (DESIGN.md, Year in review)
+  const today = new Date();
+  const reviewYear =
+    today.getMonth() === 11
+      ? today.getFullYear()
+      : today.getMonth() === 0
+        ? today.getFullYear() - 1
+        : null;
 
   return (
     <Page>
@@ -118,6 +140,18 @@ export function OverviewPage() {
         <PageHeaderControls>
           <MonthPicker month={month} first={first} onMonthChange={show} className="max-sm:w-full" />
         </PageHeaderControls>
+        {reviewYear !== null && (
+          <PageHeaderActions>
+            <Button
+              variant="secondary"
+              nativeButton={false}
+              render={<Link to="/review" search={{ year: reviewYear }} />}
+            >
+              <CalendarCheckIcon data-icon="inline-start" />
+              {m.review_link({ year: String(reviewYear) })}
+            </Button>
+          </PageHeaderActions>
+        )}
       </PageHeader>
       {base && state.status === "ready" ? (
         <Month ledger={state.ledger} base={base} month={month} />

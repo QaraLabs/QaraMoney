@@ -78,9 +78,12 @@ function payeeOf(t: Transaction, merchants: ReadonlyMap<string, Merchant>): stri
   return trimmed ? trimmed : null;
 }
 
+/** Inclusive `from`, exclusive `to`. */
+type DayRange = { readonly from: string; readonly to: string };
+
 function itemsOf(
   transactions: readonly Transaction[],
-  range: { readonly from: string; readonly to: string },
+  range: DayRange,
   kind: BreakdownKind,
   grouping: BreakdownGrouping,
   ctx: AnalyticsContext,
@@ -134,7 +137,7 @@ export interface BreakdownChild {
   /** A payee's part of a category split by payee, as first written; null otherwise and for none. */
   readonly payee: string | null;
   readonly total: Money;
-  /** Of the month's total; null when the total is zero. */
+  /** Of the whole total; null when the total is zero. */
   readonly share: number | null;
   /** Of its category's total; null when that is zero. */
   readonly shareOfParent: number | null;
@@ -150,15 +153,15 @@ export interface BreakdownGroup {
   readonly payee: string | null;
   readonly total: Money;
   readonly share: number | null;
-  /** The same group in the month before. */
+  /** The same group in the span before. */
   readonly previous: Money;
   readonly delta: Money;
-  /** Relative change; null when the group had nothing the month before. */
+  /** Relative change; null when the group had nothing the span before. */
   readonly change: number | null;
   /**
-   * Category grouping: the subcategories with anything this month, largest first, then what was
-   * recorded on the category itself (its own id as the key) when there is any. When nothing this
-   * month was on a subcategory, the payees instead, when there are two or more: salary from two
+   * Category grouping: the subcategories with anything in the span, largest first, then what was
+   * recorded on the category itself (its own id as the key) when there is any. When nothing in the
+   * span was on a subcategory, the payees instead, when there are two or more: salary from two
    * employers reads as two lines. Empty when there is neither to split by, and for payees.
    */
   readonly children: readonly BreakdownChild[];
@@ -175,19 +178,24 @@ export interface LargestTransaction {
   readonly rates: RateNote;
 }
 
-export interface MonthBreakdown {
-  readonly month: Month;
+/** One side of a span of days by category or payee, against a span before it (`rangeBreakdown`). */
+export interface Breakdown {
   readonly kind: BreakdownKind;
   readonly grouping: BreakdownGrouping;
   readonly total: Money;
   readonly previous: Money;
   readonly delta: Money;
   readonly change: number | null;
-  /** Groups with anything this month, largest first. */
+  /** Groups with anything in the span, largest first. */
   readonly groups: readonly BreakdownGroup[];
-  /** The month's largest transactions on this side, refunds left out; at most `largestLimit`. */
+  /** The largest transactions on this side, refunds left out; at most `largestLimit`. */
   readonly largest: readonly LargestTransaction[];
   readonly rates: RateNote;
+}
+
+/** A month's breakdown, against the month before. */
+export interface MonthBreakdown extends Breakdown {
+  readonly month: Month;
 }
 
 const groupTotals = (items: readonly Item[], base: number) => {
@@ -207,40 +215,59 @@ const groupTotals = (items: readonly Item[], base: number) => {
   );
 };
 
+interface BreakdownOptions {
+  readonly largestLimit?: number;
+  /** Only what is on categories ZenMoney marks as optional (`isOptional`). */
+  readonly optional?: boolean;
+}
+
 export function monthBreakdown(
   transactions: readonly Transaction[],
   month: Month,
   kind: BreakdownKind,
   grouping: BreakdownGrouping,
   ctx: AnalyticsContext,
-  {
-    largestLimit = 10,
-    optional = false,
-  }: {
-    largestLimit?: number;
-    /** Only what is on categories ZenMoney marks as optional (`isOptional`). */
-    optional?: boolean;
-  } = {},
+  options: BreakdownOptions = {},
 ): MonthBreakdown {
+  const start = ctx.monthStartDay;
+  return {
+    month,
+    ...rangeBreakdown(
+      transactions,
+      monthRange(month, start),
+      monthRange(shiftMonth(month, -1), start),
+      kind,
+      grouping,
+      ctx,
+      options,
+    ),
+  };
+}
+
+/**
+ * The breakdown of the days `range` covers (inclusive `from`, exclusive `to`), each group against
+ * the same group in `previous`: a month against the month before, a year against the year before.
+ */
+export function rangeBreakdown(
+  transactions: readonly Transaction[],
+  range: DayRange,
+  previous: DayRange,
+  kind: BreakdownKind,
+  grouping: BreakdownGrouping,
+  ctx: AnalyticsContext,
+  { largestLimit = 10, optional = false }: BreakdownOptions = {},
+): Breakdown {
   const base = ctx.rates.base;
   const zero: Money = { units: 0, instrument: base };
-  const start = ctx.monthStartDay;
-  const current = itemsOf(transactions, monthRange(month, start), kind, grouping, ctx, optional);
-  const before = itemsOf(
-    transactions,
-    monthRange(shiftMonth(month, -1), start),
-    kind,
-    grouping,
-    ctx,
-    optional,
-  );
+  const current = itemsOf(transactions, range, kind, grouping, ctx, optional);
+  const before = itemsOf(transactions, previous, kind, grouping, ctx, optional);
   const now = groupTotals(current, base);
   const then = groupTotals(before, base);
   const total = sumMoney(
     base,
     current.map((i) => i.valued.money),
   );
-  const previous = sumMoney(
+  const previousTotal = sumMoney(
     base,
     before.map((i) => i.valued.money),
   );
@@ -327,13 +354,12 @@ export function monthBreakdown(
 
   const groups = [...now.keys()].map(group).sort((a, b) => b.total.units - a.total.units);
   return {
-    month,
     kind,
     grouping,
     total,
-    previous,
-    delta: subtractMoney(total, previous),
-    change: change(total, previous),
+    previous: previousTotal,
+    delta: subtractMoney(total, previousTotal),
+    change: change(total, previousTotal),
     groups,
     largest: current
       .filter((i) => !i.refund)
@@ -406,7 +432,7 @@ export interface FoldedGroups {
  * rest in one, so a long tail of small payees does not crowd them. The folded line keeps its groups,
  * so it can open to them. Fewer groups are shown as they are.
  */
-export function foldGroups(b: MonthBreakdown, limit = 8): FoldedGroups {
+export function foldGroups(b: Breakdown, limit = 8): FoldedGroups {
   if (b.groups.length <= limit) return { top: b.groups, rest: null };
   const top = b.groups.slice(0, limit - 1);
   const tail = b.groups.slice(limit - 1);

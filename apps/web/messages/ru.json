@@ -709,5 +709,47 @@
   "tx_column_resize": "Изменить ширину «{column}»",
   "overview_optional": "Необязательные",
   "analytics_optional_only": "Только необязательные",
-  "analytics_optional_expenses": "Необязательные расходы"
+  "analytics_optional_expenses": "Необязательные расходы",
+  "search_key_no": "Без",
+  "search_no_category": "Категории",
+  "nav_review": "Итоги года",
+  "review_year": "Год",
+  "review_link": "Итоги {year} года",
+  "review_earned": "Заработано",
+  "review_spent": "Потрачено",
+  "review_kept": "Осталось",
+  "review_net_worth": "Капитал",
+  "review_vs_year": "{change} против {year} года",
+  "review_vs_days": "{change} против {days}",
+  "review_same_year": "На уровне {year} года",
+  "review_same_days": "На уровне {days}",
+  "review_no_comparison": "Годом ранее ничего не было",
+  "review_worth_end": "На конец года",
+  "review_worth_today": "Сегодня",
+  "review_savings_change": "Сбережения",
+  "review_earned_by_month": "Доходы по месяцам",
+  "review_top_payee": "Больше всего потрачено",
+  "review_top_payee_spent": "Потрачено",
+  "review_purchases": "Покупок",
+  "review_average_receipt": "Средний чек",
+  "review_payee_transactions": "Показать операции",
+  "review_no_payee": "Ни в одном расходе за год не указан получатель",
+  "review_largest": "Самые крупные покупки",
+  "review_nothing_spent": "За год ничего не потрачено",
+  "review_uncategorised": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} операция без категории",
+        "countPlural=few": "{count} операции без категории",
+        "countPlural=many": "{count} операций без категории",
+        "countPlural=*": "{count} операции без категории"
+      }
+    }
+  ],
+  "review_uncategorised_detail": "В итогах они идут как «Без категории». Укажите категорию, чтобы было видно, на что ушли эти деньги.",
+  "review_uncategorised_show": "Показать",
+  "review_nothing": "За {year} год ничего не записано",
+  "review_nothing_detail": "Выберите другой год или добавьте операции за этот."
 }

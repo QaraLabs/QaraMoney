@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   amountInputText,
+  averageMoney,
   change,
   convert,
   convertAtRate,
@@ -120,6 +121,11 @@ describe("totals and ratios", () => {
     expect(change(money(-50, KZT), money(-100, KZT))).toBeCloseTo(0.5);
     expect(change(money(1, KZT), money(0, KZT))).toBeNull();
     expect(() => ratio(money(1, USD), money(1, KZT))).toThrow(CurrencyMismatchError);
+  });
+
+  it("shares a total evenly to the unit, and has no average of nothing", () => {
+    expect(averageMoney(money(100, KZT), 3)).toEqual({ units: 333_333, instrument: KZT });
+    expect(averageMoney(money(100, KZT), 0)).toBeNull();
   });
 });
 

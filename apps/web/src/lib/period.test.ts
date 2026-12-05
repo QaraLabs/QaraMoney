@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod/mini";
 
+import { monthSchema } from "./month";
 import {
   formatDateRange,
+  monthToSearch,
   periodFromSearch,
   periodSearchSchema,
   periodToSearch,
@@ -89,6 +91,14 @@ describe("picked days", () => {
       from: first,
       to: "2024-05-11",
     });
+  });
+});
+
+describe("a month as days", () => {
+  it("names the month's first and last day, by the user's month start", () => {
+    const december = monthSchema.parse("2026-12");
+    expect(monthToSearch(december, 1)).toEqual({ from: "2026-12-01", to: "2026-12-31" });
+    expect(monthToSearch(december, 25)).toEqual({ from: "2026-12-25", to: "2027-01-24" });
   });
 });
 

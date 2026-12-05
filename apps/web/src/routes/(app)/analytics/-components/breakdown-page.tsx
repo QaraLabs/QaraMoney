@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { useFirstMonth } from "#/hooks/use-first-month.ts";
 import { Page, PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -74,7 +75,11 @@ function BreakdownControls() {
   const month = search.month ?? now;
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });
-  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)), monthStepOptions);
+  const first = useFirstMonth();
+  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)), {
+    ...monthStepOptions,
+    enabled: first === undefined || month > first,
+  });
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)), monthStepOptions);
 
   return (
@@ -107,7 +112,7 @@ function BreakdownControls() {
             {m.analytics_optional_only()}
           </Toggle>
         )}
-        <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+        <MonthPicker month={month} first={first} onMonthChange={show} className="max-sm:w-full" />
       </PageHeaderControls>
     </>
   );

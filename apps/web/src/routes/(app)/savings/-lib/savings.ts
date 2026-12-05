@@ -1,4 +1,4 @@
-import { balanceHistory, categoryOf, isSavingsAccount } from "#/lib/ledger.ts";
+import { balanceHistory, categoryOf, firstDatedDay, isSavingsAccount } from "#/lib/ledger.ts";
 import {
   change,
   negate,
@@ -194,18 +194,18 @@ export function classify(input: SavingsInput): {
 export const savingsDates = (period: Period): string[] =>
   sampleDates(shiftDate(period.from, -1), shiftDate(period.to, -1));
 
-/** The first day anything touched the set: where All starts (`resolvePeriod`); null when nothing did. */
+/**
+ * The first day anything touched the set: where All starts (`resolvePeriod`); null when nothing did. Opening
+ * amounts entered as undated rows (`UNDATED`) are in the opening balance, not on a day of their own.
+ */
 export function firstSavingsDate(
   transactions: readonly Transaction[],
   savingsIds: ReadonlySet<string>,
 ): string | null {
-  let first: string | null = null;
-  for (const t of transactions) {
-    if (t.deleted) continue;
-    if (!savingsIds.has(t.incomeAccount ?? "") && !savingsIds.has(t.outcomeAccount ?? "")) continue;
-    if (first === null || t.date < first) first = t.date;
-  }
-  return first;
+  return firstDatedDay(
+    transactions,
+    (t) => savingsIds.has(t.incomeAccount ?? "") || savingsIds.has(t.outcomeAccount ?? ""),
+  );
 }
 
 // ---- series ----

@@ -1,4 +1,4 @@
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, XIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useSelector } from "@tanstack/react-store";
 import { cn } from "cn";
 import { useRef, useState } from "react";
@@ -20,9 +20,10 @@ import { m } from "#/shared/i18n/messages.js";
 // wide as the locale's longest month name, so stepping through months never moves the arrows;
 // given a wider box (`w-full` on a phone) the name takes the room between them. The name opens a picker to jump straight
 // to any month: a year stepper over the twelve months, the current month ringed, the chosen one
-// filled, and "This month" at the foot. Every month can be picked, with data or without. The
-// screen owns the month (a URL search param) and the `[` `]` shortcuts. Where the month is a
-// filter that can be dropped (Transactions), `onClear` adds a remove button at the pill's end.
+// filled, and "This month" at the foot. Every month from `first` on can be picked, with data or
+// without: `first` is the month of the oldest transaction, and the step back and the months before
+// it are disabled, as nothing is there. The screen owns the month (a URL search param) and the
+// `←` `→` shortcuts, which it stops at `first` too.
 //
 //   <MonthPicker month={month} onMonthChange={(month) => navigate({ search: … })} />
 
@@ -37,14 +38,13 @@ const sameYear = (month: Month): Month[] =>
 function MonthPicker({
   month,
   onMonthChange,
-  onClear,
-  clearLabel,
+  first,
   className,
 }: {
   month: Month;
   onMonthChange: (month: Month) => void;
-  onClear?: () => void;
-  clearLabel?: string;
+  /** The earliest month to step or jump to; none while unknown. */
+  first?: Month | undefined;
   className?: string;
 }) {
   const locale = useSelector(localeAtom);
@@ -70,6 +70,7 @@ function MonthPicker({
               variant="quiet"
               size="icon-sm"
               aria-label={m.ui_previous_month()}
+              disabled={first !== undefined && month <= first}
               onClick={() => onMonthChange(shiftMonth(month, -1))}
             />
           }
@@ -111,6 +112,7 @@ function MonthPicker({
         <PopoverContent align="center" initialFocus={chosen} className="w-80 gap-3 p-3">
           <MonthGrid
             month={month}
+            first={first}
             chosenRef={chosen}
             onPick={(picked) => {
               onMonthChange(picked);
@@ -137,11 +139,6 @@ function MonthPicker({
           <ShortcutKeys keys={caps(shortcuts.nextMonth)} />
         </TooltipContent>
       </Tooltip>
-      {onClear && (
-        <Button variant="quiet" size="icon-sm" aria-label={clearLabel} onClick={onClear}>
-          <XIcon />
-        </Button>
-      )}
     </div>
   );
 }
@@ -150,10 +147,12 @@ function MonthPicker({
 // through the grid (left and right by one, up and down by a row), Enter or Space picks.
 function MonthGrid({
   month,
+  first,
   chosenRef,
   onPick,
 }: {
   month: Month;
+  first: Month | undefined;
   chosenRef: React.Ref<HTMLButtonElement>;
   onPick: (month: Month) => void;
 }) {
@@ -187,6 +186,7 @@ function MonthGrid({
           variant="quiet"
           size="icon-sm"
           aria-label={m.month_picker_previous_year()}
+          disabled={first !== undefined && year <= Number(first.slice(0, 4))}
           onClick={() => setYear((y) => y - 1)}
         >
           <CaretLeftIcon />
@@ -219,6 +219,7 @@ function MonthGrid({
           <ToggleGroupItem
             key={value}
             value={value}
+            disabled={first !== undefined && value < first}
             ref={value === month ? chosenRef : undefined}
             aria-current={value === today ? "date" : undefined}
             aria-label={formatMonth(value, locale)}

@@ -13,7 +13,6 @@ import { useMemo, useState } from "react";
 
 import { ScrollRow } from "#/components/scroll-row.tsx";
 import { FilterChip, FilterChipLabel, FilterChipRemove } from "#/components/filter-chip.tsx";
-import { MonthPicker } from "#/components/month-picker.tsx";
 import {
   Page,
   PageHeader,
@@ -21,6 +20,7 @@ import {
   PageHeaderTitle,
   PageToolbar,
 } from "#/components/page.tsx";
+import { PeriodPicker } from "#/components/period-picker.tsx";
 import { ShortcutKeys } from "#/components/shortcut-keys.tsx";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -41,19 +41,23 @@ import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { transactionsView } from "#/lib/device-preferences.ts";
-import { formatMonthInText } from "#/lib/format-date.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
-import { localeAtom } from "#/lib/locale.ts";
-import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
-import { monthStepOptions, shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { firstDatedDay } from "#/lib/ledger.ts";
+import { isoDate } from "#/lib/month.ts";
+import { periodFromSearch, periodToSearch } from "#/lib/period.ts";
+import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
-import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
 import { tickRows } from "../-lib/selection.ts";
+import {
+  TRANSACTIONS_DEFAULT_PERIOD,
+  TRANSACTIONS_PRESETS,
+  transactionsRange,
+} from "../-lib/view.ts";
 import { BulkEditDialog } from "./bulk-edit-dialog.tsx";
 import { MergeDialog } from "./merge-dialog.tsx";
 import { EntryPane } from "./entry-pane.tsx";
@@ -96,36 +100,47 @@ export function TransactionsPage() {
   );
 }
 
+/**
+ * The period the URL asks for and the dates the list is cut to (`transactionsRange`). All time is
+ * no cut at all, so rows dated ahead and the undated opening amounts are listed too.
+ */
+function usePeriod() {
+  const search = route.useSearch();
+  const today = isoDate(new Date());
+  const period = periodFromSearch(search, {
+    presets: TRANSACTIONS_PRESETS,
+    fallback: TRANSACTIONS_DEFAULT_PERIOD,
+    today,
+  });
+  const transactions = useTransactions().data;
+  // where the calendar starts
+  const first = useMemo(() => firstDatedDay(transactions ?? []), [transactions]);
+  const range = transactionsRange(period, { today, first });
+  return { period, range, first, today, filter: period === "all" ? {} : range };
+}
+
 function Header() {
-  const { month: chosen } = route.useSearch();
   const navigate = route.useNavigate();
-  const month = chosen ?? currentMonth(useMonthStartDay());
+  const { period, range, first, today } = usePeriod();
 
   return (
     <PageHeader>
       <PageHeaderTitle>{m.nav_transactions()}</PageHeaderTitle>
-      {/* the month sits where every screen keeps its period; on a phone it takes its own row */}
+      {/* the period sits where every screen keeps its own; on a phone it takes its own row */}
       <PageHeaderControls>
-        {month === "all" ? (
-          <Button
-            variant="outline"
-            className="max-sm:w-full"
-            onClick={() => void navigate({ search: (prev) => ({ ...prev, month: undefined }) })}
-          >
-            <PlusIcon data-icon="inline-start" />
-            {m.tx_filter_month()}
-          </Button>
-        ) : (
-          <MonthPicker
-            month={month}
-            onMonthChange={(next) =>
-              void navigate({ search: (prev) => ({ ...prev, month: next }) })
-            }
-            className="max-sm:w-full"
-            clearLabel={m.tx_filter_remove_month()}
-            onClear={() => void navigate({ search: (prev) => ({ ...prev, month: "all" }) })}
-          />
-        )}
+        <PeriodPicker
+          period={period}
+          range={range}
+          presets={TRANSACTIONS_PRESETS}
+          first={first}
+          today={today}
+          onPeriodChange={(next) =>
+            void navigate({
+              search: (prev) => ({ ...prev, ...periodToSearch(next, TRANSACTIONS_DEFAULT_PERIOD) }),
+            })
+          }
+          className="max-sm:w-full"
+        />
       </PageHeaderControls>
     </PageHeader>
   );
@@ -190,11 +205,8 @@ function NewTransaction() {
 function Ledgered({ ledger }: { ledger: Ledger }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const locale = useSelector(localeAtom);
-  const startDay = ledger.user.monthStartDay;
-  const month = search.month ?? currentMonth(startDay);
-  const range = month === "all" ? {} : monthRange(month, startDay);
-  const all = useTransactions({ account: search.account, ...range }).data;
+  const { period, filter } = usePeriod();
+  const all = useTransactions({ account: search.account, ...filter }).data;
 
   const context = useMemo(
     () => ({
@@ -217,21 +229,8 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const wide = useMediaQuery("(min-width: 1280px)");
   const advanced = view === "advanced" && wide;
 
-  const show = (next: Month) => void navigate({ search: (prev) => ({ ...prev, month: next }) });
-  const moveMonth = (count: number) => {
-    if (month !== "all") show(shiftMonth(month, count));
-  };
-  useHotkey(shortcuts.previousMonth, () => moveMonth(-1), {
-    ...monthStepOptions,
-    enabled: month !== "all",
-  });
-  useHotkey(shortcuts.nextMonth, () => moveMonth(1), {
-    ...monthStepOptions,
-    enabled: month !== "all",
-  });
-
   // Ticked rows, for merging. Only the shown ones count, in list order, so a row that a search or
-  // another month hides is never merged unseen.
+  // another period hides is never merged unseen.
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const selected = useMemo(() => shown.filter((t) => ticked.has(t.id)), [shown, ticked]);
   const selection = useMemo(() => new Set(selected.map((t) => t.id)), [selected]);
@@ -356,13 +355,15 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
                 <EmptyTitle>
                   {search.q
                     ? m.tx_empty_search_title({ query: search.q })
-                    : month === "all"
+                    : period === "all"
                       ? m.tx_empty_all_title()
-                      : m.tx_empty_month_title({ month: formatMonthInText(month, locale) })}
+                      : m.tx_empty_period_title()}
                 </EmptyTitle>
-                <EmptyDescription>
-                  {search.q ? m.tx_empty_search_description() : m.tx_empty_description()}
-                </EmptyDescription>
+                {(search.q || period !== "all") && (
+                  <EmptyDescription>
+                    {search.q ? m.tx_empty_search_description() : m.tx_empty_period_description()}
+                  </EmptyDescription>
+                )}
               </EmptyHeader>
               <EmptyContent>
                 {search.q ? (

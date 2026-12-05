@@ -6,6 +6,7 @@ import { TransactionRow } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { LargestTransaction } from "#/lib/breakdown.ts";
 import type { Month } from "#/lib/month.ts";
+import { monthToSearch } from "#/lib/period.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
@@ -34,6 +35,8 @@ export function Largest({
   ledger: Ledger;
   className?: string;
 }) {
+  // the month on Transactions, as its days
+  const period = monthToSearch(month, ledger.user.monthStartDay);
   return (
     <Card className={className}>
       <CardHeader>
@@ -59,7 +62,7 @@ export function Largest({
                         <TransactionRow
                           transaction={t}
                           ledger={ledger}
-                          render={<Link to="/transactions" search={{ month, open: l.id }} />}
+                          render={<Link to="/transactions" search={{ ...period, open: l.id }} />}
                         />
                       </li>
                     )
@@ -71,7 +74,7 @@ export function Largest({
               variant="quiet"
               size="sm"
               className="mt-1 self-start sm:hidden"
-              render={<Link to="/transactions" search={{ month }} />}
+              render={<Link to="/transactions" search={period} />}
               nativeButton={false}
             >
               {m.overview_all_count({ count: monthCount })}

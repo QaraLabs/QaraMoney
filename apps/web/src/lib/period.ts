@@ -1,7 +1,7 @@
 import { z } from "zod/mini";
 
 import { dateLocale } from "./format-date.ts";
-import { dateOf, monthOf, monthRange, shiftMonth } from "./month.ts";
+import { dateOf, monthOf, monthRange, shiftMonth, type Month } from "./month.ts";
 import { shiftDate } from "./rates.ts";
 
 // The span a screen covers (Savings, Trends): a named preset, or days the reader picked. A period
@@ -90,6 +90,12 @@ export function periodToSearch(
 ): { period: PeriodPreset | undefined; from: string | undefined; to: string | undefined } {
   if (!isPreset(period)) return { period: undefined, from: period.first, to: period.last };
   return { period: period === fallback ? undefined : period, from: undefined, to: undefined };
+}
+
+/** The search params that show one month as its days, for a link from a screen that goes by month. */
+export function monthToSearch(month: Month, startDay: number): { from: string; to: string } {
+  const { first, last } = rangeDays(monthRange(month, startDay));
+  return { from: first, to: last };
 }
 
 /** The same day `months` months earlier, the day clamped to that month's length (Mar 31 → Feb 28). */

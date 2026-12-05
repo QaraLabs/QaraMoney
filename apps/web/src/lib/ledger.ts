@@ -200,6 +200,32 @@ export function balanceEffect(t: Transaction, accountId: string): number {
 }
 
 /**
+ * The date of a row that has none: the Unix epoch's first day. It is how an opening amount is kept
+ * in ZenMoney where `startBalance` cannot hold it (a deposit's or a loan's starting sum is a row on
+ * the account itself, dated here). Such a row is part of every balance and belongs to no day.
+ */
+export const UNDATED = "1970-01-01";
+
+export const isUndated = (t: Pick<Transaction, "date">): boolean => t.date <= UNDATED;
+
+/**
+ * The first day anything happened, where "All time" opens and a period calendar starts: the oldest
+ * dated live row among those `touches` lets through, or null when there is none. Undated rows are
+ * opening amounts, not a day to start from.
+ */
+export function firstDatedDay(
+  transactions: Iterable<Transaction>,
+  touches: (t: Transaction) => boolean = () => true,
+): string | null {
+  let first: string | null = null;
+  for (const t of transactions) {
+    if (t.deleted || isUndated(t) || !touches(t)) continue;
+    if (first === null || t.date < first) first = t.date;
+  }
+  return first;
+}
+
+/**
  * Native balances at the end of each of `dates` (ascending 'YYYY-MM-DD'), aligned with them, per account.
  *
  * ZenMoney keeps no balance history, only today's server-computed `balance`, which counts every live transaction,

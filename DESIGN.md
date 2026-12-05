@@ -178,7 +178,8 @@ Three zones, left to right:
   negative. The name never truncates: where the total does not fit
   beside it (a narrow sheet), the total takes a line of its own under it, on the same edge. Debts
   shows owed to me / I owe in its header, and under "Owe me" and "I owe" sub-headings one row per
-  person with the plain name and the amount. Each row marks the account in a 32px slot: the
+  person with the plain name and the amount; a person's row opens Transactions on their debt rows
+  over all time (`type:debt payee:Name`). Each row marks the account in a 32px slot: the
   bank's logo when ZenMoney has one for the account's company (ZenMoney's artwork, used with its
   permission), drawn bare at its own shape and 28px, with no circle or backing behind
   it and nothing cut away (on the dark surface the few near-black logos take a fine light
@@ -523,7 +524,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   theme on the right, each a compact quiet select (`variant="quiet"`, no border, muted ink until
   hovered or open) showing its icon and the current choice. Settings keeps the segmented controls.
 - **Chip filter.** Removable chips, one control tall, on `surface-raised` above a list; each
-  maps to a URL search param. On Transactions the search leads the filters' line (the month is in
+  maps to a URL search param. On Transactions the search leads the filters' line (the period is in
   the page header, as on every screen), then the chips, then Summary and New at its end; the line
   does not wrap (a line that does not fit scrolls sideways), so a chip coming or going, or a pane
   opening, never moves the list. The totals are not a line over the list: each day's heading
@@ -542,7 +543,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   is the `q` param, so a filtered list is a link. Transactions and the Overview's list use it; `/`
   focuses it, Esc closes the list, then clears, then leaves the field. Right-clicking a row in
   Transactions opens its menu: Duplicate, then a search for its payee, its category and each of its
-  accounts, which replaces the query and keeps the month.
+  accounts, which replaces the query and keeps the period.
 - **Summary pane.** Summary (a chart toggle beside New) opens the pane the editor uses, when no
   transaction is open: how many transactions and over which days, income minus expenses, then
   income, expenses, transfers and debts apart, then expenses by category as one bar of shares
@@ -562,17 +563,25 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
 - **Month picker.** The month a screen shows, as one outlined control: previous and next month on its
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
-  month can be picked, with data or without, and arrows move through the grid. It writes the same
-  `month` search param as the arrows and `←` `→`. On Transactions it is a filter and ends with a
-  remove button that shows every month.
-- **Period picker.** The span Savings and Trends cover, as one outlined control in the page header
+  month from the first one with a transaction can be picked, with data or without, and arrows
+  move through the grid. Before that first month there is nothing to show, so the step back, the
+  months before it and `←` are disabled there. It writes the same `month` search param as the
+  arrows and `←` `→`.
+- **Period picker.** The span Savings, Trends and Transactions cover, as one outlined control in the page header
   naming it ("Past 12 months", "1 Jan – 30 Jun 2026") with a calendar icon, at least as wide as
   the longest preset so switching presets moves nothing. It opens the screen's presets in a list
   beside a range calendar (two months from `lg`, one below; a sheet from the bottom on a phone,
   the presets in two columns over the month): a preset applies at once; on the calendar the first press
   picks the first day and the second the last, which applies. The calendar offers the first date
   with data to today, Monday first. The chosen preset is pressed, a picked range shows as Custom.
-  The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included.
+  The URL says `period=1y` or `from=2026-01-01&to=2026-06-30`, both days included. Transactions
+  opens on all time, so a search, an account or a person's debts shows its whole history; a link
+  from a screen that goes by month ("All transactions" on the Overview) opens that month as its
+  days.
+- **Rows without a date.** A transaction dated 1 January 1970 has no date: it is how an opening
+  amount of a deposit or a loan is kept. It is part of every balance and of no day, so "All time"
+  opens on the first dated transaction, no chart starts in 1970, and the list heads such rows
+  "Opening balances".
 - **Editor.** Compact, one column. Its head is the title ("New transaction", "Edit
   transaction"). The form's first field is the kind, a full-width segmented control, so changing
   it is one press: Expense, Income, Transfer, Debt. Debt is ZenMoney's two

@@ -6,6 +6,7 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import {
   balanceHistory,
   categorySide,
+  firstDatedDay,
   flowOf,
   flowsOf,
   movementOf,
@@ -153,5 +154,19 @@ describe("balance history", () => {
     expect(history.get(A.card)?.map((m) => m.units / 10_000)).toEqual([1350, 1250, 950, 1000]);
     expect(history.get(A.usdCard)?.map((m) => m.units / 10_000)).toEqual([14, 14, 20, 20]);
     expect(history.get(A.usdCard)?.[0]?.instrument).toBe(USD);
+  });
+});
+
+describe("the first dated day", () => {
+  it("skips opening amounts dated at the epoch, and deleted rows", () => {
+    const rows = [
+      { ...income(A.deposit, 500), date: "1970-01-01" },
+      { ...expense(A.card, 10), date: "2024-03-02", deleted: true },
+      { ...expense(A.card, 10), date: "2024-05-07" },
+      { ...income(A.deposit, 20), date: "2025-01-15" },
+    ];
+    expect(firstDatedDay(rows)).toBe("2024-05-07");
+    expect(firstDatedDay(rows, (t) => t.incomeAccount === A.deposit)).toBe("2025-01-15");
+    expect(firstDatedDay(rows.slice(0, 2))).toBeNull();
   });
 });

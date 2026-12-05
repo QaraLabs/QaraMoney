@@ -141,12 +141,11 @@ export function BreakdownBlock({
           ) : (
             // The readout beside the ring, not in its hole: a total of seven figures and a long
             // name do not fit in a hole, and beside it they need not shrink. It is at least as
-            // wide as a large total, so hovering from line to line moves nothing.
+            // wide as a large total, so hovering from line to line moves nothing. When the column
+            // has no room for both, the readout wraps under the ring instead of pushing it out of
+            // the card (centred, it would spill past both edges).
             <div
-              className={cn(
-                "flex items-center gap-6 max-[400px]:flex-col max-[400px]:items-start",
-                steady && "@3xl:justify-center",
-              )}
+              className={cn("flex flex-wrap items-center gap-6", steady && "@3xl:justify-center")}
             >
               <div className="shrink-0" style={{ width: donutSize, height: donutSize }}>
                 <Donut

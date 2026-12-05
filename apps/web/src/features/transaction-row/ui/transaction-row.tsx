@@ -44,6 +44,7 @@ export function TransactionRow({ transaction: t, ledger, ...props }: Transaction
   }
   if (t.comment) detail.push(t.comment);
 
+  const description = detail.filter(Boolean).join(" · ");
   const amount = shownAmount(t, movement);
   const counter = counterAmount(t, movement);
   const paid = originalAmount(t, movement);
@@ -52,8 +53,9 @@ export function TransactionRow({ transaction: t, ledger, ...props }: Transaction
     <Row data-id={t.id} {...props}>
       <CategoryChip movement={movement} category={category} tagsById={ledger.tagsById} />
       <RowContent>
-        <RowTitle>{title}</RowTitle>
-        <RowDescription>{detail.filter(Boolean).join(" · ")}</RowDescription>
+        {/* both truncate in a narrow card; a pointer reads the rest on hover, a tap opens it all */}
+        <RowTitle title={title}>{title}</RowTitle>
+        <RowDescription title={description}>{description}</RowDescription>
       </RowContent>
       <RowTrailing>
         <Amount

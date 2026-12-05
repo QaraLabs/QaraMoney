@@ -38,11 +38,17 @@ export const shortcuts = {
   select: "X",
   // ticks every row from the last one ticked to the current one
   selectRange: "Shift+X",
-  previousMonth: "[",
-  nextMonth: "]",
-  // flips Breakdown and the budget between expenses and income; the key after `[` and `]`
-  switchKind: "\\",
+  previousMonth: "ArrowLeft",
+  nextMonth: "ArrowRight",
+  // flips Breakdown and the budget between expenses and income; those screens have no search, so
+  // `/` is free there
+  switchKind: "/",
 } as const;
+
+// Options for the month (and year) steps. A focused control that moves with the arrow keys keeps
+// them: ARIA widgets and fields are left alone by default, and a chart, which only prevents the
+// key it moves its focus with, is skipped here.
+export const monthStepOptions = { ignoreDefaultPrevented: true } as const;
 
 export type Shortcut = (typeof shortcuts)[keyof typeof shortcuts];
 

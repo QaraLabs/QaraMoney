@@ -12,7 +12,7 @@ import { Toggle } from "#/components/ui/toggle.tsx";
 import { syncErrorMessage } from "#/features/sync-status/index.ts";
 import { useLedger } from "#/hooks/use-ledger.ts";
 import { currentMonth, shiftMonth, type Month } from "#/lib/month.ts";
-import { shortcuts } from "#/lib/shortcuts.ts";
+import { monthStepOptions, shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
 import { m } from "#/shared/i18n/messages.js";
@@ -74,8 +74,8 @@ function BreakdownControls() {
   const month = search.month ?? now;
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });
-  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)));
-  useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)));
+  useHotkey(shortcuts.previousMonth, () => show(shiftMonth(month, -1)), monthStepOptions);
+  useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)), monthStepOptions);
 
   return (
     <>

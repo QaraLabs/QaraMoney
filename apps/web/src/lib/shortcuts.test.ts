@@ -22,8 +22,12 @@ describe("shortcuts", () => {
     ]);
   });
 
-  it("gives every action its own keys", () => {
-    const all = Object.values(shortcuts);
+  it("gives every action its own keys, `/` aside", () => {
+    // `/` searches Overview, Transactions and Payees and switches the kind on Breakdown and Plan,
+    // screens that never show both
+    const { switchKind, ...rest } = shortcuts;
+    expect(switchKind).toBe(shortcuts.search);
+    const all = Object.values(rest);
     expect(new Set(all).size).toBe(all.length);
   });
 

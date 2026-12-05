@@ -290,7 +290,7 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
 - **Adjusting the view replaces.** Search text, the chart type and grouping, income or expenses,
   the period, the display currency, the growth split: Back leaves the screen in one step.
 - **The month and the account filter push.** Back undoes "show me this account" or "go to
-  October". Month steps less than 1.5 seconds apart (holding `[`, clicking through the year)
+  October". Month steps less than 1.5 seconds apart (holding `←`, clicking through the year)
   make one entry, so paging through months never fills the history; a month picked after a
   pause is its own entry. Returning to the entry before (the month or the filter you came from)
   steps back instead of adding a copy.
@@ -558,7 +558,7 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   ends, the month's name between them. The name opens a picker: a year stepper over a grid of the
   twelve months, the current month ringed, the chosen one filled, "This month" at the foot; every
   month can be picked, with data or without, and arrows move through the grid. It writes the same
-  `month` search param as the arrows and `[` `]`. On Transactions it is a filter and ends with a
+  `month` search param as the arrows and `←` `→`. On Transactions it is a filter and ends with a
   remove button that shows every month.
 - **Period picker.** The span Savings and Trends cover, as one outlined control in the page header
   naming it ("Past 12 months", "1 Jan – 30 Jun 2026") with a calendar icon, at least as wide as
@@ -632,8 +632,8 @@ tooltip itself is inverted ink, the label in the page colour (16.8:1 dark, 17.1:
   touch-first device. `⌘K`
   menu; `⌥1` Overview, `⌥2` Transactions, `⌥3` Plan, `⌥4` Breakdown, `⌥5` Savings,
   `⌥6` Trends (Alt and the digit on Windows and Linux), in the rail's order and named in each rail tooltip, the menu and
-  Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `X` ticks a row and `⇧X` a range, `[`
-  `]` previous and next month, `\` switches between expenses and income on Breakdown and the budget, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or
+  Settings; `N` new transaction, `/` search, `J` `K` move through a list and `Enter` opens, `X` ticks a row and `⇧X` a range, `←`
+  `→` previous and next month (unless a focused control such as a chart moves with them), `/` switches between expenses and income on Breakdown and the budget, `⇧A` `⇧H` `⇧D` `⇧L` hide cards and accounts, savings, debts or
   loans, `⌘B` accounts panel, `⌘↵` save, `Esc` close.
   Single-key shortcuts can be turned off in Settings; the screens' shortcuts stay on.
   - Why Option or Alt and a digit: `⌘`/Ctrl and a digit switch browser tabs in Chrome, Safari,
@@ -953,7 +953,7 @@ budget's side is the third.
   at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's
   unlocked plan: the month's planned operations in that category, shown as the placeholder. Over
   the plan, the figure turns negative.
-- **Year.** The year's budget as one table, the year stepped in the title row (`year`, `[` `]`).
+- **Year.** The year's budget as one table, the year stepped in the title row (`year`, `←` `→`).
   Income, then expenses, each a total row that folds its categories away, and income less
   expenses at the foot; the twelve months across. A month up to this one has Plan, Actual and
   Left; a month ahead has Plan only. Left shows only against a plan: what is left of it in

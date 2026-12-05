@@ -45,7 +45,7 @@ import { formatMonthInText } from "#/lib/format-date.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
-import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { monthStepOptions, shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
@@ -221,8 +221,14 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const moveMonth = (count: number) => {
     if (month !== "all") show(shiftMonth(month, count));
   };
-  useHotkey(shortcuts.previousMonth, () => moveMonth(-1), { enabled: month !== "all" });
-  useHotkey(shortcuts.nextMonth, () => moveMonth(1), { enabled: month !== "all" });
+  useHotkey(shortcuts.previousMonth, () => moveMonth(-1), {
+    ...monthStepOptions,
+    enabled: month !== "all",
+  });
+  useHotkey(shortcuts.nextMonth, () => moveMonth(1), {
+    ...monthStepOptions,
+    enabled: month !== "all",
+  });
 
   // Ticked rows, for merging. Only the shown ones count, in list order, so a row that a search or
   // another month hides is never merged unseen.

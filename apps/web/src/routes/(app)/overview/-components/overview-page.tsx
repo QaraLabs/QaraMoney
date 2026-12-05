@@ -56,7 +56,7 @@ import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
 import { eachDay, shiftDate } from "#/lib/rates.ts";
-import { shortcuts } from "#/lib/shortcuts.ts";
+import { monthStepOptions, shortcuts } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { useRateTable } from "#/shared/api/rates/queries.ts";
@@ -83,8 +83,8 @@ export function OverviewPage() {
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next, day: undefined, to: undefined }) });
   const go = (count: number) => show(shiftMonth(month, count));
-  useHotkey(shortcuts.previousMonth, () => go(-1));
-  useHotkey(shortcuts.nextMonth, () => go(1));
+  useHotkey(shortcuts.previousMonth, () => go(-1), monthStepOptions);
+  useHotkey(shortcuts.nextMonth, () => go(1), monthStepOptions);
   const base = state.ledger?.instruments.get(state.ledger.currency);
 
   return (

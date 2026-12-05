@@ -36,7 +36,14 @@ import { monthBreakdown, type BreakdownKind } from "#/lib/breakdown.ts";
 import { categoryColor } from "#/lib/category.ts";
 import { dateLocale, formatMonth } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
-import { currentMonth, isoDate, monthSchema, shiftMonth, type Month } from "#/lib/month.ts";
+import {
+  currentMonth,
+  isoDate,
+  monthRange,
+  monthSchema,
+  shiftMonth,
+  type Month,
+} from "#/lib/month.ts";
 import { useBudgets, useSaveBudget } from "#/shared/api/zenmoney/budgets.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
@@ -141,14 +148,18 @@ export function BudgetTable({
   year: number;
 }) {
   const today = isoDate(new Date());
-  const now = currentMonth();
+  const startDay = ledger.user.monthStartDay;
+  const now = currentMonth(startDay);
   const first = monthSchema.parse(`${year}-01`);
   const december = monthSchema.parse(`${year}-12`);
   // actuals up to this month; a year ahead has none
   const last = now < first ? first : now < december ? now : december;
   const { transactions, ctx } = useAnalyticsData(ledger, base, first, last, today);
   const budgets = useBudgets(first, december).data;
-  const markers = useReminderMarkers({ from: `${year}-01-01`, to: `${year + 1}-01-01` }).data;
+  const markers = useReminderMarkers({
+    from: monthRange(first, startDay).from,
+    to: monthRange(december, startDay).to,
+  }).data;
   const [collapsed, setCollapsed] = useState<ReadonlySet<BreakdownKind>>(new Set());
 
   const view = useMemo(
@@ -156,6 +167,7 @@ export function BudgetTable({
       transactions && budgets && markers
         ? budgetYear({
             year,
+            monthStartDay: startDay,
             currency: ledger.currency,
             rates: ledger.instruments,
             tags: ledger.tags,
@@ -167,7 +179,7 @@ export function BudgetTable({
               month > now ? undefined : monthBreakdown(transactions, month, kind, "category", ctx),
           })
         : undefined,
-    [transactions, budgets, markers, year, now, ledger, ctx],
+    [transactions, budgets, markers, year, startDay, now, ledger, ctx],
   );
   const rows = useMemo(() => (view ? rowsOf(view, collapsed) : NO_ROWS), [view, collapsed]);
   const columns = useMemo(() => columnsFor(year, now), [year, now]);

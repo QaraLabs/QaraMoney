@@ -12,6 +12,7 @@ import { dateLocale, formatMonth } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, monthSchema, shiftMonth, type Month } from "#/lib/month.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
+import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The month a screen shows (DESIGN.md, Month picker): an outlined pill with the previous and next
@@ -157,7 +158,7 @@ function MonthGrid({
   onPick: (month: Month) => void;
 }) {
   const locale = useSelector(localeAtom);
-  const today = currentMonth();
+  const today = currentMonth(useMonthStartDay());
   const [year, setYear] = useState(() => Number(month.slice(0, 4)));
   const months = Array.from({ length: 12 }, (_, index) =>
     monthSchema.parse(`${year}-${String(index + 1).padStart(2, "0")}`),

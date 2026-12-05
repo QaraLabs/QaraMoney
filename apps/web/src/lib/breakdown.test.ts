@@ -10,6 +10,7 @@ import { buildRateTable } from "./rates.ts";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const ctx: AnalyticsContext = {
+  monthStartDay: 1,
   accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
   tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
   merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { currentMonth, isMonth, monthRange, monthSchema, shiftMonth } from "./month";
+import { currentMonth, isMonth, monthOf, monthRange, monthSchema, shiftMonth } from "./month";
 
 const month = (value: string) => monthSchema.parse(value);
 
@@ -24,7 +24,17 @@ describe("months", () => {
   });
 
   it("reads the local calendar month", () => {
-    expect(currentMonth(new Date(2026, 11, 31, 23, 59))).toBe("2026-12");
+    expect(currentMonth(1, new Date(2026, 11, 31, 23, 59))).toBe("2026-12");
+  });
+
+  it("starts each month on the user's start day", () => {
+    expect(monthRange(month("2026-12"), 25)).toEqual({ from: "2026-12-25", to: "2027-01-25" });
+    // a start day past a month's length opens that month on its last day
+    expect(monthRange(month("2026-01"), 31)).toEqual({ from: "2026-01-31", to: "2026-02-28" });
+    expect(monthOf("2026-12-24", 25)).toBe("2026-11");
+    expect(monthOf("2026-12-25", 25)).toBe("2026-12");
+    expect(monthOf("2026-02-28", 31)).toBe("2026-02");
+    expect(currentMonth(25, new Date(2027, 0, 3, 12))).toBe("2026-12");
   });
 
   it("accepts only real months", () => {

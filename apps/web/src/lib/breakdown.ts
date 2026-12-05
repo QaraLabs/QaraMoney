@@ -28,11 +28,13 @@ export interface AnalyticsContext {
   readonly merchantsById: ReadonlyMap<string, Merchant>;
   /** Rates in the display currency, which is `rates.base`. */
   readonly rates: RateTable;
+  /** The day the user's months start on (`user.monthStartDay`), as `monthRange` takes it. */
+  readonly monthStartDay: number;
 }
 
 /** The day a month's balance is read on: its last day, or `today` for the current month. */
-export const monthEnd = (month: Month, today: string): string => {
-  const last = shiftDate(monthRange(month).to, -1);
+export const monthEnd = (month: Month, today: string, startDay: number): string => {
+  const last = shiftDate(monthRange(month, startDay).to, -1);
   return last < today ? last : today;
 };
 
@@ -44,9 +46,10 @@ export const analyticsRange = (
   first: Month,
   last: Month,
   today: string,
+  startDay: number,
 ): { first: string; last: string } => ({
-  first: shiftDate(monthRange(first).from, -1),
-  last: monthEnd(last, today),
+  first: shiftDate(monthRange(first, startDay).from, -1),
+  last: monthEnd(last, today, startDay),
 });
 
 export type BreakdownKind = "income" | "expense";
@@ -212,8 +215,15 @@ export function monthBreakdown(
 ): MonthBreakdown {
   const base = ctx.rates.base;
   const zero: Money = { units: 0, instrument: base };
-  const current = itemsOf(transactions, monthRange(month), kind, grouping, ctx);
-  const before = itemsOf(transactions, monthRange(shiftMonth(month, -1)), kind, grouping, ctx);
+  const start = ctx.monthStartDay;
+  const current = itemsOf(transactions, monthRange(month, start), kind, grouping, ctx);
+  const before = itemsOf(
+    transactions,
+    monthRange(shiftMonth(month, -1), start),
+    kind,
+    grouping,
+    ctx,
+  );
   const now = groupTotals(current, base);
   const then = groupTotals(before, base);
   const total = sumMoney(
@@ -351,7 +361,13 @@ export function monthStrip(
 ): StripMonth[] {
   return Array.from({ length: count }, (_, i) => {
     const month = shiftMonth(last, i - count + 1);
-    const items = itemsOf(transactions, monthRange(month), kind, "category", ctx);
+    const items = itemsOf(
+      transactions,
+      monthRange(month, ctx.monthStartDay),
+      kind,
+      "category",
+      ctx,
+    );
     return {
       month,
       total: sumMoney(

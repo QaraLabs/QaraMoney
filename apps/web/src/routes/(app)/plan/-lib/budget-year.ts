@@ -63,6 +63,8 @@ export const leftOf = (kind: BreakdownKind, cell: Pick<YearCell, "plan" | "actua
 
 export function budgetYear(input: {
   readonly year: number;
+  /** The day the user's months start on (`user.monthStartDay`). */
+  readonly monthStartDay: number;
   readonly currency: InstrumentId;
   readonly rates: ReadonlyMap<InstrumentId, Rate>;
   readonly tags: readonly Tag[];

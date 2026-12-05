@@ -13,6 +13,7 @@ const KZT = demoIds.instrument.KZT;
 const USD = demoIds.instrument.USD;
 // no historical days: every conversion is the fixture's current rate
 const context: AnalyticsContext = {
+  monthStartDay: 1,
   accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
   tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
   merchantsById: new Map(),

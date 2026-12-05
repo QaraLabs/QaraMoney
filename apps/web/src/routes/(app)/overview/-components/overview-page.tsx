@@ -52,7 +52,7 @@ import { accountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
 import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/money.ts";
-import { shiftDate } from "#/lib/rates.ts";
+import { eachDay, shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
@@ -72,8 +72,8 @@ const route = getRouteApi("/(app)/overview/");
 export function OverviewPage() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const month = search.month ?? currentMonth();
   const state = useLedger();
+  const month = search.month ?? currentMonth(state.ledger?.user.monthStartDay);
   const syncNow = useSyncNow();
 
   const show = (next: Month) =>
@@ -138,13 +138,20 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
     [navigate],
   );
   const locale = useSelector(localeAtom);
-  const current = useTransactions({ account, ...monthRange(month) }).data;
-  const previous = useTransactions({ account, ...monthRange(shiftMonth(month, -1)) }).data;
-  const markers = useReminderMarkers(monthRange(month)).data;
+  const startDay = ledger.user.monthStartDay;
+  const current = useTransactions({ account, ...monthRange(month, startDay) }).data;
+  const previous = useTransactions({
+    account,
+    ...monthRange(shiftMonth(month, -1), startDay),
+  }).data;
+  const markers = useReminderMarkers(monthRange(month, startDay)).data;
   const today = isoDate(new Date());
   // Each amount at the rate of its own date, as Breakdown and Trends convert it, so this month reads
   // the same there. Until the rates arrive its dates convert at ZenMoney's current rate.
-  const range = useMemo(() => analyticsRange(shiftMonth(month, -1), month, today), [month, today]);
+  const range = useMemo(
+    () => analyticsRange(shiftMonth(month, -1), month, today, startDay),
+    [month, today, startDay],
+  );
   const rates = useRateTable({
     ledger,
     base,
@@ -158,8 +165,9 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
       tagsById: ledger.tagsById,
       merchantsById: ledger.merchantsById,
       rates,
+      monthStartDay: startDay,
     }),
-    [ledger, rates],
+    [ledger, rates, startDay],
   );
   const summary = useMemo(
     () => (current && previous ? monthSummary(current, previous, analytics) : null),
@@ -226,7 +234,8 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
       : Math.round(stat.change * 100) === 0
         ? m.overview_same({ month: before })
         : m.overview_vs({ change: formatChange(stat.change, locale), month: before });
-  const daysInMonth = Number(shiftDate(monthRange(month).to, -1).slice(8));
+  const { from: monthFrom, to: monthTo } = monthRange(month, startDay);
+  const daysInMonth = eachDay(monthFrom, shiftDate(monthTo, -1)).length;
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
   const monthName = formatMonthInText(month, locale);
 

@@ -11,12 +11,12 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 // savings moves are not spending.
 
 export interface SpendingDay {
-  /** Day of the month, from 1. */
+  /** Day of the month, from 1 on the month's first day (`monthRange`). */
   readonly day: number;
   readonly date: string;
   /** Spent on this day. */
   readonly spent: Money;
-  /** Spent from the 1st through this day. */
+  /** Spent from the month's first day through this day. */
   readonly total: Money;
 }
 
@@ -27,7 +27,7 @@ export function spendingByDay(
   ctx: AnalyticsContext,
   through?: string,
 ): SpendingDay[] {
-  const { from, to } = monthRange(month);
+  const { from, to } = monthRange(month, ctx.monthStartDay);
   const last = through !== undefined && through < to ? through : shiftDate(to, -1);
   const base = ctx.rates.base;
   const byDate = new Map<string, Money[]>();
@@ -74,7 +74,7 @@ export function plannedByDay(
   from: string,
   spent: Money,
 ): PlannedDay[] {
-  const range = monthRange(month);
+  const range = monthRange(month, ctx.monthStartDay);
   const first = from > range.from ? from : range.from;
   const last = shiftDate(range.to, -1);
   if (first > last) return [];
@@ -99,7 +99,8 @@ export function plannedByDay(
   let total = spent;
   let income = zero;
   let saved = zero;
-  const offset = Number(first.slice(8));
+  // days count from the month's first day, as `spendingByDay` counts them
+  const offset = eachDay(range.from, first).length;
   return eachDay(first, last).map((date, i) => {
     const planned = byDate.get(date);
     const expenses = sumMoney(base, planned?.expenses ?? []);

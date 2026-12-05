@@ -1,6 +1,6 @@
 import { balanceHistory, flowOf } from "#/lib/ledger.ts";
 import { subtractMoney, sumMoney, type Money } from "#/lib/money.ts";
-import { shiftMonth, type Month } from "#/lib/month.ts";
+import { monthOf, shiftMonth, type Month } from "#/lib/month.ts";
 import {
   convertAt,
   eachDay,
@@ -54,8 +54,9 @@ export function netWorthByMonth(
   months: readonly Month[],
   rates: RateTable,
   end: string,
+  startDay: number,
 ): NetWorthMonth[] {
-  const dates = months.map((m) => monthEnd(m, end));
+  const dates = months.map((m) => monthEnd(m, end, startDay));
   const history = balanceHistory(accounts, transactions, dates);
   return months.map((month, i) => {
     const date = dates[i] ?? end;
@@ -106,7 +107,7 @@ export function cashflowByMonth(
     months.map((m) => [m, { income: [], expenses: [] }]),
   );
   for (const t of transactions) {
-    const bucket = byMonth.get(t.date.slice(0, 7));
+    const bucket = byMonth.get(monthOf(t.date, ctx.monthStartDay));
     if (!bucket) continue;
     const flow = flowOf(t, ctx.accountsById, ctx.tagsById);
     if (flow === null) continue;

@@ -148,7 +148,11 @@ function MonthList({
               render={
                 <Link
                   to="/transactions"
-                  search={{ month: monthOf(t.date), open: t.id, q: query }}
+                  search={{
+                    month: monthOf(t.date, ledger.user.monthStartDay),
+                    open: t.id,
+                    q: query,
+                  }}
                 />
               }
             />
@@ -401,7 +405,10 @@ function TransferLine({
       density="compact"
       className="items-start"
       render={
-        <Link to="/transactions" search={{ month: monthOf(tx.date), open: tx.id, q: query }} />
+        <Link
+          to="/transactions"
+          search={{ month: monthOf(tx.date, ledger.user.monthStartDay), open: tx.id, q: query }}
+        />
       }
     >
       <RowContent>

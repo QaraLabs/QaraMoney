@@ -34,7 +34,8 @@ export function BreakdownPage() {
   return (
     <Page>
       <PageHeader>
-        <PageHeaderTitle>{m.nav_breakdown()}</PageHeaderTitle>
+        {/* the switch follows the title, so the title does not push it to the end */}
+        <PageHeaderTitle className="mr-0">{m.nav_breakdown()}</PageHeaderTitle>
         <BreakdownControls />
       </PageHeader>
       {base && state.status === "ready" ? (
@@ -61,9 +62,11 @@ export function BreakdownPage() {
   );
 }
 
-// The page's controls (DESIGN.md, Breakdown): only what changes the whole page, expenses or income
-// beside the month, and for expenses a switch to only the optional ones. The View menu changes only the chart, so it sits in the chart's card. On a
-// phone they take the row under the title, the month the next one, both full width.
+// The page's controls (DESIGN.md, Breakdown): only what changes the whole page. Expenses or income
+// says what the page is about, so it sits beside the title; for expenses the switch to only the
+// optional ones and the month are at the row's end. The View menu changes only the chart, so it
+// sits in the chart's card. On a phone they take the rows under the title, the switch first, all
+// full width.
 function BreakdownControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -75,33 +78,37 @@ function BreakdownControls() {
   useHotkey(shortcuts.nextMonth, () => show(shiftMonth(month, 1)));
 
   return (
-    <PageHeaderControls>
-      <KindSwitch
-        kind={search.kind ?? "expense"}
-        onKindChange={(next) =>
-          void navigate({
-            search: (prev) => ({ ...prev, kind: next === "expense" ? undefined : next }),
-            replace: true,
-          })
-        }
-        className="max-sm:w-full"
-      />
-      {(search.kind ?? "expense") === "expense" && (
-        <Toggle
-          variant="outline"
-          pressed={search.optional === true}
-          onPressedChange={(pressed) =>
+    <>
+      <PageHeaderControls>
+        <KindSwitch
+          kind={search.kind ?? "expense"}
+          onKindChange={(next) =>
             void navigate({
-              search: (prev) => ({ ...prev, optional: pressed || undefined }),
+              search: (prev) => ({ ...prev, kind: next === "expense" ? undefined : next }),
               replace: true,
             })
           }
           className="max-sm:w-full"
-        >
-          {m.analytics_optional_only()}
-        </Toggle>
-      )}
-      <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
-    </PageHeaderControls>
+        />
+      </PageHeaderControls>
+      <PageHeaderControls className="ml-auto">
+        {(search.kind ?? "expense") === "expense" && (
+          <Toggle
+            variant="outline"
+            pressed={search.optional === true}
+            onPressedChange={(pressed) =>
+              void navigate({
+                search: (prev) => ({ ...prev, optional: pressed || undefined }),
+                replace: true,
+              })
+            }
+            className="max-sm:w-full"
+          >
+            {m.analytics_optional_only()}
+          </Toggle>
+        )}
+        <MonthPicker month={month} onMonthChange={show} className="max-sm:w-full" />
+      </PageHeaderControls>
+    </>
   );
 }

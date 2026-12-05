@@ -307,8 +307,11 @@ export function SpendingChart({
             ticks: {
               size: 0,
               values: ticks,
+              // the date's day of the month: a month that starts on the 25th reads 25, 26, … 1, 2
               format: (value: number) =>
-                value === today?.day ? m.overview_today() : String(value),
+                value === today?.day
+                  ? m.overview_today()
+                  : String(Number(all.find((p) => p.day === value)?.date.slice(8) ?? value)),
             },
             tickLabels: {
               ...tickLabels,

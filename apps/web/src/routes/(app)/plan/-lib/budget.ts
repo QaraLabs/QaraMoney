@@ -48,6 +48,8 @@ export interface BudgetView {
 
 export function budgetView(input: {
   readonly month: Month;
+  /** The day the user's months start on (`user.monthStartDay`). */
+  readonly monthStartDay: number;
   readonly kind: BreakdownKind;
   readonly currency: InstrumentId;
   readonly rates: ReadonlyMap<InstrumentId, Rate>;
@@ -64,7 +66,7 @@ export function budgetView(input: {
   const rows = new Map(input.budgets.map((b) => [b.tag, b]));
 
   // the month's planned operations by category, in the main currency at today's rate
-  const { from, to } = monthRange(input.month);
+  const { from, to } = monthRange(input.month, input.monthStartDay);
   const planned = new Map<string, Money[]>();
   for (const mk of input.markers) {
     if (mk.state === "deleted" || mk.date < from || mk.date >= to) continue;

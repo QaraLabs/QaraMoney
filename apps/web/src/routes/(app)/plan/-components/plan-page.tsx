@@ -22,6 +22,7 @@ import { useLedger } from "#/hooks/use-ledger.ts";
 import { currentMonth, currentYear, shiftMonth, type Month } from "#/lib/month.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
+import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { BudgetCard } from "./budget-card.tsx";
@@ -95,7 +96,7 @@ export function PlanPage() {
           <BudgetCard
             ledger={state.ledger}
             base={base}
-            month={search.month ?? currentMonth()}
+            month={search.month ?? currentMonth(state.ledger.user.monthStartDay)}
             kind={search.kind ?? "expense"}
           />
         ) : (
@@ -143,7 +144,7 @@ export function PlanPage() {
 function BudgetControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const now = currentMonth();
+  const now = currentMonth(useMonthStartDay());
   const month = search.month ?? now;
   const show = (next: Month) =>
     void navigate({ search: (prev) => ({ ...prev, month: next === now ? undefined : next }) });

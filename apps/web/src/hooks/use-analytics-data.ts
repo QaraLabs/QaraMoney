@@ -18,7 +18,11 @@ export function useAnalyticsData(
   today: string,
 ) {
   const transactions = useTransactions().data;
-  const range = useMemo(() => analyticsRange(first, last, today), [first, last, today]);
+  const startDay = ledger.user.monthStartDay;
+  const range = useMemo(
+    () => analyticsRange(first, last, today, startDay),
+    [first, last, today, startDay],
+  );
   const rates = useRateTable({ ledger, base, first: range.first, last: range.last, today });
   const ctx = useMemo(
     (): AnalyticsContext => ({
@@ -26,6 +30,7 @@ export function useAnalyticsData(
       tagsById: ledger.tagsById,
       merchantsById: ledger.merchantsById,
       rates: rates.table,
+      monthStartDay: startDay,
     }),
     [ledger, rates.table],
   );

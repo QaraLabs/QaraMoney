@@ -179,6 +179,7 @@ const transactions = [
 ];
 
 const ctx: AnalyticsContext = {
+  monthStartDay: 1,
   accountsById: new Map(accounts.map((a) => [a.id, a])),
   tagsById: new Map(tags.map((t) => [t.id, t])),
   merchantsById: new Map(merchants.map((m) => [m.id, m])),
@@ -310,13 +311,13 @@ describe("trends", () => {
 
   it("reads month ends, today for the current month, and the span from the opening day", () => {
     expect(months).toEqual(["2026-01", "2026-02"]);
-    expect(monthEnd(JAN, TODAY)).toBe("2026-01-31");
-    expect(monthEnd(FEB, TODAY)).toBe(TODAY);
-    expect(analyticsRange(JAN, FEB, TODAY)).toEqual({ first: "2025-12-31", last: TODAY });
+    expect(monthEnd(JAN, TODAY, 1)).toBe("2026-01-31");
+    expect(monthEnd(FEB, TODAY, 1)).toBe(TODAY);
+    expect(analyticsRange(JAN, FEB, TODAY, 1)).toEqual({ first: "2025-12-31", last: TODAY });
   });
 
   it("stacks net worth by account group at each month's rate", () => {
-    const worth = netWorthByMonth(accounts, transactions, months, rates, TODAY);
+    const worth = netWorthByMonth(accounts, transactions, months, rates, TODAY, 1);
     // January: card 300 000 minus February's +124 200; 100 $ at 500
     expect([...(worth[0]?.byGroup ?? [])]).toEqual([
       ["accounts", kzt(175800 + 50000)],
@@ -393,6 +394,7 @@ describe("analytics over the demo data", () => {
     const all = d.account ?? [];
     const list = d.transaction ?? [];
     const demoCtx: AnalyticsContext = {
+      monthStartDay: 1,
       accountsById: new Map(all.map((a) => [a.id, a])),
       tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
       merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
@@ -427,7 +429,7 @@ describe("analytics over the demo data", () => {
         expect(monthBreakdown(list, month, kind, "payee", demoCtx).total).toEqual(b.total);
       }
     }
-    const worth = netWorthByMonth(all, list, months, demoCtx.rates, "2026-11-18");
+    const worth = netWorthByMonth(all, list, months, demoCtx.rates, "2026-11-18", 1);
     expect(worth).toHaveLength(12);
     const rows = balanceHistoryRows(
       all,

@@ -15,6 +15,7 @@ const KZT = demoIds.instrument.KZT;
 const T = demoIds.tag;
 const tags = d.tag ?? [];
 const ctx: AnalyticsContext = {
+  monthStartDay: 1,
   accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
   tagsById: new Map(tags.map((t) => [t.id, t])),
   merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
@@ -24,6 +25,7 @@ const NOV = monthSchema.parse("2026-11");
 
 const year = budgetYear({
   year: 2026,
+  monthStartDay: 1,
   currency: KZT,
   rates: new Map((d.instrument ?? []).map((i) => [i.id, i])),
   tags,

@@ -1,7 +1,12 @@
 import { z } from "zod/mini";
 
-// Calendar months as the URL carries them ('YYYY-MM') and the date ranges they cover. ZenMoney dates are local
+// Months as the URL carries them ('YYYY-MM') and the date ranges they cover. ZenMoney dates are local
 // calendar dates ('YYYY-MM-DD') with no time zone, so everything here is string and calendar arithmetic.
+//
+// A month starts on the user's month start day (ZenMoney's `user.monthStartDay`, often payday), 1 for a
+// calendar month. The month named 'YYYY-MM' opens on that day of it and runs to the day before the same
+// day of the next month: with the 25th, 2026-12 is 25 Dec 2026 – 24 Jan 2027. A start day past a month's
+// length opens that month on its last day.
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -29,9 +34,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDate = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-export const monthOf = (date: string): Month => monthSchema.parse(date.slice(0, 7));
+/** The month a 'YYYY-MM-DD' date falls in. */
+export function monthOf(date: string, startDay = 1): Month {
+  const month = monthSchema.parse(date.slice(0, 7));
+  return date < firstDay(month, startDay) ? shiftMonth(month, -1) : month;
+}
 
-export const currentMonth = (now: Date = new Date()): Month => monthOf(isoDate(now));
+export const currentMonth = (startDay = 1, now: Date = new Date()): Month =>
+  monthOf(isoDate(now), startDay);
 
 export const currentYear = (now: Date = new Date()): number => now.getFullYear();
 
@@ -50,9 +60,16 @@ export function shiftMonth(month: Month, count: number): Month {
   return monthSchema.parse(`${Math.floor(index / 12)}-${pad((index % 12) + 1)}`);
 }
 
+/** The day a month opens on: `startDay`, or the month's last day when it is shorter. */
+function firstDay(month: Month, startDay: number): string {
+  const [year, m] = parts(month);
+  const length = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return `${month}-${pad(Math.min(Math.max(startDay, 1), length))}`;
+}
+
 /** The dates of a month as a filter takes them: inclusive `from`, exclusive `to`. */
-export function monthRange(month: Month): { from: string; to: string } {
-  return { from: `${month}-01`, to: `${shiftMonth(month, 1)}-01` };
+export function monthRange(month: Month, startDay = 1): { from: string; to: string } {
+  return { from: firstDay(month, startDay), to: firstDay(shiftMonth(month, 1), startDay) };
 }
 
 /** A local Date at noon of the first day, for Intl formatting. */

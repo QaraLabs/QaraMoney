@@ -45,7 +45,7 @@ import { NetWorthChart } from "./net-worth-chart.tsx";
 
 // Trends (DESIGN.md, Trends): net worth by month, income against expenses with the amount kept,
 // and balance history, over the period in the URL. The period is the page's one switch; the charts
-// draw the calendar months it touches, and count only its days.
+// draw the months it touches (from the user's month start day), and count only its days.
 
 const route = getRouteApi("/(app)/trends/");
 
@@ -62,7 +62,8 @@ export function TrendsPage() {
   });
   // the first day anything happened, where the calendar starts and All opens: newest first
   const oldest = useTransactions().data?.at(-1)?.date ?? null;
-  const range = resolvePeriod(period, { today, first: oldest, unit: "month" });
+  const startDay = state.ledger?.user.monthStartDay ?? 1;
+  const range = resolvePeriod(period, { today, first: oldest, unit: "month", startDay });
   // everything is valued in the main currency, which always has its instrument row
   const base = state.ledger?.instruments.get(state.ledger.currency);
 
@@ -154,7 +155,8 @@ function TrendsContent({
     [hiddenList],
   );
   const today = isoDate(new Date());
-  const now = currentMonth();
+  const startDay = ledger.user.monthStartDay;
+  const now = currentMonth(startDay);
   const all = useMemo(() => [...ledger.accountsById.values()], [ledger]);
   const [offGroups, setOffGroups] = useState<ReadonlySet<AccountGroup>>(new Set());
 
@@ -164,7 +166,10 @@ function TrendsContent({
   const { from, to } = range;
   // the period's last day, today at the latest: the last month's balance is read on it
   const end = shiftDate(to, -1);
-  const months = useMemo(() => monthsBetween(monthOf(from), monthOf(end)), [from, end]);
+  const months = useMemo(
+    () => monthsBetween(monthOf(from, startDay), monthOf(end, startDay)),
+    [from, end, startDay],
+  );
   const first = months[0] ?? now;
   const { transactions, ctx } = useAnalyticsData(ledger, base, first, months.at(-1) ?? now, today);
 
@@ -174,12 +179,19 @@ function TrendsContent({
     // the change is counted from the evening before the first day, so a week shows that week's
     const before = shiftDate(from, -1);
     return {
-      opening: netWorthByMonth(all, transactions, [monthOf(before)], ctx.rates, before)[0],
-      worth: netWorthByMonth(all, transactions, months, ctx.rates, end),
+      opening: netWorthByMonth(
+        all,
+        transactions,
+        [monthOf(before, startDay)],
+        ctx.rates,
+        before,
+        startDay,
+      )[0],
+      worth: netWorthByMonth(all, transactions, months, ctx.rates, end, startDay),
       flows: cashflowByMonth(inPeriod, months, ctx),
       history: balanceHistoryRows(all, transactions, { from, to }, ctx.rates),
     };
-  }, [transactions, all, months, ctx, from, to, end]);
+  }, [transactions, all, months, ctx, from, to, end, startDay]);
 
   const loans = useMemo(
     () => (everything && markers ? loanProgress(all, everything, markers, today) : []),

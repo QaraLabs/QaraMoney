@@ -10,6 +10,7 @@ import { plannedByDay, spendingByDay } from "./spending.ts";
 const d = demoDiff(new Date(2026, 10, 18));
 const transactions = d.transaction ?? [];
 const ctx: AnalyticsContext = {
+  monthStartDay: 1,
   accountsById: new Map((d.account ?? []).map((a) => [a.id, a])),
   tagsById: new Map((d.tag ?? []).map((t) => [t.id, t])),
   merchantsById: new Map((d.merchant ?? []).map((m) => [m.id, m])),
@@ -64,6 +65,18 @@ describe("planned by day", () => {
     expect(planned.map((p) => p.date)).toEqual(["2026-12-02", "2026-12-15", "2026-12-16"]);
     const sum = planned.reduce((units, p) => units + p.expenses.units, 0);
     expect(days.at(-1)?.total.units).toBe(sum);
+  });
+
+  it("counts days from the user's month start day", () => {
+    const from25 = { ...ctx, monthStartDay: 25 };
+    // 2026-10 runs 25 Oct – 24 Nov
+    const days = spendingByDay(transactions, OCT, from25);
+    expect(days).toHaveLength(31);
+    expect(days[0]?.date).toBe("2026-10-25");
+    expect(days.at(-1)?.date).toBe("2026-11-24");
+    const ahead = plannedByDay(markers, OCT, from25, "2026-11-18", spent);
+    expect(ahead[0]).toMatchObject({ day: 25, date: "2026-11-18" });
+    expect(ahead.at(-1)).toMatchObject({ day: 31, date: "2026-11-24" });
   });
 
   it("has nothing ahead in a month that has ended", () => {

@@ -49,6 +49,7 @@ import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
 import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions, type Transaction } from "#/shared/api/zenmoney/transactions.ts";
+import { useMonthStartDay } from "#/shared/api/zenmoney/user.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 import { EditorPane } from "./editor-pane.tsx";
@@ -98,7 +99,7 @@ export function TransactionsPage() {
 function Header() {
   const { month: chosen } = route.useSearch();
   const navigate = route.useNavigate();
-  const month = chosen ?? currentMonth();
+  const month = chosen ?? currentMonth(useMonthStartDay());
 
   return (
     <PageHeader>
@@ -190,8 +191,9 @@ function Ledgered({ ledger }: { ledger: Ledger }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const locale = useSelector(localeAtom);
-  const month = search.month ?? currentMonth();
-  const range = month === "all" ? {} : monthRange(month);
+  const startDay = ledger.user.monthStartDay;
+  const month = search.month ?? currentMonth(startDay);
+  const range = month === "all" ? {} : monthRange(month, startDay);
   const all = useTransactions({ account: search.account, ...range }).data;
 
   const context = useMemo(

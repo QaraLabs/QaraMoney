@@ -101,7 +101,11 @@ export function Movements({
                     render={
                       <Link
                         to="/transactions"
-                        search={{ month: monthOf(mv.date), open: mv.id, q: query }}
+                        search={{
+                          month: monthOf(mv.date, ledger.user.monthStartDay),
+                          open: mv.id,
+                          q: query,
+                        }}
                       />
                     }
                   >

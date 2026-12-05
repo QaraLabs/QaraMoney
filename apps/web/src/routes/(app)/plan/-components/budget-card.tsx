@@ -45,6 +45,7 @@ export function BudgetCard({
         ? budgetView({
             month,
             kind,
+            monthStartDay: ledger.user.monthStartDay,
             currency: ledger.currency,
             rates: ledger.instruments,
             tags: ledger.tags,

@@ -1,7 +1,7 @@
 import { z } from "zod/mini";
 
 import { dateLocale } from "./format-date.ts";
-import { dateOf } from "./month.ts";
+import { dateOf, monthOf, monthRange, shiftMonth } from "./month.ts";
 import { shiftDate } from "./rates.ts";
 
 // The span a screen covers (Savings, Trends): a named preset, or days the reader picked. A period
@@ -109,8 +109,8 @@ const ROLLING = { "1m": 1, "3m": 3, "1y": 12, "3y": 36 } as const;
  *
  * - `1m`, `3m`, `1y`, `3y` roll back from today. Counted in days (`unit: "day"`, Savings) they open
  *   the day after the same date that many months back, so a year to 2 Dec 2026 opens at the
- *   balance of 2 Dec 2025. Counted in months (`unit: "month"`, Trends) they are that many calendar
- *   months, this one included.
+ *   balance of 2 Dec 2025. Counted in months (`unit: "month"`, Trends) they are that many months,
+ *   this one included, each opening on `startDay` (the user's month start, 1 by default).
  * - `ytd` opens on 1 January; `last-year` is the whole of last year.
  * - `all` opens on `first`, the first date with data (its month's first day by month), or today.
  * - Picked days are kept to `first`..today: a span reaching past either is cut there, and one
@@ -118,12 +118,12 @@ const ROLLING = { "1m": 1, "3m": 3, "1y": 12, "3y": 36 } as const;
  */
 export function resolvePeriod(
   period: Period,
-  options: { today: string; first: string | null; unit?: "day" | "month" },
+  options: { today: string; first: string | null; unit?: "day" | "month"; startDay?: number },
 ): DateRange {
-  const { today, first } = options;
+  const { today, first, startDay = 1 } = options;
   const byMonth = options.unit === "month";
   const tomorrow = shiftDate(today, 1);
-  const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
+  const monthStart = (date: string) => monthRange(monthOf(date, startDay), startDay).from;
 
   if (!isPreset(period)) {
     const lower = first === null ? null : first < today ? first : today;
@@ -144,7 +144,7 @@ export function resolvePeriod(
     default: {
       const months = ROLLING[period];
       const from = byMonth
-        ? monthStart(monthsBefore(monthStart(today), months - 1))
+        ? monthRange(shiftMonth(monthOf(today, startDay), 1 - months), startDay).from
         : shiftDate(monthsBefore(today, months), 1);
       return { from, to: tomorrow };
     }

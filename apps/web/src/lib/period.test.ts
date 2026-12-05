@@ -36,6 +36,14 @@ describe("presets", () => {
     expect(resolvePeriod("1m", month).from).toBe("2026-12-01");
   });
 
+  it("open each month on the user's month start day", () => {
+    // 3 Dec falls in the month that opened on 25 Nov
+    expect(resolvePeriod("3m", { ...month, startDay: 25 }).from).toBe("2026-09-25");
+    expect(resolvePeriod("all", { ...month, first: "2024-05-10", startDay: 25 }).from).toBe(
+      "2024-04-25",
+    );
+  });
+
   it("open YTD on 1 January and take last year whole", () => {
     expect(resolvePeriod("ytd", day)).toEqual({ from: "2026-01-01", to: "2026-12-03" });
     expect(resolvePeriod("last-year", day)).toEqual({ from: "2025-01-01", to: "2026-01-01" });

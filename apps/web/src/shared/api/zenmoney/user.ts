@@ -14,3 +14,6 @@ export function useUser() {
   const { data, isPending } = liveResult(useLiveQuery(() => collections?.user));
   return { data: data && (data[0] ?? null), isPending };
 }
+
+/** The day the user's months start on, 1 (a calendar month) until the user has loaded. */
+export const useMonthStartDay = (): number => useUser().data?.monthStartDay ?? 1;

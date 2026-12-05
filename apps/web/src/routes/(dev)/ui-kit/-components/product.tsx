@@ -51,6 +51,7 @@ import type { BreakdownKind } from "#/lib/breakdown.ts";
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
 import { PageHeader, PageHeaderControls, PageHeaderTitle } from "#/components/page.tsx";
+import { PeriodEndCard } from "#/components/period-end-card.tsx";
 import { PeriodPicker } from "#/components/period-picker.tsx";
 import { Row, RowContent, RowDescription, RowTitle, RowTrailing } from "#/components/row.tsx";
 import { SegmentedControl } from "#/components/segmented-control.tsx";
@@ -101,7 +102,7 @@ import { localeAtom } from "#/lib/locale.ts";
 import { CURRENCY_FORMATS, formatMoney, money } from "#/lib/money.ts";
 import { currentMonth, isoDate, type Month } from "#/lib/month.ts";
 import { resolvePeriod, type Period } from "#/lib/period.ts";
-import { shiftDate } from "#/lib/rates.ts";
+import { NO_RATES, shiftDate } from "#/lib/rates.ts";
 import { shortcuts } from "#/lib/shortcuts.ts";
 
 import { KZT, USDT, accounts, categories, currencyOf, transactions } from "./fixtures.ts";
@@ -329,6 +330,27 @@ function Amounts() {
               </StatCard>
             ))}
           </StatCards>
+        </Example>
+        <Example
+          title="Period end"
+          caption="Will the money last: spent since the period started, still planned (signed), and free at its end, red when the plans take more than there is."
+          stage="page"
+          className="lg:col-span-2"
+        >
+          <div className="flex w-full flex-col gap-3">
+            {[410000, -38500].map((free) => (
+              <PeriodEndCard
+                key={free}
+                from={isoDate(new Date())}
+                spent={money(186400, KZT)}
+                spentRates={NO_RATES}
+                planned={money(-212000, KZT)}
+                free={money(free, KZT)}
+                freeRates={NO_RATES}
+                currency={currencyOf(money(0, KZT))}
+              />
+            ))}
+          </div>
         </Example>
       </div>
     </Section>

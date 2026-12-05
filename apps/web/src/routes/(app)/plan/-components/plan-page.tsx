@@ -1,9 +1,11 @@
 import { CaretLeftIcon, CaretRightIcon, PlusIcon, WarningIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 
 import { KindSwitch } from "#/components/kind-switch.tsx";
 import { MonthPicker } from "#/components/month-picker.tsx";
+import { PeriodEnd } from "#/components/period-end-card.tsx";
 import { useFirstMonth } from "#/hooks/use-first-month.ts";
 import {
   Page,
@@ -94,7 +96,7 @@ export function PlanPage() {
         view === "year" ? (
           <BudgetTable ledger={state.ledger} base={base} year={search.year ?? currentYear()} />
         ) : view === "budget" ? (
-          <BudgetCard
+          <BudgetView
             ledger={state.ledger}
             base={base}
             month={search.month ?? currentMonth(state.ledger.user.monthStartDay)}
@@ -137,6 +139,18 @@ export function PlanPage() {
         </Card>
       )}
     </Page>
+  );
+}
+
+// The month's budget, under what is free at the period's end while the month is the one running
+// now: only it has an end still ahead.
+function BudgetView(props: ComponentProps<typeof BudgetCard>) {
+  const now = currentMonth(props.ledger.user.monthStartDay);
+  return (
+    <>
+      {props.month === now && <PeriodEnd ledger={props.ledger} base={props.base} />}
+      <BudgetCard {...props} />
+    </>
   );
 }
 

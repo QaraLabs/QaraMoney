@@ -776,6 +776,9 @@ refund lowers its category's expenses and is not income, and each amount is conv
 of its own date, from the same daily rates as those screens. So Income and Expenses are the
 totals of the donuts under them and the month's bars in Trends.
 
+Under the stats, in the month running now only, the period end as Plans' Budget has it: the
+same card, over the whole balance whatever account the screen is filtered by.
+
 The stats are Income, Expenses, "Spending rate" and "Net", a card each (`StatCards`): four in a
 row, two by two when the row is narrower than 896px, one per line on a phone. The row goes by its
 own width, as the accounts panel opens and closes, and in a narrow card the figure steps down
@@ -990,7 +993,15 @@ budget's side is the third.
   editor's fields (kind, amount, account, category, payee, comment) and Repeats and First date.
   Saving writes the plan and its operations a year ahead, as ZenMoney's apps do; deleting a plan
   that something was recorded from ends it instead, so those transactions keep their plan.
-- **Budget.** Expenses or income and the month, as Breakdown has them. Planned, spent and left for
+- **Budget.** Expenses or income and the month, as Breakdown has them. In the month running now
+  it opens with whether the money lasts, three stats in one card: "Spent since 25 Nov" (the
+  period's expenses so far, counted as the Overview's Expenses), "Still planned" (what the
+  period's planned operations still do to the balance, signed) and "Free at period end": the
+  in-balance accounts now (the panel's Balance) plus what is still planned, red when negative. The
+  period is the month as the month start day cuts it. A planned operation counts until it is
+  recorded or skipped, an overdue one of the period too, at today's rates. Only the in-balance side
+  of a plan counts, so a transfer between two in-balance accounts changes nothing and one to a
+  deposit kept out of the balance takes its amount away. Then planned, spent and left for
   the month, then each category with a bar of what it took of its plan, its subcategories indented
   under it and a line for what was recorded on the category itself. A plan is typed in the field
   at the end of its row and saved on Enter or on leaving it. An empty field means ZenMoney's

@@ -70,7 +70,7 @@ import { negate, subtractMoney, type CurrencyInfo, type Money } from "#/lib/mone
 import { eachDay, shiftDate } from "#/lib/rates.ts";
 import { monthToSearch } from "#/lib/period.ts";
 import { monthStepOptions, shortcuts } from "#/lib/shortcuts.ts";
-import { matchesQuery, parseQuery } from "#/lib/transaction-query.ts";
+import { matchesQuery, parseQuery, ROW_FILTER_KEYS } from "#/lib/transaction-query.ts";
 import { useReminderMarkers } from "#/shared/api/zenmoney/reminders.ts";
 import { useRateTable } from "#/shared/api/rates/queries.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
@@ -560,6 +560,8 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
               })
             }
             ledger={ledger}
+            // the month's list never holds deleted rows, so `show:` is not offered here
+            keys={ROW_FILTER_KEYS}
             className="px-(--card-spacing) sm:max-w-[calc(24rem+2*var(--card-spacing))]"
           />
           <OverviewTransactions

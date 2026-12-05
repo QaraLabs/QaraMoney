@@ -7,9 +7,12 @@ import {
   applySuggestion,
   matchesQuery,
   parseQuery,
+  ROW_FILTER_KEYS,
+  showsDeleted,
   suggest,
   tokenAt,
   tokenize,
+  withShowDeleted,
 } from "./transaction-query.ts";
 
 const d = demoDiff(new Date(2026, 10, 18));
@@ -115,6 +118,25 @@ describe("qualifiers", () => {
   });
 });
 
+describe("show:deleted", () => {
+  it("lists deleted rows and filters none, so the rest of the query still does", () => {
+    expect(showsDeleted(parseQuery("magnum show:deleted"))).toBe(true);
+    expect(showsDeleted(parseQuery("magnum -show:deleted"))).toBe(false);
+    expect(showsDeleted(parseQuery("magnum"))).toBe(false);
+    expect(matches("show:deleted")).toBe(true);
+    expect(matches("-show:deleted")).toBe(true);
+    expect(matches("taxi show:deleted")).toBe(false);
+  });
+
+  it("is added at the end and taken out wherever it was", () => {
+    expect(withShowDeleted("magnum", true)).toBe("magnum show:deleted");
+    expect(withShowDeleted("", true)).toBe("show:deleted");
+    expect(withShowDeleted('show:deleted category:"Eating out"', false)).toBe(
+      'category:"Eating out"',
+    );
+  });
+});
+
 describe("suggestions", () => {
   it("keep a quoted value one token", () => {
     expect(tokenize('category:"Eating out" kaspi').map((t) => t.text)).toEqual([
@@ -125,7 +147,12 @@ describe("suggestions", () => {
 
   it("offer the keys a token could start, then the values of its key", () => {
     const candidates = { account: [card], category: ["Eating out", "Taxi"], payee: [] };
-    expect(suggest(tokenAt("", 0), candidates).map((s) => s.kind)).toHaveLength(6);
+    expect(suggest(tokenAt("", 0), candidates)).toHaveLength(7);
+    expect(suggest(tokenAt("", 0), candidates, ROW_FILTER_KEYS)).toHaveLength(6);
+    expect(suggest(tokenAt("show:", 5), candidates)).toEqual([
+      { kind: "value", key: "show", value: "deleted" },
+    ]);
+    expect(suggest(tokenAt("show:", 5), candidates, ROW_FILTER_KEYS)).toEqual([]);
     expect(suggest(tokenAt("ca", 2), candidates)).toEqual([{ kind: "key", key: "category" }]);
     expect(suggest(tokenAt("category:eat", 12), candidates)).toEqual([
       { kind: "value", key: "category", value: "Eating out" },

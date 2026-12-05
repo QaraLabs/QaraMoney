@@ -6,6 +6,7 @@ import {
   MagnifyingGlassIcon,
   StorefrontIcon,
   TagIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -25,6 +26,7 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import {
   applySuggestion,
+  FILTER_KEYS,
   suggest,
   tokenAt,
   type FilterKey,
@@ -47,6 +49,7 @@ const KEYS = {
   type: { label: m.search_key_type, Icon: ArrowsLeftRightIcon },
   amount: { label: m.search_key_amount, Icon: CoinsIcon },
   date: { label: m.search_key_date, Icon: CalendarBlankIcon },
+  show: { label: m.search_key_show, Icon: TrashIcon },
 } satisfies Record<FilterKey, unknown>;
 
 const TYPES = {
@@ -58,15 +61,25 @@ const TYPES = {
 
 const isType = (value: string): value is TypeValue => value in TYPES;
 
+// what each value of a key without free values reads as in the list
+const valueLabel = (s: Extract<Suggestion, { kind: "value" }>): string | undefined => {
+  if (s.key === "type" && isType(s.value)) return TYPES[s.value]();
+  if (s.key === "show" && s.value === "deleted") return m.search_show_deleted();
+  return undefined;
+};
+
 export function TransactionSearch({
   value,
   onChange,
   ledger,
+  keys = FILTER_KEYS,
   className,
 }: {
   value: string;
   onChange: (query: string) => void;
   ledger: Ledger;
+  /** The keys offered; `show:` only where the list honours it. */
+  keys?: readonly FilterKey[];
   className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,7 +100,7 @@ export function TransactionSearch({
     [ledger],
   );
   const token = tokenAt(value, Math.min(caret, value.length));
-  const suggestions = suggest(token, candidates);
+  const suggestions = suggest(token, candidates, keys);
   const valueKey = suggestions[0]?.kind === "value" ? suggestions[0].key : undefined;
 
   useLayoutEffect(() => {
@@ -195,10 +208,11 @@ function KeyOption({ filterKey }: { filterKey: FilterKey }) {
 }
 
 function ValueOption({ value: s }: { value: Extract<Suggestion, { kind: "value" }> }) {
-  if (s.key === "type" && isType(s.value)) {
+  const label = valueLabel(s);
+  if (label !== undefined) {
     return (
       <>
-        <span className="flex-1 truncate">{TYPES[s.value]()}</span>
+        <span className="flex-1 truncate">{label}</span>
         <span className="text-muted-foreground">{s.value}</span>
       </>
     );

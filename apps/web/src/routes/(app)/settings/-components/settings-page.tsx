@@ -38,6 +38,7 @@ import { m } from "#/shared/i18n/messages.js";
 import { CurrencyFormatField } from "./currency-format-field.tsx";
 import { ExchangeRates } from "./exchange-rates.tsx";
 import { Experiments } from "./experiments.tsx";
+import { ExportTransactions } from "./export-transactions.tsx";
 
 const REPOSITORY = "https://github.com/QaraLabs/aqmoney";
 
@@ -133,6 +134,8 @@ export function SettingsPage() {
         </Card>
 
         <ExchangeRates />
+
+        <ExportTransactions />
 
         <Card>
           <CardHeader>

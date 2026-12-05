@@ -9,8 +9,8 @@ import { getLocale } from "#/shared/i18n/runtime.js";
 
 import { OverviewPage } from "./-components/overview-page.tsx";
 
-// The month on show, a day picked on its chart and the transaction search are in the URL; without
-// a month, the current one.
+// The month on show, a day picked on its chart, the categories drawn on it and the transaction
+// search are in the URL; without a month, the current one.
 export const Route = createFileRoute("/(app)/overview/")({
   validateSearch: z.object({
     month: z.catch(z.optional(monthSchema), undefined),
@@ -20,6 +20,8 @@ export const Route = createFileRoute("/(app)/overview/")({
     // the last day of a range dragged on the chart; `day` is its first
     to: z.catch(z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), undefined),
     q: z.catch(z.optional(z.string()), undefined),
+    // categories drawn beside the month's spending line: top-level category ids
+    categories: z.catch(z.optional(z.array(z.string())), undefined),
     // a transaction from the list, open in the editor over the Overview
     open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
   }),

@@ -437,6 +437,7 @@
   "breakdown_share_of_parent": "{share} от «{category}»",
   "analytics_all_accounts": "Все карты и счета",
   "analytics_all_savings": "Все сбережения",
+  "overview_spending_categories": "Категории на графике",
   "overview_spending": "Расходы",
   "overview_spending_label": "Расходы за {month} нарастающим итогом по дням; для сравнения — {previous}",
   "analytics_all_loans": "Все кредиты",

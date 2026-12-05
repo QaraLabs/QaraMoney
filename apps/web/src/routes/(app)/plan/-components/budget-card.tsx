@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { CategoryGlyph } from "#/components/category-glyph.tsx";
 import { IconChip } from "#/components/icon-chip.tsx";
 import { Amount } from "#/components/money/amount.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Progress } from "#/components/ui/progress.tsx";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
@@ -22,6 +23,10 @@ import { PlanField } from "./plan-field.tsx";
 // The month's budget (DESIGN.md, Plans): the total planned against the total, then each category
 // with its bar, what it took of its plan and what is left, its subcategories under it, and its plan
 // typed in place (`PlanField`). Amounts are in the main currency, as ZenMoney keeps budgets.
+// A category with no plan and nothing spent stays out of the list until asked for, where it can
+// get a plan.
+
+const isEmpty = (line: BudgetLine) => line.plan.units === 0 && line.actual.units === 0;
 
 export function BudgetCard({
   ledger,
@@ -38,6 +43,7 @@ export function BudgetCard({
   const { transactions, ctx } = useAnalyticsData(ledger, base, month, month, today);
   const budgets = useBudgets(month, month).data;
   const markers = useReminderMarkers().data;
+  const [showEmpty, setShowEmpty] = useState(false);
 
   const view = useMemo(
     () =>
@@ -60,6 +66,16 @@ export function BudgetCard({
   if (!view) return null;
   const currency = ledger.currencyOf(ledger.currency);
   const left = subtractMoney(view.plan, view.actual);
+  let hidden = 0;
+  const groups = view.groups.flatMap((group) => {
+    if (isEmpty(group)) {
+      hidden += 1;
+      return showEmpty ? [{ group, lines: group.lines }] : [];
+    }
+    const lines = showEmpty ? group.lines : group.lines.filter((l) => !isEmpty(l));
+    hidden += group.lines.filter(isEmpty).length;
+    return [{ group, lines }];
+  });
 
   return (
     <Card>
@@ -97,7 +113,7 @@ export function BudgetCard({
           </div>
         </dl>
         <div className="flex flex-col gap-5">
-          {view.groups.map((group) => (
+          {groups.map(({ group, lines }) => (
             <section key={group.tag.id} className="flex flex-col gap-3">
               <BudgetRow
                 line={group}
@@ -106,9 +122,9 @@ export function BudgetCard({
                 kind={kind}
                 editable={group.lines.length === 0}
               />
-              {group.lines.length > 0 && (
+              {lines.length > 0 && (
                 <div className="flex flex-col gap-3 pl-12 max-sm:pl-6">
-                  {group.lines.map((line) => (
+                  {lines.map((line) => (
                     <BudgetRow
                       key={line.tag.id}
                       line={line}
@@ -124,6 +140,16 @@ export function BudgetCard({
             </section>
           ))}
         </div>
+        {hidden > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            onClick={() => setShowEmpty((v) => !v)}
+          >
+            {showEmpty ? m.plan_budget_hide_empty() : m.plan_budget_show_empty({ count: hidden })}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

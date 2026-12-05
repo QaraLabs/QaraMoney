@@ -546,6 +546,8 @@
   "plan_budget_received": "Получено",
   "plan_budget_left": "Осталось",
   "plan_budget_own": "{name} без подкатегории",
+  "plan_budget_hide_empty": "Скрыть категории без плана",
+  "plan_budget_show_empty": "Показать категории без плана · {count}",
   "plan_budget_progress": "{name}: доля от плана",
   "plan_budget_field": "План на «{name}»",
   "plan_year": "Год",

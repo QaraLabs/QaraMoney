@@ -540,6 +540,8 @@
   "plan_budget_received": "Received",
   "plan_budget_left": "Left",
   "plan_budget_own": "{name}, not in a subcategory",
+  "plan_budget_hide_empty": "Hide categories with no plan",
+  "plan_budget_show_empty": "Show categories with no plan · {count}",
   "plan_budget_progress": "{name}: share of the plan",
   "plan_budget_field": "Plan for {name}",
   "plan_year": "Year",

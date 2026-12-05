@@ -26,30 +26,18 @@ You can try it with synthetic demo data from the landing page before connecting 
 
 ## How it works
 
-AqMoney runs in your browser and talks to the ZenMoney API directly. Your ZenMoney token and a
-cached copy of your data stay in the browser's IndexedDB (unencrypted) until you sign out. There are
-no user accounts and no analytics.
+AqMoney runs in your browser and talks to the ZenMoney API directly, with no separate user accounts
+or analytics.
 
-One exception: ZenMoney's fiscal receipt endpoint does not allow cross-origin browser requests, so
-`POST /api/receipt` forwards your token and the receipt QR text to ZenMoney without storing or
-logging either.
+## Known limitations
 
-## Development
-
-Requires [Vite+](https://viteplus.dev) (`vp`):
-
-```bash
-vp install
-vp run dev
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, releases, and PR guidelines, and
-[DEPLOYMENT.md](DEPLOYMENT.md) for deploying your own instance.
+ZenMoney's receipt endpoint does not allow browser requests directly, so loading a receipt forwards
+your token and the receipt QR text through the app's server without storing or logging either.
 
 ## Contributing
 
-AqMoney is a small project with limited review bandwidth. Small, focused fixes are the easiest to
-merge; please open an issue before starting on a larger feature.
+We have limited review capacity. Small, focused fixes are the most likely to be merged. Features
+need an approved discussion first.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup and PR workflow
 - [AGENTS.md](AGENTS.md) — codebase conventions
@@ -65,6 +53,7 @@ Other third-party ZenMoney clients worth checking out, both of which inspired Aq
 
 ## License
 
-Source code is licensed under the [MIT License](LICENSE). Bank logos and category icons in
-`apps/web/src/shared/zenmoney-assets/` are ZenMoney artwork, used with permission and not covered by
-the MIT License. See [NOTICE.md](NOTICE.md).
+Source code is licensed under the [MIT License](LICENSE).
+
+Bank logos and category icons are ZenMoney artwork, used with permission and not covered by the MIT
+License. See [NOTICE.md](NOTICE.md).

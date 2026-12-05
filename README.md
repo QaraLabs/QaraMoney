@@ -29,15 +29,6 @@ A browser cannot read a receipt's items, because ZenMoney's receipt endpoint doe
 from websites. For that one call, the app's own server forwards your token and the receipt's QR
 text to ZenMoney and keeps nothing.
 
-## Inspired by
-
-AqMoney learns from other ZenMoney clients. Try them too:
-
-- [ZenMoney](https://zenmoney.ru), the official mobile app.
-- [Zerro](https://zerro.app), an open-source web app for envelope budgeting with ZenMoney
-  ([source](https://github.com/ardov/zerro)).
-- [Budgera](https://budgera.com), a web version of ZenMoney.
-
 ## Contributing
 
 AqMoney is a small project with limited review time. Small, focused fixes are the most likely to
@@ -47,6 +38,15 @@ be merged. Open an issue before you start on a feature.
 - Report bugs and suggest features in [Issues](https://github.com/QaraLabs/aqmoney/issues).
 - Build from source with the [development setup](CONTRIBUTING.md#development).
   [AGENTS.md](AGENTS.md) covers the code and [DESIGN.md](DESIGN.md) the design system.
+
+## Inspired by
+
+AqMoney learns from other ZenMoney clients. Try them too:
+
+- [ZenMoney](https://zenmoney.ru), the official mobile app.
+- [Zerro](https://zerro.app), an open-source web app for envelope budgeting with ZenMoney
+  ([source](https://github.com/ardov/zerro)).
+- [Budgera](https://budgera.com), a web version of ZenMoney.
 
 ## License
 

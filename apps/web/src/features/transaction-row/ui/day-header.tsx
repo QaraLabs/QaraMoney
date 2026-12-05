@@ -32,17 +32,14 @@ export function GroupHeader({
 }
 
 // A day's heading: the day ("Today", "Saturday, 31 January") and what it spent and earned in the
-// main currency; transfers are in neither. `title` names the heading in place of the day, as Plans
-// heads the overdue operations of several days.
+// main currency; transfers are in neither.
 export function DayHeader({
   group,
   currency,
-  title,
   ...props
 }: {
   group: DayGroup;
   currency: CurrencyInfo;
-  title?: React.ReactNode;
 } & Omit<React.ComponentProps<"div">, "title">) {
   const locale = useSelector(localeAtom);
   const spent = group.expenses.money.units !== 0;
@@ -50,7 +47,7 @@ export function DayHeader({
   return (
     <GroupHeader
       // rows without a date are opening amounts, not a day in 1970
-      title={title ?? (group.date <= UNDATED ? m.tx_day_undated() : formatDay(group.date, locale))}
+      title={group.date <= UNDATED ? m.tx_day_undated() : formatDay(group.date, locale)}
       {...props}
     >
       {spent && (

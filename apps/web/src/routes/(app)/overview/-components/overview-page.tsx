@@ -64,6 +64,7 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
 import { plannedByDay, spendingByDay } from "../-lib/spending.ts";
+import { BalanceCard } from "./balance-card.tsx";
 import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart } from "./spending-chart.tsx";
 
@@ -533,6 +534,13 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
           </Card>
         ))}
       </div>
+      <BalanceCard
+        ledger={ledger}
+        month={month}
+        markers={markers}
+        analytics={analytics}
+        today={today}
+      />
     </>
   );
 }

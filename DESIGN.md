@@ -810,6 +810,15 @@ The current month's line stops at today, its end marked by a filled dot and a "T
 the month before runs on dashed to the month's end, so a month in progress does not read as an
 empty chart. A selected today shows the selection's marks alone.
 
+Under the two donuts, "Balance on accounts" is a waterfall from the month's opening to its
+closing balance of cards and accounts, as Savings draws its own: income, expenses, transfers in
+from and out to accounts outside the set, debts and loans, new accounts (one whose first
+transaction is this month opens it at zero, its opening balance a step of its own), exchange-rate
+change as the residual, and in a month still running, what is planned or recorded ahead to its
+end, so the closing figure is the one expected. A menu in the card's title row picks other
+accounts (`balance` in the URL); "Cards and accounts" goes back to the group. The steps do not
+link anywhere.
+
 The current month adds a forecast. The actual line stops at today; a dashed line continues to the
 end of the month with a shaded range around it. The forecast is planned operations still to come
 plus the average daily spend of recent months. The Expenses stat states the forecast total, and the

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/(app)/overview/")({
     q: z.catch(z.optional(z.string()), undefined),
     // a transaction from the list, open in the editor over the Overview
     open: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
+    // the accounts the balance waterfall follows; without them, cards and accounts
+    balance: z.catch(z.optional(z.array(z.string().check(z.minLength(1)))), undefined),
   }),
   head: ({ match: { search } }) => ({
     meta: [

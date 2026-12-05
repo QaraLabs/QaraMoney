@@ -17,7 +17,8 @@ import {
 
 // Everything a reader would share or come back to is in the URL: the period (a preset, or the
 // first and last day: `lib/period.ts`; all time without one), the
-// search text with its filters, the Summary pane, and the open transaction ("new" for a new one, `copy` to start from another).
+// search text with its filters, the Summary pane, the open transaction ("new" for a new one, `copy` to start from another),
+// the plan open in the plan editor, and whether only the missed planned operations are listed.
 export const Route = createFileRoute("/(app)/transactions/")({
   validateSearch: z.object({
     ...periodSearchSchema,
@@ -26,6 +27,9 @@ export const Route = createFileRoute("/(app)/transactions/")({
     copy: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
     // the Summary pane beside the list, while no transaction is open
     summary: z.catch(z.optional(z.boolean()), undefined),
+    /** A reminder id, or `new`. */
+    plan: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
+    missed: z.catch(z.optional(z.boolean()), undefined),
   }),
   head: ({ match: { search } }) => {
     const today = isoDate(new Date());
@@ -39,8 +43,14 @@ export const Route = createFileRoute("/(app)/transactions/")({
       meta: [
         {
           title: documentTitle(
-            search.open && (search.open === "new" ? m.editor_title_new() : m.editor_title_edit()),
+            search.plan
+              ? search.plan === "new"
+                ? m.plan_new_title()
+                : m.plan_edit_title()
+              : search.open &&
+                  (search.open === "new" ? m.editor_title_new() : m.editor_title_edit()),
             m.nav_transactions(),
+            search.missed && m.tx_planned_missed_filter(),
             periodLabel(period, range, today, getLocale()),
             search.q && m.title_search({ query: search.q }),
           ),

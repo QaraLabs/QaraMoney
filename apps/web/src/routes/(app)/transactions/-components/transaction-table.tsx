@@ -13,7 +13,6 @@ import {
   type Updater,
 } from "@tanstack/react-table";
 import { useSelector } from "@tanstack/react-store";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { CaretLeftIcon, CaretRightIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { useMemo, useRef, useState } from "react";
@@ -26,7 +25,12 @@ import { Row } from "#/components/row.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover.tsx";
 import { Separator } from "#/components/ui/separator.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
-import { CategoryChip, DayHeader, transactionParts } from "#/features/transaction-row/index.ts";
+import {
+  CategoryChip,
+  DayHeader,
+  transactionParts,
+  useDayList,
+} from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { DayGroup } from "#/lib/day-groups.ts";
 import { transactionColumns } from "#/lib/device-preferences.ts";
@@ -77,11 +81,6 @@ const orderOf = (stored: readonly string[]): ColumnId[] => {
   return [...known, ...COLUMN_IDS.filter((id) => !known.includes(id))];
 };
 
-type Item =
-  | { readonly kind: "day"; readonly key: string; readonly group: DayGroup }
-  | { readonly kind: "row"; readonly key: string; readonly transaction: Transaction };
-
-const DAY_HEIGHT = 44;
 const ROW_HEIGHT = 48;
 const RESIZE_STEP = 16;
 
@@ -147,52 +146,23 @@ export function TransactionTable({
     minWidth: visible.reduce((sum, column) => sum + minOf(column), 0) + 24,
   };
 
-  const items = useMemo(
-    () =>
-      groups.flatMap((group): Item[] => [
-        { kind: "day", key: `day-${group.date}`, group },
-        ...group.transactions.map((t): Item => ({ kind: "row", key: t.id, transaction: t })),
-      ]),
-    [groups],
-  );
-  const rowIds = useMemo(() => data.map((t) => t.id), [data]);
-  const shown = useMemo(() => new Set(rowIds), [rowIds]);
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const current =
-    (open && shown.has(open) ? open : undefined) ??
-    (cursor && shown.has(cursor) ? cursor : rowIds[0]);
-
   const restored = useElementScrollRestoration({ id: "transaction-table" });
-  const virtualizer = useVirtualizer({
-    count: items.length,
+  const { items, rowCount, current, setCursor, move, virtualizer } = useDayList({
+    groups,
+    scrollRef,
+    rowHeight: ROW_HEIGHT,
+    preferred: open,
     initialOffset: restored?.scrollY,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: (index) => (items[index]?.kind === "day" ? DAY_HEIGHT : ROW_HEIGHT),
-    getItemKey: (index) => items[index]?.key ?? index,
     overscan: 10,
+    // while a transaction is open, moving opens the next one
+    onMove: (next) => {
+      if (open && open !== "new")
+        void navigate({ search: (prev) => ({ ...prev, open: next }), replace: true });
+    },
   });
-
-  const move = (step: 1 | -1) => {
-    const at = current === undefined ? -1 : rowIds.indexOf(current);
-    const next = rowIds[Math.min(Math.max(at + step, 0), rowIds.length - 1)];
-    if (next === undefined) return;
-    setCursor(next);
-    virtualizer.scrollToIndex(
-      items.findIndex((item) => item.key === next),
-      { align: "auto" },
-    );
-    requestAnimationFrame(() =>
-      scrollRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next)}"]`)?.focus(),
-    );
-    if (open && open !== "new") {
-      void navigate({ search: (prev) => ({ ...prev, open: next }), replace: true });
-    }
-  };
 
   useHotkey("J", () => move(1));
   useHotkey("K", () => move(-1));
-  useHotkey("ArrowDown", () => move(1), { target: scrollRef });
-  useHotkey("ArrowUp", () => move(-1), { target: scrollRef });
 
   // the column being dragged onto another, by id
   const [dragged, setDragged] = useState<string | null>(null);
@@ -212,7 +182,7 @@ export function TransactionTable({
       className="min-h-0 flex-1 overflow-auto pb-3 [scrollbar-gutter:stable]"
       role="table"
       aria-label={m.nav_transactions()}
-      aria-rowcount={rowIds.length}
+      aria-rowcount={rowCount}
     >
       <div style={gridStyle}>
         <div

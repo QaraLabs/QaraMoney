@@ -1,14 +1,11 @@
-import { useHotkey } from "@tanstack/react-hotkeys";
 import { Link } from "@tanstack/react-router";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
-import { DayHeader, TransactionRow } from "#/features/transaction-row/index.ts";
+import { DayHeader, TransactionRow, useDayList } from "#/features/transaction-row/index.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { DayGroup } from "#/lib/day-groups.ts";
 import type { Month } from "#/lib/month.ts";
-import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
 // The Overview's list under the spending chart (DESIGN.md, Overview): every transaction of the
@@ -25,11 +22,6 @@ import { m } from "#/shared/i18n/messages.js";
 // below what the two lines need), so the box is a whole number of rows; a day's 44px heading
 // shifts that, and the fading edge covers the cut.
 const ROW_HEIGHT = 56;
-const DAY_HEIGHT = 44;
-
-type Item =
-  | { readonly kind: "day"; readonly key: string; readonly group: DayGroup }
-  | { readonly kind: "row"; readonly key: string; readonly transaction: Transaction };
 
 export function OverviewTransactions({
   groups,
@@ -56,45 +48,13 @@ export function OverviewTransactions({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const main = ledger.currencyOf(ledger.currency);
-  const items = useMemo(
-    () =>
-      groups.flatMap((group): Item[] => [
-        ...(days ? [{ kind: "day", key: `day-${group.date}`, group } as const] : []),
-        ...group.transactions.map((t): Item => ({ kind: "row", key: t.id, transaction: t })),
-      ]),
-    [groups, days],
-  );
-  const rowIds = useMemo(
-    () => items.flatMap((item) => (item.kind === "row" ? [item.key] : [])),
-    [items],
-  );
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const current = (cursor && rowIds.includes(cursor) ? cursor : undefined) ?? rowIds[0];
-
-  const virtualizer = useVirtualizer({
-    count: items.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: (index) => (items[index]?.kind === "day" ? DAY_HEIGHT : ROW_HEIGHT),
-    getItemKey: (index) => items[index]?.key ?? index,
+  const { items, current, setCursor, virtualizer } = useDayList({
+    groups,
+    days,
+    scrollRef,
+    rowHeight: ROW_HEIGHT,
     overscan: 8,
   });
-
-  const move = (step: 1 | -1) => {
-    const at = current === undefined ? -1 : rowIds.indexOf(current);
-    const next = rowIds[Math.min(Math.max(at + step, 0), rowIds.length - 1)];
-    if (next === undefined) return;
-    setCursor(next);
-    virtualizer.scrollToIndex(
-      items.findIndex((item) => item.key === next),
-      { align: "auto" },
-    );
-    // the row renders once it is scrolled into the window
-    requestAnimationFrame(() =>
-      scrollRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next)}"]`)?.focus(),
-    );
-  };
-  useHotkey("ArrowDown", () => move(1), { target: scrollRef });
-  useHotkey("ArrowUp", () => move(-1), { target: scrollRef });
 
   const offset = virtualizer.scrollOffset ?? 0;
   const height = virtualizer.scrollRect?.height ?? 0;

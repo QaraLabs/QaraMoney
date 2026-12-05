@@ -2,11 +2,12 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
 import { money } from "#/lib/money.ts";
+import { monthOf } from "#/lib/month.ts";
 import { buildRateTable } from "#/lib/rates.ts";
 import { demoDiff, demoIds } from "#/shared/api/zenmoney/fixture.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 
-import { monthSummary } from "./month-summary";
+import { comparedThrough, monthSummary } from "./month-summary";
 
 const d = demoDiff(new Date(2026, 10, 18));
 const KZT = demoIds.instrument.KZT;
@@ -136,7 +137,7 @@ describe("month summary", () => {
     expect(summary.result.total).toEqual(money(440, KZT));
   });
 
-  it("counts interest paid onto a deposit as income that sits in savings", () => {
+  it("leaves an off-balance deposit's interest out of income and the result, as ZenMoney does", () => {
     const interest = row({
       incomeAccount: A.deposit,
       outcomeAccount: A.deposit,
@@ -149,9 +150,9 @@ describe("month summary", () => {
       [],
       context,
     );
-    expect(summary.income.total).toEqual(money(1070, KZT));
-    expect(summary.result.total).toEqual(money(470, KZT));
-    expect(summary.result.inSavings).toEqual(money(170, KZT));
+    expect(summary.income.total).toEqual(money(1000, KZT));
+    expect(summary.result.total).toEqual(money(400, KZT));
+    expect(summary.result.inSavings).toEqual(money(100, KZT));
     expect(summary.result.onAccounts).toEqual(money(300, KZT));
   });
 
@@ -167,5 +168,16 @@ describe("month summary", () => {
     const summary = monthSummary([income(60000), bought], [], context);
     expect(summary.result.inSavings).toEqual(money(51000, KZT));
     expect(summary.result.onAccounts).toEqual(money(9000, KZT));
+  });
+});
+
+describe("compared through", () => {
+  it("compares a running month with the same days of the last one", () => {
+    expect(comparedThrough(monthOf("2026-12-01"), "2026-12-05")).toBe("2026-11-05");
+    expect(comparedThrough(monthOf("2026-03-01"), "2026-03-31")).toBe("2026-02-28");
+  });
+
+  it("compares whole months once the month is over", () => {
+    expect(comparedThrough(monthOf("2026-11-01"), "2026-12-05")).toBeNull();
   });
 });

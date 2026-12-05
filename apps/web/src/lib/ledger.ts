@@ -163,8 +163,9 @@ export interface Flow {
 
 /**
  * Income or expense of one live transaction for reports, refunds netted against their category. Null for
- * transfers, savings moves and debts, which are never income or expenses. A category on both sides (or none) keeps
- * the transaction on its own side. A planned operation (a reminder marker) has the same legs and no `deleted`.
+ * transfers, savings moves and debts, which are never income or expenses, and for an account outside the balance:
+ * as in ZenMoney's reports, a deposit's interest or a purchase on an off-balance loan is not the month's income or
+ * spending (Savings shows the interest). A category on both sides (or none) keeps the transaction on its own side. A planned operation (a reminder marker) has the same legs and no `deleted`.
  */
 export function flowOf(
   t: Legs & Pick<Transaction, "tag"> & { readonly deleted?: boolean },
@@ -174,6 +175,10 @@ export function flowOf(
   if (t.deleted) return null;
   const movement = movementOf(t, accountsById);
   if (movement !== "income" && movement !== "expense") return null;
+  const account = accountsById.get(
+    (movement === "income" ? t.incomeAccount : t.outcomeAccount) ?? "",
+  );
+  if (account !== undefined && !account.inBalance) return null;
   const value = shownAmount(t, movement);
   const side = categorySide(categoryOf(t, tagsById));
   if (side !== null && side !== movement) return { side, amount: negate(value), refund: true };

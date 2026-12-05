@@ -62,7 +62,7 @@ import { useSyncNow } from "#/shared/api/zenmoney/sync.ts";
 import { useTransactions } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
+import { comparedThrough, monthSummary, type Stat as StatData } from "../-lib/month-summary.ts";
 import { plannedByDay, spendingByDay } from "../-lib/spending.ts";
 import { OverviewTransactions } from "./overview-transactions.tsx";
 import { SpendingChart } from "./spending-chart.tsx";
@@ -161,10 +161,13 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
     }),
     [ledger, rates],
   );
-  const summary = useMemo(
-    () => (current && previous ? monthSummary(current, previous, analytics) : null),
-    [current, previous, analytics],
-  );
+  const through = comparedThrough(month, today);
+  const summary = useMemo(() => {
+    if (!current || !previous) return null;
+    // a running month against the same days of the last one
+    const compared = through === null ? previous : previous.filter((t) => t.date <= through);
+    return monthSummary(current, compared, analytics);
+  }, [current, previous, through, analytics]);
   const charts = useMemo(() => {
     if (!current || !previous) return null;
     const spending = spendingByDay(current, month, analytics, today);
@@ -219,7 +222,11 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   const borrowed = summary.loans.total.units < 0;
   // an open loan account with debt on it; a paid-off loan reads 0 and does not count
   const owesOnLoans = ledger.accounts.some((a) => accountGroup(a) === "loans" && a.balance < 0);
-  const before = formatComparedMonth(shiftMonth(month, -1), locale);
+  const comparedMonth = formatComparedMonth(shiftMonth(month, -1), locale);
+  const before =
+    through === null
+      ? comparedMonth
+      : m.overview_compared_days({ day: Number(through.slice(8)), month: comparedMonth });
   const comparison = (stat: StatData) =>
     stat.change === null
       ? m.overview_no_comparison()

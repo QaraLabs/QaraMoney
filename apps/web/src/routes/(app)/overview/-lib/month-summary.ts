@@ -11,6 +11,8 @@ import {
 import { convertAt, convertLeg } from "#/lib/rates.ts";
 import { accountGroup, type AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
+import { monthOf, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { shiftDate } from "#/lib/rates.ts";
 
 // The Overview's numbers for one month (DESIGN.md, Overview): what came in, what went out on
 // expenses and on loans, and the month's result, with where that result sits.
@@ -19,7 +21,9 @@ import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 // expenses instead of counting as income, and each amount is converted at the rate of its own date.
 // So the stats are the totals of the two donuts under them and of the month's bars in Trends.
 //
-// The result is income − expenses − loans: how much all the money grew by the month's operations,
+// Both count on-balance accounts only (`flowOf`), so a deposit's interest is not income here.
+//
+// The result is income − expenses − loans: how much the money grew by the month's operations,
 // cards and savings together. Moving money between a card and a deposit changes where the result
 // sits, never the result: income parked on deposits the day it arrives and spent from them later is
 // not money saved and then lost. A loan payment is not an expense (the debt shrinks by it) but the
@@ -50,8 +54,9 @@ export interface LoansStat extends Stat {
 export interface Result {
   readonly total: Money;
   /**
-   * What the month's operations did to savings, net: transfers in and income on a savings account
-   * (a deposit's interest), minus transfers out and expenses paid from one. Exchange-rate change is
+   * What the month's operations did to savings, net: transfers in and income on an on-balance
+   * savings account, minus transfers out and expenses paid from one. An off-balance deposit's
+   * interest is not in the result, so it is not here either. Exchange-rate change is
    * not an operation and is not here; Savings shows it.
    */
   readonly inSavings: Money;
@@ -75,8 +80,9 @@ interface Moves {
 
 /**
  * The month's operations against one group of accounts: transfers in and out, and income or an
- * expense on one of its accounts itself (a deposit's interest, a purchase on a loan account). A
- * transfer inside the group is neither. Exchange-rate change is not an operation and is not here.
+ * expense on one of its accounts itself (interest, a purchase on a loan account) when that account
+ * is in the balance, as `flowOf` counts it; otherwise the result would hold money income and
+ * expenses leave out. A transfer inside the group is neither. Exchange-rate change is not an operation and is not here.
  */
 function movesOf(
   transactions: readonly Transaction[],
@@ -96,6 +102,7 @@ function movesOf(
     if (!to && !from) continue;
     const legs = transactionLegs(t);
     if (t.incomeAccount === t.outcomeAccount) {
+      if (ctx.accountsById.get(t.incomeAccount ?? "")?.inBalance === false) continue;
       if (legs.income.units > 0) into.push(convertAt(legs.income, t.date, ctx.rates).money);
       if (legs.outcome.units > 0) outOf.push(convertAt(legs.outcome, t.date, ctx.rates).money);
     } else if (to && !from) {
@@ -167,4 +174,17 @@ export function monthSummary(
       onAccounts: subtractMoney(now.result, now.saved),
     },
   };
+}
+
+/**
+ * The last day of the month before `month` to compare it with. While `month` is still running it is
+ * the same day of the month (the previous month's last day when it is shorter), so five days are
+ * compared with five days, not with a whole month. Null for a finished or future month: compare whole months.
+ */
+export function comparedThrough(month: Month, today: string): string | null {
+  if (monthOf(today) !== month) return null;
+  const previous = shiftMonth(month, -1);
+  const last = shiftDate(monthRange(previous).to, -1);
+  const same = `${previous}-${today.slice(8)}`;
+  return same < last ? same : last;
 }

@@ -433,6 +433,7 @@
   "overview_planned_taken": "Taken from savings from today",
   "overview_pin_planned": "planned",
   "overview_today": "Today",
+  "overview_compared_days": "1–{day} {month}",
   "overview_vs": "{change} vs {month}",
   "demo_banner_short": "Demo data",
   "demo_leave_short": "Leave",

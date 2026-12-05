@@ -437,6 +437,7 @@
   "overview_planned_taken": "Снимется со сбережений с сегодня",
   "overview_pin_planned": "по плану",
   "overview_today": "Сегодня",
+  "overview_compared_days": "1–{day} {month}",
   "overview_vs": "{change} против {month}",
   "demo_banner_short": "Демо-данные",
   "demo_leave_short": "Выйти",

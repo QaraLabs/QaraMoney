@@ -828,9 +828,10 @@ transactions. Its URL is `/analytics`, so old links keep working; `?tab=trends`,
 Breakdown and Trends were tabs of one Analytics page, opens Trends with its range.
 
 The page header holds what changes the whole page: Expenses | Income (`\` flips it, named in
-the other side's tooltip) beside the month picker; on a phone the switch takes the row under the title
-and the month the next, both full width. For expenses, an "Optional only" toggle beside the
-switch narrows the whole page to optional categories (`optional` in the URL). The View
+the other side's tooltip) right after the title, as it says what the page is about, and the month
+picker at the row's end; on a phone the switch takes the row under the title and the month the
+next, both full width. For expenses, an "Optional only" toggle before the month picker narrows the
+whole page to optional categories (`optional` in the URL). The View
 menu (the chart: donut, by month, tiles or bubbles; the grouping: categories or payees, both in
 the URL as `chart` and `by`) changes only the chart, so it sits at the end of the chart card's
 title row ("Expenses by category"), right-aligned, the same for every chart type; on a phone it is

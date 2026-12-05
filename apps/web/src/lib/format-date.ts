@@ -104,6 +104,19 @@ export function formatComparedMonth(month: Month, locale: string): string {
     .replace(/[\d\s]+/g, "");
 }
 
+/**
+ * The days a running month is compared with, after a preposition: "1–5 November" in "vs 1–5
+ * November", "1–5 ноября" in "против 1–5 ноября". `to` is exclusive, as `monthRange` gives it.
+ */
+export function formatComparedDays(range: { from: string; to: string }, locale: string): string {
+  const last = dateOf(range.to);
+  last.setDate(last.getDate() - 1);
+  return new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long" }).formatRange(
+    dateOf(range.from),
+    last,
+  );
+}
+
 /** "6 Sept", or "6 Sept 2025" outside this year: a date in a crowded row. */
 export function formatShortDate(date: string, locale: string, now: Date = new Date()): string {
   const day = dateOf(date);

@@ -5,6 +5,7 @@ import {
   formatAgo,
   formatDay,
   formatMonth,
+  formatComparedDays,
   formatComparedMonth,
   formatMonthInText,
   formatShortDate,
@@ -54,6 +55,14 @@ describe("compared month", () => {
     const nov = monthSchema.parse("2026-11");
     expect(formatComparedMonth(nov, "en")).toBe("November");
     expect(formatComparedMonth(nov, "ru")).toBe("ноября");
+  });
+
+  it("names the same days of a month, across its end too", () => {
+    expect(formatComparedDays({ from: "2026-11-01", to: "2026-11-06" }, "ru")).toBe("1–5 ноября");
+    expect(formatComparedDays({ from: "2026-11-25", to: "2026-12-03" }, "ru")).toBe(
+      "25 ноября – 2 декабря",
+    );
+    expect(formatComparedDays({ from: "2026-11-01", to: "2026-11-02" }, "en")).toBe("1 November");
   });
 });
 

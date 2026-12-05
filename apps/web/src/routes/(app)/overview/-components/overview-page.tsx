@@ -52,8 +52,15 @@ import {
 import { TransactionSearch } from "#/features/transaction-search/index.ts";
 import { useLedger, type Ledger } from "#/hooks/use-ledger.ts";
 import { groupByDay } from "#/lib/day-groups.ts";
-import { analyticsRange, monthBreakdown, type AnalyticsContext } from "#/lib/breakdown.ts";
 import {
+  analyticsRange,
+  daysSoFar,
+  firstDays,
+  monthBreakdown,
+  type AnalyticsContext,
+} from "#/lib/breakdown.ts";
+import {
+  formatComparedDays,
   formatComparedMonth,
   formatDay,
   formatMonth,
@@ -197,10 +204,20 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
     }),
     [ledger, rates, startDay],
   );
-  const summary = useMemo(
-    () => (current && previous ? monthSummary(current, previous, analytics) : null),
-    [current, previous, analytics],
+  // While the month is running, its stats are set against the same days of the month before, not
+  // the whole of it (`daysSoFar`); the chart still draws the month before whole.
+  const days = daysSoFar(month, today, startDay);
+  const compared = useMemo(
+    () => (days === null ? null : firstDays(shiftMonth(month, -1), days, startDay)),
+    [days, month, startDay],
   );
+  const summary = useMemo(() => {
+    if (!current || !previous) return null;
+    const before = compared
+      ? previous.filter((t) => t.date >= compared.from && t.date < compared.to)
+      : previous;
+    return monthSummary(current, before, analytics);
+  }, [current, previous, compared, analytics]);
   const charts = useMemo(() => {
     if (!current || !previous) return null;
     const spending = spendingByDay(current, month, analytics, today);
@@ -301,10 +318,14 @@ function Month({ ledger, base, month }: { ledger: Ledger; base: Instrument; mont
   const hasLoans = [...ledger.accountsById.values()].some((a) => accountGroup(a) === "loans");
   // like `hasLoans`, from the ledger alone: the line under Expenses never comes and goes by month
   const hasOptional = [...ledger.tagsById.values()].some((t) => t.required === false);
-  const before = formatComparedMonth(shiftMonth(month, -1), locale);
+  const before = compared
+    ? formatComparedDays(compared, locale)
+    : formatComparedMonth(shiftMonth(month, -1), locale);
   const comparison = (stat: StatData) =>
     stat.change === null
-      ? m.overview_no_comparison()
+      ? compared
+        ? m.overview_no_comparison_days({ days: before })
+        : m.overview_no_comparison()
       : Math.round(stat.change * 100) === 0
         ? m.overview_same({ month: before })
         : m.overview_vs({ change: formatChange(stat.change, locale), month: before });

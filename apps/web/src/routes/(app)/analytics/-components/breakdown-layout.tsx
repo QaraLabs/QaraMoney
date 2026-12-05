@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import { Card, CardContent, CardHeader } from "#/components/ui/card.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { m } from "#/shared/i18n/messages.js";
@@ -14,17 +16,20 @@ import { m } from "#/shared/i18n/messages.js";
  * - narrower still: one column, the total, where it went, why it differs from the month before,
  *   then the detail.
  *
- * The order of the cards is that last one everywhere; the wider layouts only place them.
+ * The order of the cards is that last one everywhere; the wider layouts only place them. The
+ * spending pace, for expenses, follows the chart full width in each.
  */
 export function BreakdownLayout({
   summary,
   chart,
+  pace,
   changes,
   largest,
   ...props
 }: {
   summary: React.ReactNode;
   chart: React.ReactNode;
+  pace?: React.ReactNode;
   changes: React.ReactNode;
   largest: React.ReactNode;
 } & React.ComponentProps<"div">) {
@@ -35,7 +40,13 @@ export function BreakdownLayout({
         <Card className="@[56rem]:col-span-2 @[75rem]:col-span-1 @[75rem]:col-start-1 @[75rem]:row-start-2">
           {chart}
         </Card>
-        <div className="flex min-w-0 flex-col *:flex-1 @[75rem]:col-span-2 @[75rem]:row-start-3">
+        {pace && <Card className="@[56rem]:col-span-2 @[75rem]:row-start-3">{pace}</Card>}
+        <div
+          className={cn(
+            "flex min-w-0 flex-col *:flex-1 @[75rem]:col-span-2",
+            pace ? "@[75rem]:row-start-4" : "@[75rem]:row-start-3",
+          )}
+        >
           {changes}
         </div>
         {/* stretched to its row, whose height the card beside it sets */}

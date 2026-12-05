@@ -22,6 +22,8 @@ export const Route = createFileRoute("/(app)/analytics/")({
     kind: z.catch(z.optional(z.enum(BREAKDOWN_KINDS)), undefined),
     by: z.catch(z.optional(z.enum(BREAKDOWN_GROUPINGS)), undefined),
     chart: z.catch(z.optional(z.enum(BREAKDOWN_CHARTS)), undefined),
+    // the line whose spending pace is drawn: a top-level category id, or a payee's key
+    line: z.catch(z.optional(z.string().check(z.minLength(1))), undefined),
     tab: z.catch(z.optional(z.enum(["breakdown", "trends"])), undefined),
     range: z.catch(z.optional(z.enum(TREND_RANGES)), undefined),
   }),

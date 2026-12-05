@@ -3,10 +3,19 @@ import { useSelector } from "@tanstack/react-store";
 import { useMemo } from "react";
 
 import { BreakdownBlock } from "#/components/breakdown/breakdown-block.tsx";
+import { lineOf } from "#/components/breakdown/items.ts";
 import { Amount } from "#/components/money/amount.tsx";
 import { DeltaPill } from "#/components/money/delta-pill.tsx";
 import { ValuedAmount } from "#/components/money/valued-amount.tsx";
 import { CardAction, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#/components/ui/select.tsx";
 import { useAnalyticsData } from "#/hooks/use-analytics-data.ts";
 import type { Ledger } from "#/hooks/use-ledger.ts";
 import { monthBreakdown, monthStrip } from "#/lib/breakdown.ts";
@@ -14,15 +23,18 @@ import { formatMonth, formatMonthInText } from "#/lib/format-date.ts";
 import { formatChange } from "#/lib/format-percent.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { currentMonth, isoDate, monthRange, shiftMonth, type Month } from "#/lib/month.ts";
+import { shiftDate } from "#/lib/rates.ts";
 import type { Instrument } from "#/shared/api/zenmoney/instruments.ts";
 import { m } from "#/shared/i18n/messages.js";
 
+import { paceOf } from "../-lib/pace.ts";
 import { stripEnd } from "../-lib/view.ts";
 import { BreakdownLayout, BreakdownSkeleton } from "./breakdown-layout.tsx";
 import { CategoryTrend } from "./category-trend.tsx";
 import { Largest } from "./largest.tsx";
 import { MonthChanges } from "./month-changes.tsx";
 import { MonthStrip } from "./month-strip.tsx";
+import { PaceChart } from "./pace-chart.tsx";
 import { ViewMenu } from "./view-menu.tsx";
 
 const route = getRouteApi("/(app)/analytics/");
@@ -48,14 +60,31 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
 
   const data = useMemo(() => {
     if (!transactions) return null;
+    const breakdown = monthBreakdown(transactions, month, kind, by, ctx, { largestLimit: 20 });
+    // the spending pace is for expenses; its month before is grouped the same way, so a line is
+    // the same line in both
+    const before =
+      kind === "expense"
+        ? monthBreakdown(transactions, shiftMonth(month, -1), kind, by, ctx)
+        : undefined;
+    // the line picked, when either month has it; a category or payee, never "no category"
+    const line =
+      before &&
+      search.line &&
+      [breakdown, before].some((x) => x.groups.some((g) => g.key === search.line))
+        ? search.line
+        : undefined;
     return {
-      breakdown: monthBreakdown(transactions, month, kind, by, ctx, { largestLimit: 20 }),
+      breakdown,
+      before,
+      line,
+      pace: before ? paceOf(transactions, breakdown, before, line, ctx, today) : undefined,
       strip: monthStrip(transactions, last, kind, ctx),
       months: Array.from({ length: 12 }, (_, i) =>
         monthBreakdown(transactions, shiftMonth(first, i), kind, by, ctx),
       ),
     };
-  }, [transactions, month, kind, by, ctx, last, first]);
+  }, [transactions, month, kind, by, ctx, last, first, search.line, today]);
 
   if (!data) return <BreakdownSkeleton />;
 
@@ -64,8 +93,19 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
   const tone = kind === "income" ? "income" : "plain";
   const previousName = formatMonthInText(shiftMonth(month, -1), locale);
   const title = kind === "income" ? m.overview_income() : m.overview_expenses();
-  const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
   const range = monthRange(month);
+  // every category or payee either month spent on, this month's largest first
+  const lines = data.before
+    ? [
+        ...new Map(
+          [b, data.before].flatMap((x) =>
+            x.groups.filter((g) => g.key !== "").map((g) => [g.key, lineOf(x, g, ledger)] as const),
+          ),
+        ).values(),
+      ]
+    : [];
+  const daysInMonth = Number(shiftDate(range.to, -1).slice(8));
+  const byId = new Map((transactions ?? []).map((t) => [t.id, t]));
   // more spending is not good news; more income is
   const better = (delta: number) => (kind === "income" ? delta > 0 : delta < 0);
 
@@ -117,7 +157,10 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
                 chart={chart}
                 by={by}
                 onChartChange={(next) => set({ chart: next === "donut" ? undefined : next })}
-                onGroupingChange={(next) => set({ by: next === "category" ? undefined : next })}
+                // a category is not a payee: the pace goes back to all expenses
+                onGroupingChange={(next) =>
+                  set({ by: next === "category" ? undefined : next, line: undefined })
+                }
               />
             </CardAction>
           </CardHeader>
@@ -141,6 +184,53 @@ export function BreakdownContent({ ledger, base }: { ledger: Ledger; base: Instr
             />
           </CardContent>
         </>
+      }
+      pace={
+        data.pace && (
+          <>
+            <CardHeader className="items-center">
+              <CardTitle className="min-w-0 truncate">{m.analytics_pace_title()}</CardTitle>
+              <CardAction className="self-center">
+                <Select
+                  items={[
+                    { value: "", label: m.analytics_pace_all() },
+                    ...lines.map((l) => ({ value: l.key, label: l.label })),
+                  ]}
+                  value={data.line ?? ""}
+                  onValueChange={(next: string | null) => set({ line: next || undefined })}
+                >
+                  <SelectTrigger aria-label={m.analytics_pace_pick()} className="w-56 max-sm:w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectGroup>
+                      <SelectItem value="">{m.analytics_pace_all()}</SelectItem>
+                      {lines.map((l) => (
+                        <SelectItem key={l.key} value={l.key}>
+                          {l.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <PaceChart
+                current={data.pace.current}
+                previous={data.pace.previous}
+                daysInMonth={daysInMonth}
+                currency={currency}
+                label={m.analytics_pace_label({
+                  line: lines.find((l) => l.key === data.line)?.label ?? m.analytics_pace_all(),
+                  month: formatMonthInText(month, locale),
+                  previous: previousName,
+                })}
+                previousName={previousName}
+              />
+            </CardContent>
+          </>
+        )
       }
       changes={<MonthChanges months={data.months} selected={month} breakdown={b} ledger={ledger} />}
       largest={

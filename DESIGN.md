@@ -842,6 +842,13 @@ Four cards, placed by the page's own width (the accounts panel takes a share of 
 - Narrower: one column, the total, the chart, What changed, then Largest (seven rows that scroll;
   on a phone the first six, not scrolling, and "All transactions · N").
 
+For expenses, a fifth card follows the chart full width at every width: Spending pace, the
+Overview's running total day by day, solid through today, over the month before dashed, with the
+same hover read-out. A select at the end of its title row picks what it runs for: all expenses,
+or one category or payee (by the grouping the View menu chose) that either month spent on; "No
+category" and "No payee" are not lines to pick. The pick is in the URL as `line`, and changing
+the grouping drops it. Income has no pace card.
+
 The chart card's height is the same for every chart type, side and month. What changed lists
 every line with anything in the six months up to the chosen one, none folded or cut, grouped by
 the shape of those months: Steadily growing and Steadily falling (a straight line explains at

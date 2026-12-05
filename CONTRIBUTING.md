@@ -111,8 +111,8 @@ Follow the [PR template](.github/pull_request_template.md): Problem, Change, Ver
   a simple one.
 - UI changes need before and after screenshots, in light and dark when both are affected. No
   videos.
-- Every pushed branch is uploaded to Cloudflare as a preview, `<branch>-aqmoney.<subdomain>.workers.dev`,
-  and the PR shows it as the branch's deployment. Take screenshots there or from a local build.
+- Every PR from this repository is uploaded to Cloudflare as a preview, `<branch>-aqmoney.<subdomain>.workers.dev`,
+  and the PR shows it as its deployment and in a comment. A draft PR gets one too. Take screenshots there or from a local build.
 - Take screenshots from the demo account. Never show a real account's data.
 - Screenshots live on the `pr-assets` branch, never on a code branch. GitHub has no API for
   attaching an image to a PR, so push the files there and link them:

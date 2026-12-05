@@ -2,7 +2,7 @@
 // and the build writes the config to deploy, with the assets and the server bundle, to
 // dist/server/wrangler.json; `vp run @aqmoney/web#deploy` builds and deploys that. CI deploys
 // `main` to production with the custom domain from the repository's variables, and uploads every
-// other branch as a version with a preview URL named after it.
+// pull request as a version with a preview URL named after its branch.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "aqmoney",
@@ -10,7 +10,7 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  // branches are uploaded as versions with an alias: <branch>-aqmoney.<subdomain>.workers.dev
+  // pull requests are uploaded as versions with an alias: <branch>-aqmoney.<subdomain>.workers.dev
   "preview_urls": true,
   // Nothing about a request is kept: no Workers Logs, no traces. The receipt call carries the
   // user's token and the receipt's QR text through the worker.

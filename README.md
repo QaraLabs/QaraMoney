@@ -29,6 +29,15 @@ A browser cannot read a receipt's items, because ZenMoney's receipt endpoint doe
 from websites. For that one call, the app's own server forwards your token and the receipt's QR
 text to ZenMoney and keeps nothing.
 
+## Inspired by
+
+QaraMoney learns from other ZenMoney clients. Try them too:
+
+- [ZenMoney](https://zenmoney.ru), the official mobile app.
+- [Zerro](https://zerro.app), an open-source web app for envelope budgeting with ZenMoney
+  ([source](https://github.com/ardov/zerro)).
+- [Budgera](https://budgera.com), a web version of ZenMoney.
+
 ## Contributing
 
 QaraMoney is a small project with limited review time. Small, focused fixes are the most likely to

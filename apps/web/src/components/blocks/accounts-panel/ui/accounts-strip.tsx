@@ -20,7 +20,7 @@ import { shortcuts, useShortcutCaps } from "#/lib/shortcuts.ts";
 import { quoteValue } from "#/lib/transaction-query.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { balanceOf, type Debt } from "../lib/panel.ts";
+import { balanceOf, debtQuery, type Debt } from "../lib/panel.ts";
 import { useAccountsPanel } from "./use-accounts-panel.ts";
 
 // The accounts panel collapsed to a strip (DESIGN.md, Layout): the toggle on top, then one 48px
@@ -28,7 +28,8 @@ import { useAccountsPanel } from "./use-accounts-panel.ts";
 // divider between groups and no titles or totals. A chip does what the panel's row does (it
 // toggles the account filter in the URL), and its hover card gives the name and balance, and for
 // another currency the converted amount and its rate date. Debts show one chip per person, as
-// the panel shows a row per person, owed to me first. Archived accounts are left to the panel.
+// the panel shows a row per person, owed to me first, and a chip opens that person's rows on
+// Transactions as the row does. Archived accounts are left to the panel.
 
 /** The toggle between the panel and the strip, with its shortcut in the tooltip. */
 export function PanelToggle({
@@ -94,9 +95,14 @@ function StripGroups({ ledger }: { ledger: Ledger }) {
         <StripItem
           key={debt.key}
           label={`${name}, ${direction}, ${debtsHidden ? m.amount_hidden() : formatMoney(debt.amount, main, locale)}`}
-          // not an action: focusable only so a keyboard reader reaches the card
+          // the person's rows on Transactions, as their row in the panel opens them
           render={
-            <span tabIndex={0} className="flex size-12 items-center justify-center rounded-xl" />
+            <Button
+              variant="quiet"
+              size="icon-lg"
+              nativeButton={false}
+              render={<Link to="/transactions" search={{ q: debtQuery(debt) }} />}
+            />
           }
           chip={<AccountGlyph type="debt" />}
         >

@@ -78,7 +78,7 @@ import { Spinner } from "#/components/ui/spinner.tsx";
 import { toast } from "#/components/ui/toast.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
 import type { Ledger } from "#/hooks/use-ledger.ts";
-import { categorySide } from "#/lib/ledger.ts";
+import { categorySide, isUndated } from "#/lib/ledger.ts";
 import { currencyFormat, hiddenGroups } from "#/lib/device-preferences.ts";
 import { formatDate, formatDateTime, formatTime } from "#/lib/format-date.ts";
 import { localeAtom } from "#/lib/locale.ts";
@@ -811,7 +811,11 @@ function EditorForm({
                 <DatePicker
                   id="editor-date"
                   variant="filled"
-                  value={dateOf(field.state.value)}
+                  // an opening amount has no date: not 1 January 1970, and a calendar on today
+                  value={
+                    isUndated({ date: field.state.value }) ? undefined : dateOf(field.state.value)
+                  }
+                  placeholder={m.editor_no_date()}
                   onValueChange={(date) => field.handleChange(isoDate(date))}
                   // one press for the other day most entries are for; gone once it is the date
                   action={

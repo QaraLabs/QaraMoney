@@ -1,5 +1,5 @@
 import type { AnalyticsContext } from "#/lib/breakdown.ts";
-import { flowOf, isOptional } from "#/lib/ledger.ts";
+import { flowOf, isOptional, isUndated } from "#/lib/ledger.ts";
 import {
   change,
   negate,
@@ -96,7 +96,8 @@ function movesOf(
     return account !== undefined && accountGroup(account) === group;
   };
   for (const t of transactions) {
-    if (t.deleted) continue;
+    // an opening amount is what the account started with, not money put into it this month
+    if (t.deleted || isUndated(t)) continue;
     const to = inGroup(t.incomeAccount);
     const from = inGroup(t.outcomeAccount);
     if (!to && !from) continue;

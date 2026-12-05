@@ -133,6 +133,16 @@ describe("report flows", () => {
     expect(flowOf(transfer(A.card, A.debt, 100), accountsById, tagsById)).toBeNull();
     expect(flowOf({ ...expense(A.card, 1), deleted: true }, accountsById, tagsById)).toBeNull();
   });
+
+  it("counts an opening amount dated at the epoch as neither income nor an expense", () => {
+    const opening = { ...income(A.deposit, 500), date: "1970-01-01" };
+    const borrowed = { ...expense(A.loan, 300), date: "1970-01-01" };
+    expect(flowOf(opening, accountsById, tagsById)).toBeNull();
+    expect(flowOf(borrowed, accountsById, tagsById)).toBeNull();
+    const flows = flowsOf([opening, borrowed, income(A.card, 10)], context);
+    expect(flows.income.money).toEqual(money(10, KZT));
+    expect(flows.expenses.money).toEqual(money(0, KZT));
+  });
 });
 
 describe("balance history", () => {

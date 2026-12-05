@@ -2,13 +2,14 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 import type { Transaction } from "#/shared/api/zenmoney/transactions.ts";
 import { m } from "#/shared/i18n/messages.js";
 
-import { categoryOf } from "./ledger.ts";
+import { categoryOf, isUndated } from "./ledger.ts";
 import { toDecimalString, toUnits } from "./money.ts";
 
 // Transactions as a CSV file, built in the browser (Settings, Export). One row per transaction with
 // both of its sides as ZenMoney stores them: the account money left and the account it reached,
 // each with its own amount and currency, so a transfer stays a transfer and nothing is converted.
-// A side that moved nothing (the income side of an expense) is left blank. Amounts are plain
+// A side that moved nothing (the income side of an expense) is left blank, and so is the date of an
+// opening amount, which has none; those rows come first. Amounts are plain
 // decimals with a point, so a spreadsheet in any locale reads them as numbers.
 
 /** One field, quoted when it holds a comma, a quote or a line break (RFC 4180). */
@@ -45,7 +46,8 @@ export function transactionsCsv(transactions: Iterable<Transaction>, ledger: Led
   for (const t of chronological) {
     const merchant = t.merchant === null ? undefined : ledger.merchantsById.get(t.merchant);
     rows.push([
-      t.date,
+      // an opening amount has no date; 1970-01-01 is only how ZenMoney stores that
+      isUndated(t) ? "" : t.date,
       ...side(t.outcomeAccount, t.outcome, t.outcomeInstrument),
       ...side(t.incomeAccount, t.income, t.incomeInstrument),
       categoryOf(t, ledger.tagsById)?.title ?? "",

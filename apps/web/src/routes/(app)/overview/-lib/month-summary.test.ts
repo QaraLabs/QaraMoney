@@ -76,6 +76,19 @@ describe("month summary", () => {
     expect(summary.result.onAccounts).toEqual(money(150, KZT));
   });
 
+  it("leaves an opening amount dated at the epoch out of the month it is dated in", () => {
+    const opening = row({
+      date: "1970-01-01",
+      incomeAccount: A.deposit,
+      outcomeAccount: A.deposit,
+      income: 5000,
+      outcome: 0,
+    });
+    const summary = monthSummary([opening], [], context);
+    expect(summary.income.total).toEqual(money(0, KZT));
+    expect(summary.result.inSavings).toEqual(money(0, KZT));
+  });
+
   it("does not change the result when income is parked on a deposit and spent from it later", () => {
     // the salary goes to a deposit the day it arrives, and part comes back to the card to spend
     const summary = monthSummary(

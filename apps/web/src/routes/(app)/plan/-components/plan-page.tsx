@@ -179,7 +179,8 @@ function BudgetControls() {
   );
 }
 
-// The table's year, stepped like a month: the arrows on its ends, `[` and `]`.
+// The table's year, stepped like a month: the arrows on its ends, `[` and `]`. Like the month, it
+// stops at the first one with a transaction; there is nothing to plan against before it.
 function YearControls() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -191,7 +192,12 @@ function YearControls() {
       search: (prev) => ({ ...prev, year: next === now ? undefined : next }),
       resetScroll: false,
     });
-  useHotkey(shortcuts.previousMonth, () => show(year - 1), monthStepOptions);
+  const first = useFirstMonth();
+  const canGoBack = first === undefined || year > Number(first.slice(0, 4));
+  useHotkey(shortcuts.previousMonth, () => show(year - 1), {
+    ...monthStepOptions,
+    enabled: canGoBack,
+  });
   useHotkey(shortcuts.nextMonth, () => show(year + 1), monthStepOptions);
   return (
     <div
@@ -203,6 +209,7 @@ function YearControls() {
         variant="quiet"
         size="icon-sm"
         aria-label={m.month_picker_previous_year()}
+        disabled={!canGoBack}
         onClick={() => show(year - 1)}
       >
         <CaretLeftIcon />

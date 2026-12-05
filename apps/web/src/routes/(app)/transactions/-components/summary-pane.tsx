@@ -14,7 +14,7 @@ import type { Ledger } from "#/hooks/use-ledger.ts";
 import { useMediaQuery } from "#/hooks/use-media-query.ts";
 import { categoryColor } from "#/lib/category.ts";
 import { formatDate } from "#/lib/format-date.ts";
-import { flowsOf, type LedgerContext } from "#/lib/ledger.ts";
+import { flowsOf, isUndated, type LedgerContext } from "#/lib/ledger.ts";
 import { localeAtom } from "#/lib/locale.ts";
 import { isoDate } from "#/lib/month.ts";
 import { subtractMoney, sumMoney, type ConvertedTotal } from "#/lib/money.ts";
@@ -86,9 +86,11 @@ function Summary({
     rest.map((c) => c.total.money),
   );
   const net = subtractMoney(flows.income.money, flows.expenses.money);
-  // newest first, so the last is the oldest
-  const newest = transactions[0]?.date;
-  const oldest = transactions.at(-1)?.date;
+  // Newest first, so the last is the oldest. Opening amounts have no day (`isUndated`): they are
+  // listed last, and neither the days nor the sums below count them.
+  const dated = transactions.filter((t) => !isUndated(t));
+  const newest = dated[0]?.date;
+  const oldest = dated.at(-1)?.date;
   const lines = [
     ...shown.map((c) => ({
       key: c.tag?.id ?? "",

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { relayReceipt, type RateLimit } from "./relay.server";
 
-const APP = "https://qaramoney.example.dev";
+const APP = "https://aqmoney.example.dev";
 const allow: RateLimit = { limit: async () => ({ success: true }) };
 
 const call = (init: { body?: string; headers?: Record<string, string> } = {}, limiter = allow) =>

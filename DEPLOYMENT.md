@@ -1,6 +1,6 @@
 # Deploying your own
 
-The app runs on Cloudflare's free plan as one Worker, `qaramoney`. CI (`.github/workflows/ci.yml`) deploys `main` to production and uploads every other branch as a preview at `https://<branch>-qaramoney.<your-subdomain>.workers.dev`.
+The app runs on Cloudflare's free plan as one Worker, `aqmoney`. CI (`.github/workflows/ci.yml`) deploys `main` to production and uploads every other branch as a preview at `https://<branch>-aqmoney.<your-subdomain>.workers.dev`.
 
 1. Fork the repository and sign up at Cloudflare. A custom domain is optional; its zone must be on the same Cloudflare account.
 2. Create an API token from the **Edit Cloudflare Workers** template (scope its zone policy to your domain).
@@ -14,4 +14,4 @@ The app runs on Cloudflare's free plan as one Worker, `qaramoney`. CI (`.github/
 
 4. Push to `main`. Without the token the deploy job skips itself, so a fork that only wants CI needs none of this.
 
-By hand: `vp run @qaramoney/web#deploy` builds and runs `wrangler deploy` (add `--domain` for a custom domain). Wrangler deploys the built config, `apps/web/dist/server/wrangler.json`, which the build points it to.
+By hand: `vp run @aqmoney/web#deploy` builds and runs `wrangler deploy` (add `--domain` for a custom domain). Wrangler deploys the built config, `apps/web/dist/server/wrangler.json`, which the build points it to.

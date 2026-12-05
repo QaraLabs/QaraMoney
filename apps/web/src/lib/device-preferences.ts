@@ -8,6 +8,7 @@ import type { AccountGroup } from "#/shared/api/zenmoney/accounts.ts";
 // published as atoms React subscribes to. Storage can be blocked (private modes, site settings); the choice then
 // lasts for this visit only.
 
+// From before the rename to AqMoney; kept so saved preferences survive it.
 const PREFIX = "qaramoney-";
 
 function persistedAtom<T>(key: string, schema: z.ZodMiniType<T>, fallback: T) {

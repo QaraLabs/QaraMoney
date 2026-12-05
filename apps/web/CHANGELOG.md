@@ -1,4 +1,4 @@
-# @qaramoney/web
+# @aqmoney/web
 
 ## 1.6.0
 

@@ -30144,7 +30144,7 @@
                           "id": "kbYYV",
                           "name": "Brand Name",
                           "fill": "$on-surface",
-                          "content": "QaraMoney",
+                          "content": "AqMoney",
                           "fontFamily": "Inter",
                           "fontSize": 16,
                           "fontWeight": "600",
@@ -30857,7 +30857,7 @@
                           "id": "l08nE",
                           "name": "Footer Name",
                           "fill": "$on-surface",
-                          "content": "QaraMoney",
+                          "content": "AqMoney",
                           "fontFamily": "Inter",
                           "fontSize": 14,
                           "fontWeight": "600"

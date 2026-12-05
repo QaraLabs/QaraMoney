@@ -25,7 +25,7 @@ vp run ready      # check, test and build everything
 
 ## Releases
 
-One package, one version: `@qaramoney/web` is the app, released with
+One package, one version: `@aqmoney/web` is the app, released with
 [Changesets](https://github.com/changesets/changesets).
 
 - A change a user would notice comes with a changeset: run `vp exec changeset`, pick `patch`,
@@ -36,7 +36,7 @@ One package, one version: `@qaramoney/web` is the app, released with
   vp exec changeset version   # bump apps/web/package.json, write apps/web/CHANGELOG.md
   vp check --fix
   git commit -am "chore: release x.y.z"
-  vp exec changeset git-tag   # tag @qaramoney/web@x.y.z
+  vp exec changeset git-tag   # tag @aqmoney/web@x.y.z
   git push && git push --tags
   ```
 
@@ -125,7 +125,7 @@ Follow the [PR template](.github/pull_request_template.md): Problem, Change, Ver
   git -C ../pr-assets pull --rebase && git -C ../pr-assets push && git worktree remove ../pr-assets
   ```
 
-  In the description: `![Before, light](https://github.com/QaraLabs/QaraMoney/blob/pr-assets/<pr-number>/before-light.png?raw=true)`.
+  In the description: `![Before, light](https://github.com/QaraLabs/aqmoney/blob/pr-assets/<pr-number>/before-light.png?raw=true)`.
   An image dragged into the PR in a browser works too.
 
 - Never write to a real ZenMoney account to verify a change unless the task explicitly calls for

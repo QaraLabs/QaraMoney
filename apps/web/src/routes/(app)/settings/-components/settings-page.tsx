@@ -39,7 +39,7 @@ import { CurrencyFormatField } from "./currency-format-field.tsx";
 import { ExchangeRates } from "./exchange-rates.tsx";
 import { Experiments } from "./experiments.tsx";
 
-const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
+const REPOSITORY = "https://github.com/QaraLabs/aqmoney";
 
 export function SettingsPage() {
   const session = useSession();

@@ -29,7 +29,7 @@ const entryChunks = new Set<string>();
 
 function screenPreloads(): Plugin {
   return {
-    name: "qaramoney:screen-preloads",
+    name: "aqmoney:screen-preloads",
     apply: "build",
     applyToEnvironment: (environment) => environment.name === "client",
     generateBundle(_, bundle) {
@@ -87,7 +87,7 @@ function screenPreloadScript(): string {
 })();</script>`;
 }
 
-// The version of the build, shown in Settings: the last release (a `@qaramoney/web@x.y.z` tag made
+// The version of the build, shown in Settings: the last release (a `@aqmoney/web@x.y.z` tag made
 // by Changesets) and, past it, the commits on top as build metadata, `1.0.0+3.ab12cd3`. Without
 // the tags (a shallow clone, a source download) it is the version in package.json.
 const { version: released } = z
@@ -95,12 +95,12 @@ const { version: released } = z
   .parse(JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8")));
 function buildVersion() {
   try {
-    const described = execFileSync("git", ["describe", "--tags", "--match", "@qaramoney/web@*"], {
+    const described = execFileSync("git", ["describe", "--tags", "--match", "@aqmoney/web@*"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
     const [, tag = released, commits, sha] =
-      /^@qaramoney\/web@(.+?)(?:-(\d+)-g([0-9a-f]+))?$/.exec(described) ?? [];
+      /^@aqmoney\/web@(.+?)(?:-(\d+)-g([0-9a-f]+))?$/.exec(described) ?? [];
     return commits ? `${tag}+${commits}.${sha}` : tag;
   } catch {
     return released;

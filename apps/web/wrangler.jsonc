@@ -1,6 +1,6 @@
 // The app is one Cloudflare Worker (README, "Deploying your own"). The Vite plugin reads this file
 // and the build writes the config to deploy, with the assets and the server bundle, to
-// dist/server/wrangler.json; `vp run @qaramoney/web#deploy` builds and deploys that. CI deploys
+// dist/server/wrangler.json; `vp run @aqmoney/web#deploy` builds and deploys that. CI deploys
 // `main` to production with the custom domain from the repository's variables, and uploads every
 // other branch as a version with a preview URL named after it.
 {

@@ -1,6 +1,6 @@
-# QaraMoney
+# AqMoney
 
-See where your money went and what you have kept. QaraMoney is an independent, open-source web app
+See where your money went and what you have kept. AqMoney is an independent, open-source web app
 for [ZenMoney](https://zenmoney.ru) that puts your accounts, transactions, budgets and savings on a
 big screen. Try the demo from the landing page or connect your ZenMoney account.
 
@@ -10,18 +10,18 @@ big screen. Try the demo from the landing page or connect your ZenMoney account.
 - Add and edit transactions, plans and budgets. Changes sync back to ZenMoney, so your phone sees
   them too.
 
-[Open QaraMoney](https://qaramoney.romanv.dev) · [Deploy your own](DEPLOYMENT.md) ·
-[Report a bug](https://github.com/QaraLabs/QaraMoney/issues)
+[Open AqMoney](https://qaramoney.romanv.dev) · [Deploy your own](DEPLOYMENT.md) ·
+[Report a bug](https://github.com/QaraLabs/aqmoney/issues)
 
 <!-- The landing page's own screenshot (apps/web/public/landing), so the two never drift apart. -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/landing/en/overview-dark.webp">
-  <img alt="QaraMoney's month overview, showing the demo data" src="apps/web/public/landing/en/overview-light.webp">
+  <img alt="AqMoney's month overview, showing the demo data" src="apps/web/public/landing/en/overview-light.webp">
 </picture>
 
 ## Privacy
 
-QaraMoney runs in your browser and syncs with the ZenMoney API directly. It keeps your token and its
+AqMoney runs in your browser and syncs with the ZenMoney API directly. It keeps your token and its
 copy of your data in this browser's storage, unencrypted, until you sign out. There is nothing to sign
 up for and no analytics.
 
@@ -31,7 +31,7 @@ text to ZenMoney and keeps nothing.
 
 ## Inspired by
 
-QaraMoney learns from other ZenMoney clients. Try them too:
+AqMoney learns from other ZenMoney clients. Try them too:
 
 - [ZenMoney](https://zenmoney.ru), the official mobile app.
 - [Zerro](https://zerro.app), an open-source web app for envelope budgeting with ZenMoney
@@ -40,11 +40,11 @@ QaraMoney learns from other ZenMoney clients. Try them too:
 
 ## Contributing
 
-QaraMoney is a small project with limited review time. Small, focused fixes are the most likely to
+AqMoney is a small project with limited review time. Small, focused fixes are the most likely to
 be merged. Open an issue before you start on a feature.
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
-- Report bugs and suggest features in [Issues](https://github.com/QaraLabs/QaraMoney/issues).
+- Report bugs and suggest features in [Issues](https://github.com/QaraLabs/aqmoney/issues).
 - Build from source with the [development setup](CONTRIBUTING.md#development).
   [AGENTS.md](AGENTS.md) covers the code and [DESIGN.md](DESIGN.md) the design system.
 

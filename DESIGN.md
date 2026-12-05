@@ -1,6 +1,6 @@
 ---
 version: "alpha"
-name: "QaraMoney"
+name: "AqMoney"
 description: "Ink-black ledger with quiet neutrals, four money colors that each mean one thing, tabular numerals that never show a zero fraction, and charts you can hover."
 colors:
   background: "#0B0B0C"
@@ -88,13 +88,13 @@ spacing:
   pane: 420px
 ---
 
-# QaraMoney
+# AqMoney
 
 > A ledger on black. Neutral surfaces, numbers set like a bank statement, and color spent only
 > where money changes meaning: earned, lost, saved, moved.
 
-"Qara" is Kazakh for black. The app is dark-first, with a light theme that keeps the same roles.
-The pen.dev source is [`design/qaramoney.pen`](design/qaramoney.pen); its variables carry the same
+The app is dark-first, with a light theme that keeps the same roles.
+The pen.dev source is [`design/aqmoney.pen`](design/aqmoney.pen); its variables carry the same
 names as the tokens above.
 
 ## What we take from the analogs, and what we fix
@@ -309,7 +309,7 @@ tab, a copied URL. The policy lives in one place, the history the router writes 
   exists closes quietly, and an unknown path shows "Page not found" in the shell with a link to
   the Overview.
 - **Titles name the place and its state**, most specific first, in the reader's language:
-  "Edit transaction · Transactions · December 2026 · QaraMoney", so tabs and the history list
+  "Edit transaction · Transactions · December 2026 · AqMoney", so tabs and the history list
   read well.
 - **Nothing takes a gesture it cannot use.** The document keeps the browser's overscroll (the
   sideways swipe is Back and Forward, a pull from the top reloads on a phone); a sideways

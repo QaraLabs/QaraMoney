@@ -169,6 +169,7 @@ export function memoryStorage(): DataStorage & { readonly records: Map<string, u
   };
 }
 
+// The name predates the rename to AqMoney and is kept so stored sessions survive.
 export const DATABASE = "qaramoney-data";
 const STORE = "records";
 

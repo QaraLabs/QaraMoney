@@ -1,6 +1,6 @@
 ---
 name: release-video
-description: Experimental. Make a short release video (20–30 s, 1920×1080 MP4 plus an outro PNG) of what changed in QaraMoney since the last release, built from the real app in demo mode with added motion (camera punch-ins, cursor, captions, outro). Use when asked for a release, launch, demo or announcement video or clip of a QaraMoney version.
+description: Experimental. Make a short release video (20–30 s, 1920×1080 MP4 plus an outro PNG) of what changed in AqMoney since the last release, built from the real app in demo mode with added motion (camera punch-ins, cursor, captions, outro). Use when asked for a release, launch, demo or announcement video or clip of an AqMoney version.
 ---
 
 # Release videos (experimental)
@@ -20,7 +20,7 @@ http://localhost:3000 (`vp run dev` from the repo root).
 
 ## Workflow
 
-1. **Read what changed.** `git log @qaramoney/web@<prev>..@qaramoney/web@<new>` and the version's
+1. **Read what changed.** `git log @aqmoney/web@<prev>..@aqmoney/web@<new>` and the version's
    entry in `apps/web/CHANGELOG.md`. Then read the components the features touch. Pick 2–3
    features a user would notice; each gets one beat.
 2. **Write the story first**: per beat, the action and its visible payoff, in a user's words
@@ -39,7 +39,7 @@ http://localhost:3000 (`vp run dev` from the repo root).
 6. **Probe**: `node scripts/render.mjs <video-dir> --probe 1,2,3.5,...` renders those seconds
    (~0.3 s each) to `probe/<t>.png` and `sheet.png`. Read the sheet, then full-size frames for
    small text. Repeat until every beat is legible and framed.
-7. **Render**: `node scripts/render.mjs <video-dir> --out qaramoney-<version>` gives the MP4
+7. **Render**: `node scripts/render.mjs <video-dir> --out aqmoney-<version>` gives the MP4
    (h264, yuv420p, crf 18, 30 fps; ~1 min for 26 s) and `outro.png`. Check frames pulled from
    the MP4 itself (`ffmpeg -i x.mp4 -vf "select=...,scale=640:360,tile=3x5" -frames:v 1 s.png`).
 8. **Hand back** the MP4, outro.png, a contact sheet, the caption copy, and what you verified by

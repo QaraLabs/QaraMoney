@@ -510,8 +510,8 @@ function Controls() {
           <ShortcutKeys keys={["/"]} />
         </Example>
         <Example title="Logo" caption="The q in logo gold in both themes; the m in ink.">
-          <Logo className="h-5" aria-label="QaraMoney" />
-          <Logo className="h-8" aria-label="QaraMoney" />
+          <Logo className="h-5" aria-label="AqMoney" />
+          <Logo className="h-8" aria-label="AqMoney" />
         </Example>
       </div>
     </Section>
@@ -657,7 +657,7 @@ function Screen() {
       <div className="flex min-h-[560px] gap-3 overflow-hidden rounded-3xl bg-background p-3 ring-1 ring-border max-md:flex-col">
         <nav className="flex shrink-0 flex-col items-center gap-2 max-md:hidden sm:w-14">
           <div className="flex h-14 items-center">
-            <Logo className="h-4.5" aria-label="QaraMoney" />
+            <Logo className="h-4.5" aria-label="AqMoney" />
           </div>
           <RailItem label="Overview" shortcut={shortcuts.overview} side="right" active>
             <Button variant="quiet" size="icon-lg">

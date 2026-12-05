@@ -138,14 +138,14 @@ tanstackIntent:
 These instructions apply across the repository. A closer `AGENTS.md` takes precedence in its
 subtree.
 
-QaraMoney is an open-source web client for [ZenMoney](https://zenmoney.ru) users: accounts,
+AqMoney is an open-source web client for [ZenMoney](https://zenmoney.ru) users: accounts,
 transactions, budgets, analytics, and a savings view the existing clients lack. Read
 [`README.md`](README.md) for the product, [`DESIGN.md`](DESIGN.md) before any visual work, and
 [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a PR.
 
 ## Layout
 
-- `apps/web` is the TanStack Start application (`@qaramoney/web`), deployed as one Cloudflare
+- `apps/web` is the TanStack Start application (`@aqmoney/web`), deployed as one Cloudflare
   Worker. Its app pages are a prerendered shell served as static assets; its server code is
   `src/server.ts`, which renders the landing page, and `src/routes/api/`.
 - `packages/*` holds shared libraries. Create one only when a second consumer exists or the code

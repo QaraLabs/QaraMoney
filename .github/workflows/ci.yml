@@ -90,8 +90,8 @@ jobs:
         # (vite.config.ts): the last release, plus the commits on top past it.
         run: |
           set -o pipefail
-          version=$(git describe --tags --match '@qaramoney/web@*' 2>/dev/null \
-            | sed -E 's|^@qaramoney/web@||; s|-([0-9]+)-g([0-9a-f]+)$|+\1.\2|')
+          version=$(git describe --tags --match '@aqmoney/web@*' 2>/dev/null \
+            | sed -E 's|^@aqmoney/web@||; s|-([0-9]+)-g([0-9a-f]+)$|+\1.\2|')
           vp exec wrangler deploy ${APP_DOMAIN:+--domain "$APP_DOMAIN"} --message "${version:-${GITHUB_SHA::7}}" | tee deploy.log
           url=${APP_DOMAIN:+https://$APP_DOMAIN}
           echo "url=${url:-$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -1)}" >> "$GITHUB_OUTPUT"

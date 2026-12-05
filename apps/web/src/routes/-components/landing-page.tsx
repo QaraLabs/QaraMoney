@@ -10,10 +10,10 @@ import { m } from "#/shared/i18n/messages.js";
 
 import { LandingShot } from "./landing-shot.tsx";
 
-const REPOSITORY = "https://github.com/QaraLabs/QaraMoney";
+const REPOSITORY = "https://github.com/QaraLabs/aqmoney";
 
 // The first screen for a reader with nothing on this device (design: `Track · Landing` in
-// design/qaramoney.pen): what the app is in one line, connecting or the demo, then the app itself
+// design/aqmoney.pen): what the app is in one line, connecting or the demo, then the app itself
 // on the demo's screenshots, each with a line under its name. A reader with a stored token or the
 // demo on never sees it (the `/` route sends them on). The page holds still: no entrance
 // animations.
